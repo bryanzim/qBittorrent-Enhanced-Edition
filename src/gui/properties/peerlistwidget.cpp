@@ -400,10 +400,13 @@ void PeerListWidget::banSelectedPeers()
         return;
     }
 
-    for (const peerData& peer : selectedPeers)
+    if (BitTorrent::Session* const session = BitTorrent::Session::instance())
     {
-        BitTorrent::Session::instance()->banIP(peer.ip);
-        LogMsg(tr("Peer \"%1\" is manually banned. PeerID: '%2' Client: '%3' Country: '%4'").arg(peer.ip, peer.peerId, peer.client, peer.country));
+        for (const peerData& peer : selectedPeers)
+        {
+            session->banIP(peer.ip);
+            LogMsg(tr("Peer \"%1\" is manually banned. PeerID: '%2' Client: '%3' Country: '%4'").arg(peer.ip, peer.peerId, peer.client, peer.country));
+        }
     }
     // Refresh list
     loadPeers(m_properties->getCurrentTorrent());
@@ -447,10 +450,13 @@ void PeerListWidget::shadowbanSelectedPeers()
         return;
     }
 
-    for (const peerData& peer : selectedPeers)
+    if (BitTorrent::Session* const session = BitTorrent::Session::instance())
     {
-        BitTorrent::Session::instance()->shadowbanIP(peer.ip);
-        LogMsg(tr("Peer \"%1\" is manually shadowbanned. PeerID: '%2' Client: '%3' Country: '%4'").arg(peer.ip, peer.peerId, peer.client, peer.country));
+        for (const peerData& peer : selectedPeers)
+        {
+            session->shadowbanIP(peer.ip);
+            LogMsg(tr("Peer \"%1\" is manually shadowbanned. PeerID: '%2' Client: '%3' Country: '%4'").arg(peer.ip, peer.peerId, peer.client, peer.country));
+        }
     }
     // Refresh list
     loadPeers(m_properties->getCurrentTorrent());
