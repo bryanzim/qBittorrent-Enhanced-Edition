@@ -166,6 +166,9 @@ jobs:
           # clang-cl cannot inline _mm_popcnt_u32 into bitfield::count().
           git apply "${{ github.workspace }}/.github/workflows/patches/libtorrent-clang-cl-popcnt.patch"
           if ($LastExitCode -ne 0) { throw "clang-cl popcnt patch for libtorrent failed" }
+          # clang-cl cannot inline _mm_crc32_u32 or _mm_crc32_u64 into the CRC32C helpers.
+          git apply "${{ github.workspace }}/.github/workflows/patches/libtorrent-clang-cl-crc32.patch"
+          if ($LastExitCode -ne 0) { throw "clang-cl crc32 patch for libtorrent failed" }
           if ("${{ matrix.libtorrent.version }}" -eq "1.2.20") {
             git apply "${{ github.workspace }}/.github/workflows/patches/libtorrent-1.2-openssl-4.patch"
             if ($LastExitCode -ne 0) { throw "OpenSSL 4 patch for libtorrent 1.2.20 failed" }
