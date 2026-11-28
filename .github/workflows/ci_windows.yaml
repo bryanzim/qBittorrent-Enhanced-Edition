@@ -10,7 +10,7 @@ concurrency:
 
 jobs:
   ci:
-    name: Build (${{ matrix.libtorrent.version }}, ${{ matrix.config.arch }})
+    name: Build (${{ matrix.libtorrent.version }}, ${{ matrix.config.arch }}, ${{ matrix.compiler }})
     runs-on: ${{ matrix.config.os }}
     permissions:
       actions: write
@@ -38,6 +38,9 @@ jobs:
         - os: windows-latest
           arch: x64
           qt_arch: win64_msvc2022_64
+        compiler:
+          - msvc
+          - clang
 
     env:
       boost_path: "${{ github.workspace }}/../boost"
@@ -63,6 +66,19 @@ jobs:
           }
           where.exe ninja
           ninja --version
+
+      - name: Select compiler
+        run: |
+          if ("${{ matrix.compiler }}" -eq "clang")
+          {
+            $clangCl = Join-Path $env:llvmX64 "clang-cl.exe"
+            if (-not (Test-Path $clangCl)) { throw "clang-cl was not installed with the MSVC toolset: $clangCl" }
+            & $clangCl --version
+            if ($LastExitCode -ne 0) { throw "clang-cl --version failed" }
+            # clang-cl uses the MSVC ABI, so the official MSVC Qt build is correct.
+            "CC=$clangCl" >> $env:GITHUB_ENV
+            "CXX=$clangCl" >> $env:GITHUB_ENV
+          }
 
       # https://learn.microsoft.com/en-us/vcpkg/users/binarycaching#gha
       - name: Set variables for vcpkg
@@ -147,6 +163,9 @@ jobs:
             https://github.com/arvidn/libtorrent.git `
             ${{ env.libtorrent_path }}
           cd ${{ env.libtorrent_path }}
+          # clang-cl cannot inline _mm_popcnt_u32 into bitfield::count().
+          git apply "${{ github.workspace }}/.github/workflows/patches/libtorrent-clang-cl-popcnt.patch"
+          if ($LastExitCode -ne 0) { throw "clang-cl popcnt patch for libtorrent failed" }
           if ("${{ matrix.libtorrent.version }}" -eq "1.2.20") {
             git apply "${{ github.workspace }}/.github/workflows/patches/libtorrent-1.2-openssl-4.patch"
             if ($LastExitCode -ne 0) { throw "OpenSSL 4 patch for libtorrent 1.2.20 failed" }
@@ -154,6 +173,13 @@ jobs:
           $env:CFLAGS+=" /guard:cf"
           $env:CXXFLAGS+=" /guard:cf"
           $env:LDFLAGS+=" /GUARD:CF"
+          $compilerArgs = @()
+          if ("${{ matrix.compiler }}" -eq "clang")
+          {
+            $compilerArgs = @(
+              "-DCMAKE_C_COMPILER=$env:CC",
+              "-DCMAKE_CXX_COMPILER=$env:CXX")
+          }
           cmake `
             -B build `
             -G "Ninja" `
@@ -167,7 +193,8 @@ jobs:
             -Ddeprecated-functions=OFF `
             -Dstatic_runtime=OFF `
             -DVCPKG_TARGET_TRIPLET=${{ matrix.config.arch }}-windows-static-md-release `
-            ${{ matrix.libtorrent.libt_build_flags }}
+            ${{ matrix.libtorrent.libt_build_flags }} `
+            @compilerArgs
           cmake --build build
           cmake --install build
 
@@ -176,6 +203,13 @@ jobs:
           # lupdate exits 0xC0000135 unless it can load the Qt DLLs beside it.
           $env:Path = "${{ env.Qt_ROOT_DIR }}\bin;" + $env:Path
           $env:CXXFLAGS+="/DQT_FORCE_ASSERTS /WX"
+          $compilerArgs = @()
+          if ("${{ matrix.compiler }}" -eq "clang")
+          {
+            $compilerArgs = @(
+              "-DCMAKE_C_COMPILER=$env:CC",
+              "-DCMAKE_CXX_COMPILER=$env:CXX")
+          }
           cmake `
             -B build `
             -G "Ninja" `
@@ -188,7 +222,8 @@ jobs:
             -DTESTING=ON `
             -DVCPKG_TARGET_TRIPLET=${{ matrix.config.arch }}-windows-static-md-release `
             -DVERBOSE_CONFIGURE=ON `
-            --graphviz=build/target_graph.dot
+            --graphviz=build/target_graph.dot `
+            @compilerArgs
           cmake --build build --target qbt_update_translations
           cmake --build build
           cmake --build build --target check
@@ -240,7 +275,7 @@ jobs:
       - name: Upload build artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: qBittorrent-CI_Windows-${{ matrix.config.arch }}_libtorrent-${{ matrix.libtorrent.version }}
+          name: qBittorrent-CI_Windows-${{ matrix.config.arch }}_libtorrent-${{ matrix.libtorrent.version }}_${{ matrix.compiler }}
           path: upload
 
       - name: Install NSIS
@@ -256,10 +291,10 @@ jobs:
             /DQBT_DIST_DIR="../../upload/qBittorrent" `
             /WX `
             dist/windows/qbittorrent.nsi
-          move "dist/windows/qbittorrent_*_setup.exe" "qBittorrent-CI_Windows-${{ matrix.config.arch }}_libtorrent-${{ matrix.libtorrent.version }}-setup.exe"
+          move "dist/windows/qbittorrent_*_setup.exe" "qBittorrent-CI_Windows-${{ matrix.config.arch }}_libtorrent-${{ matrix.libtorrent.version }}_${{ matrix.compiler }}-setup.exe"
 
       - name: Upload installer
         uses: actions/upload-artifact@v7
         with:
           archive: false
-          path: qBittorrent-CI_Windows-${{ matrix.config.arch }}_libtorrent-${{ matrix.libtorrent.version }}-setup.exe
+          path: qBittorrent-CI_Windows-${{ matrix.config.arch }}_libtorrent-${{ matrix.libtorrent.version }}_${{ matrix.compiler }}-setup.exe
