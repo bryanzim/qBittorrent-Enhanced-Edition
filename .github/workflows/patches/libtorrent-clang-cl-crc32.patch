@@ -1,0 +1,68 @@
+diff --git a/src/crc32c.cpp b/src/crc32c.cpp
+--- a/src/crc32c.cpp
++++ b/src/crc32c.cpp
+@@ -41,6 +41,20 @@ namespace libtorrent::aux {
+ 
+ 	std::uint32_t crc32c_32(std::uint32_t v)
+ 	{
++#if defined(__clang__) && !defined(__GNUC__) && TORRENT_HAS_SSE
++		struct crc32_target
++		{
++			// clang-cl does not define __GNUC__, so this function takes the
++			// MSVC intrinsic. _mm_crc32_u32 is always_inline and requires the
++			// crc32 target feature. crc32c_32() must not have that feature:
++			// its fallback still runs on CPUs without SSE4.2.
++			__attribute__((target("crc32")))
++			static std::uint32_t value(std::uint32_t crc, std::uint32_t data) noexcept
++			{
++				return _mm_crc32_u32(crc, data);
++			}
++		};
++#endif
+ #if TORRENT_HAS_SSE
+ 		if (aux::sse42_support)
+ 		{
+@@ -54,3 +68,5 @@
++#elif defined(__clang__)
++			return crc32_target::value(ret, v) ^ 0xffffffff;
+ #else
+ 			return _mm_crc32_u32(ret, v) ^ 0xffffffff;
+ #endif
+@@ -72,6 +88,24 @@ namespace libtorrent::aux {
+ 
+ 	std::uint32_t crc32c(std::uint64_t const* buf, int num_words)
+ 	{
++#if defined(__clang__) && !defined(__GNUC__) && TORRENT_HAS_SSE
++		struct crc32_target
++		{
++			// Same clang-cl split as crc32c_32(). These intrinsics require the
++			// crc32 target feature, which crc32c() must not have.
++			__attribute__((target("crc32")))
++			static std::uint64_t value(std::uint64_t crc, std::uint64_t data) noexcept
++			{
++				return _mm_crc32_u64(crc, data);
++			}
++
++			__attribute__((target("crc32")))
++			static std::uint32_t value32(std::uint32_t crc, std::uint32_t data) noexcept
++			{
++				return _mm_crc32_u32(crc, data);
++			}
++		};
++#endif
+ #if TORRENT_HAS_SSE
+ 		if (aux::sse42_support)
+ 		{
+@@ -88,3 +122,5 @@
++#elif defined(__clang__)
++				ret = crc32_target::value(ret, buf[i]);
+ #else
+ 				ret = _mm_crc32_u64(ret, buf[i]);
+ #endif
+@@ -105,3 +141,6 @@
++#elif defined(__clang__)
++				ret = crc32_target::value32(ret, buf0[i*2]);
++				ret = crc32_target::value32(ret, buf0[i*2+1]);
+ #else
+ 				ret = _mm_crc32_u32(ret, buf0[i*2]);
+ 				ret = _mm_crc32_u32(ret, buf0[i*2+1]);
