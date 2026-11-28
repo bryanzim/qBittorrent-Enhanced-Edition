@@ -1,0 +1,33 @@
+diff --git a/src/bitfield.cpp b/src/bitfield.cpp
+--- a/src/bitfield.cpp
++++ b/src/bitfield.cpp
+@@ -78,6 +78,20 @@ namespace libtorrent {
+ 	{
+ 		int ret = 0;
+ 		int const words = num_words();
++#if defined(__clang__) && !defined(__GNUC__)
++		struct popcnt_target
++		{
++			// clang-cl does not define __GNUC__, so this function takes the
++			// MSVC intrinsic. _mm_popcnt_u32 is always_inline and requires
++			// the popcnt target feature. count() must not have that feature:
++			// its fallback still runs on CPUs without popcnt.
++			__attribute__((target("popcnt")))
++			static int value(unsigned int v) noexcept
++			{
++				return _mm_popcnt_u32(v);
++			}
++		};
++#endif
+ #if TORRENT_HAS_SSE
+ 		if (aux::mmx_support)
+ 		{
+@@ -89,6 +103,8 @@ namespace libtorrent {
+ 					: "=r"(cnt)
+ 					: "r"(m_buf[i]));
+ 				ret += cnt;
++#elif defined(__clang__)
++				ret += popcnt_target::value(m_buf[i]);
+ #else
+ 				ret += _mm_popcnt_u32(m_buf[i]);
+ #endif
