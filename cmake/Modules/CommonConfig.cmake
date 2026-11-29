@@ -50,8 +50,16 @@ if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
 endif()
 
 if ((CMAKE_CXX_COMPILER_ID STREQUAL "GNU") OR (CMAKE_CXX_COMPILER_ID STREQUAL "Clang") OR (CMAKE_CXX_COMPILER_ID STREQUAL "AppleClang"))
+    # clang-cl treats -Wall as the MSVC /Wall switch. That enables warnings
+    # such as -Wc++98-compat and -Wpadded, which /WX then turns into errors.
+    # /clang:-Wall is Clang's -Wall.
+    if (MSVC)
+        target_compile_options(qbt_common_cfg INTERFACE /clang:-Wall)
+    else()
+        target_compile_options(qbt_common_cfg INTERFACE -Wall)
+    endif()
+
     target_compile_options(qbt_common_cfg INTERFACE
-        -Wall
         -Wextra
         -Wcast-qual
         -Wcast-align
