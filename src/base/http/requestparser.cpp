@@ -52,7 +52,10 @@ using QStringPair = std::pair<QString, QString>;
 
 namespace
 {
-    const QByteArray EOH = CRLF.repeated(2);
+    // CRLF is an inline QByteArray, so its dynamic initialization is unordered
+    // relative to this one. clang-cl runs this initializer while CRLF is still
+    // null, and EOH stays empty. A view of the literal does not depend on it.
+    const QByteArrayView EOH("\r\n\r\n", 4);
 
     bool isDigit(const char c)
     {
