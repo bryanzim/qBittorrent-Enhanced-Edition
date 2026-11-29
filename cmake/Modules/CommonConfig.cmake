@@ -56,13 +56,20 @@ if ((CMAKE_CXX_COMPILER_ID STREQUAL "GNU") OR (CMAKE_CXX_COMPILER_ID STREQUAL "C
         -Wcast-qual
         -Wcast-align
         -Winvalid-pch
-        -pedantic
-        -pedantic-errors
         $<$<COMPILE_LANGUAGE:CXX>:
             -Woverloaded-virtual
             -Wold-style-cast
             -Wnon-virtual-dtor>
     )
+
+    # clang-cl rejects these driver flags. With /WX that ignored-argument
+    # warning is an error. /permissive- already covers the MSVC-compatible build.
+    if (NOT MSVC)
+        target_compile_options(qbt_common_cfg INTERFACE
+            -pedantic
+            -pedantic-errors
+        )
+    endif()
 
     # Clang 11 still doesn't support -Wstrict-null-sentinel
     include(CheckCXXCompilerFlag)
