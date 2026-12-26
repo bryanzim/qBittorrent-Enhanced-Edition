@@ -89,6 +89,7 @@ jobs:
       - name: cross compile nox-static
         env:
           CROSS_HOST: "${{ matrix.cross_host }}"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: .github/workflows/cross_build.sh
       - uses: actions/upload-artifact@v7
         with:

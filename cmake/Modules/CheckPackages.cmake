@@ -48,6 +48,13 @@ find_package(Boost ${minBoostVersion} REQUIRED)
 # Boost.JSON 1.93 calls compiled Boost.Charconv from that header-only path.
 if ((LibtorrentRasterbar_VERSION VERSION_GREATER_EQUAL 2.1)
         AND Boost_VERSION_STRING AND (Boost_VERSION_STRING VERSION_GREATER_EQUAL 1.93))
+    # clang-cl uses the MSVC ABI. Boost libraries built with the MSVC toolset are
+    # named vcXXX, while Boost CMake looks for clangwXX unless Boost_COMPILER is set.
+    if (MSVC AND (CMAKE_CXX_COMPILER_ID STREQUAL "Clang") AND (NOT Boost_COMPILER)
+            AND MSVC_TOOLSET_VERSION)
+        set(Boost_COMPILER "-vc${MSVC_TOOLSET_VERSION}")
+    endif()
+    set(Boost_USE_STATIC_LIBS ON)
     find_package(Boost ${minBoostVersion} REQUIRED COMPONENTS charconv)
 endif()
 find_package(OpenSSL ${minOpenSSLVersion} REQUIRED)
