@@ -253,6 +253,10 @@ target_link_libraries(qbt_base
         $<IF:$<TARGET_EXISTS:ZLIB::ZLIB>,ZLIB::ZLIB,ZLIB::ZLIBSTATIC>
 )
 
+if (TARGET Boost::charconv)
+    target_link_libraries(qbt_base PRIVATE Boost::charconv)
+endif()
+
 if (CMAKE_SYSTEM_NAME STREQUAL "Darwin")
     find_library(AppKit_LIBRARY AppKit)
     find_library(Carbon_LIBRARY Carbon)

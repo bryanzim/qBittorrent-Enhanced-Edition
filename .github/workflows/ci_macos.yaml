@@ -88,7 +88,7 @@ jobs:
             git apply "${{ github.workspace }}/.github/workflows/patches/boost-1.86-openssl-4.patch"
           fi
           ./bootstrap.sh
-          ./b2 stage --stagedir=./ --with-headers
+          ./b2 stage --stagedir=./ --with-headers --with-charconv
 
       - name: Install Qt
         uses: jurplel/install-qt-action@v4

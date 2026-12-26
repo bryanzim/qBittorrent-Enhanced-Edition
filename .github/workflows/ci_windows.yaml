@@ -140,7 +140,8 @@ jobs:
             stage `
             toolset=msvc `
             --stagedir=.\ `
-            --with-headers
+            --with-headers `
+            --with-charconv
 
       - name: Install Qt
         uses: jurplel/install-qt-action@v4
