@@ -114,7 +114,7 @@ TorrentContentLayoutDialog::TorrentContentLayoutDialog(BitTorrent::TorrentConten
             errorMessage.append(u'\n' + tr("There are %n more renaming error(s).", "There are 5 more renaming errors.", (errorsCount - 1)));
         }
 
-        RaisedMessageBox::warning(this, tr("Rename error"), errorMessage, QMessageBox::Ok);
+        RaisedMessageBox::warning(this, tr("Rename error"), errorMessage);
     });
 
     m_ui->pathListView->header()->setContextMenuPolicy(Qt::CustomContextMenu);

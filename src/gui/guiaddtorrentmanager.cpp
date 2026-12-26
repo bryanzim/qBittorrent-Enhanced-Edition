@@ -39,6 +39,7 @@
 #include "mainwindow.h"
 #include "raisedmessagebox.h"
 
+#include <QPointer>
 #include <QScreen>
 
 namespace
@@ -232,7 +233,7 @@ bool GUIAddTorrentManager::processTorrent(const QString& source, const BitTorren
     }
 
     // Prevent showing the dialog if download is already present
-    if (BitTorrent::Torrent* torrent = btSession()->findTorrent(infoHash))
+    if (const QPointer<BitTorrent::Torrent> torrent = btSession()->findTorrent(infoHash))
     {
         if (Preferences::instance()->confirmMergeTrackers())
         {
@@ -254,7 +255,8 @@ bool GUIAddTorrentManager::processTorrent(const QString& source, const BitTorren
             {
                 const bool mergeTrackers = btSession()->isMergeTrackersEnabled();
                 const QMessageBox::StandardButton btn = RaisedMessageBox::question(app()->mainWindow(), dialogCaption, tr("Torrent '%1' is already in the transfer list. Do you want to merge trackers from new source?").arg(torrent->name()), (QMessageBox::Yes | QMessageBox::No), (mergeTrackers ? QMessageBox::Yes : QMessageBox::No));
-                if (btn == QMessageBox::Yes)
+                // The torrent may have been removed while the dialog was open
+                if ((btn == QMessageBox::Yes) && torrent)
                 {
                     torrent->addTrackers(torrentDescr.trackers());
                     torrent->addUrlSeeds(torrentDescr.urlSeeds());
