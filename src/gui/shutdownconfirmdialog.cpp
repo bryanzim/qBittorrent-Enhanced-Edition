@@ -87,12 +87,6 @@ void ShutdownConfirmDialog::showEvent(QShowEvent* event)
     m_timer.start();
 }
 
-bool ShutdownConfirmDialog::askForConfirmation(QWidget* parent, const ShutdownDialogAction& action)
-{
-    ShutdownConfirmDialog dlg(parent, action);
-    return (dlg.exec() == QDialog::Accepted);
-}
-
 void ShutdownConfirmDialog::updateSeconds()
 {
     --m_timeout;

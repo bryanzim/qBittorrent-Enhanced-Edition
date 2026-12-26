@@ -21,12 +21,12 @@ jobs:
         libtorrent:
           - version: "2.1.3"
             boost_major_version: "1"
-            boost_minor_version: "92"
+            boost_minor_version: "93"
             boost_patch_version: "0"
             libt_build_flags: ""
           - version: "2.0.16"
             boost_major_version: "1"
-            boost_minor_version: "92"
+            boost_minor_version: "93"
             boost_patch_version: "0"
             libt_build_flags: ""
           - version: "1.2.20"
@@ -61,7 +61,9 @@ jobs:
             # already preinstalled on the image: cmake ninja
             brew install \
               openssl@4 zlib
-            echo "CMAKE_PREFIX_PATH=/opt/homebrew/opt/openssl@4" >> "$GITHUB_ENV"
+            openssl_prefix="$(brew --prefix openssl@4)"
+            echo "CMAKE_PREFIX_PATH=${openssl_prefix}" >> "$GITHUB_ENV"
+            echo "OPENSSL_ROOT_DIR=${openssl_prefix}" >> "$GITHUB_ENV"
 
       - name: Setup ccache
         uses: Chocobo1/setup-ccache-action@v1
@@ -88,7 +90,7 @@ jobs:
             git apply "${{ github.workspace }}/.github/workflows/patches/boost-1.86-openssl-4.patch"
           fi
           ./bootstrap.sh
-          ./b2 stage --stagedir=./ --with-headers
+          ./b2 stage --stagedir=./ --with-headers --with-charconv
 
       - name: Install Qt
         uses: jurplel/install-qt-action@v4
@@ -119,7 +121,7 @@ jobs:
             -DCMAKE_CXX_STANDARD=20 \
             -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
             -DBOOST_ROOT="${{ env.boost_path }}/lib/cmake" \
-            -DOPENSSL_ROOT_DIR=/opt/homebrew/opt/openssl@4 \
+            -DOPENSSL_ROOT_DIR="${OPENSSL_ROOT_DIR}" \
             -Ddeprecated-functions=OFF \
             ${{ matrix.libtorrent.libt_build_flags }}
           cmake --build build
@@ -135,7 +137,7 @@ jobs:
             -DCMAKE_BUILD_TYPE=RelWithDebInfo \
             -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
             -DBOOST_ROOT="${{ env.boost_path }}/lib/cmake" \
-            -DOPENSSL_ROOT_DIR=/opt/homebrew/opt/openssl@4 \
+            -DOPENSSL_ROOT_DIR="${OPENSSL_ROOT_DIR}" \
             -DTESTING=ON \
             -DVERBOSE_CONFIGURE=ON \
             -D${{ matrix.qbt_gui }}

@@ -44,6 +44,19 @@ endif()
 # force variable type so that it always shows up in ccmake/cmake-gui frontends
 set_property(CACHE LibtorrentRasterbar_DIR PROPERTY TYPE PATH)
 find_package(Boost ${minBoostVersion} REQUIRED)
+# libtorrent 2.1 serializes websocket tracker payloads with header-only Boost.JSON.
+# Boost.JSON 1.93 calls compiled Boost.Charconv from that header-only path.
+if ((LibtorrentRasterbar_VERSION VERSION_GREATER_EQUAL 2.1)
+        AND Boost_VERSION_STRING AND (Boost_VERSION_STRING VERSION_GREATER_EQUAL 1.93))
+    # clang-cl uses the MSVC ABI. Boost libraries built with the MSVC toolset are
+    # named vcXXX, while Boost CMake looks for clangwXX unless Boost_COMPILER is set.
+    if (MSVC AND (CMAKE_CXX_COMPILER_ID STREQUAL "Clang") AND (NOT Boost_COMPILER)
+            AND MSVC_TOOLSET_VERSION)
+        set(Boost_COMPILER "-vc${MSVC_TOOLSET_VERSION}")
+    endif()
+    set(Boost_USE_STATIC_LIBS ON)
+    find_package(Boost ${minBoostVersion} REQUIRED COMPONENTS charconv)
+endif()
 find_package(OpenSSL ${minOpenSSLVersion} REQUIRED)
 find_package(ZLIB ${minZlibVersion} REQUIRED)
 find_package(Qt6 ${minQt6Version} REQUIRED COMPONENTS Core Network Sql Xml LinguistTools)

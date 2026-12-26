@@ -47,6 +47,7 @@ add_library(qbt_base STATIC
     bittorrent/torrentdescriptor.h
     bittorrent/torrentimpl.h
     bittorrent/torrentinfo.h
+    bittorrent/torrentoperatingmode.h
     bittorrent/tracker.h
     bittorrent/trackerentry.h
     bittorrent/trackerentrystatus.h
@@ -251,6 +252,10 @@ target_link_libraries(qbt_base
         # FindZLIB (from cmake) and zlib own scripts
         $<IF:$<TARGET_EXISTS:ZLIB::ZLIB>,ZLIB::ZLIB,ZLIB::ZLIBSTATIC>
 )
+
+if (TARGET Boost::charconv)
+    target_link_libraries(qbt_base PRIVATE Boost::charconv)
+endif()
 
 if (CMAKE_SYSTEM_NAME STREQUAL "Darwin")
     find_library(AppKit_LIBRARY AppKit)

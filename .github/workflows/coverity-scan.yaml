@@ -17,7 +17,7 @@ jobs:
         libtorrent:
           - version: "2.0.16"
             boost_major_version: "1"
-            boost_minor_version: "92"
+            boost_minor_version: "93"
             boost_patch_version: "0"
             libt_build_flags: ""
         qbt_gui: ["GUI=ON"]
@@ -55,7 +55,7 @@ jobs:
           mv "${{ github.workspace }}/.."/boost_* "${{ env.boost_path }}"
           cd "${{ env.boost_path }}"
           ./bootstrap.sh
-          ./b2 stage --stagedir=./ --with-headers
+          ./b2 stage --stagedir=./ --with-headers --with-charconv
 
       - name: Install Qt
         uses: jurplel/install-qt-action@v4

@@ -33,7 +33,6 @@
 #include "luaclasses.h"
 #include "luafunctions.h"
 #include "luanamespace.h"
-#include "luastack.h"
 
 #include <QDeadlineTimer>
 #include <QHash>

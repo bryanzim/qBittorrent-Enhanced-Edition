@@ -143,6 +143,35 @@ retry() {
   return 1
 }
 
+github_api_get() {
+  local url="$1"
+  local token="${GITHUB_TOKEN:-${GH_TOKEN:-}}"
+  if [ -n "${token}" ]; then
+    curl -ksSL --compressed -H "Authorization: Bearer ${token}" "${url}"
+  else
+    curl -ksSL --compressed "${url}"
+  fi
+}
+
+latest_github_release_tag() {
+  local repo="$1"
+  local json tag
+  json="$(github_api_get "https://api.github.com/repos/${repo}/releases")" || json=""
+  tag="$(printf '%s' "${json}" | jq -r 'if type == "array" and length > 0 then .[0].tag_name else empty end' 2>/dev/null || true)"
+  if [ -n "${tag}" ] && [ "${tag}" != "null" ]; then
+    printf '%s\n' "${tag}"
+    return 0
+  fi
+  # The public releases page is not limited by the GitHub API rate limit.
+  tag="$(curl -ksSL -o /dev/null -w '%{url_effective}' "https://github.com/${repo}/releases/latest")"
+  tag="${tag##*/}"
+  if [ -n "${tag}" ] && [ "${tag}" != "latest" ]; then
+    printf '%s\n' "${tag}"
+    return 0
+  fi
+  return 1
+}
+
 # This function is used to check version less than or equal to another version
 verlte() {
   printf '%s\n' "$1" "$2" | sort -C -V
@@ -182,7 +211,7 @@ prepare_ninja() {
 
 prepare_zlib() {
   if [ x"${USE_ZLIB_NG}" = x"1" ]; then
-    zlib_ng_latest_tag="$(retry curl -ksSL --compressed https://api.github.com/repos/zlib-ng/zlib-ng/releases \| jq -r "'.[0].tag_name'")"
+    zlib_ng_latest_tag="$(retry latest_github_release_tag zlib-ng/zlib-ng)"
     zlib_ng_latest_url="https://github.com/zlib-ng/zlib-ng/archive/refs/tags/${zlib_ng_latest_tag}.tar.gz"
     echo "zlib-ng version ${zlib_ng_latest_tag}"
     if [ x"${USE_CHINA_MIRROR}" = x1 ]; then

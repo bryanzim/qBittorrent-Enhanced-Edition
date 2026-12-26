@@ -31,8 +31,10 @@
 #include "base/bittorrent/infohash.h"
 #include "base/bittorrent/sharelimits.h"
 #include "base/bittorrent/torrent.h"
+#include "base/bittorrent/torrentoperatingmode.h"
 #include "base/bittorrent/trackerentry.h"
 #include "base/bittorrent/trackerentrystatus.h"
+#include "base/tag.h"
 #include "luanamespace.h"
 #include "luastack.h"
 
@@ -79,7 +81,7 @@ namespace
         cls.addProperty("savePath", &Torrent::savePath, &Torrent::setSavePath);
         cls.addProperty("downloadPath", &Torrent::downloadPath, &Torrent::setDownloadPath);
         cls.addProperty("category", &Torrent::category, +[](Torrent* torrent, const QString& category) { torrent->setCategory(category); });
-        cls.addProperty("tags", +[](const Torrent* torrent) -> std::vector<QString> {
+        cls.addProperty("tags", +[](const Torrent* torrent) -> std::vector<Tag> {
             const auto tags = torrent->tags();
             return {tags.cbegin(), tags.cend()}; });
         cls.addFunction("hasTag", &Torrent::hasTag);
@@ -130,8 +132,8 @@ namespace
         auto cls = qBittorrentNS.beginClass<TrackerEntry>("TrackerEntry");
 
         cls.addConstructor<void()>();
-        cls.addProperty("url", &TrackerEntry::url);
-        cls.addProperty("tier", &TrackerEntry::tier);
+        cls.addPropertyReadWrite("url", &TrackerEntry::url);
+        cls.addPropertyReadWrite("tier", &TrackerEntry::tier);
     }
 
     void registerLuaEnumTrackerEndpointState(lua_State* luaState)
@@ -221,13 +223,21 @@ namespace
         auto cls = qBittorrentNS.beginClass<ShareLimits>("ShareLimits");
 
         cls.addConstructor<void()>();
-        cls.addProperty("ratioLimit", &ShareLimits::ratioLimit);
-        cls.addProperty("seedingTimeLimit", &ShareLimits::seedingTimeLimit);
-        cls.addProperty("inactiveSeedingTimeLimit", &ShareLimits::inactiveSeedingTimeLimit);
-        cls.addProperty("mode", &ShareLimits::mode);
-        cls.addProperty("action", &ShareLimits::action);
+        cls.addPropertyReadWrite("ratioLimit", &ShareLimits::ratioLimit);
+        cls.addPropertyReadWrite("seedingTimeLimit", &ShareLimits::seedingTimeLimit);
+        cls.addPropertyReadWrite("inactiveSeedingTimeLimit", &ShareLimits::inactiveSeedingTimeLimit);
+        cls.addPropertyReadWrite("mode", &ShareLimits::mode);
+        cls.addPropertyReadWrite("action", &ShareLimits::action);
     }
 
+    void registerLuaEnumTorrentOperatingMode(lua_State* luaState)
+    {
+        auto qBittorrentNS = luabridge::getGlobalNamespace(luaState).beginNamespace(QBT_NAMESPACE);
+        qBittorrentNS.beginNamespace("TorrentOperatingMode")
+            .addProperty("AutoManaged", +[] { return BitTorrent::TorrentOperatingMode::AutoManaged; })
+            .addProperty("Forced", +[] { return BitTorrent::TorrentOperatingMode::Forced; })
+            .endNamespace();
+    }
 }
 
 void registerLuaClasses(lua_State* luaState)
@@ -243,4 +253,6 @@ void registerLuaClasses(lua_State* luaState)
     registerLuaEnumShareLimitAction(luaState);
     registerLuaEnumShareLimitsMode(luaState);
     registerLuaClassShareLimits(luaState);
+
+    registerLuaEnumTorrentOperatingMode(luaState);
 }
