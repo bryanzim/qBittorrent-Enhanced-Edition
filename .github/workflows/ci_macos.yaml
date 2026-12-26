@@ -11,9 +11,7 @@ concurrency:
 jobs:
   ci:
     name: Build
-    # Apple Silicon GitHub-hosted runners are capacity-constrained; Intel is a
-    # separate pool and currently the reliable way to get a macOS machine.
-    runs-on: macos-15-intel
+    runs-on: macos-latest
     permissions:
       actions: write
 
