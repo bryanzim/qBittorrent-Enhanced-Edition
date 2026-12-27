@@ -30,7 +30,6 @@ import argparse
 import re
 import sys
 from collections.abc import Callable, Sequence
-from typing import Optional
 from xml.etree import ElementTree
 
 
@@ -60,7 +59,7 @@ def modifyElement(element: ElementTree.Element) -> None:
         element.text = element.text.replace('"', '&quot;')
 
 
-def main(argv: Optional[Sequence[str]] = None) -> int:
+def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument('filenames', nargs='*', help='Filenames to check')
     args = parser.parse_args(argv)

@@ -42,7 +42,6 @@ jobs:
         run: |
           ruff \
             check \
-            --ignore "BLE001,UP045" \
             $PY_FILES
           pyflakes \
             $PY_FILES

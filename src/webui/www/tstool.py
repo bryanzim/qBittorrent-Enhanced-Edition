@@ -61,7 +61,7 @@ def processTranslation(filename: str, sources: SourceDict) -> None:
 
     try:
         tree = ET.ElementTree(file=filename)
-    except Exception:
+    except (ET.ParseError, OSError):
         print(f'\tFailed to parse {os.path.normpath(filename)}!')
         return
 
@@ -135,7 +135,7 @@ def processTranslation(filename: str, sources: SourceDict) -> None:
             file.write('<?xml version="1.0" encoding="utf-8"?>\n'
                        '<!DOCTYPE TS>\n')
             tree.write(file, encoding='unicode')
-    except Exception:
+    except OSError:
         print(f'\tFailed to write {os.path.normpath(filename)}!')
 
 
