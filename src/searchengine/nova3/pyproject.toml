@@ -38,6 +38,7 @@ addopts = ["--showlocals"]
 
 [tool.ruff]
 line-length = 1000
+extend-exclude = ["socks.py"]
 
 [tool.ruff.lint]
 ignore = ["FA100", "FA102", "UP045"]
