@@ -101,7 +101,7 @@ public:
         }
 
         // comparing iterators from different containers is undefined behavior in C++ standard library
-        [[nodiscard]] friend constexpr bool operator==(const Iterator& left, const Iterator& right)
+        friend constexpr bool operator==(const Iterator& left, const Iterator& right)
         {
             return (*left == *right);
         }

@@ -41,7 +41,7 @@ class Digest32
 public:
     using UnderlyingType = lt::digest32<N>;
 
-    explicit Digest32() = default;
+    Digest32() = default;
     Digest32(const Digest32& other) = default;
     Digest32(Digest32&& other) noexcept = default;
 

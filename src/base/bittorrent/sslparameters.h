@@ -42,6 +42,6 @@ namespace BitTorrent
 
         [[nodiscard]] bool isValid() const;
 
-        [[nodiscard]] friend bool operator==(const SSLParameters& left, const SSLParameters& right) = default;
+        friend bool operator==(const SSLParameters& left, const SSLParameters& right) = default;
     };
 }

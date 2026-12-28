@@ -122,7 +122,7 @@ bool TorrentContentFilterModel::hasFiltered(const QModelIndex& folder) const
 {
     // this should be called only with folders
     // check if the folder name itself matches the filter string
-    const QString name = folder.data().toString();
+    QString name = folder.data().toString();
     if (name.contains(filterRegularExpression()))
     {
         return true;

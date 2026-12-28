@@ -53,6 +53,7 @@
 #include <QtLogging>
 
 #include <memory>
+#include <utility>
 
 namespace
 {
@@ -472,7 +473,7 @@ Path SearchPluginManager::engineLocation()
     if (location.isEmpty())
     {
         location = specialFolderLocation(SpecialFolder::Data) / Path{ u"nova3"_s };
-        Utils::Fs::mkpath(location);
+        std::ignore = Utils::Fs::mkpath(location);
     }
 
     return location;
@@ -603,7 +604,7 @@ void SearchPluginManager::updateNova()
         packageFile.close();
     }
 
-    Utils::Fs::mkdir(enginePath / Path{ u"engines"_s });
+    std::ignore = Utils::Fs::mkdir(enginePath / Path{ u"engines"_s });
 
     QFile packageFile2{ (enginePath / Path{ u"engines/__init__.py"_s }).data() };
     if (packageFile2.open(QIODevice::WriteOnly))
@@ -623,7 +624,7 @@ void SearchPluginManager::updateNova()
 
         if (Utils::Fs::removeFile(filePathDisk))
         {
-            Utils::Fs::copyFile(filePathBundled, filePathDisk);
+            std::ignore = Utils::Fs::copyFile(filePathBundled, filePathDisk);
         }
     };
 

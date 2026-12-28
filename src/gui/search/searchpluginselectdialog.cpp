@@ -50,6 +50,8 @@
 #include <QMessageBox>
 #include <QMimeData>
 
+#include <utility>
+
 #define SETTINGS_KEY(name) u"SearchPluginSelectDialog/" name
 
 enum PluginColumns
@@ -86,7 +88,7 @@ SearchPluginSelectDialog::SearchPluginSelectDialog(SearchPluginManager* const pl
     connect(m_pluginManager, &SearchPluginManager::checkForUpdatesFinished, this, &SearchPluginSelectDialog::checkForUpdatesFinished);
     connect(m_pluginManager, &SearchPluginManager::checkForUpdatesFailed, this, &SearchPluginSelectDialog::checkForUpdatesFailed);
 
-    DialogGeometry::restore(this, SETTINGS_KEY(u"Geometry"_s), SETTINGS_KEY(u"Size"_s));
+    std::ignore = DialogGeometry::restore(this, SETTINGS_KEY(u"Geometry"_s), SETTINGS_KEY(u"Size"_s));
 }
 
 SearchPluginSelectDialog::~SearchPluginSelectDialog()

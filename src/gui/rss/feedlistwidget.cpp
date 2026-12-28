@@ -41,6 +41,8 @@
 #include <QHeaderView>
 #include <QTreeWidgetItem>
 
+#include <utility>
+
 namespace
 {
     enum class ItemTag
@@ -170,7 +172,7 @@ void FeedListWidget::handleItemAdded(RSS::Item* const rssItem)
 {
     auto* const parentItem = m_rssToTreeItemMapping.value(
         RSS::Session::instance()->itemByPath(RSS::Item::parentPath(rssItem->path())));
-    createItem(rssItem, parentItem);
+    std::ignore = createItem(rssItem, parentItem);
 }
 
 void FeedListWidget::handleFeedStateChanged(RSS::Feed* const feed)

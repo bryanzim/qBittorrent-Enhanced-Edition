@@ -45,6 +45,7 @@
 #include <QString>
 
 #include <algorithm>
+#include <utility>
 
 #define SETTINGS_KEY(name) u"TorrentOptionsDialog/" name
 
@@ -527,10 +528,10 @@ void TorrentOptionsDialog::accept()
         {
             if (!m_categories.contains(category))
             {
-                session->addCategory(category);
+                std::ignore = session->addCategory(category);
             }
 
-            torrent->setCategory(category);
+            std::ignore = torrent->setCategory(category);
         }
 
         if (m_initialValues.upSpeedLimit != m_ui->spinUploadLimit->value())

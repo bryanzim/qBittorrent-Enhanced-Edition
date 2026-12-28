@@ -36,6 +36,8 @@
 #include "base/net/downloadmanager.h"
 #include "base/preferences.h"
 
+#include <utility>
+
 AddTorrentManager::AddTorrentManager(IApplication* const app, BitTorrent::Session* const btSession, QObject* const parent)
     : ApplicationComponent{ app, parent }, m_btSession{ btSession }
 {
@@ -123,7 +125,7 @@ void AddTorrentManager::onDownloadFinished(const Net::DownloadResult& result)
     case Net::DownloadStatus::Success:
         if (const auto loadResult = BitTorrent::TorrentDescriptor::load(result.data))
         {
-            processTorrent(source, loadResult.value(), addTorrentParams);
+            std::ignore = processTorrent(source, loadResult.value(), addTorrentParams);
         }
         else
         {
@@ -133,7 +135,7 @@ void AddTorrentManager::onDownloadFinished(const Net::DownloadResult& result)
     case Net::DownloadStatus::RedirectedToMagnet:
         if (const auto parseResult = BitTorrent::TorrentDescriptor::parse(result.magnetURI))
         {
-            processTorrent(source, parseResult.value(), addTorrentParams);
+            std::ignore = processTorrent(source, parseResult.value(), addTorrentParams);
         }
         else
         {

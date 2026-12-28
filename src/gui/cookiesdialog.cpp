@@ -37,6 +37,7 @@
 #include "utils.h"
 
 #include <algorithm>
+#include <utility>
 
 #define SETTINGS_KEY(name) u"CookiesDialog/" name
 
@@ -67,7 +68,7 @@ CookiesDialog::CookiesDialog(QWidget* const parent)
         m_ui->treeView->selectionModel()->setCurrentIndex(m_cookiesModel->index(0, 0), (QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Rows));
     }
 
-    DialogGeometry::restore(this, SETTINGS_KEY(u"Geometry"_s), SETTINGS_KEY(u"Size"_s));
+    std::ignore = DialogGeometry::restore(this, SETTINGS_KEY(u"Geometry"_s), SETTINGS_KEY(u"Size"_s));
 
     m_ui->treeView->header()->restoreState(m_storeViewState);
 }

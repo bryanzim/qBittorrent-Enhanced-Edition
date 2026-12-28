@@ -46,11 +46,11 @@ namespace Net
 struct SearchPluginInfo
 {
     QString name;
-    SearchPluginVersion version;
+    SearchPluginVersion version{};
     QString fullName;
     QString url;
     QStringList supportedCategories;
-    Path iconPath;
+    Path iconPath{};
     bool enabled = false;
 };
 

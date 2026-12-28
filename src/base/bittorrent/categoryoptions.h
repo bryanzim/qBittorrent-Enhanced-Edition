@@ -42,7 +42,7 @@ namespace BitTorrent
 {
     struct CategoryOptions
     {
-        Path savePath;
+        Path savePath{};
         std::optional<DownloadPathOption> downloadPath;
 
         ShareLimits shareLimits;
@@ -50,6 +50,6 @@ namespace BitTorrent
         [[nodiscard]] static CategoryOptions fromJSON(const QJsonObject& jsonObj);
         [[nodiscard]] QJsonObject toJSON() const;
 
-        [[nodiscard]] friend bool operator==(const CategoryOptions& left, const CategoryOptions& right) = default;
+        friend bool operator==(const CategoryOptions& left, const CategoryOptions& right) = default;
     };
 }

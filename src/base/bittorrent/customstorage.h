@@ -88,7 +88,7 @@ private:
 
     struct StorageData
     {
-        Path savePath;
+        Path savePath{};
         lt::file_storage files;
 #if LIBTORRENT_VERSION_NUM >= 20100
         lt::renamed_files renamedFiles;

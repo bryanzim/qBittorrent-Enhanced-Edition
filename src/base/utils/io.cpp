@@ -133,7 +133,7 @@ nonstd::expected<void, QString> Utils::IO::saveToFile(const Path& path, const QB
 {
     if (const Path parentPath = path.parentPath(); !parentPath.isEmpty())
     {
-        Utils::Fs::mkpath(parentPath);
+        std::ignore = Utils::Fs::mkpath(parentPath);
     }
     QSaveFile file{ path.data() };
     if (!file.open(QIODevice::WriteOnly) || (file.write(data) != data.size()) || !file.flush() || !file.commit())
@@ -147,7 +147,7 @@ nonstd::expected<void, QString> Utils::IO::saveToFile(const Path& path, const lt
 {
     if (const Path parentPath = path.parentPath(); !parentPath.isEmpty())
     {
-        Utils::Fs::mkpath(parentPath);
+        std::ignore = Utils::Fs::mkpath(parentPath);
     }
 
     QSaveFile file{ path.data() };

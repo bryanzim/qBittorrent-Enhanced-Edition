@@ -52,6 +52,7 @@
 #include <QUrl>
 
 #include <functional>
+#include <utility>
 
 #define SETTINGS_KEY(name) u"TorrentCreator/" name
 
@@ -369,7 +370,7 @@ void TorrentCreatorDialog::handleCreationSuccess(const BitTorrent::TorrentCreato
                 };
             }
 
-            BitTorrent::Session::instance()->addTorrent(loadResult.value(), params);
+            std::ignore = BitTorrent::Session::instance()->addTorrent(loadResult.value(), params);
         }
         else
         {
@@ -454,7 +455,7 @@ void TorrentCreatorDialog::loadSettings()
     m_ui->txtComment->setPlainText(m_storeComments);
     m_ui->lineEditSource->setText(m_storeSource);
 
-    DialogGeometry::restore(this, SETTINGS_KEY(u"Geometry"_s), SETTINGS_KEY(u"Size"_s));
+    std::ignore = DialogGeometry::restore(this, SETTINGS_KEY(u"Geometry"_s), SETTINGS_KEY(u"Size"_s));
 }
 
 #include "torrentcreatordialog.moc"

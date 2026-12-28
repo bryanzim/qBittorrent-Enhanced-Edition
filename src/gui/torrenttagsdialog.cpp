@@ -41,6 +41,8 @@
 #include <QPushButton>
 #include <QSet>
 
+#include <utility>
+
 #define SETTINGS_KEY(name) u"GUI/TorrentTagsDialog/" name
 
 TorrentTagsDialog::TorrentTagsDialog(const TagSet& initialTags, QWidget* const parent)
@@ -66,7 +68,7 @@ TorrentTagsDialog::TorrentTagsDialog(const TagSet& initialTags, QWidget* const p
     connect(addTagButton, &QPushButton::clicked, this, &TorrentTagsDialog::addNewTag);
     tagsLayout->addWidget(addTagButton);
 
-    DialogGeometry::restore(this, SETTINGS_KEY(u"Geometry"_s), SETTINGS_KEY(u"Size"_s));
+    std::ignore = DialogGeometry::restore(this, SETTINGS_KEY(u"Geometry"_s), SETTINGS_KEY(u"Size"_s));
 }
 
 TorrentTagsDialog::~TorrentTagsDialog()

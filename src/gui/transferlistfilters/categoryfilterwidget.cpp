@@ -38,6 +38,8 @@
 
 #include <QMenu>
 
+#include <utility>
+
 namespace
 {
     [[nodiscard]] QString getCategoryFilter(const CategoryFilterProxyModel* const model, const QModelIndex& index)
@@ -213,12 +215,12 @@ void CategoryFilterWidget::adjustIndentation()
 
 void CategoryFilterWidget::addCategory()
 {
-    TorrentCategoryDialog::createCategory(this);
+    std::ignore = TorrentCategoryDialog::createCategory(this);
 }
 
 void CategoryFilterWidget::addSubcategory()
 {
-    TorrentCategoryDialog::createCategory(this, currentCategory());
+    std::ignore = TorrentCategoryDialog::createCategory(this, currentCategory());
 }
 
 void CategoryFilterWidget::editCategory()
@@ -231,7 +233,7 @@ void CategoryFilterWidget::removeCategory()
     const auto selectedRows = selectionModel()->selectedRows();
     if (!selectedRows.empty() && !CategoryFilterModel::isSpecialItem(selectedRows.first()))
     {
-        BitTorrent::Session::instance()->removeCategory(
+        std::ignore = BitTorrent::Session::instance()->removeCategory(
             static_cast<CategoryFilterProxyModel*>(model())->categoryName(selectedRows.first()));
         updateGeometry();
     }
@@ -244,7 +246,7 @@ void CategoryFilterWidget::removeUnusedCategories()
     {
         if (model()->data(static_cast<CategoryFilterProxyModel*>(model())->index(category), Qt::UserRole) == 0)
         {
-            session->removeCategory(category);
+            std::ignore = session->removeCategory(category);
         }
     }
     updateGeometry();

@@ -79,7 +79,7 @@ Feed::Feed(Session* const session, const QUuid& uid, const QString& url, const Q
     const Path dataFilePath = storageDir / m_dataFileName;
     if (!dataFilePath.exists())
     {
-        Utils::Fs::renameFile((storageDir / Path{ legacyFilename }), dataFilePath);
+        std::ignore = Utils::Fs::renameFile((storageDir / Path{ legacyFilename }), dataFilePath);
     }
 
     m_iconPath = storageDir / Path{ uidHex + u".ico" };
@@ -472,7 +472,7 @@ int Feed::updateArticles(const QList<QVariantHash>& loadedArticles)
     {
         if (a.second)
         {
-            addArticle(*a.second);
+            std::ignore = addArticle(*a.second);
             ++newArticlesCount;
         }
     }

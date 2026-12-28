@@ -52,6 +52,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <utility>
 
 const QString CONF_FOLDER_NAME = u"rss"_s;
 const QString DATA_FOLDER_NAME = u"rss/articles"_s;
@@ -206,7 +207,7 @@ nonstd::expected<void, QString> Session::setFeedURL(Feed* const feed, const QStr
     store();
     if (isProcessingEnabled())
     {
-        refreshFeed(feed, std::chrono::system_clock::now());
+        std::ignore = refreshFeed(feed, std::chrono::system_clock::now());
     }
 
     return {};
@@ -355,7 +356,7 @@ bool Session::loadFolder(const QJsonObject& jsonObj, Folder* const folder)
             {
                 url = key;
             }
-            addFeedToFolder(generateUID(), url, key, folder, 0s);
+            std::ignore = addFeedToFolder(generateUID(), url, key, folder, 0s);
             updated = true;
         }
         else if (val.isObject())
@@ -400,7 +401,7 @@ bool Session::loadFolder(const QJsonObject& jsonObj, Folder* const folder)
 
                 const auto refreshInterval = std::chrono::seconds(valObj[u"refreshInterval"].toInteger());
 
-                addFeedToFolder(uid, valObj[u"url"].toString(), key, folder, refreshInterval);
+                std::ignore = addFeedToFolder(uid, valObj[u"url"].toString(), key, folder, refreshInterval);
             }
             else
             {

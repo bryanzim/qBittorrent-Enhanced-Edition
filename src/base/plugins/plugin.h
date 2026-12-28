@@ -33,9 +33,10 @@
 #include "luastack.h" // IWYU pragma: keep
 #include "pluginversion.h"
 
+#include <lua/lua.hpp>
+
 #include <LuaBridge/LuaBridge.h>
 #include <QObject>
-#include <lua/lua.hpp>
 
 #include <memory>
 

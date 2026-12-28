@@ -49,6 +49,7 @@
 #include <QStringList>
 
 #include <limits>
+#include <utility>
 
 const Path DATA_FOLDER{ u"WebUI/Search"_s };
 const QString SESSION_FILE_NAME = u"Session.json"_s;
@@ -356,7 +357,7 @@ void SearchJobManager::saveSession() const
     const Path sessionFilePath = makeDataFilePath(SESSION_FILE_NAME);
 
     // Ensure directory exists
-    Utils::Fs::mkpath(sessionFilePath.parentPath());
+    std::ignore = Utils::Fs::mkpath(sessionFilePath.parentPath());
 
     const auto saveResult = Utils::IO::saveToFile(sessionFilePath, QJsonDocument{ sessionObj }.toJson());
     if (!saveResult)
@@ -395,7 +396,7 @@ void SearchJobManager::saveSearchResults(const int searchId) const
     const Path resultsFilePath = makeResultsFilePath(searchId);
 
     // Ensure directory exists
-    Utils::Fs::mkpath(resultsFilePath.parentPath());
+    std::ignore = Utils::Fs::mkpath(resultsFilePath.parentPath());
 
     const auto saveResult = Utils::IO::saveToFile(resultsFilePath, QJsonDocument{ resultsArray }.toJson());
     if (!saveResult)

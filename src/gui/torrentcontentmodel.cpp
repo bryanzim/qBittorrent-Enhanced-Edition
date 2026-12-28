@@ -172,7 +172,7 @@ namespace
 }
 
 TorrentContentModel::TorrentContentModel(QObject* const parent)
-    : QAbstractItemModel{ parent }, m_rootItem{ new TorrentContentModelFolder{ QList<QString>{ tr("Name"), tr("Total Size"), tr("Progress"), tr("Download Priority"), tr("Remaining"), tr("Availability") } } } }
+    : QAbstractItemModel{ parent }, m_rootItem{ new TorrentContentModelFolder{ QList<QString>{ tr("Name"), tr("Total Size"), tr("Progress"), tr("Download Priority"), tr("Remaining"), tr("Availability") } } }
 #if defined(Q_OS_WIN)
       ,
       m_fileIconProvider{ new QFileIconProvider }
@@ -699,7 +699,7 @@ void TorrentContentModel::populate()
         }
 
         // Actually create the file
-        auto* const fileItem = new TorrentContentModelFile{ filePath.filename(), m_contentHandler->fileSize(i), i };
+        auto* const fileItem = new TorrentContentModelFile(filePath.filename(), m_contentHandler->fileSize(i), i);
         lastParentFolderItem->appendChild(fileItem);
         m_filesIndex.push_back(fileItem);
         m_itemByPath.insert(filePath, fileItem);
@@ -886,7 +886,7 @@ void TorrentContentModel::onFolderRenamingFailed(const Path& newFolderPath, cons
 void TorrentContentModel::setContentHandler(BitTorrent::TorrentContentHandler* const contentHandler)
 {
     beginResetModel();
-    [[maybe_unused]] const auto modelResetGuard = qScopeGuard([this] { endResetModel(); });
+    [[maybe_unused]] auto modelResetGuard = qScopeGuard([this] { endResetModel(); });
 
     if (m_contentHandler)
     {

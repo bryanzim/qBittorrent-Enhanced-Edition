@@ -34,12 +34,13 @@
 #include "base/path.h"
 #include "base/tag.h"
 
+#include <lua/lua.hpp>
+
 #include <LuaBridge/LuaBridge.h>
 #include <QHash>
 #include <QList>
 #include <QString>
 #include <QUrl>
-#include <lua/lua.hpp>
 
 namespace luabridge
 {

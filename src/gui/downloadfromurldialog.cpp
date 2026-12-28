@@ -44,6 +44,8 @@
 #include <QStringList>
 #include <QStringView>
 
+#include <utility>
+
 #define SETTINGS_KEY(name) u"DownloadFromURLDialog/" name
 
 namespace
@@ -100,7 +102,7 @@ DownloadFromURLDialog::DownloadFromURLDialog(QWidget* const parent)
         m_ui->buttonBox->setFocus();
     }
 
-    DialogGeometry::restore(this, SETTINGS_KEY(u"Geometry"_s), SETTINGS_KEY(u"Size"_s));
+    std::ignore = DialogGeometry::restore(this, SETTINGS_KEY(u"Geometry"_s), SETTINGS_KEY(u"Size"_s));
 }
 
 DownloadFromURLDialog::~DownloadFromURLDialog()

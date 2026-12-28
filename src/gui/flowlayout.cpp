@@ -34,6 +34,8 @@
 #include <QHash>
 #include <QWidget>
 
+#include <utility>
+
 FlowLayout::FlowLayout(QWidget* const parent, const int margin, const int hSpacing, const int vSpacing)
     : QLayout{ parent }, m_hSpace{ hSpacing }, m_vSpace{ vSpacing }
 {
@@ -119,7 +121,7 @@ int FlowLayout::heightForWidth(const int width) const
 void FlowLayout::setGeometry(const QRect& rect)
 {
     QLayout::setGeometry(rect);
-    doLayout(rect, false);
+    std::ignore = doLayout(rect, false);
 }
 
 QSize FlowLayout::sizeHint() const

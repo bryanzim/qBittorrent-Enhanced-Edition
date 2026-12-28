@@ -49,7 +49,7 @@ namespace BitTorrent
     class TorrentInfo
     {
     public:
-        explicit TorrentInfo() = default;
+        TorrentInfo() = default;
         TorrentInfo(const TorrentInfo& other) = default;
 
         explicit TorrentInfo(const lt::torrent_info& nativeInfo);

@@ -35,7 +35,7 @@ namespace BitTorrent
     struct DownloadPathOption
     {
         bool enabled = false;
-        Path path;
+        Path path{};
     };
 
     [[nodiscard]] bool operator==(const DownloadPathOption& left, const DownloadPathOption& right);

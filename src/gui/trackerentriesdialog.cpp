@@ -38,6 +38,7 @@
 #include <QList>
 
 #include <algorithm>
+#include <utility>
 
 #define SETTINGS_KEY(name) u"TrackerEntriesDialog/" name
 
@@ -92,5 +93,5 @@ void TrackerEntriesDialog::saveSettings()
 
 void TrackerEntriesDialog::loadSettings()
 {
-    DialogGeometry::restore(this, SETTINGS_KEY(u"Geometry"_s), SETTINGS_KEY(u"Size"_s));
+    std::ignore = DialogGeometry::restore(this, SETTINGS_KEY(u"Geometry"_s), SETTINGS_KEY(u"Size"_s));
 }

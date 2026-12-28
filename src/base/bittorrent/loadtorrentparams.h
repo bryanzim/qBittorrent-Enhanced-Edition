@@ -47,8 +47,8 @@ namespace BitTorrent
         QString name;
         QString category;
         TagSet tags;
-        Path savePath;
-        Path downloadPath;
+        Path savePath{};
+        Path downloadPath{};
         QString comment;
         TorrentContentLayout contentLayout = TorrentContentLayout::Original;
         TorrentOperatingMode operatingMode = TorrentOperatingMode::AutoManaged;

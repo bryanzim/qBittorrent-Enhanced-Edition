@@ -38,10 +38,14 @@
 #include "luanamespace.h"
 #include "luastack.h"
 
+#include <lua/lua.hpp>
+
 #include <LuaBridge/LuaBridge.h>
 #include <LuaBridge/Vector.h>
 #include <QDateTime>
 #include <QString>
+
+#include <utility>
 
 namespace
 {
@@ -80,7 +84,7 @@ namespace
 
         cls.addProperty("savePath", &Torrent::savePath, &Torrent::setSavePath);
         cls.addProperty("downloadPath", &Torrent::downloadPath, &Torrent::setDownloadPath);
-        cls.addProperty("category", &Torrent::category, +[](Torrent* const torrent, const QString& category) { torrent->setCategory(category); });
+        cls.addProperty("category", &Torrent::category, +[](Torrent* const torrent, const QString& category) { std::ignore = torrent->setCategory(category); });
         cls.addProperty("tags", +[](const Torrent* const torrent) -> std::vector<Tag> {
             const auto tags = torrent->tags();
             return {tags.cbegin(), tags.cend()}; });

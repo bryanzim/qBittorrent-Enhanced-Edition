@@ -52,7 +52,7 @@ namespace Utils
     public:
         using ThisType = Version<N, Mandatory>;
 
-        explicit constexpr Version() = default;
+        constexpr Version() = default;
 
         explicit Version(const QStringView string)
         {
@@ -138,12 +138,12 @@ namespace Utils
             return res;
         }
 
-        [[nodiscard]] friend constexpr bool operator==(const ThisType& left, const ThisType& right)
+        friend constexpr bool operator==(const ThisType& left, const ThisType& right)
         {
             return (left.m_components == right.m_components);
         }
 
-        [[nodiscard]] friend constexpr bool operator<(const ThisType& left, const ThisType& right)
+        friend constexpr bool operator<(const ThisType& left, const ThisType& right)
         {
             return (left.m_components < right.m_components);
         }

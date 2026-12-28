@@ -40,6 +40,8 @@
 #include <QSortFilterProxyModel>
 #include <QStringListModel>
 
+#include <utility>
+
 #define SETTINGS_KEY(name) u"BanListOptionsDialog/" name
 
 BanListOptionsDialog::BanListOptionsDialog(QWidget* const parent)
@@ -64,7 +66,7 @@ BanListOptionsDialog::BanListOptionsDialog(QWidget* const parent)
         m_model->setStringList(session->bannedIPs());
     }
 
-    DialogGeometry::restore(this, SETTINGS_KEY(u"Geometry"_s), SETTINGS_KEY(u"Size"_s));
+    std::ignore = DialogGeometry::restore(this, SETTINGS_KEY(u"Geometry"_s), SETTINGS_KEY(u"Size"_s));
 }
 
 BanListOptionsDialog::~BanListOptionsDialog()

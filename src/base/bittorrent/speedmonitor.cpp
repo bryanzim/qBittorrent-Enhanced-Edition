@@ -49,7 +49,7 @@ SpeedSampleAvg SpeedMonitor::average() const
 {
     if (m_speedSamples.empty())
     {
-        return {};
+        return SpeedSampleAvg{};
     }
 
     const qreal k = static_cast<qreal>(1.) / m_speedSamples.size();

@@ -116,7 +116,7 @@ QByteArray Utils::ByteArray::toBase32(const QByteArray& in)
 
     auto tmp = QByteArray((inSize + 4) / 5 * 8, Qt::Uninitialized);
     qsizetype inIndex = 0;
-    char* const out = tmp.data();
+    char* out = tmp.data();
     while (inIndex < inSize)
     {
         // encode 5 bytes at a time

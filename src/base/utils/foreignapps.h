@@ -47,8 +47,8 @@ namespace Utils::ForeignApps
         [[nodiscard]] bool isValid() const;
         [[nodiscard]] bool isSupportedVersion() const;
 
-        Path executablePath;
-        Version version;
+        Path executablePath{};
+        Version version{};
 
         inline static const Version MINIMUM_SUPPORTED_VERSION{ 3, 13, 0 };
     };

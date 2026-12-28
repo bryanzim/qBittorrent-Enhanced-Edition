@@ -33,6 +33,8 @@
 #include "dialoggeometry.h"
 #include "ui_watchedfolderoptionsdialog.h"
 
+#include <utility>
+
 #define SETTINGS_KEY(name) u"WatchedFolderOptionsDialog/" name
 
 WatchedFolderOptionsDialog::WatchedFolderOptionsDialog(
@@ -67,7 +69,7 @@ TorrentFilesWatcher::WatchedFolderOptions WatchedFolderOptionsDialog::watchedFol
 
 void WatchedFolderOptionsDialog::loadState()
 {
-    DialogGeometry::restore(this, SETTINGS_KEY(u"Geometry"_s), SETTINGS_KEY(u"DialogSize"_s));
+    std::ignore = DialogGeometry::restore(this, SETTINGS_KEY(u"Geometry"_s), SETTINGS_KEY(u"DialogSize"_s));
 }
 
 void WatchedFolderOptionsDialog::saveState()

@@ -69,7 +69,7 @@ struct PeerEndpoint
     BitTorrent::PeerAddress address;
     QString connectionType; // matches return type of `PeerInfo::connectionType()`
 
-    [[nodiscard]] friend bool operator==(const PeerEndpoint& left, const PeerEndpoint& right) = default;
+    friend bool operator==(const PeerEndpoint& left, const PeerEndpoint& right) = default;
 };
 
 [[nodiscard]] std::size_t qHash(const PeerEndpoint& peerEndpoint, const std::size_t seed = 0U)
@@ -542,7 +542,7 @@ void PeerListWidget::loadPeers(const BitTorrent::Torrent* const torrent)
         {
             const PeerEndpoint peerEndpoint{ peer.address(), peer.connectionType() };
 
-            const auto itemIter = m_peerItems.find(peerEndpoint);
+            auto itemIter = m_peerItems.find(peerEndpoint);
             const bool isNewPeer = (itemIter == m_peerItems.end());
             const int row = isNewPeer ? m_listModel->rowCount() : (*itemIter)->row();
             if (isNewPeer)

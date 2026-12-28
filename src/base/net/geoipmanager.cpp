@@ -43,6 +43,8 @@
 #include <QHostAddress>
 #include <QLocale>
 
+#include <utility>
+
 const QString DATABASE_URL = u"https://download.db-ip.com/free/dbip-country-lite-%1.mmdb.gz"_s;
 const QString GEODB_FOLDER = u"GeoDB"_s;
 const QString GEODB_FILENAME = u"dbip-country-lite.mmdb"_s;
@@ -460,7 +462,7 @@ void GeoIPManager::downloadFinished(const DownloadResult& result)
             const Path targetPath = specialFolderLocation(SpecialFolder::Data) / Path{ GEODB_FOLDER };
             if (!targetPath.exists())
             {
-                Utils::Fs::mkpath(targetPath);
+                std::ignore = Utils::Fs::mkpath(targetPath);
             }
 
             const auto path = targetPath / Path{ GEODB_FILENAME };

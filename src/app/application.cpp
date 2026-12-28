@@ -112,6 +112,7 @@
 
 #include <algorithm>
 #include <cstring>
+#include <utility>
 
 #ifdef Q_OS_WIN
 #include <functional>
@@ -996,7 +997,7 @@ void Application::processParams(const QBtCommandLineParameters& params)
     }
     for (const QString& torrentSource : params.torrentSources)
     {
-        m_addTorrentManager->addTorrent(torrentSource, params.addTorrentParams, addTorrentOption);
+        std::ignore = m_addTorrentManager->addTorrent(torrentSource, params.addTorrentParams, addTorrentOption);
     }
 #else
     for (const QString& torrentSource : params.torrentSources)
@@ -1276,7 +1277,7 @@ void Application::recursiveTorrentDownload(const BitTorrent::TorrentID& torrentI
             BitTorrent::AddTorrentParams params;
             // Passing the save path along to the sub torrent file
             params.savePath = torrent->savePath();
-            addTorrentManager()->addTorrent(torrentFullpath.data(), params, AddTorrentOption::SkipDialog);
+            std::ignore = addTorrentManager()->addTorrent(torrentFullpath.data(), params, AddTorrentOption::SkipDialog);
         }
     }
 }
@@ -1323,7 +1324,7 @@ void Application::initializeTranslation()
     const auto* const pref = Preferences::instance();
     const QString localeStr = pref->getLocale();
 
-    loadTranslation(localeStr);
+    std::ignore = loadTranslation(localeStr);
 #ifndef DISABLE_GUI
     if (localeStr.startsWith(u"ar") || localeStr.startsWith(u"he"))
     {

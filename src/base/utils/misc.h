@@ -75,7 +75,22 @@ namespace Utils::Misc
     // value must be given in bytes
     [[nodiscard]] QString friendlyUnit(const qint64 bytes, const bool isSpeed = false, const int precision = -1);
     [[nodiscard]] QString friendlyUnitCompact(const qint64 bytes);
-    [[nodiscard]] constexpr int friendlyUnitPrecision(const SizeUnit unit);
+    [[nodiscard]] constexpr int friendlyUnitPrecision(const SizeUnit unit)
+    {
+        // friendlyUnit's number of digits after the decimal point
+        switch (unit)
+        {
+        case SizeUnit::Byte:
+            return 0;
+        case SizeUnit::KibiByte:
+        case SizeUnit::MebiByte:
+            return 1;
+        case SizeUnit::GibiByte:
+            return 2;
+        default:
+            return 3;
+        }
+    }
     [[nodiscard]] qint64 sizeInBytes(qreal size, const SizeUnit unit);
 
     [[nodiscard]] bool isPreviewable(const Path& filePath);

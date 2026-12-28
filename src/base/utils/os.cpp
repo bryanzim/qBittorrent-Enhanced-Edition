@@ -279,14 +279,14 @@ bool Utils::OS::applyMarkOfTheWeb(const Path& file, const QString& url)
     // https://github.com/transmission/transmission/blob/f62f7427edb1fd5c430e0ef6956bbaa4f03ae597/macosx/Torrent.mm#L1945-L1955
 
     const CFStringRef fileString = file.toString().toCFString();
-    [[maybe_unused]] const auto fileStringGuard = qScopeGuard([&fileString] { ::CFRelease(fileString); });
+    [[maybe_unused]] auto fileStringGuard = qScopeGuard([&fileString] { ::CFRelease(fileString); });
     const CFURLRef fileURL = ::CFURLCreateWithFileSystemPath(kCFAllocatorDefault, fileString, kCFURLPOSIXPathStyle, false);
-    [[maybe_unused]] const auto fileURLGuard = qScopeGuard([&fileURL] { ::CFRelease(fileURL); });
+    [[maybe_unused]] auto fileURLGuard = qScopeGuard([&fileURL] { ::CFRelease(fileURL); });
 
     if (CFDictionaryRef currentProperties = nullptr;
         ::CFURLCopyResourcePropertyForKey(fileURL, kCFURLQuarantinePropertiesKey, &currentProperties, nullptr) && currentProperties)
     {
-        [[maybe_unused]] const auto currentPropertiesGuard = qScopeGuard([&currentProperties] { ::CFRelease(currentProperties); });
+        [[maybe_unused]] auto currentPropertiesGuard = qScopeGuard([&currentProperties] { ::CFRelease(currentProperties); });
 
         if (CFStringRef quarantineType = nullptr;
             ::CFDictionaryGetValueIfPresent(currentProperties, kLSQuarantineTypeKey, reinterpret_cast<const void**>(&quarantineType)) && quarantineType)
@@ -303,13 +303,13 @@ bool Utils::OS::applyMarkOfTheWeb(const Path& file, const QString& url)
     {
         return false;
     }
-    [[maybe_unused]] const auto propertiesGuard = qScopeGuard([&properties] { ::CFRelease(properties); });
+    [[maybe_unused]] auto propertiesGuard = qScopeGuard([&properties] { ::CFRelease(properties); });
 
     ::CFDictionarySetValue(properties, kLSQuarantineTypeKey, kLSQuarantineTypeOtherDownload);
     if (!url.isEmpty())
     {
         const CFStringRef urlCFString = url.toCFString();
-        [[maybe_unused]] const auto urlStringGuard = qScopeGuard([&urlCFString] { ::CFRelease(urlCFString); });
+        [[maybe_unused]] auto urlStringGuard = qScopeGuard([&urlCFString] { ::CFRelease(urlCFString); });
         ::CFDictionarySetValue(properties, kLSQuarantineDataURLKey, urlCFString);
     }
 
@@ -323,7 +323,7 @@ bool Utils::OS::applyMarkOfTheWeb(const Path& file, const QString& url)
     {
         return false;
     }
-    [[maybe_unused]] const auto handleGuard = qScopeGuard([&handle] { ::CloseHandle(handle); });
+    [[maybe_unused]] auto handleGuard = qScopeGuard([&handle] { ::CloseHandle(handle); });
 
     // 5.6.1 Zone.Identifier Stream Name
     // https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-fscc/6e3f7352-d11c-4d76-8c39-2516a9df36e8

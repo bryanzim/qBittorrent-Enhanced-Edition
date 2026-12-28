@@ -48,6 +48,8 @@
 #include <QShowEvent>
 #include <QStandardItemModel>
 
+#include <utility>
+
 #define SETTINGS_KEY(name) u"PreviewSelectDialog/" name
 
 enum Roles
@@ -186,7 +188,7 @@ void PreviewSelectDialog::saveWindowState()
 void PreviewSelectDialog::loadWindowState()
 {
     // Restore dialog geometry
-    DialogGeometry::restore(this, SETTINGS_KEY(u"Geometry"_s), SETTINGS_KEY(u"Size"_s));
+    std::ignore = DialogGeometry::restore(this, SETTINGS_KEY(u"Geometry"_s), SETTINGS_KEY(u"Size"_s));
 
     // Restore TreeView Header state
     if (const QByteArray treeHeaderState = m_storeTreeHeaderState; !treeHeaderState.isEmpty())

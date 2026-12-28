@@ -36,6 +36,8 @@
 #include <QMessageBox>
 #include <QPushButton>
 
+#include <utility>
+
 TorrentCategoryDialog::TorrentCategoryDialog(QWidget* const parent)
     : QDialog{ parent }, m_ui{ new Ui::TorrentCategoryDialog }
 {
@@ -104,7 +106,7 @@ QString TorrentCategoryDialog::createCategory(QWidget* const parent, const QStri
         }
         else
         {
-            Session::instance()->addCategory(newCategoryName, dialog.categoryOptions());
+            std::ignore = Session::instance()->addCategory(newCategoryName, dialog.categoryOptions());
             return newCategoryName;
         }
     }
@@ -122,7 +124,7 @@ void TorrentCategoryDialog::editCategory(QWidget* const parent, const QString& c
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->setCategoryNameEditable(false);
     connect(dialog, &TorrentCategoryDialog::accepted, parent, [dialog, categoryName]() {
-        Session::instance()->setCategoryOptions(categoryName, dialog->categoryOptions());
+        std::ignore = Session::instance()->setCategoryOptions(categoryName, dialog->categoryOptions());
     });
     dialog->open();
 }

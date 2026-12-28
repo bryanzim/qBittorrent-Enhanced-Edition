@@ -829,7 +829,7 @@ void SearchWidget::restoreSession()
 
     connect(m_dataStorage, &DataStorage::tabLoaded, this, [this](const QString& tabID, const QString& searchPattern, const QList<SearchResult>& searchResults) {
         auto* const restoredTab = new SearchJobWidget{ tabID, searchPattern, searchResults, app(), this };
-        addTab(tabID, restoredTab);
+        std::ignore = addTab(tabID, restoredTab);
     });
 
     connect(m_dataStorage, &DataStorage::sessionLoaded, this, [this](const SessionData& sessionData) {

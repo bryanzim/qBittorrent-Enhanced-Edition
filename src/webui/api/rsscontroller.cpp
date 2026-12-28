@@ -43,6 +43,8 @@
 #include <QJsonValue>
 #include <QList>
 
+#include <utility>
+
 using Utils::String::parseBool;
 
 void RSSController::addFolderAction()
@@ -239,7 +241,7 @@ void RSSController::renameRuleAction()
     const QString ruleName{ params()[u"ruleName"_s] };
     const QString newRuleName{ params()[u"newRuleName"_s] };
 
-    RSS::AutoDownloader::instance()->renameRule(ruleName, newRuleName);
+    std::ignore = RSS::AutoDownloader::instance()->renameRule(ruleName, newRuleName);
 
     setResult(QString{});
 }
@@ -251,7 +253,7 @@ void RSSController::cloneRuleAction()
     const QString sourceName{ params()[u"sourceName"_s] };
     const QString cloneName{ params()[u"cloneName"_s] };
 
-    RSS::AutoDownloader::instance()->cloneRule(sourceName, cloneName);
+    std::ignore = RSS::AutoDownloader::instance()->cloneRule(sourceName, cloneName);
 
     setResult(QString{});
 }

@@ -63,7 +63,7 @@ TorrentFileGuard::TorrentFileGuard(const Path& path, const TorrentFileGuard::Aut
 }
 
 TorrentFileGuard::TorrentFileGuard(const Path& path)
-    : TorrentFileGuard{ path, autoDeleteMode{} }
+    : TorrentFileGuard{ path, autoDeleteMode() }
 {
 }
 

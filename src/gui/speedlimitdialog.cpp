@@ -38,6 +38,7 @@
 #include <QStyle>
 
 #include <algorithm>
+#include <utility>
 
 #define SETTINGS_KEY(name) u"SpeedLimitDialog/" name
 
@@ -107,7 +108,7 @@ SpeedLimitDialog::SpeedLimitDialog(QWidget* const parent)
     connect(m_ui->spinAltUploadLimit, qOverload<int>(&QSpinBox::valueChanged), this, [this](const int value) { updateSliderValue(m_ui->sliderAltUploadLimit, value); });
     connect(m_ui->spinAltDownloadLimit, qOverload<int>(&QSpinBox::valueChanged), this, [this](const int value) { updateSliderValue(m_ui->sliderAltDownloadLimit, value); });
 
-    DialogGeometry::restore(this, SETTINGS_KEY(u"Geometry"_s), SETTINGS_KEY(u"Size"_s));
+    std::ignore = DialogGeometry::restore(this, SETTINGS_KEY(u"Geometry"_s), SETTINGS_KEY(u"Size"_s));
 }
 
 SpeedLimitDialog::~SpeedLimitDialog()

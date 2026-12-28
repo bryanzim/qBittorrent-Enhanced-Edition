@@ -61,6 +61,7 @@
 
 #include <cstring>
 #include <filesystem>
+#include <utility>
 
 #if defined(Q_OS_WIN)
 #include <memory>
@@ -377,7 +378,7 @@ qint64 Utils::Fs::freeDiskSpaceOnPath(const Path& path)
 Path Utils::Fs::tempPath()
 {
     static const Path path = Path{ QDir::tempPath() } / Path{ u".qBittorrent"_s };
-    mkdir(path);
+    std::ignore = mkdir(path);
     return path;
 }
 

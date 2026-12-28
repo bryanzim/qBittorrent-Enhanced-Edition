@@ -167,7 +167,7 @@ namespace BitTorrent
         [[nodiscard]] virtual Path categoryDownloadPath(const QString& categoryName) const = 0;
         [[nodiscard]] virtual Path categoryDownloadPath(const QString& categoryName, const CategoryOptions& options) const = 0;
         [[nodiscard]] virtual ShareLimits categoryShareLimits(const QString& categoryName) const = 0;
-        [[nodiscard]] virtual bool addCategory(const QString& name, const CategoryOptions& options = {}) = 0;
+        [[nodiscard]] virtual bool addCategory(const QString& name, const CategoryOptions& options = CategoryOptions{}) = 0;
         [[nodiscard]] virtual bool removeCategory(const QString& name) = 0;
         [[nodiscard]] virtual bool useCategoryPathsInManualMode() const = 0;
         virtual void setUseCategoryPathsInManualMode(const bool value) = 0;
@@ -501,7 +501,7 @@ namespace BitTorrent
         virtual void shadowbanIP(const QString& ip) = 0;
 
         [[nodiscard]] virtual bool isKnownTorrent(const InfoHash& infoHash) const = 0;
-        [[nodiscard]] virtual bool addTorrent(const TorrentDescriptor& torrentDescr, const AddTorrentParams& params = {}) = 0;
+        [[nodiscard]] virtual bool addTorrent(const TorrentDescriptor& torrentDescr, const AddTorrentParams& params = AddTorrentParams{}) = 0;
         [[nodiscard]] virtual bool removeTorrent(const TorrentID& id, const TorrentRemoveOption deleteOption = TorrentRemoveOption::KeepContent) = 0;
         [[nodiscard]] virtual bool downloadMetadata(const TorrentDescriptor& torrentDescr) = 0;
         [[nodiscard]] virtual bool cancelDownloadMetadata(const TorrentID& id) = 0;

@@ -38,6 +38,7 @@
 #include <QDateTime>
 
 #include <type_traits>
+#include <utility>
 
 namespace
 {
@@ -143,7 +144,7 @@ void TransferListSortModel::setStatusFilter(const TorrentFilter::Status status)
 {
 #if QT_VERSION >= QT_VERSION_CHECK(6, 10, 0)
     beginFilterChange();
-    m_filter.setStatus(status);
+    std::ignore = m_filter.setStatus(status);
     endFilterChange(Direction::Rows);
 #else
     if (m_filter.setStatus(status))
@@ -157,7 +158,7 @@ void TransferListSortModel::setCategoryFilter(const QString& category)
 {
 #if QT_VERSION >= QT_VERSION_CHECK(6, 10, 0)
     beginFilterChange();
-    m_filter.setCategory(category);
+    std::ignore = m_filter.setCategory(category);
     endFilterChange(Direction::Rows);
 #else
     if (m_filter.setCategory(category))
@@ -171,7 +172,7 @@ void TransferListSortModel::disableCategoryFilter()
 {
 #if QT_VERSION >= QT_VERSION_CHECK(6, 10, 0)
     beginFilterChange();
-    m_filter.setCategory(TorrentFilter::AnyCategory);
+    std::ignore = m_filter.setCategory(TorrentFilter::AnyCategory);
     endFilterChange(Direction::Rows);
 #else
     if (m_filter.setCategory(TorrentFilter::AnyCategory))
@@ -185,7 +186,7 @@ void TransferListSortModel::setTagFilter(const Tag& tag)
 {
 #if QT_VERSION >= QT_VERSION_CHECK(6, 10, 0)
     beginFilterChange();
-    m_filter.setTag(tag);
+    std::ignore = m_filter.setTag(tag);
     endFilterChange(Direction::Rows);
 #else
     if (m_filter.setTag(tag))
@@ -199,7 +200,7 @@ void TransferListSortModel::disableTagFilter()
 {
 #if QT_VERSION >= QT_VERSION_CHECK(6, 10, 0)
     beginFilterChange();
-    m_filter.setTag(TorrentFilter::AnyTag);
+    std::ignore = m_filter.setTag(TorrentFilter::AnyTag);
     endFilterChange(Direction::Rows);
 #else
     if (m_filter.setTag(TorrentFilter::AnyTag))
@@ -213,7 +214,7 @@ void TransferListSortModel::setTrackerFilter(const std::optional<QString>& track
 {
 #if QT_VERSION >= QT_VERSION_CHECK(6, 10, 0)
     beginFilterChange();
-    m_filter.setTrackerHost(trackerHost);
+    std::ignore = m_filter.setTrackerHost(trackerHost);
     endFilterChange(Direction::Rows);
 #else
     if (m_filter.setTrackerHost(trackerHost))
@@ -227,7 +228,7 @@ void TransferListSortModel::setAnnounceStatusFilter(const std::optional<BitTorre
 {
 #if QT_VERSION >= QT_VERSION_CHECK(6, 10, 0)
     beginFilterChange();
-    m_filter.setAnnounceStatus(announceStatus);
+    std::ignore = m_filter.setAnnounceStatus(announceStatus);
     endFilterChange(Direction::Rows);
 #else
     if (m_filter.setAnnounceStatus(announceStatus))

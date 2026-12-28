@@ -114,7 +114,7 @@ namespace Net
         DownloadStatus status = DownloadStatus::Failed;
         QString errorString;
         QByteArray data;
-        Path filePath;
+        Path filePath{};
         QString magnetURI;
     };
 

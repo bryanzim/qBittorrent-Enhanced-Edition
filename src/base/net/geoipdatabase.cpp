@@ -180,7 +180,7 @@ QString GeoIPDatabase::lookup(const QHostAddress& hostAddr) const
                 if (country.isEmpty())
                 {
                     const quint32 offset = id - m_nodeCount - DATA_SECTION_SEPARATOR.size();
-                    const quint32 tmp = offset + m_indexSize + DATA_SECTION_SEPARATOR.size();
+                    quint32 tmp = offset + m_indexSize + DATA_SECTION_SEPARATOR.size();
                     const QVariant val = readDataField(tmp);
                     if (val.userType() == QMetaType::QVariantHash)
                     {
@@ -305,7 +305,7 @@ QVariantHash GeoIPDatabase::readMetadata() const
         {
             index += (m_data.size() - MAX_METADATA_SIZE); // from begin of all data
         }
-        const auto offset = static_cast<quint32>(index + METADATA_BEGIN_MARK.size());
+        auto offset = static_cast<quint32>(index + METADATA_BEGIN_MARK.size());
         const QVariant metadata = readDataField(offset);
         if (metadata.userType() == QMetaType::QVariantHash)
         {

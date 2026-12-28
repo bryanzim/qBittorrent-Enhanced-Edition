@@ -40,6 +40,7 @@
 #include "utils.h"
 
 #include <algorithm>
+#include <utility>
 
 #define SETTINGS_KEY(name) u"StatisticsDialog/" name
 
@@ -58,7 +59,7 @@ StatsDialog::StatsDialog(QWidget* const parent)
     connect(BitTorrent::Session::instance(), &BitTorrent::Session::statsUpdated, this, &StatsDialog::update);
     update();
 
-    DialogGeometry::restore(this, SETTINGS_KEY(u"Geometry"_s), SETTINGS_KEY(u"Size"_s));
+    std::ignore = DialogGeometry::restore(this, SETTINGS_KEY(u"Geometry"_s), SETTINGS_KEY(u"Size"_s));
 }
 
 StatsDialog::~StatsDialog()

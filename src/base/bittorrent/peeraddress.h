@@ -44,9 +44,10 @@ namespace BitTorrent
         [[nodiscard]] static PeerAddress parse(const QStringView address);
         [[nodiscard]] QString toString() const;
 
-        [[nodiscard]] friend bool operator<(const PeerAddress& left, const PeerAddress& right);
-        [[nodiscard]] friend bool operator==(const PeerAddress& left, const PeerAddress& right) = default;
+        friend bool operator<(const PeerAddress& left, const PeerAddress& right);
+        friend bool operator==(const PeerAddress& left, const PeerAddress& right) = default;
     };
 
+    [[nodiscard]] bool operator<(const PeerAddress& left, const PeerAddress& right);
     [[nodiscard]] std::size_t qHash(const PeerAddress& addr, const std::size_t seed = 0U);
 }

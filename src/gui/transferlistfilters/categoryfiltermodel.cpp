@@ -480,7 +480,7 @@ void CategoryFilterModel::populate()
     const auto torrents = session->torrents();
 
     // All torrents
-    m_rootItem->addChild(CategoryModelItem::UID_ALL, new CategoryModelItem{ nullptr, tr("All"), torrents.count() });
+    m_rootItem->addChild(CategoryModelItem::UID_ALL, new CategoryModelItem(nullptr, tr("All"), torrents.count()));
 
     // Uncategorized torrents
     using Torrent = BitTorrent::Torrent;

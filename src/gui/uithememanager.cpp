@@ -329,7 +329,7 @@ void UIThemeManager::updateSystemColorMode()
         return;
     }
 
-    [[maybe_unused]] const auto hkPersonalizeGuard = qScopeGuard([&hkPersonalize] { ::RegCloseKey(hkPersonalize); });
+    [[maybe_unused]] auto hkPersonalizeGuard = qScopeGuard([&hkPersonalize] { ::RegCloseKey(hkPersonalize); });
 
     const ulong val = Utils::Reg::getULongValue(hkPersonalize, u"SystemUsesLightTheme"_s);
     const auto systemUsesLightTheme = static_cast<bool>(val);

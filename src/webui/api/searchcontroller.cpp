@@ -47,6 +47,8 @@
 #include <QJsonObject>
 #include <QList>
 
+#include <utility>
+
 namespace
 {
     /**
@@ -251,13 +253,13 @@ void SearchController::downloadTorrentAction()
 
     if (torrentUrl.startsWith(u"magnet:", Qt::CaseInsensitive))
     {
-        app()->addTorrentManager()->addTorrent(torrentUrl);
+        std::ignore = app()->addTorrentManager()->addTorrent(torrentUrl);
     }
     else
     {
         SearchDownloadHandler* const downloadHandler = SearchPluginManager::instance()->downloadTorrent(pluginName, torrentUrl);
         connect(downloadHandler, &SearchDownloadHandler::downloadFinished, this, [this, downloadHandler](const QString& source, [[maybe_unused]] const QString& errorMessage) {
-            app()->addTorrentManager()->addTorrent(source);
+            std::ignore = app()->addTorrentManager()->addTorrent(source);
             downloadHandler->deleteLater();
         });
     }
@@ -291,7 +293,7 @@ void SearchController::uninstallPluginAction()
     const QStringList names = params()[u"names"_s].split(u'|');
     for (const QString& name : names)
     {
-        SearchPluginManager::instance()->uninstallPlugin(name.trimmed());
+        std::ignore = SearchPluginManager::instance()->uninstallPlugin(name.trimmed());
     }
 
     setResult(QString{});

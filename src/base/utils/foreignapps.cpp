@@ -65,7 +65,7 @@ namespace
 {
     [[nodiscard]] bool testPythonInstallation(const Path& exePath, PythonInfo& info)
     {
-        info = {};
+        info = PythonInfo{};
 
         QProcess proc;
 #ifdef Q_OS_UNIX
@@ -127,7 +127,7 @@ namespace
         HKEY hkPythonCore{ nullptr };
         if (::RegOpenKeyExW(hkRoot, L"SOFTWARE\\Python\\PythonCore", 0, samDesired, &hkPythonCore) == ERROR_SUCCESS)
         {
-            [[maybe_unused]] const auto hkPythonCoreGuard = qScopeGuard([&hkPythonCore] { ::RegCloseKey(hkPythonCore); });
+            [[maybe_unused]] auto hkPythonCoreGuard = qScopeGuard([&hkPythonCore] { ::RegCloseKey(hkPythonCore); });
 
             // start with the largest version
             QStringList versions = Utils::Reg::getSubkeys(hkPythonCore);
@@ -146,7 +146,7 @@ namespace
                 HKEY hkInstallPath{ nullptr };
                 if (::RegOpenKeyExW(hkPythonCore, version.c_str(), 0, samDesired, &hkInstallPath) == ERROR_SUCCESS)
                 {
-                    [[maybe_unused]] const auto hkInstallPathGuard = qScopeGuard([&hkInstallPath] { ::RegCloseKey(hkInstallPath); });
+                    [[maybe_unused]] auto hkInstallPathGuard = qScopeGuard([&hkInstallPath] { ::RegCloseKey(hkInstallPath); });
 
                     const Path basePath{ Utils::Reg::getStringValue(hkInstallPath) };
                     if (basePath.isEmpty())

@@ -209,7 +209,7 @@ Class obj{ expr1, /*...,*/ exprN };
 QVariantMap map{ { "key1", 5 }, { "key2", 10 } };
 ```
 
-Keep parentheses when braces would change meaning. Fill constructors such as `std::vector<T>(count)`, `std::vector<T>(count, value)`, `QString(count, ch)`, `QByteArray(size, ch)`, and `QList<T>(size, value)` stay parenthesized. Keep constructor declarations as `Type()`, not `Type{}`. Keep destructor declarations as `~Type()`. When a default constructor is `explicit`, write `Type{}` in `return` statements and default arguments instead of `{}`. After merging or integrating upstream qBittorrent or qBittorrent Enhanced Edition, reapply these initializer rules to incoming first-party C++.
+Leave a default constructor implicit when Qt meta-type or container code default-constructs the type with `{}`. Keep parentheses when braces would change meaning. Fill constructors such as `std::vector<T>(count)`, `std::vector<T>(count, value)`, `QString(count, ch)`, `QByteArray(size, ch)`, and `QList<T>(size, value)` stay parenthesized. Keep constructor declarations as `Type()`, not `Type{}`. Keep destructor declarations as `~Type()`. When a default constructor is `explicit`, write `Type{}` in `return` statements and default arguments instead of `{}`. After merging or integrating upstream qBittorrent or qBittorrent Enhanced Edition, reapply these initializer rules to incoming first-party C++.
 
 ## 2. Indentation
 
@@ -307,6 +307,7 @@ Put Qt detection headers such as `<QtSystemDetection>` after the module header a
 Keep a conditional that belongs to one group at the bottom of that group. \
 A conditional that pulls in headers from several groups stays with the earliest group it needs. \
 Keep a trailing `.moc` include last. \
+Include Lua headers before LuaBridge headers, even when lexicographic order would put LuaBridge first. \
 After merging or integrating upstream qBittorrent or qBittorrent Enhanced Edition, reapply these include-order rules to incoming first-party C++.
 
 Example:

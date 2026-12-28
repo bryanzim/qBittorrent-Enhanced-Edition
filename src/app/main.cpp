@@ -85,6 +85,7 @@ Q_IMPORT_PLUGIN(QICOPlugin)
 #include <cstdlib>
 #include <cstring>
 #include <memory>
+#include <utility>
 
 using namespace std::chrono_literals;
 using namespace Qt::Literals::StringLiterals;
@@ -255,7 +256,7 @@ int main(int argc, char* argv[])
 #endif
 
             QThread::msleep(300);
-            app->callMainInstance();
+            std::ignore = app->callMainInstance();
 
             return EXIT_SUCCESS;
         }

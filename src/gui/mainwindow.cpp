@@ -117,6 +117,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <utility>
 
 using namespace std::chrono_literals;
 
@@ -1229,7 +1230,7 @@ void MainWindow::keyPressEvent(QKeyEvent* const event)
                     continue;
                 }
 
-                app()->addTorrentManager()->addTorrent(line);
+                std::ignore = app()->addTorrentManager()->addTorrent(line);
             }
 
             return;
@@ -1394,7 +1395,7 @@ void MainWindow::on_actionOpen_triggered()
 
     for (const QString& file : pathsList)
     {
-        app()->addTorrentManager()->addTorrent(file);
+        std::ignore = app()->addTorrentManager()->addTorrent(file);
     }
 
     // Save last dir to remember it
@@ -1582,7 +1583,7 @@ void MainWindow::downloadFromURLList(const QStringList& urlList)
 {
     for (const QString& url : urlList)
     {
-        app()->addTorrentManager()->addTorrent(url);
+        std::ignore = app()->addTorrentManager()->addTorrent(url);
     }
 }
 
@@ -1772,7 +1773,7 @@ void MainWindow::handleUpdateCheckFinished(ProgramUpdater* const updater, const 
         connect(msgBox, &QMessageBox::buttonClicked, this, [msgBox, updater](QAbstractButton* const button) {
             if (msgBox->buttonRole(button) == QMessageBox::YesRole)
             {
-                updater->updateProgram();
+                std::ignore = updater->updateProgram();
             }
         });
         connect(msgBox, &QDialog::finished, this, cleanup);
@@ -2038,7 +2039,7 @@ bool MainWindow::verifyPythonInstaller(const Path& installerPath) const
 
 void MainWindow::pythonDownloadFinished(const Net::DownloadResult& result)
 {
-    const auto restoreWidgetsGuard = qScopeGuard([this] {
+    auto restoreWidgetsGuard = qScopeGuard([this] {
         m_ui->actionSearchWidget->setEnabled(true);
         m_ui->actionSearchWidget->setToolTip({});
         setCursor(Qt::ArrowCursor);

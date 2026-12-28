@@ -90,7 +90,7 @@ namespace RSS
         [[nodiscard]] bool matches(const QVariantHash& articleData) const;
         [[nodiscard]] bool accepts(const QVariantHash& articleData);
 
-        [[nodiscard]] friend bool operator==(const AutoDownloadRule& left, const AutoDownloadRule& right);
+        friend bool operator==(const AutoDownloadRule& left, const AutoDownloadRule& right);
 
         [[nodiscard]] QJsonObject toJsonObject() const;
         [[nodiscard]] static AutoDownloadRule fromJsonObject(const QJsonObject& jsonObj, const QString& name = {});
@@ -108,4 +108,6 @@ namespace RSS
 
         QSharedDataPointer<AutoDownloadRuleData> m_dataPtr;
     };
+
+    [[nodiscard]] bool operator==(const AutoDownloadRule& left, const AutoDownloadRule& right);
 }

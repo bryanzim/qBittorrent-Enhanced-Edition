@@ -53,7 +53,7 @@ public:
         return static_cast<int>(BaseType::size());
     }
 
-    [[nodiscard]] ThisType& intersect(const ThisType& other)
+    ThisType& intersect(const ThisType& other)
     {
         std::erase_if(*this, [&other](const value_type& value) -> bool {
             return !other.contains(value);
@@ -72,7 +72,7 @@ public:
     }
 
     template <typename Set>
-    [[nodiscard]] ThisType& unite(const Set& other)
+    ThisType& unite(const Set& other)
     {
         BaseType::insert(other.cbegin(), other.cend());
         return *this;

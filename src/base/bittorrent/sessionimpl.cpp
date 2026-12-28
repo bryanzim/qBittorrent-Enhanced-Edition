@@ -123,6 +123,7 @@
 #include <ctime>
 #include <ranges>
 #include <string>
+#include <utility>
 
 using namespace std::chrono_literals;
 using namespace BitTorrent;
@@ -212,7 +213,7 @@ namespace
             {
                 if (!expanded.contains(subcat))
                 {
-                    expanded[subcat] = {};
+                    expanded[subcat] = CategoryOptions{};
                 }
             }
         }
@@ -522,7 +523,7 @@ SessionImpl::SessionImpl(QObject* const parent)
       m_requestQueueSize{ BITTORRENT_SESSION_KEY(u"RequestQueueSize"_s), 500 }
 #endif
       ,
-      m_maxOutstandingBlockRequests{ BITTORRENT_SESSION_KEY(u"MaxOutstandingBlockRequests"_s), 2000 }, m_isExcludedFileNamesEnabled{ BITTORRENT_KEY(u"ExcludedFileNamesEnabled"_s), false }, m_excludedFileNames{ BITTORRENT_SESSION_KEY(u"ExcludedFileNames"_s) }, m_bannedIPs{ u"State/BannedIPs"_s, QStringList{}, Algorithm::sorted<QStringList> }, m_resumeDataStorageType{ BITTORRENT_SESSION_KEY(u"ResumeDataStorageType"_s), ResumeDataStorageType::Legacy }, m_isMergeTrackersEnabled{ BITTORRENT_KEY(u"MergeTrackersEnabled"_s), false }, m_isI2PEnabled{ BITTORRENT_SESSION_KEY(u"I2P/Enabled"_s), false }, m_I2PAddress{ BITTORRENT_SESSION_KEY(u"I2P/Address"_s), u"127.0.0.1"_s }, m_I2PPort{ BITTORRENT_SESSION_KEY(u"I2P/Port"_s), 7656 }, m_I2PMixedMode{ BITTORRENT_SESSION_KEY(u"I2P/MixedMode"_s), false }, m_isI2PPeXEnabled{ BITTORRENT_SESSION_KEY(u"I2P/PeXEnabled"_s), true }, m_I2PInboundQuantity{ BITTORRENT_SESSION_KEY(u"I2P/InboundQuantity"_s), 3, clampValue{ 1, 16 } }, m_I2POutboundQuantity{ BITTORRENT_SESSION_KEY(u"I2P/OutboundQuantity"_s), 3, clampValue{ 1, 16 } }, m_I2PInboundLength{ BITTORRENT_SESSION_KEY(u"I2P/InboundLength"_s), 3, clampValue{ 0, 7 } }, m_I2POutboundLength{ BITTORRENT_SESSION_KEY(u"I2P/OutboundLength"_s), 3, clampValue{ 0, 7 } }, m_I2PInboundLengthVariance{ BITTORRENT_SESSION_KEY(u"I2P/InboundLengthVariance"_s), 0, clampValue{ -7, 7 } }, m_I2POutboundLengthVariance{ BITTORRENT_SESSION_KEY(u"I2P/OutboundLengthVariance"_s), 0, clampValue{ -7, 7 } }, m_torrentContentRemoveOption{ BITTORRENT_SESSION_KEY(u"TorrentContentRemoveOption"_s), TorrentContentRemoveOption::Delete }, m_startPaused{ BITTORRENT_SESSION_KEY(u"StartPaused"_s) }, m_autoBanUnknownPeer{ BITTORRENT_SESSION_KEY(u"AutoBanUnknownPeer"_s), false }, m_autoBanBTPlayerPeer{ BITTORRENT_SESSION_KEY(u"AutoBanBTPlayerPeer"_s), false }, m_shadowBan{ BITTORRENT_SESSION_KEY(u"ShadowBan"_s), false }, m_shadowBannedIPs{ u"State/ShadowBannedIPs"_s, QStringList{}, Algorithm::sorted<QStringList> }, m_seedingLimitTimer{ new QTimer{ this } }, m_resumeDataTimer{ new QTimer{ this } }, m_ioThread{ new QThread }, m_asyncWorker{ new QThreadPool{ this } }, m_recentErroredTorrentsTimer{ new QTimer{ this } }, m_freeDiskSpaceChecker{ new FreeDiskSpaceChecker{ savePath() } }, m_freeDiskSpaceCheckingTimer{ new QTimer{ this } }, m_backupTorrentFilesRegistry{ new KeyValueDataStorage{ u"BackupTorrentFiles"_s, this } }
+      m_maxOutstandingBlockRequests{ BITTORRENT_SESSION_KEY(u"MaxOutstandingBlockRequests"_s), 2000 }, m_isExcludedFileNamesEnabled{ BITTORRENT_KEY(u"ExcludedFileNamesEnabled"_s), false }, m_excludedFileNames{ BITTORRENT_SESSION_KEY(u"ExcludedFileNames"_s) }, m_bannedIPs{ u"State/BannedIPs"_s, QStringList{}, Algorithm::sorted<QStringList> }, m_resumeDataStorageType{ BITTORRENT_SESSION_KEY(u"ResumeDataStorageType"_s), ResumeDataStorageType::Legacy }, m_isMergeTrackersEnabled{ BITTORRENT_KEY(u"MergeTrackersEnabled"_s), false }, m_isI2PEnabled{ BITTORRENT_SESSION_KEY(u"I2P/Enabled"_s), false }, m_I2PAddress{ BITTORRENT_SESSION_KEY(u"I2P/Address"_s), u"127.0.0.1"_s }, m_I2PPort{ BITTORRENT_SESSION_KEY(u"I2P/Port"_s), 7656 }, m_I2PMixedMode{ BITTORRENT_SESSION_KEY(u"I2P/MixedMode"_s), false }, m_isI2PPeXEnabled{ BITTORRENT_SESSION_KEY(u"I2P/PeXEnabled"_s), true }, m_I2PInboundQuantity{ BITTORRENT_SESSION_KEY(u"I2P/InboundQuantity"_s), 3, clampValue( 1, 16 ) }, m_I2POutboundQuantity{ BITTORRENT_SESSION_KEY(u"I2P/OutboundQuantity"_s), 3, clampValue( 1, 16 ) }, m_I2PInboundLength{ BITTORRENT_SESSION_KEY(u"I2P/InboundLength"_s), 3, clampValue( 0, 7 ) }, m_I2POutboundLength{ BITTORRENT_SESSION_KEY(u"I2P/OutboundLength"_s), 3, clampValue( 0, 7 ) }, m_I2PInboundLengthVariance{ BITTORRENT_SESSION_KEY(u"I2P/InboundLengthVariance"_s), 0, clampValue( -7, 7 ) }, m_I2POutboundLengthVariance{ BITTORRENT_SESSION_KEY(u"I2P/OutboundLengthVariance"_s), 0, clampValue( -7, 7 ) }, m_torrentContentRemoveOption{ BITTORRENT_SESSION_KEY(u"TorrentContentRemoveOption"_s), TorrentContentRemoveOption::Delete }, m_startPaused{ BITTORRENT_SESSION_KEY(u"StartPaused"_s) }, m_autoBanUnknownPeer{ BITTORRENT_SESSION_KEY(u"AutoBanUnknownPeer"_s), false }, m_autoBanBTPlayerPeer{ BITTORRENT_SESSION_KEY(u"AutoBanBTPlayerPeer"_s), false }, m_shadowBan{ BITTORRENT_SESSION_KEY(u"ShadowBan"_s), false }, m_shadowBannedIPs{ u"State/ShadowBannedIPs"_s, QStringList{}, Algorithm::sorted<QStringList> }, m_seedingLimitTimer{ new QTimer{ this } }, m_resumeDataTimer{ new QTimer{ this } }, m_ioThread{ new QThread }, m_asyncWorker{ new QThreadPool{ this } }, m_recentErroredTorrentsTimer{ new QTimer{ this } }, m_freeDiskSpaceChecker{ new FreeDiskSpaceChecker{ savePath() } }, m_freeDiskSpaceCheckingTimer{ new QTimer{ this } }, m_backupTorrentFilesRegistry{ new KeyValueDataStorage{ u"BackupTorrentFiles"_s, this } }
 {
     m_shareLimits = {
         .ratioLimit = m_globalMaxRatio,
@@ -1033,7 +1034,7 @@ Path SessionImpl::categoryDownloadPath(const QString& categoryName, const Catego
     // we need to construct the one as if it would be enabled.
     if (!parentOptions.downloadPath || !parentOptions.downloadPath->enabled)
     {
-        parentOptions.downloadPath = { true, {} };
+        parentOptions.downloadPath = { true, Path{} };
     }
     const Path parentDownloadPath = categoryDownloadPath(parentName, parentOptions);
     const Path basePath = parentDownloadPath.isEmpty() ? downloadPath() : parentDownloadPath;
@@ -1106,7 +1107,7 @@ bool SessionImpl::addCategory(const QString& name, const CategoryOptions& option
     {
         if ((parent != name) && !m_categories.contains(parent))
         {
-            m_categories[parent] = {};
+            m_categories[parent] = CategoryOptions{};
             emit categoryAdded(parent);
         }
     }
@@ -1169,7 +1170,7 @@ bool SessionImpl::removeCategory(const QString& name)
     {
         if (torrent->belongsToCategory(name))
         {
-            torrent->setCategory(parentCategory);
+            std::ignore = torrent->setCategory(parentCategory);
         }
     }
 
@@ -1254,7 +1255,7 @@ bool SessionImpl::removeTag(const Tag& tag)
     {
         for (TorrentImpl* const torrent : asConst(m_torrents))
         {
-            torrent->removeTag(tag);
+            std::ignore = torrent->removeTag(tag);
         }
 
         m_storedTags = QStringList{ m_tags.cbegin(), m_tags.cend() };
@@ -2468,7 +2469,7 @@ void SessionImpl::enableTracker(const bool enable)
             m_tracker = new Tracker{ this };
         }
 
-        m_tracker->start();
+        std::ignore = m_tracker->start();
 
         const auto* const pref = Preferences::instance();
         if (pref->isTrackerPortForwardingEnabled())
@@ -2582,12 +2583,12 @@ void SessionImpl::processTorrentShareLimits(TorrentImpl* const torrent)
         if (shareLimits.action == ShareLimitAction::Remove)
         {
             LogMsg(u"%1 %2 %3"_s.arg(description, tr("Removing torrent."), torrentName));
-            removeTorrent(torrent->id(), TorrentRemoveOption::KeepContent);
+            std::ignore = removeTorrent(torrent->id(), TorrentRemoveOption::KeepContent);
         }
         else if (shareLimits.action == ShareLimitAction::RemoveWithContent)
         {
             LogMsg(u"%1 %2 %3"_s.arg(description, tr("Removing torrent and deleting its content."), torrentName));
-            removeTorrent(torrent->id(), TorrentRemoveOption::RemoveContent);
+            std::ignore = removeTorrent(torrent->id(), TorrentRemoveOption::RemoveContent);
         }
         else if ((shareLimits.action == ShareLimitAction::Stop) && !torrent->isStopped())
         {
@@ -3023,10 +3024,10 @@ bool SessionImpl::addTorrent_impl(const TorrentDescriptor& torrentDescr, const A
     // but as previous experience has shown, it actually creates unnecessary
     // problems and unwanted behavior due to the fact that it was originally
     // added with parameters other than those provided by the user.
-    cancelDownloadMetadata(id);
+    std::ignore = cancelDownloadMetadata(id);
     if (infoHash.isHybrid())
     {
-        cancelDownloadMetadata(altID);
+        std::ignore = cancelDownloadMetadata(altID);
     }
 
     LoadTorrentParams loadTorrentParams = initLoadTorrentParams(addTorrentParams);
@@ -7368,11 +7369,11 @@ void SessionImpl::handleTorrentConflictAlert(const lt::torrent_conflict_alert* c
     {
         if (torrent1)
         {
-            removeTorrent(torrentIDv1);
+            std::ignore = removeTorrent(torrentIDv1);
         }
         else
         {
-            cancelDownloadMetadata(torrentIDv1);
+            std::ignore = cancelDownloadMetadata(torrentIDv1);
         }
 
         invokeAsync([torrentHandle = torrent2->nativeHandle(), metadata = alert->metadata] {
@@ -7389,7 +7390,7 @@ void SessionImpl::handleTorrentConflictAlert(const lt::torrent_conflict_alert* c
     {
         if (!torrent2)
         {
-            cancelDownloadMetadata(torrentIDv2);
+            std::ignore = cancelDownloadMetadata(torrentIDv2);
         }
 
         invokeAsync([torrentHandle = torrent1->nativeHandle(), metadata = alert->metadata] {
@@ -7404,8 +7405,8 @@ void SessionImpl::handleTorrentConflictAlert(const lt::torrent_conflict_alert* c
     }
     else
     {
-        cancelDownloadMetadata(torrentIDv1);
-        cancelDownloadMetadata(torrentIDv2);
+        std::ignore = cancelDownloadMetadata(torrentIDv1);
+        std::ignore = cancelDownloadMetadata(torrentIDv2);
     }
 
     if (!torrent1 || !torrent2)
@@ -7592,7 +7593,7 @@ void SessionImpl::updateTrackerEntryStatuses(lt::torrent_handle torrentHandle)
             updatedTrackerStatusesLocker.unlock();
 
             invoke([this, infoHash = torrentHandle.info_hash(), nativeTrackers = std::move(nativeTrackers), updatedTrackers = std::move(updatedTrackers)] {
-                TorrentImpl* const torrent = m_torrents.value(infoHash);
+                TorrentImpl* const torrent = m_torrents.value(TorrentID{ infoHash });
                 if (!torrent || torrent->isStopped())
                 {
                     return;

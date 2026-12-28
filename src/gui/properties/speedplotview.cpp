@@ -327,8 +327,8 @@ void SpeedPlotView::paintEvent([[maybe_unused]] QPaintEvent* const event)
     int i = 0;
     for (const QString& label : speedLabels)
     {
-        const QRectF labelRect{ rect.topLeft() + QPointF{ -yAxisWidth, (i++) * 0.25 * rect.height() - fontMetrics.height() },
-                               QSizeF{ 2 * yAxisWidth, fontMetrics.height() } };
+        const QRectF labelRect{ rect.topLeft() + QPointF(-yAxisWidth, (i++) * 0.25 * rect.height() - fontMetrics.height()),
+                               QSizeF(2 * yAxisWidth, fontMetrics.height()) };
         painter.drawText(labelRect, label, Qt::AlignRight | Qt::AlignTop);
     }
 
@@ -416,7 +416,7 @@ void SpeedPlotView::paintEvent([[maybe_unused]] QPaintEvent* const event)
         legendHeight += 1.5 * fontMetrics.height();
     }
 
-    const QRectF legendBackgroundRect{ QPoint{ legendTopLeft.x() - 4, legendTopLeft.y() - 4 }, QSizeF{ legendWidth + 8, legendHeight + 8 } };
+    const QRectF legendBackgroundRect{ QPoint(legendTopLeft.x() - 4, legendTopLeft.y() - 4), QSizeF(legendWidth + 8, legendHeight + 8) };
     QColor legendBackgroundColor = QWidget::palette().color(QWidget::backgroundRole());
     legendBackgroundColor.setAlpha(128); // 50% transparent
     painter.fillRect(legendBackgroundRect, legendBackgroundColor);
@@ -433,9 +433,9 @@ void SpeedPlotView::paintEvent([[maybe_unused]] QPaintEvent* const event)
         const qreal indent = 1.5 * (i++) * fontMetrics.height();
 
         painter.setPen(property.pen);
-        painter.drawLine(legendTopLeft + QPointF{ 0, indent + fontMetrics.height() },
-                         legendTopLeft + QPointF{ nameSize, indent + fontMetrics.height() });
-        painter.drawText(QRectF{ legendTopLeft + QPointF{ 0, indent }, QSizeF{ 2 * nameSize, fontMetrics.height() } },
+        painter.drawLine(legendTopLeft + QPointF(0, indent + fontMetrics.height()),
+                         legendTopLeft + QPointF(nameSize, indent + fontMetrics.height()));
+        painter.drawText(QRectF(legendTopLeft + QPointF(0, indent), QSizeF(2 * nameSize, fontMetrics.height())),
                          property.name, QTextOption{ Qt::AlignVCenter });
     }
 }

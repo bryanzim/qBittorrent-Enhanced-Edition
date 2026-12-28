@@ -98,9 +98,9 @@
 // bad peer filter
 [[nodiscard]] inline bool is_bad_peer(const lt::peer_info& info)
 {
-    [[nodiscard]] static const std::regex id_filter("-(XL|SD|XF|QD|BN|DL|TS|DT|HP)(\\d+)-");
-    [[nodiscard]] static const std::regex ua_filter(R"((\d+.\d+.\d+.\d+|cacao_torrent))");
-    [[nodiscard]] static const std::regex consume_filter(R"(((dt|hp|xm)/torrent|Gopeed dev|Rain 0.0.0|(Taipei-torrent( dev)?)))", std::regex_constants::icase);
+    static const std::regex id_filter("-(XL|SD|XF|QD|BN|DL|TS|DT|HP)(\\d+)-");
+    static const std::regex ua_filter(R"((\d+.\d+.\d+.\d+|cacao_torrent))");
+    static const std::regex consume_filter(R"(((dt|hp|xm)/torrent|Gopeed dev|Rain 0.0.0|(Taipei-torrent( dev)?)))", std::regex_constants::icase);
 
     // TODO: trafficConsume by thank243(senis) but it's hard to determine GT0003 is legitimate client or not...
     // Anyway, block dt/torrent and Taipei-torrent with specific case first.
@@ -123,7 +123,7 @@
 // Offline Downloader filter
 [[nodiscard]] inline bool is_offline_downloader(const lt::peer_info& info)
 {
-    [[nodiscard]] static const std::regex id_filter("-LT(1220|2070)-");
+    static const std::regex id_filter("-LT(1220|2070)-");
     const unsigned short port{ peerInfoEndpoint(info).port() };
     const QString country{ lookup_peer_country(info) };
     // 115: Old data, may out of date.
@@ -141,7 +141,7 @@
     {
         return true;
     }
-    [[nodiscard]] static const std::regex player_filter("-(UW\\w{4}|SP(([0-2]\\d{3})|(3[0-5]\\d{2})))-");
+    static const std::regex player_filter("-(UW\\w{4}|SP(([0-2]\\d{3})|(3[0-5]\\d{2})))-");
     return !!std::regex_match(info.pid.data(), info.pid.data() + 8, player_filter);
 }
 

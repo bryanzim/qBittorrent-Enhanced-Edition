@@ -47,6 +47,8 @@
 
 #include <QUrl>
 
+#include <utility>
+
 const int MAX_REDIRECTIONS = 20; // the common value for web browsers
 
 Net::DownloadHandlerImpl::DownloadHandlerImpl(DownloadManager* const manager, const DownloadRequest& downloadRequest, const bool useProxy)
@@ -158,7 +160,7 @@ void Net::DownloadHandlerImpl::processFinishedDownload()
 #if defined(Q_OS_MACOS) || defined(Q_OS_WIN)
                 if (Preferences::instance()->isMarkOfTheWebEnabled())
                 {
-                    Utils::OS::applyMarkOfTheWeb(m_result.filePath, m_result.url);
+                    std::ignore = Utils::OS::applyMarkOfTheWeb(m_result.filePath, m_result.url);
                 }
 #endif // Q_OS_MACOS || Q_OS_WIN
             }
@@ -177,7 +179,7 @@ void Net::DownloadHandlerImpl::processFinishedDownload()
 #if defined(Q_OS_MACOS) || defined(Q_OS_WIN)
                 if (Preferences::instance()->isMarkOfTheWebEnabled())
                 {
-                    Utils::OS::applyMarkOfTheWeb(m_result.filePath, m_result.url);
+                    std::ignore = Utils::OS::applyMarkOfTheWeb(m_result.filePath, m_result.url);
                 }
 #endif // Q_OS_MACOS || Q_OS_WIN
             }

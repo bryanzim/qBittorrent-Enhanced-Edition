@@ -60,8 +60,8 @@ namespace BitTorrent
         int paddedFileSizeLimit = 0;
 #endif
         int pieceSize = 0;
-        Path sourcePath;
-        Path torrentFilePath;
+        Path sourcePath{};
+        Path torrentFilePath{};
         QString comment;
         QString source;
         QStringList trackers;
@@ -70,8 +70,8 @@ namespace BitTorrent
 
     struct TorrentCreatorResult
     {
-        Path torrentFilePath;
-        Path savePath;
+        Path torrentFilePath{};
+        Path savePath{};
         int pieceSize;
     };
 

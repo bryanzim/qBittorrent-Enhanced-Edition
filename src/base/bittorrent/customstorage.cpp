@@ -41,6 +41,8 @@
 #endif
 #include <libtorrent/session.hpp>
 
+#include <utility>
+
 std::unique_ptr<lt::disk_interface> customDiskIOConstructor(
     lt::io_context& ioContext, const lt::settings_interface& settings, lt::counters& counters)
 {
@@ -243,7 +245,7 @@ void CustomDiskIOThread::handleCompleteFiles(const lt::storage_index_t storage, 
             {
                 if (Utils::Fs::removeFile(incompleteFilePath))
                 {
-                    Utils::Fs::renameFile(completeFilePath, incompleteFilePath);
+                    std::ignore = Utils::Fs::renameFile(completeFilePath, incompleteFilePath);
                 }
             }
         }

@@ -163,7 +163,7 @@ namespace BitTorrent
         [[nodiscard]] Path categoryDownloadPath(const QString& categoryName) const override;
         [[nodiscard]] Path categoryDownloadPath(const QString& categoryName, const CategoryOptions& options) const override;
         [[nodiscard]] ShareLimits categoryShareLimits(const QString& categoryName) const override;
-        [[nodiscard]] bool addCategory(const QString& name, const CategoryOptions& options = {}) override;
+        [[nodiscard]] bool addCategory(const QString& name, const CategoryOptions& options = CategoryOptions{}) override;
         [[nodiscard]] bool removeCategory(const QString& name) override;
         [[nodiscard]] bool useCategoryPathsInManualMode() const override;
         void setUseCategoryPathsInManualMode(const bool value) override;
@@ -466,7 +466,7 @@ namespace BitTorrent
         void shadowbanIP(const QString& ip) override;
 
         [[nodiscard]] bool isKnownTorrent(const InfoHash& infoHash) const override;
-        [[nodiscard]] bool addTorrent(const TorrentDescriptor& torrentDescr, const AddTorrentParams& params = {}) override;
+        [[nodiscard]] bool addTorrent(const TorrentDescriptor& torrentDescr, const AddTorrentParams& params = AddTorrentParams{}) override;
         [[nodiscard]] bool removeTorrent(const TorrentID& id, const TorrentRemoveOption deleteOption = TorrentRemoveOption::KeepContent) override;
         [[nodiscard]] bool downloadMetadata(const TorrentDescriptor& torrentDescr) override;
         [[nodiscard]] bool cancelDownloadMetadata(const TorrentID& id) override;
@@ -568,7 +568,7 @@ namespace BitTorrent
         struct MoveStorageJob
         {
             lt::torrent_handle torrentHandle;
-            Path path;
+            Path path{};
             MoveStorageMode mode{};
             MoveStorageContext context{};
         };
@@ -576,7 +576,7 @@ namespace BitTorrent
         struct RemovingTorrentData
         {
             QString name;
-            Path contentStoragePath;
+            Path contentStoragePath{};
             PathList fileNames;
             TorrentRemoveOption removeOption{};
         };

@@ -44,6 +44,7 @@
 
 #include <algorithm>
 #include <optional>
+#include <utility>
 #include <variant>
 
 using namespace Qt::StringLiterals;
@@ -295,7 +296,7 @@ Http::AsyncFileSender::~AsyncFileSender()
         if (m_dataPipe)
         {
             // Need to release the data pipe in case the working thread is waiting for write.
-            m_dataPipe->read(MAX_BUFFER_SIZE);
+            std::ignore = m_dataPipe->read(MAX_BUFFER_SIZE);
         }
     }
 }
@@ -352,7 +353,7 @@ void Http::AsyncFileSender::processNextData()
         {
             m_worker->requestInterruption();
             // Need to release the data pipe in case the working thread is waiting for write.
-            m_dataPipe->read(MAX_BUFFER_SIZE);
+            std::ignore = m_dataPipe->read(MAX_BUFFER_SIZE);
             fail();
             return;
         }

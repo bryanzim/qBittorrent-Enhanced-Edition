@@ -40,6 +40,7 @@
 #include <QTextStream>
 
 #include <chrono>
+#include <utility>
 
 const QString LOG_FILENAME = u"qbittorrent.log"_s;
 const std::chrono::seconds FLUSH_INTERVAL{ 2 };
@@ -85,7 +86,7 @@ void FileLogger::setPath(const Path& newPath)
     m_logsFolderPath = newPathAbs;
     m_logFile.setFileName((m_logsFolderPath / Path{ LOG_FILENAME }).data());
 
-    Utils::Fs::mkpath(m_logsFolderPath);
+    std::ignore = Utils::Fs::mkpath(m_logsFolderPath);
     openLogFile();
 }
 
@@ -166,7 +167,7 @@ void FileLogger::addLogMessage(const Log::Msg& msg)
             backupLogFilename = logFilename + u".bak" + QString::number(counter);
         }
 
-        Utils::Fs::renameFile(logFilename, backupLogFilename);
+        std::ignore = Utils::Fs::renameFile(logFilename, backupLogFilename);
         openLogFile();
     }
     else

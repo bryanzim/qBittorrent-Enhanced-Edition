@@ -51,7 +51,7 @@ namespace BitTorrent
     class TorrentDescriptor
     {
     public:
-        explicit TorrentDescriptor() = default;
+        TorrentDescriptor() = default;
 
         [[nodiscard]] InfoHash infoHash() const;
         [[nodiscard]] QString name() const;

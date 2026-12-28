@@ -50,24 +50,22 @@
 #include <openssl/opensslv.h>
 #include <zlib.h>
 
-#include <array>
 #include <optional>
 
 namespace
 {
-    struct UnitString
+    const struct
     {
         const char* source;
         const char* comment;
-    };
-    constexpr std::array units{
-        UnitString{ QT_TRANSLATE_NOOP3("misc", "B", "bytes") },
-        UnitString{ QT_TRANSLATE_NOOP3("misc", "KiB", "kibibytes (1024 bytes)") },
-        UnitString{ QT_TRANSLATE_NOOP3("misc", "MiB", "mebibytes (1024 kibibytes)") },
-        UnitString{ QT_TRANSLATE_NOOP3("misc", "GiB", "gibibytes (1024 mibibytes)") },
-        UnitString{ QT_TRANSLATE_NOOP3("misc", "TiB", "tebibytes (1024 gibibytes)") },
-        UnitString{ QT_TRANSLATE_NOOP3("misc", "PiB", "pebibytes (1024 tebibytes)") },
-        UnitString{ QT_TRANSLATE_NOOP3("misc", "EiB", "exbibytes (1024 pebibytes)") }
+    } units[] = {
+        QT_TRANSLATE_NOOP3("misc", "B", "bytes"),
+        QT_TRANSLATE_NOOP3("misc", "KiB", "kibibytes (1024 bytes)"),
+        QT_TRANSLATE_NOOP3("misc", "MiB", "mebibytes (1024 kibibytes)"),
+        QT_TRANSLATE_NOOP3("misc", "GiB", "gibibytes (1024 mibibytes)"),
+        QT_TRANSLATE_NOOP3("misc", "TiB", "tebibytes (1024 gibibytes)"),
+        QT_TRANSLATE_NOOP3("misc", "PiB", "pebibytes (1024 tebibytes)"),
+        QT_TRANSLATE_NOOP3("misc", "EiB", "exbibytes (1024 pebibytes)")
     };
 
     // return best user-friendly storage unit (B, KiB, MiB, GiB, TiB, ...)
@@ -147,23 +145,6 @@ QString Utils::Misc::friendlyUnitCompact(const qint64 bytes)
     return Utils::String::fromDouble(result->value, precision)
            // use only one character for unit representation
            + QChar::Nbsp + unitString(result->unit, false)[0];
-}
-
-constexpr int Utils::Misc::friendlyUnitPrecision(const SizeUnit unit)
-{
-    // friendlyUnit's number of digits after the decimal point
-    switch (unit)
-    {
-    case SizeUnit::Byte:
-        return 0;
-    case SizeUnit::KibiByte:
-    case SizeUnit::MebiByte:
-        return 1;
-    case SizeUnit::GibiByte:
-        return 2;
-    default:
-        return 3;
-    }
 }
 
 qlonglong Utils::Misc::sizeInBytes(qreal size, const Utils::Misc::SizeUnit unit)

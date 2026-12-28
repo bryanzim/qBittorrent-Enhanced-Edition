@@ -32,6 +32,8 @@
 
 #include <QSet>
 
+#include <utility>
+
 void BitTorrent::TorrentContentRemover::performJob(const QString& torrentName, const Path& basePath, const PathList& fileNames, const TorrentContentRemoveOption option)
 {
     QString errorMessage;
@@ -61,7 +63,7 @@ void BitTorrent::TorrentContentRemover::performJob(const QString& torrentName, c
 
         for (const Path& topLevelFolder : asConst(topLevelFolders))
         {
-            Utils::Fs::smartRemoveEmptyFolderTree(basePath / topLevelFolder);
+            std::ignore = Utils::Fs::smartRemoveEmptyFolderTree(basePath / topLevelFolder);
         }
     }
 

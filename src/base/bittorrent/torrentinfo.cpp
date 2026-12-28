@@ -313,12 +313,12 @@ TorrentInfo::PieceRange TorrentInfo::filePieces(const int fileIndex) const
 {
     if (!isValid())
     {
-        return TorrentInfo{};
+        return PieceRange{};
     }
 
     if ((fileIndex < 0) || (fileIndex >= filesCount()))
     {
-        return TorrentInfo{};
+        return PieceRange{};
     }
 
     const lt::file_storage& files = getFileStorage(*m_nativeInfo);
@@ -332,7 +332,7 @@ TorrentInfo::PieceRange TorrentInfo::filePieces(const int fileIndex) const
     {
         return { beginIdx, 0 };
     }
-    return makeInterval(beginIdx, endIdx);
+    return PieceRange{ makeInterval(beginIdx, endIdx) };
 }
 
 bool TorrentInfo::matchesInfoHash(const InfoHash& otherInfoHash) const

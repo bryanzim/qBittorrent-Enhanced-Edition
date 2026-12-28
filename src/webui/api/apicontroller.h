@@ -52,7 +52,7 @@ struct RegularAPIResult
 
 struct StreamFileAPIResult
 {
-    Path filePath;
+    Path filePath{};
 };
 
 using APIResult = std::variant<RegularAPIResult, StreamFileAPIResult>;

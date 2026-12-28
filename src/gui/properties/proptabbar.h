@@ -57,7 +57,7 @@ signals:
     void visibilityToggled(const bool visible);
 
 public slots:
-    void setCurrentIndex(const int index);
+    void setCurrentIndex(int index);
 
 private:
     QButtonGroup* m_btnGroup = nullptr;

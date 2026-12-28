@@ -79,6 +79,7 @@
 #include <QWheelEvent>
 
 #include <algorithm>
+#include <utility>
 
 namespace
 {
@@ -119,7 +120,7 @@ namespace
                                                                  : BitTorrent::TorrentRemoveOption::KeepContent;
         for (const BitTorrent::Torrent* const torrent : torrents)
         {
-            session->removeTorrent(torrent->id(), removeOption);
+            std::ignore = session->removeTorrent(torrent->id(), removeOption);
         }
     }
 }
@@ -490,7 +491,7 @@ void TransferListWidget::deleteSelectedTorrents(const bool deleteLocalFiles)
 
     if (Preferences::instance()->confirmTorrentDeletion())
     {
-        auto* const dialog = new DeletionConfirmationDialog{ this, torrents.size(), torrents[0]->name(), deleteLocalFiles };
+        auto* const dialog = new DeletionConfirmationDialog(this, torrents.size(), torrents[0]->name(), deleteLocalFiles);
         dialog->setAttribute(Qt::WA_DeleteOnClose);
         connect(dialog, &DeletionConfirmationDialog::accepted, this, [this, dialog]() {
             // Some torrents might be removed when waiting for user input, so refetch the torrent list
@@ -515,7 +516,7 @@ void TransferListWidget::deleteVisibleTorrents()
 
     if (Preferences::instance()->confirmTorrentDeletion())
     {
-        auto* const dialog = new DeletionConfirmationDialog{ this, torrents.size(), torrents[0]->name(), false };
+        auto* const dialog = new DeletionConfirmationDialog(this, torrents.size(), torrents[0]->name(), false);
         dialog->setAttribute(Qt::WA_DeleteOnClose);
         connect(dialog, &DeletionConfirmationDialog::accepted, this, [this, dialog]() {
             // Some torrents might be removed when waiting for user input, so refetch the torrent list
@@ -1103,23 +1104,23 @@ void TransferListWidget::renameSelectedTorrent()
     {
         name.replace(QRegularExpression{ u"\r?\n|\r"_s }, u" "_s);
         // Rename the torrent
-        m_listModel->setData(mi, name, Qt::DisplayRole);
+        std::ignore = m_listModel->setData(mi, name, Qt::DisplayRole);
     }
 }
 
 void TransferListWidget::setSelectionCategory(const QString& category)
 {
-    applyToSelectedTorrents([&category](BitTorrent::Torrent* const torrent) { torrent->setCategory(category); });
+    applyToSelectedTorrents([&category](BitTorrent::Torrent* const torrent) { std::ignore = torrent->setCategory(category); });
 }
 
 void TransferListWidget::addSelectionTag(const Tag& tag)
 {
-    applyToSelectedTorrents([&tag](BitTorrent::Torrent* const torrent) { torrent->addTag(tag); });
+    applyToSelectedTorrents([&tag](BitTorrent::Torrent* const torrent) { std::ignore = torrent->addTag(tag); });
 }
 
 void TransferListWidget::removeSelectionTag(const Tag& tag)
 {
-    applyToSelectedTorrents([&tag](BitTorrent::Torrent* const torrent) { torrent->removeTag(tag); });
+    applyToSelectedTorrents([&tag](BitTorrent::Torrent* const torrent) { std::ignore = torrent->removeTag(tag); });
 }
 
 void TransferListWidget::clearSelectionTags()
@@ -1687,7 +1688,7 @@ void TransferListWidget::dropEvent(QDropEvent* const event)
     {
         for (const QString& file : asConst(torrentFiles))
         {
-            app()->addTorrentManager()->addTorrent(file);
+            std::ignore = app()->addTorrentManager()->addTorrent(file);
         }
 
         return;

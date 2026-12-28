@@ -42,6 +42,7 @@
 
 #include <chrono>
 #include <memory>
+#include <utility>
 
 using namespace std::chrono_literals;
 
@@ -59,7 +60,7 @@ SettingsStorage::SettingsStorage()
 
 SettingsStorage::~SettingsStorage()
 {
-    save();
+    std::ignore = save();
 }
 
 void SettingsStorage::initInstance()
@@ -128,7 +129,7 @@ void SettingsStorage::readNativeSettings()
         const std::unique_ptr<QSettings> nativeSettings = Profile::instance()->applicationSettings(nativeSettingsName);
         if (nativeSettings->allKeys().isEmpty())
         {
-            return {};
+            return Path{};
         }
 
         // Copy everything into memory. This means even keys inserted in the file manually
@@ -165,7 +166,7 @@ void SettingsStorage::readNativeSettings()
         const Path finalPath{ finalPathStr };
         if (Utils::Fs::removeFile(finalPath))
         {
-            Utils::Fs::renameFile(newPath, finalPath);
+            std::ignore = Utils::Fs::renameFile(newPath, finalPath);
         }
     }
     else

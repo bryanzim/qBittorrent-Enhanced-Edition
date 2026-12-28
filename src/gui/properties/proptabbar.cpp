@@ -43,52 +43,58 @@ PropTabBar::PropTabBar(QWidget* const parent)
     setSpacing(3);
     m_btnGroup = new QButtonGroup{ this };
     // General tab
-    QPushButton* const mainInfosButton = new QPushButton{ #ifndef Q_OS_MACOS
+    QPushButton* const mainInfosButton = new QPushButton(
+#ifndef Q_OS_MACOS
         UIThemeManager::instance()->getIcon(u"help-about"_s, u"document-properties"_s),
 #endif
-        tr("General"), parent };
+        tr("General"), parent);
     mainInfosButton->setShortcut(Qt::ALT | Qt::Key_G);
     addWidget(mainInfosButton);
     m_btnGroup->addButton(mainInfosButton, MainTab);
     // Trackers tab
-    QPushButton* const trackersButton = new QPushButton{ #ifndef Q_OS_MACOS
+    QPushButton* const trackersButton = new QPushButton(
+#ifndef Q_OS_MACOS
         UIThemeManager::instance()->getIcon(u"trackers"_s, u"network-server"_s),
 #endif
-        tr("Trackers"), parent };
+        tr("Trackers"), parent);
     trackersButton->setShortcut(Qt::ALT | Qt::Key_C);
     addWidget(trackersButton);
     m_btnGroup->addButton(trackersButton, TrackersTab);
     // Peers tab
-    QPushButton* const peersButton = new QPushButton{ #ifndef Q_OS_MACOS
+    QPushButton* const peersButton = new QPushButton(
+#ifndef Q_OS_MACOS
         UIThemeManager::instance()->getIcon(u"peers"_s),
 #endif
-        tr("Peers"), parent };
+        tr("Peers"), parent);
     peersButton->setShortcut(Qt::ALT | Qt::Key_R);
     addWidget(peersButton);
     m_btnGroup->addButton(peersButton, PeersTab);
     // URL seeds tab
-    QPushButton* const URLSeedsButton = new QPushButton{ #ifndef Q_OS_MACOS
+    QPushButton* const URLSeedsButton = new QPushButton(
+#ifndef Q_OS_MACOS
         UIThemeManager::instance()->getIcon(u"network-server"_s),
 #endif
-        tr("HTTP Sources"), parent };
+        tr("HTTP Sources"), parent);
     URLSeedsButton->setShortcut(Qt::ALT | Qt::Key_B);
     addWidget(URLSeedsButton);
     m_btnGroup->addButton(URLSeedsButton, URLSeedsTab);
     // Files tab
-    QPushButton* const filesButton = new QPushButton{ #ifndef Q_OS_MACOS
+    QPushButton* const filesButton = new QPushButton(
+#ifndef Q_OS_MACOS
         UIThemeManager::instance()->getIcon(u"directory"_s),
 #endif
-        tr("Content"), parent };
+        tr("Content"), parent);
     filesButton->setShortcut(Qt::ALT | Qt::Key_Z);
     addWidget(filesButton);
     m_btnGroup->addButton(filesButton, FilesTab);
     // Spacer
     addItem(new QSpacerItem{ 0, 0, QSizePolicy::Expanding, QSizePolicy::Fixed });
     // Speed tab
-    QPushButton* const speedButton = new QPushButton{ #ifndef Q_OS_MACOS
+    QPushButton* const speedButton = new QPushButton(
+#ifndef Q_OS_MACOS
         UIThemeManager::instance()->getIcon(u"chart-line"_s),
 #endif
-        tr("Speed"), parent };
+        tr("Speed"), parent);
     speedButton->setShortcut(Qt::ALT | Qt::Key_D);
     addWidget(speedButton);
     m_btnGroup->addButton(speedButton, SpeedTab);
@@ -101,7 +107,7 @@ int PropTabBar::currentIndex() const
     return m_currentIndex;
 }
 
-void PropTabBar::setCurrentIndex(const int index)
+void PropTabBar::setCurrentIndex(int index)
 {
     if (index >= m_btnGroup->buttons().size())
     {

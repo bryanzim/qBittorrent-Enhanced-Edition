@@ -41,7 +41,7 @@
 #include <QJsonObject>
 #include <QList>
 
-const int ARTICLEDATALIST_TYPEID = qRegisterMetaType<QList<QVariantHash>>{};
+const int ARTICLEDATALIST_TYPEID = qRegisterMetaType<QList<QVariantHash>>();
 
 void RSS::Private::FeedSerializer::load(const Path& dataFileName, const QString& url)
 {

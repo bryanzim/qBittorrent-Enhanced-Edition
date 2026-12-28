@@ -313,7 +313,7 @@ TrackerListModel::~TrackerListModel() = default;
 void TrackerListModel::setTorrent(BitTorrent::Torrent* const torrent)
 {
     beginResetModel();
-    [[maybe_unused]] const auto modelResetGuard = qScopeGuard([this] { endResetModel(); });
+    [[maybe_unused]] auto modelResetGuard = qScopeGuard([this] { endResetModel(); });
 
     if (m_torrent)
     {

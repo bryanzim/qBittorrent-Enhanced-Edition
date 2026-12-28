@@ -34,7 +34,7 @@
 class Tag final
 {
 public:
-    explicit Tag() = default;
+    Tag() = default;
 
     explicit Tag(const QString& tagStr);
     explicit Tag(const std::string& tagStr);
@@ -46,7 +46,7 @@ public:
 
     [[nodiscard]] explicit operator QString() const noexcept;
 
-    [[nodiscard]] friend bool operator==(const Tag& left, const Tag& right) = default;
+    friend bool operator==(const Tag& left, const Tag& right) = default;
 
 private:
     QString m_tagStr;

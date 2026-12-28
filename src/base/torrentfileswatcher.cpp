@@ -56,6 +56,7 @@
 #include <QtAssert>
 
 #include <chrono>
+#include <utility>
 
 using namespace std::chrono_literals;
 
@@ -315,7 +316,7 @@ void TorrentFilesWatcher::removeWatchedFolder(const Path& path)
 
 void TorrentFilesWatcher::onTorrentFound(const BitTorrent::TorrentDescriptor& torrentDescr, const BitTorrent::AddTorrentParams& addTorrentParams)
 {
-    BitTorrent::Session::instance()->addTorrent(torrentDescr, addTorrentParams);
+    std::ignore = BitTorrent::Session::instance()->addTorrent(torrentDescr, addTorrentParams);
 }
 
 TorrentFilesWatcher::Worker::Worker(QFileSystemWatcher* const watcher)
@@ -517,7 +518,7 @@ void TorrentFilesWatcher::Worker::processFailedTorrents()
             if (value >= MAX_FAILED_RETRIES)
             {
                 LogMsg(tr("Rejecting failed torrent file: %1").arg(torrentPath.toString()));
-                Utils::Fs::renameFile(torrentPath, (torrentPath + u".qbt_rejected"));
+                std::ignore = Utils::Fs::renameFile(torrentPath, (torrentPath + u".qbt_rejected"));
                 return true;
             }
 

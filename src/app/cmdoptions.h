@@ -57,7 +57,7 @@ struct QBtCommandLineParameters
     int webUIPort = -1;
     int torrentingPort = -1;
     std::optional<bool> skipDialog;
-    Path profileDir;
+    Path profileDir{};
     QString configurationName;
 
     QStringList torrentSources;

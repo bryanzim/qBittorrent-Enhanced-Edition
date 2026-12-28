@@ -40,6 +40,8 @@
 #include <QMenu>
 #include <QMessageBox>
 
+#include <utility>
+
 namespace
 {
     [[nodiscard]] std::optional<Tag> getTagFilter(const TagFilterProxyModel* const model, const QModelIndex& index)
@@ -192,7 +194,7 @@ void TagFilterWidget::addTag()
     }
     else
     {
-        BitTorrent::Session::instance()->addTag(tag);
+        std::ignore = BitTorrent::Session::instance()->addTag(tag);
     }
 }
 
@@ -201,7 +203,7 @@ void TagFilterWidget::removeTag()
     const auto selectedRows = selectionModel()->selectedRows();
     if (!selectedRows.empty() && !TagFilterModel::isSpecialItem(selectedRows.first()))
     {
-        BitTorrent::Session::instance()->removeTag(
+        std::ignore = BitTorrent::Session::instance()->removeTag(
             static_cast<TagFilterProxyModel*>(model())->tag(selectedRows.first()));
         updateGeometry();
     }
@@ -214,7 +216,7 @@ void TagFilterWidget::removeUnusedTags()
     {
         if (model()->data(static_cast<TagFilterProxyModel*>(model())->index(tag), Qt::UserRole) == 0)
         {
-            session->removeTag(tag);
+            std::ignore = session->removeTag(tag);
         }
     }
     updateGeometry();

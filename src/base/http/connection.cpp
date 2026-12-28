@@ -38,6 +38,8 @@
 #include <QMetaObject>
 #include <QTcpSocket>
 
+#include <utility>
+
 Http::Connection::Connection(QTcpSocket* const socket, IRequestHandler* const requestHandler, QObject* const parent)
     : QObject{ parent }, m_socket{ socket }, m_requestHandler{ requestHandler }, m_responseWriter{ ResponseWriterImpl{ socket } }
 {
@@ -67,7 +69,7 @@ Http::Connection::Connection(QTcpSocket* const socket, IRequestHandler* const re
         m_isProcessingRequest = false;
         if (!m_receivedData.isEmpty())
         {
-            processRequest(); // try to fetch next request
+            std::ignore = processRequest(); // try to fetch next request
         }
         else if (m_isReadyRead)
         {

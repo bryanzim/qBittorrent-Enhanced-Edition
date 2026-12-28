@@ -71,6 +71,7 @@
 #include <chrono>
 #include <cmath>
 #include <concepts>
+#include <utility>
 
 // Tracker keys
 const QString KEY_TRACKER_URL = u"url"_s;
@@ -1403,7 +1404,7 @@ void TorrentsController::addAction()
 
             SearchDownloadHandler* const downloadHandler = SearchPluginManager::instance()->downloadTorrent(downloaderParam, url);
             connect(downloadHandler, &SearchDownloadHandler::downloadFinished, this, [this, addTorrentParams](const QString& torrentFilePath) {
-                app()->addTorrentManager()->addTorrent(torrentFilePath, addTorrentParams);
+                std::ignore = app()->addTorrentManager()->addTorrent(torrentFilePath, addTorrentParams);
             });
             connect(downloadHandler, &SearchDownloadHandler::downloadFinished, downloadHandler, &SearchDownloadHandler::deleteLater);
 
@@ -1875,7 +1876,7 @@ void TorrentsController::deleteAction()
                                                              ? BitTorrent::TorrentRemoveOption::RemoveContent
                                                              : BitTorrent::TorrentRemoveOption::KeepContent;
     applyToTorrents(hashes, [deleteOption](const BitTorrent::Torrent* const torrent) {
-        BitTorrent::Session::instance()->removeTorrent(torrent->id(), deleteOption);
+        std::ignore = BitTorrent::Session::instance()->removeTorrent(torrent->id(), deleteOption);
     });
 
     setResult(QString{});
@@ -2245,7 +2246,7 @@ void TorrentsController::removeCategoriesAction()
     const QStringList categories{ params()[u"categories"_s].split(u'\n') };
     for (const QString& category : categories)
     {
-        BitTorrent::Session::instance()->removeCategory(category);
+        std::ignore = BitTorrent::Session::instance()->removeCategory(category);
     }
 
     setResult(QString{});
@@ -2280,7 +2281,7 @@ void TorrentsController::addTagsAction()
     for (const QString& tagStr : tags)
     {
         applyToTorrents(hashes, [&tagStr](BitTorrent::Torrent* const torrent) {
-            torrent->addTag(Tag{ tagStr });
+            std::ignore = torrent->addTag(Tag{ tagStr });
         });
     }
 
@@ -2301,12 +2302,12 @@ void TorrentsController::setTagsAction()
         {
             if (tmpTags.erase(tag) == 0)
             {
-                torrent->removeTag(tag);
+                std::ignore = torrent->removeTag(tag);
             }
         }
         for (const Tag& tag : tmpTags)
         {
-            torrent->addTag(tag);
+            std::ignore = torrent->addTag(tag);
         }
     });
 }
@@ -2321,7 +2322,7 @@ void TorrentsController::removeTagsAction()
     for (const QString& tagStr : tags)
     {
         applyToTorrents(hashes, [&tagStr](BitTorrent::Torrent* const torrent) {
-            torrent->removeTag(Tag{ tagStr });
+            std::ignore = torrent->removeTag(Tag{ tagStr });
         });
     }
 
@@ -2343,7 +2344,7 @@ void TorrentsController::createTagsAction()
 
     for (const QString& tagStr : tags)
     {
-        BitTorrent::Session::instance()->addTag(Tag{ tagStr });
+        std::ignore = BitTorrent::Session::instance()->addTag(Tag{ tagStr });
     }
 
     setResult(QString{});
@@ -2356,7 +2357,7 @@ void TorrentsController::deleteTagsAction()
     const QStringList tags{ params()[u"tags"_s].split(u',', Qt::SkipEmptyParts) };
     for (const QString& tagStr : tags)
     {
-        BitTorrent::Session::instance()->removeTag(Tag{ tagStr });
+        std::ignore = BitTorrent::Session::instance()->removeTag(Tag{ tagStr });
     }
 
     setResult(QString{});

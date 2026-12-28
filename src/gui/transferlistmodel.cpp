@@ -45,6 +45,7 @@
 #include <QDebug>
 
 #include <array>
+#include <utility>
 
 using namespace Qt::Literals::StringLiterals;
 
@@ -702,7 +703,7 @@ bool TransferListModel::setData(const QModelIndex& index, const QVariant& value,
         torrent->setName(value.toString());
         break;
     case TR_CATEGORY:
-        torrent->setCategory(value.toString());
+        std::ignore = torrent->setCategory(value.toString());
         break;
     default:
         return false;

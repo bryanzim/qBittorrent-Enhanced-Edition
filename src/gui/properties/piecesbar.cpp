@@ -76,9 +76,9 @@ namespace
 
             // the type conversion is used to prevent integer overflow with torrents of 2+ GiB size
             const qlonglong pieceLength = m_torrentInfo.pieceLength();
-            return makeInterval<ImageRange::IndexType>(
+            return ImageRange{ makeInterval<ImageRange::IndexType>(
                 (pieces.first() * pieceLength) / m_bytesPerPixel,
-                (pieces.last() * pieceLength + m_torrentInfo.pieceLength(pieces.last()) - 1) / m_bytesPerPixel);
+                (pieces.last() * pieceLength + m_torrentInfo.pieceLength(pieces.last()) - 1) / m_bytesPerPixel) };
         }
 
         [[nodiscard]] int pieceIndex(const int imagePos) const

@@ -30,9 +30,10 @@
 
 #pragma once
 
-#include <QtSystemDetection>
-
 #include "base/pathfwd.h"
+
+#include <QMetaEnum>
+#include <QtSystemDetection>
 
 class QString;
 

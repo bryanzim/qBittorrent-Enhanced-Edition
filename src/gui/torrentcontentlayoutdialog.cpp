@@ -40,6 +40,8 @@
 #include <QPushButton>
 #include <QStyledItemDelegate>
 
+#include <utility>
+
 #define SETTINGS_KEY(name) u"GUI/TorrentContentLayoutDialog/" name
 
 using namespace Qt::Literals::StringLiterals;
@@ -213,7 +215,7 @@ void TorrentContentLayoutDialog::onCommonPathEdited(const QString& pathStr)
     {
         const Path oldPath{ rowIndex.data().toString() };
         const Path newPath = m_commonPath / oldCommonPath.relativePathOf(oldPath);
-        m_model->setData(rowIndex, newPath.toString());
+        std::ignore = m_model->setData(rowIndex, newPath.toString());
     }
 }
 

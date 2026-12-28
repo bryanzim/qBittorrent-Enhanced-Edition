@@ -97,6 +97,7 @@
 #include <algorithm>
 #include <chrono>
 #include <limits>
+#include <utility>
 
 #define SETTINGS_KEY(name) u"OptionsDialog/" name
 
@@ -248,7 +249,7 @@ OptionsDialog::OptionsDialog(IGUIApplication* const app, QWidget* const parent)
 
     m_ui->tabSelection->setCurrentRow(m_storeLastViewedPage);
 
-    DialogGeometry::restore(this, SETTINGS_KEY(u"Geometry"_s), SETTINGS_KEY(u"Size"_s));
+    std::ignore = DialogGeometry::restore(this, SETTINGS_KEY(u"Geometry"_s), SETTINGS_KEY(u"Size"_s));
 }
 
 OptionsDialog::~OptionsDialog()
@@ -502,7 +503,7 @@ void OptionsDialog::saveBehaviorTabOptions() const
     if (const QString locale = getLocale(); locale != pref->getLocale())
     {
         pref->setLocale(locale);
-        app()->loadTranslation(locale);
+        std::ignore = app()->loadTranslation(locale);
     }
 
     pref->setStyle(m_ui->comboStyle->currentData().toString());

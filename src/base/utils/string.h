@@ -83,7 +83,7 @@ namespace Utils::String
     [[nodiscard]] QString joinIntoString(const Container& container, const QString& separator)
         requires ExplicitlyConvertibleTo<typename Container::value_type, QString>
     {
-        const auto iter = container.cbegin();
+        auto iter = container.cbegin();
         const auto end = container.cend();
         if (iter == end)
         {

@@ -50,7 +50,7 @@ public:
     static const Qt::CaseSensitivity CASE_SENSITIVITY = Qt::CaseSensitive;
 #endif
 
-    explicit Path() = default;
+    Path() = default;
 
     explicit Path(const QString& pathStr);
     explicit Path(const std::string_view pathStr);
@@ -94,7 +94,7 @@ public:
     static void stripRootFolder(PathList& filePaths);
     static void addRootFolder(PathList& filePaths, const Path& rootFolder);
 
-    [[nodiscard]] friend Path operator/(const Path& lhs, const Path& rhs);
+    friend Path operator/(const Path& lhs, const Path& rhs);
 
 private:
     // this constructor doesn't perform any checks
@@ -129,8 +129,8 @@ public:
     Iterator& operator++();
     [[nodiscard]] Iterator operator++([[maybe_unused]] const int unused);
 
-    [[nodiscard]] friend bool operator==(const Iterator& a, const Iterator& b);
-    [[nodiscard]] friend bool operator!=(const Iterator& a, const Iterator& b);
+    friend bool operator==(const Iterator& a, const Iterator& b);
+    friend bool operator!=(const Iterator& a, const Iterator& b);
 
 private:
     const Path& m_path;
@@ -141,6 +141,9 @@ private:
 
 [[nodiscard]] bool operator==(const Path& lhs, const Path& rhs);
 [[nodiscard]] Path operator+(const Path& lhs, const QStringView rhs);
+[[nodiscard]] Path operator/(const Path& lhs, const Path& rhs);
+[[nodiscard]] bool operator==(const Path::Iterator& a, const Path::Iterator& b);
+[[nodiscard]] bool operator!=(const Path::Iterator& a, const Path::Iterator& b);
 
 QDataStream& operator<<(QDataStream& out, const Path& path);
 QDataStream& operator>>(QDataStream& in, Path& path);

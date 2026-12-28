@@ -48,6 +48,8 @@
 #include <QMenu>
 #include <QMessageBox>
 
+#include <utility>
+
 #define SETTINGS_KEY(name) u"GUI/UIThemeDialog/" name
 
 using namespace Qt::Literals::StringLiterals;
@@ -235,7 +237,7 @@ UIThemeDialog::UIThemeDialog(QWidget* const parent)
     loadColors();
     loadIcons();
 
-    DialogGeometry::restore(this, SETTINGS_KEY(u"Geometry"_s), SETTINGS_KEY(u"Size"_s));
+    std::ignore = DialogGeometry::restore(this, SETTINGS_KEY(u"Geometry"_s), SETTINGS_KEY(u"Size"_s));
 }
 
 UIThemeDialog::~UIThemeDialog()

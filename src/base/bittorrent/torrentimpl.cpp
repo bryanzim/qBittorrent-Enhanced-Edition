@@ -86,6 +86,7 @@
 
 #include <algorithm>
 #include <memory>
+#include <utility>
 
 using namespace BitTorrent;
 
@@ -1070,7 +1071,7 @@ void TorrentImpl::clearTags()
 {
     for (const Tag& tag : asConst(tags()))
     {
-        removeTag(tag);
+        std::ignore = removeTag(tag);
     }
 }
 
@@ -1183,7 +1184,7 @@ Path TorrentImpl::filePath(const int index) const
     Q_ASSERT(index >= 0);
     Q_ASSERT(index < m_filePaths.size());
 
-    return m_filePaths.value(index, {});
+    return m_filePaths.value(index, Path{});
 }
 
 Path TorrentImpl::actualFilePath(const int index) const
@@ -2583,7 +2584,7 @@ void TorrentImpl::handleFileRenamed(const lt::file_index_t nativeFileIndex, cons
         {
             if (newActualParentPath.filename() != UNWANTED_FOLDER_NAME)
             {
-                Utils::Fs::rmdir(actualStorageLocation() / oldActualParentPath);
+                std::ignore = Utils::Fs::rmdir(actualStorageLocation() / oldActualParentPath);
             }
         }
 #else
@@ -2604,7 +2605,7 @@ void TorrentImpl::handleFileRenamed(const lt::file_index_t nativeFileIndex, cons
         const Path commonBasePath = Path::commonPath(oldParentPath, newFilePath.parentPath());
         while (oldParentPath != commonBasePath)
         {
-            Utils::Fs::rmdir(actualStorageLocation() / oldParentPath);
+            std::ignore = Utils::Fs::rmdir(actualStorageLocation() / oldParentPath);
             oldParentPath = oldParentPath.parentPath();
         }
 
@@ -2695,7 +2696,7 @@ void TorrentImpl::handleFileCompleted(const lt::file_index_t nativeFileIndex)
     if (Preferences::instance()->isMarkOfTheWebEnabled() && (m_nativeStatus.state == lt::torrent_status::downloading))
     {
         const Path fullpath = actualStorageLocation() / actualPath;
-        Utils::OS::applyMarkOfTheWeb(fullpath);
+        std::ignore = Utils::OS::applyMarkOfTheWeb(fullpath);
     }
 #endif // Q_OS_MACOS || Q_OS_WIN
 
@@ -2876,7 +2877,7 @@ void TorrentImpl::setSSLParameters(const SSLParameters& sslParams)
     }
 
     m_sslParams = sslParams;
-    applySSLParameters();
+    std::ignore = applySSLParameters();
 
     deferredRequestResumeData();
 }
@@ -3152,7 +3153,7 @@ nonstd::expected<lt::entry, QString> TorrentImpl::exportTorrent() const
 
     try
     {
-        [[maybe_unused]] const auto infoGuard = qScopeGuard([this] { m_ltAddTorrentParams.ti.reset(); });
+        [[maybe_unused]] auto infoGuard = qScopeGuard([this] { m_ltAddTorrentParams.ti.reset(); });
         m_ltAddTorrentParams.ti = info().nativeInfo();
         return lt::write_torrent_file(m_ltAddTorrentParams);
     }

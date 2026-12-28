@@ -60,6 +60,8 @@
 #include <QSignalBlocker>
 #include <QString>
 
+#include <utility>
+
 const QString EXT_JSON = u".json"_s;
 const QString EXT_LEGACY = u".rssrules"_s;
 
@@ -183,7 +185,7 @@ AutomatedRssDownloader::~AutomatedRssDownloader()
 
 void AutomatedRssDownloader::loadSettings()
 {
-    DialogGeometry::restore(this, u"RssFeedDownloader/geometry"_s, u"RssFeedDownloader/geometrySize"_s);
+    std::ignore = DialogGeometry::restore(this, u"RssFeedDownloader/geometry"_s, u"RssFeedDownloader/geometrySize"_s);
 
     if (const QByteArray mainSplitterSize = m_storeMainSplitterState; !mainSplitterSize.isEmpty())
     {
@@ -471,7 +473,7 @@ void AutomatedRssDownloader::onExportBtnClicked()
     }
 
     QString selectedFilter{ m_formatFilterJSON };
-    const Path path{ QFileDialog::getSaveFileName(
+    Path path{ QFileDialog::getSaveFileName(
         this, tr("Export RSS rules"), QDir::homePath(), u"%1;;%2"_s.arg(m_formatFilterJSON, m_formatFilterLegacy), &selectedFilter) };
 
     if (path.isEmpty())
@@ -600,7 +602,7 @@ void AutomatedRssDownloader::cloneSelectedRule()
             // will be selected after cloning and not the original one as well
             m_ui->ruleList->clearSelection();
             // Clone the rule
-            autoDownloader->cloneRule(item->text(), cloneName);
+            std::ignore = autoDownloader->cloneRule(item->text(), cloneName);
             return;
         }
 
@@ -634,7 +636,7 @@ void AutomatedRssDownloader::renameSelectedRule()
         else
         {
             // Rename the rule
-            RSS::AutoDownloader::instance()->renameRule(item->text(), newName);
+            std::ignore = RSS::AutoDownloader::instance()->renameRule(item->text(), newName);
             return;
         }
     }

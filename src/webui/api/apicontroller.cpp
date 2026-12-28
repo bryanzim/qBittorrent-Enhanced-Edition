@@ -49,7 +49,7 @@ APIResult APIController::run(const QString& action, const StringMap& params, con
 {
     m_params = params;
     m_data = data;
-    [[maybe_unused]] const auto inputsGuard = qScopeGuard([this] {
+    [[maybe_unused]] auto inputsGuard = qScopeGuard([this] {
         m_params = {};
         m_data = {};
     });

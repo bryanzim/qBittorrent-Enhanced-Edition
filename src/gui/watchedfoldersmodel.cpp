@@ -34,6 +34,8 @@
 
 #include <QDir>
 
+#include <utility>
+
 WatchedFoldersModel::WatchedFoldersModel(TorrentFilesWatcher* const fsWatcher, QObject* const parent)
     : QAbstractListModel{ parent }, m_fsWatcher{ fsWatcher }, m_watchedFolders{ m_fsWatcher->folders().keys() }, m_watchedFoldersOptions{ m_fsWatcher->folders() }
 {
@@ -189,7 +191,7 @@ void WatchedFoldersModel::onFolderRemoved(const Path& path)
     const qsizetype row = m_watchedFolders.indexOf(path);
     if (row >= 0)
     {
-        removeRows(row, 1);
+        std::ignore = removeRows(row, 1);
     }
 
     m_deletedFolders.remove(path);

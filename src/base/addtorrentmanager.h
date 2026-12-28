@@ -62,7 +62,7 @@ public:
     AddTorrentManager(IApplication* const app, BitTorrent::Session* const btSession, QObject* const parent = nullptr);
 
     [[nodiscard]] BitTorrent::Session* btSession() const;
-    [[nodiscard]] bool addTorrent(const QString& source, const BitTorrent::AddTorrentParams& params = {});
+    [[nodiscard]] bool addTorrent(const QString& source, const BitTorrent::AddTorrentParams& params = BitTorrent::AddTorrentParams{});
 
 signals:
     void torrentAdded(const QString& source, BitTorrent::Torrent* const torrent);

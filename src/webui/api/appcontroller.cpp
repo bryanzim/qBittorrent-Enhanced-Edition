@@ -70,6 +70,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <utility>
 
 using namespace std::chrono_literals;
 
@@ -571,7 +572,7 @@ void AppController::setPreferencesAction()
         if (const QString locale = it.value().toString(); locale != pref->getLocale())
         {
             pref->setLocale(locale);
-            app()->loadTranslation(locale);
+            std::ignore = app()->loadTranslation(locale);
         }
     }
     if (hasKey(u"status_bar_external_ip"_s))

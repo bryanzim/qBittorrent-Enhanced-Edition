@@ -40,6 +40,7 @@
 #include <cctype>
 #include <cstdlib>
 #include <cstring>
+#include <utility>
 
 namespace
 {
@@ -232,7 +233,7 @@ int FilterParserThread::parseDATFilterFile()
             const int firstComma = findAndNullDelimiter(buffer.data(), ',', start, endOfLine);
             if (firstComma != -1)
             {
-                findAndNullDelimiter(buffer.data(), ',', firstComma + 1, endOfLine);
+                std::ignore = findAndNullDelimiter(buffer.data(), ',', firstComma + 1, endOfLine);
             }
 
             // Check if there is an access value (apparently not mandatory)

@@ -35,7 +35,7 @@
 
 #include <utility>
 
-const int TORRENTIDLIST_TYPEID = qRegisterMetaType<QList<BitTorrent::TorrentID>>{};
+const int TORRENTIDLIST_TYPEID = qRegisterMetaType<QList<BitTorrent::TorrentID>>();
 
 BitTorrent::ResumeDataStorage::ResumeDataStorage(const Path& path, QObject* const parent)
     : QObject{ parent }, m_path{ path }

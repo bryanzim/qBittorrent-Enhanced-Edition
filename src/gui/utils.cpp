@@ -190,7 +190,7 @@ QPoint Utils::Gui::screenCenter(const QWidget* const w)
         return {};
     }
 
-    const QRect r = QGuiApplication::primaryScreen()->availableGeometry();
+    QRect r = QGuiApplication::primaryScreen()->availableGeometry();
     const QPoint primaryScreenCenter{ (r.x() + (r.width() - w->frameSize().width()) / 2), (r.y() + (r.height() - w->frameSize().height()) / 2) };
 
     const QWidget* const parent = w->parentWidget();

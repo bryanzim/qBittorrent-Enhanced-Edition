@@ -37,7 +37,7 @@ class QPromise;
 
 struct FileSearchResult
 {
-    Path savePath;
+    Path savePath{};
     PathList fileNames;
 };
 

@@ -59,6 +59,8 @@
 #include <QShortcut>
 #include <QString>
 
+#include <utility>
+
 namespace
 {
     void convertRelativeUrlToAbsolute(QString& html, const QString& baseUrl)
@@ -199,7 +201,7 @@ RSSWidget::RSSWidget(IGUIApplication* const app, QWidget* const parent)
         const QString urlStr = link.toString();
         if ((Net::DownloadManager::hasSupportedScheme(urlStr) && link.path().endsWith(u".torrent")) || (link.scheme() == u"magnet"))
         {
-            app->addTorrentManager()->addTorrent(urlStr);
+            std::ignore = app->addTorrentManager()->addTorrent(urlStr);
         }
         else
         {
@@ -526,7 +528,7 @@ void RSSWidget::downloadSelectedTorrents()
             continue;
         }
 
-        app()->addTorrentManager()->addTorrent(torrentURL);
+        std::ignore = app()->addTorrentManager()->addTorrent(torrentURL);
     }
 
     if (badURLCount > 0)

@@ -46,6 +46,7 @@
 #include <libtorrent/entry.hpp>
 
 #include <array>
+#include <utility>
 
 namespace
 {
@@ -180,7 +181,7 @@ void Tracker::TorrentStats::setPeer(const Peer& peer)
         // Too many peers, remove a random one
         if (peers.size() >= MAX_PEERS_PER_TORRENT)
         {
-            removePeer(*peers.begin());
+            std::ignore = removePeer(*peers.begin());
         }
     }
 
@@ -316,7 +317,7 @@ void Tracker::processAnnounceRequest()
     const qint32 decimalIPv4 = announceReq.socketAddress.toIPv4Address(&ok);
     if (ok)
     {
-        announceReq.socketAddress = QHostAddress{ decimalIPv4 };
+        announceReq.socketAddress = QHostAddress(decimalIPv4);
     }
 
     // 1. info_hash
@@ -440,7 +441,7 @@ void Tracker::unregisterPeer(const TrackerAnnounceRequest& announceReq)
         return;
     }
 
-    torrentStatsIter->removePeer(announceReq.peer);
+    std::ignore = torrentStatsIter->removePeer(announceReq.peer);
 
     if (torrentStatsIter->peers.isEmpty())
     {

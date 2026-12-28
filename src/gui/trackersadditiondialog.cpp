@@ -45,6 +45,8 @@
 #include <QSize>
 #include <QStringView>
 
+#include <utility>
+
 #define SETTINGS_KEY(name) u"AddTrackersDialog/" name
 
 TrackersAdditionDialog::TrackersAdditionDialog(QWidget* const parent, BitTorrent::Torrent* const torrent)
@@ -133,6 +135,6 @@ void TrackersAdditionDialog::saveSettings()
 
 void TrackersAdditionDialog::loadSettings()
 {
-    DialogGeometry::restore(this, SETTINGS_KEY(u"Geometry"_s), SETTINGS_KEY(u"Size"_s));
+    std::ignore = DialogGeometry::restore(this, SETTINGS_KEY(u"Geometry"_s), SETTINGS_KEY(u"Size"_s));
     m_ui->lineEditListURL->setText(m_storeTrackersListURL);
 }

@@ -82,8 +82,8 @@ private:
     QAbstractButton* m_previousRadio = nullptr;
     struct
     {
-        Path savePath;
-        Path downloadPath;
+        Path savePath{};
+        Path downloadPath{};
         QString category;
         std::optional<qreal> ratio;
         std::optional<int> seedingTime;
