@@ -46,7 +46,7 @@ class ShadowBanListOptionsDialog final : public QDialog
     Q_DISABLE_COPY_MOVE(ShadowBanListOptionsDialog)
 
 public:
-    explicit ShadowBanListOptionsDialog(QWidget* parent = nullptr);
+    explicit ShadowBanListOptionsDialog(QWidget* const parent = nullptr);
     ~ShadowBanListOptionsDialog() override;
 
 private slots:

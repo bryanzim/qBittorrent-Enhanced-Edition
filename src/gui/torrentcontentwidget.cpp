@@ -42,6 +42,10 @@
 #include "uithememanager.h"
 #include "utils.h"
 
+#ifdef Q_OS_MACOS
+#include "gui/macutilities.h"
+#endif
+
 #include <QApplication>
 #include <QClipboard>
 #include <QDir>
@@ -55,13 +59,9 @@
 #include <QShortcut>
 #include <QWheelEvent>
 
-#ifdef Q_OS_MACOS
-#include "gui/macutilities.h"
-#endif
-
 namespace
 {
-    QList<QPersistentModelIndex> toPersistentIndexes(const QModelIndexList& indexes)
+    [[nodiscard]] QList<QPersistentModelIndex> toPersistentIndexes(const QModelIndexList& indexes)
     {
         QList<QPersistentModelIndex> persistentIndexes;
         persistentIndexes.reserve(indexes.size());
@@ -74,8 +74,8 @@ namespace
     }
 }
 
-TorrentContentWidget::TorrentContentWidget(QWidget* parent)
-    : QTreeView(parent)
+TorrentContentWidget::TorrentContentWidget(QWidget* const parent)
+    : QTreeView{ parent }
 {
     setDragDropMode(QAbstractItemView::DragOnly);
     setDragEnabled(false);
@@ -87,16 +87,16 @@ TorrentContentWidget::TorrentContentWidget(QWidget* parent)
     header()->setFirstSectionMovable(true);
     header()->setContextMenuPolicy(Qt::CustomContextMenu);
 
-    m_model = new TorrentContentModel(this);
+    m_model = new TorrentContentModel{ this };
     connect(m_model, &TorrentContentModel::renameFailed, this, [this](const QString& errorMessage) {
         RaisedMessageBox::warning(this, tr("Rename error"), errorMessage);
     });
 
-    m_filterModel = new TorrentContentFilterModel(this);
+    m_filterModel = new TorrentContentFilterModel{ this };
     m_filterModel->setSourceModel(m_model);
     QTreeView::setModel(m_filterModel);
 
-    auto* itemDelegate = new TorrentContentItemDelegate(this);
+    auto* const itemDelegate = new TorrentContentItemDelegate{ this };
     setItemDelegate(itemDelegate);
 
     connect(this, &QAbstractItemView::clicked, this, qOverload<const QModelIndex&>(&QAbstractItemView::edit));
@@ -107,13 +107,13 @@ TorrentContentWidget::TorrentContentWidget(QWidget* parent)
     connect(header(), &QHeaderView::sectionResized, this, &TorrentContentWidget::stateChanged);
     connect(header(), &QHeaderView::sortIndicatorChanged, this, &TorrentContentWidget::stateChanged);
 
-    const auto* renameFileHotkey = new QShortcut(Qt::Key_F2, this, nullptr, nullptr, Qt::WidgetShortcut);
+    const auto* const renameFileHotkey = new QShortcut{ Qt::Key_F2, this, nullptr, nullptr, Qt::WidgetShortcut };
     connect(renameFileHotkey, &QShortcut::activated, this, &TorrentContentWidget::renameSelectedFile);
 
     connect(model(), &QAbstractItemModel::modelReset, this, &TorrentContentWidget::expandRecursively);
 }
 
-void TorrentContentWidget::setContentHandler(BitTorrent::TorrentContentHandler* contentHandler)
+void TorrentContentWidget::setContentHandler(BitTorrent::TorrentContentHandler* const contentHandler)
 {
     m_model->setContentHandler(contentHandler);
     if (!contentHandler)
@@ -148,9 +148,9 @@ void TorrentContentWidget::setOpenByEnterKey(const bool value)
 
     if (value)
     {
-        m_openFileHotkeyReturn = new QShortcut(Qt::Key_Return, this, nullptr, nullptr, Qt::WidgetShortcut);
+        m_openFileHotkeyReturn = new QShortcut{ Qt::Key_Return, this, nullptr, nullptr, Qt::WidgetShortcut };
         connect(m_openFileHotkeyReturn, &QShortcut::activated, this, &TorrentContentWidget::openSelectedFile);
-        m_openFileHotkeyEnter = new QShortcut(Qt::Key_Enter, this, nullptr, nullptr, Qt::WidgetShortcut);
+        m_openFileHotkeyEnter = new QShortcut{ Qt::Key_Enter, this, nullptr, nullptr, Qt::WidgetShortcut };
         connect(m_openFileHotkeyEnter, &QShortcut::activated, this, &TorrentContentWidget::openSelectedFile);
     }
     else
@@ -167,7 +167,7 @@ TorrentContentWidget::DoubleClickAction TorrentContentWidget::doubleClickAction(
     return m_doubleClickAction;
 }
 
-void TorrentContentWidget::setDoubleClickAction(DoubleClickAction action)
+void TorrentContentWidget::setDoubleClickAction(const DoubleClickAction action)
 {
     m_doubleClickAction = action;
 }
@@ -177,7 +177,7 @@ TorrentContentWidget::ColumnsVisibilityMode TorrentContentWidget::columnsVisibil
     return m_columnsVisibilityMode;
 }
 
-void TorrentContentWidget::setColumnsVisibilityMode(ColumnsVisibilityMode mode)
+void TorrentContentWidget::setColumnsVisibilityMode(const ColumnsVisibilityMode mode)
 {
     m_columnsVisibilityMode = mode;
 }
@@ -192,7 +192,7 @@ Path TorrentContentWidget::getItemPath(const QModelIndex& index) const
     Path path;
     for (QModelIndex i = index; i.isValid(); i = i.parent())
     {
-        path = Path(i.data().toString()) / path;
+        path = Path{ i.data().toString() } / path;
     }
     return path;
 }
@@ -209,7 +209,7 @@ void TorrentContentWidget::setFilterPattern(const QString& patternText, const Fi
         const QString pattern = ((format == FilterPatternFormat::Regex)
                                      ? patternText
                                      : Utils::String::wildcardToRegexPattern(patternText));
-        m_filterModel->setFilterRegularExpression(QRegularExpression(pattern, QRegularExpression::CaseInsensitiveOption));
+        m_filterModel->setFilterRegularExpression(QRegularExpression{ pattern, QRegularExpression::CaseInsensitiveOption });
     }
 
     if (patternText.isEmpty())
@@ -249,7 +249,7 @@ void TorrentContentWidget::setContentDragEnabled(const bool enabled)
     m_contentDragEnabled = enabled;
 }
 
-void TorrentContentWidget::mousePressEvent(QMouseEvent* event)
+void TorrentContentWidget::mousePressEvent(QMouseEvent* const event)
 {
     if (m_contentDragAllowed)
     {
@@ -260,7 +260,7 @@ void TorrentContentWidget::mousePressEvent(QMouseEvent* event)
     QTreeView::mousePressEvent(event);
 }
 
-void TorrentContentWidget::keyPressEvent(QKeyEvent* event)
+void TorrentContentWidget::keyPressEvent(QKeyEvent* const event)
 {
     if ((event->key() != Qt::Key_Space) && (event->key() != Qt::Key_Select))
     {
@@ -323,7 +323,7 @@ void TorrentContentWidget::batchRenameFiles()
         fileIndexes.unite(m_filterModel->getFileIndexes(rowIndex));
     }
 
-    auto* dialog = new TorrentContentLayoutDialog(m_model->contentHandler(), fileIndexes, this);
+    auto* const dialog = new TorrentContentLayoutDialog{ m_model->contentHandler(), fileIndexes, this };
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     connect(m_model->contentHandler(), &QObject::destroyed, dialog, &QDialog::reject);
     dialog->open();
@@ -381,7 +381,7 @@ void TorrentContentWidget::openSelectedFile()
     openItem(selectedIndexes.first());
 }
 
-void TorrentContentWidget::setModel([[maybe_unused]] QAbstractItemModel* model)
+void TorrentContentWidget::setModel([[maybe_unused]] QAbstractItemModel* const model)
 {
     Q_ASSERT_X(false, Q_FUNC_INFO, "Changing the model of TorrentContentWidget is not allowed.");
 }
@@ -400,7 +400,7 @@ QModelIndex TorrentContentWidget::currentNameCell() const
 
 void TorrentContentWidget::displayColumnHeaderMenu()
 {
-    QMenu* menu = new QMenu(this);
+    QMenu* const menu = new QMenu{ this };
     menu->setAttribute(Qt::WA_DeleteOnClose);
     menu->setToolTipsVisible(true);
 
@@ -410,7 +410,7 @@ void TorrentContentWidget::displayColumnHeaderMenu()
         for (int i = 0; i < TorrentContentModelItem::NB_COL; ++i)
         {
             const auto columnName = model()->headerData(i, Qt::Horizontal, Qt::DisplayRole).toString();
-            QAction* action = menu->addAction(columnName, this, [this, i](bool checked) {
+            QAction* const action = menu->addAction(columnName, this, [this, i](const bool checked) {
                 setColumnHidden(i, !checked);
 
                 if (checked && (columnWidth(i) <= 5))
@@ -432,7 +432,7 @@ void TorrentContentWidget::displayColumnHeaderMenu()
         menu->addSeparator();
     }
 
-    QAction* resizeAction = menu->addAction(tr("Resize columns"), this, [this]() {
+    QAction* const resizeAction = menu->addAction(tr("Resize columns"), this, [this]() {
         for (int i = 0, count = header()->count(); i < count; ++i)
         {
             if (!isColumnHidden(i))
@@ -456,7 +456,7 @@ void TorrentContentWidget::displayContextMenu()
         return;
     }
 
-    QMenu* menu = new QMenu(this);
+    QMenu* const menu = new QMenu{ this };
     menu->setAttribute(Qt::WA_DeleteOnClose);
 
     if (selectedRows.size() == 1)
@@ -475,7 +475,7 @@ void TorrentContentWidget::displayContextMenu()
     menu->addAction(UIThemeManager::instance()->getIcon(u"edit-rename"_s), tr("Batch rename..."), this, &TorrentContentWidget::batchRenameFiles);
     menu->addSeparator();
 
-    QMenu* subMenu = menu->addMenu(tr("Priority"));
+    QMenu* const subMenu = menu->addMenu(tr("Priority"));
     subMenu->addAction(tr("Do not download"), this, [this] {
         applyPriorities(BitTorrent::DownloadPriority::Ignored);
     });
@@ -531,7 +531,7 @@ void TorrentContentWidget::copyFullPath(const QModelIndex& index)
 
 Path TorrentContentWidget::getFullPath(const QModelIndex& index) const
 {
-    const auto* contentHandler = m_model->contentHandler();
+    const auto* const contentHandler = m_model->contentHandler();
     if (const int fileIdx = getFileIndex(index); fileIdx >= 0)
     {
         const Path fullPath = contentHandler->actualStorageLocation() / contentHandler->actualFilePath(fileIdx);
@@ -545,7 +545,7 @@ Path TorrentContentWidget::getFullPath(const QModelIndex& index) const
 
 void TorrentContentWidget::onItemDoubleClicked(const QModelIndex& index)
 {
-    const auto* contentHandler = m_model->contentHandler();
+    const auto* const contentHandler = m_model->contentHandler();
     Q_ASSERT(contentHandler && contentHandler->hasMetadata());
 
     if (!contentHandler || !contentHandler->hasMetadata())
@@ -573,7 +573,7 @@ void TorrentContentWidget::expandRecursively()
     }
 }
 
-void TorrentContentWidget::wheelEvent(QWheelEvent* event)
+void TorrentContentWidget::wheelEvent(QWheelEvent* const event)
 {
     if (event->modifiers() & Qt::ShiftModifier)
     {
@@ -587,7 +587,7 @@ void TorrentContentWidget::wheelEvent(QWheelEvent* event)
     QTreeView::wheelEvent(event); // event delegated to base class
 }
 
-void TorrentContentWidget::rowsInserted(const QModelIndex& parent, int start, int end)
+void TorrentContentWidget::rowsInserted(const QModelIndex& parent, const int start, const int end)
 {
     QTreeView::rowsInserted(parent, start, end);
 

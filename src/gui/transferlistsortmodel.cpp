@@ -28,22 +28,22 @@
 
 #include "transferlistsortmodel.h"
 
+#include <QtVersionChecks>
+
 #include "base/bittorrent/infohash.h"
 #include "base/bittorrent/torrent.h"
 #include "base/global.h"
 #include "transferlistmodel.h"
 
 #include <QDateTime>
-#include <QtVersionChecks>
 
 #include <type_traits>
-
-
+#include <utility>
 
 namespace
 {
     template <typename T>
-    int threeWayCompare(const T& left, const T& right)
+    [[nodiscard]] int threeWayCompare(const T& left, const T& right)
     {
         if (left == right)
         {
@@ -52,7 +52,7 @@ namespace
         return (left < right) ? -1 : 1;
     }
 
-    int customCompare(const QDateTime& left, const QDateTime& right)
+    [[nodiscard]] int customCompare(const QDateTime& left, const QDateTime& right)
     {
         const bool isLeftValid = left.isValid();
         const bool isRightValid = right.isValid();
@@ -64,7 +64,7 @@ namespace
         return isLeftValid ? -1 : 1;
     }
 
-    int customCompare(const TagSet& left, const TagSet& right, const Utils::Compare::NaturalCompare<Qt::CaseInsensitive>& compare)
+    [[nodiscard]] int customCompare(const TagSet& left, const TagSet& right, const Utils::Compare::NaturalCompare<Qt::CaseInsensitive>& compare)
     {
         for (auto leftIter = left.cbegin(), rightIter = right.cbegin();
              (leftIter != left.cend()) && (rightIter != right.cend());
@@ -80,7 +80,7 @@ namespace
     }
 
     template <typename T>
-    int customCompare(const T left, const T right)
+    [[nodiscard]] int customCompare(const T left, const T right)
     {
         static_assert(std::is_arithmetic_v<T>);
 
@@ -98,7 +98,7 @@ namespace
         return isLeftValid ? -1 : 1;
     }
 
-    int compareAsBool(const QVariant& left, const QVariant& right)
+    [[nodiscard]] int compareAsBool(const QVariant& left, const QVariant& right)
     {
         const bool leftValid = left.isValid();
         const bool rightValid = right.isValid();
@@ -113,7 +113,7 @@ namespace
         return leftValid ? -1 : 1;
     }
 
-    int adjustSubSortColumn(const int column)
+    [[nodiscard]] constexpr int adjustSubSortColumn(const int column)
     {
         return ((column >= 0) && (column < TransferListModel::NB_COLUMNS))
                    ? column
@@ -121,7 +121,7 @@ namespace
     }
 }
 
-TransferListSortModel::TransferListSortModel(QObject* parent)
+TransferListSortModel::TransferListSortModel(QObject* const parent)
     : QSortFilterProxyModel{ parent }, m_subSortColumn{ u"TransferList/SubSortColumn"_s, TransferListModel::TR_NAME, adjustSubSortColumn }, m_subSortOrder{ u"TransferList/SubSortOrder"_s, 0 }
 {
     setSortRole(TransferListModel::UnderlyingDataRole);
@@ -144,7 +144,7 @@ void TransferListSortModel::setStatusFilter(const TorrentFilter::Status status)
 {
 #if QT_VERSION >= QT_VERSION_CHECK(6, 10, 0)
     beginFilterChange();
-    m_filter.setStatus(status);
+    std::ignore = m_filter.setStatus(status);
     endFilterChange(Direction::Rows);
 #else
     if (m_filter.setStatus(status))
@@ -158,7 +158,7 @@ void TransferListSortModel::setCategoryFilter(const QString& category)
 {
 #if QT_VERSION >= QT_VERSION_CHECK(6, 10, 0)
     beginFilterChange();
-    m_filter.setCategory(category);
+    std::ignore = m_filter.setCategory(category);
     endFilterChange(Direction::Rows);
 #else
     if (m_filter.setCategory(category))
@@ -172,7 +172,7 @@ void TransferListSortModel::disableCategoryFilter()
 {
 #if QT_VERSION >= QT_VERSION_CHECK(6, 10, 0)
     beginFilterChange();
-    m_filter.setCategory(TorrentFilter::AnyCategory);
+    std::ignore = m_filter.setCategory(TorrentFilter::AnyCategory);
     endFilterChange(Direction::Rows);
 #else
     if (m_filter.setCategory(TorrentFilter::AnyCategory))
@@ -186,7 +186,7 @@ void TransferListSortModel::setTagFilter(const Tag& tag)
 {
 #if QT_VERSION >= QT_VERSION_CHECK(6, 10, 0)
     beginFilterChange();
-    m_filter.setTag(tag);
+    std::ignore = m_filter.setTag(tag);
     endFilterChange(Direction::Rows);
 #else
     if (m_filter.setTag(tag))
@@ -200,7 +200,7 @@ void TransferListSortModel::disableTagFilter()
 {
 #if QT_VERSION >= QT_VERSION_CHECK(6, 10, 0)
     beginFilterChange();
-    m_filter.setTag(TorrentFilter::AnyTag);
+    std::ignore = m_filter.setTag(TorrentFilter::AnyTag);
     endFilterChange(Direction::Rows);
 #else
     if (m_filter.setTag(TorrentFilter::AnyTag))
@@ -214,7 +214,7 @@ void TransferListSortModel::setTrackerFilter(const std::optional<QString>& track
 {
 #if QT_VERSION >= QT_VERSION_CHECK(6, 10, 0)
     beginFilterChange();
-    m_filter.setTrackerHost(trackerHost);
+    std::ignore = m_filter.setTrackerHost(trackerHost);
     endFilterChange(Direction::Rows);
 #else
     if (m_filter.setTrackerHost(trackerHost))
@@ -228,7 +228,7 @@ void TransferListSortModel::setAnnounceStatusFilter(const std::optional<BitTorre
 {
 #if QT_VERSION >= QT_VERSION_CHECK(6, 10, 0)
     beginFilterChange();
-    m_filter.setAnnounceStatus(announceStatus);
+    std::ignore = m_filter.setAnnounceStatus(announceStatus);
     endFilterChange(Direction::Rows);
 #else
     if (m_filter.setAnnounceStatus(announceStatus))
@@ -350,13 +350,13 @@ bool TransferListSortModel::filterAcceptsRow(const int sourceRow, const QModelIn
 
 bool TransferListSortModel::matchFilter(const int sourceRow, const QModelIndex& sourceParent) const
 {
-    const auto* model = qobject_cast<TransferListModel*>(sourceModel());
+    const auto* const model = qobject_cast<TransferListModel*>(sourceModel());
     if (!model)
     {
         return false;
     }
 
-    const BitTorrent::Torrent* torrent = model->torrentHandle(model->index(sourceRow, 0, sourceParent));
+    const BitTorrent::Torrent* const torrent = model->torrentHandle(model->index(sourceRow, 0, sourceParent));
     if (!torrent)
     {
         return false;

@@ -41,19 +41,19 @@ class Tag;
 
 namespace Utils::Gui
 {
-    bool isDarkTheme();
+    [[nodiscard]] bool isDarkTheme();
 
-    QPixmap scaledPixmap(const Path& path, int height = 0);
+    [[nodiscard]] QPixmap scaledPixmap(const Path& path, const int height = 0);
 
-    QSize smallIconSize(const QWidget* widget = nullptr);
-    QSize mediumIconSize(const QWidget* widget = nullptr);
-    QSize largeIconSize(const QWidget* widget = nullptr);
+    [[nodiscard]] QSize smallIconSize(const QWidget* const widget = nullptr);
+    [[nodiscard]] QSize mediumIconSize(const QWidget* const widget = nullptr);
+    [[nodiscard]] QSize largeIconSize(const QWidget* const widget = nullptr);
 
-    QPoint screenCenter(const QWidget* w);
+    [[nodiscard]] QPoint screenCenter(const QWidget* const w);
 
     void openPath(const Path& path);
     void openFolderSelect(const Path& path);
 
-    QString tagToWidgetText(const Tag& tag);
-    Tag widgetTextToTag(const QString& text);
+    [[nodiscard]] QString tagToWidgetText(const Tag& tag);
+    [[nodiscard]] Tag widgetTextToTag(const QString& text);
 }

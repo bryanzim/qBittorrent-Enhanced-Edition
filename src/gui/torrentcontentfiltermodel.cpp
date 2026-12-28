@@ -31,8 +31,8 @@
 
 #include "torrentcontentmodel.h"
 
-TorrentContentFilterModel::TorrentContentFilterModel(QObject* parent)
-    : QSortFilterProxyModel(parent)
+TorrentContentFilterModel::TorrentContentFilterModel(QObject* const parent)
+    : QSortFilterProxyModel{ parent }
 {
     // Filter settings
     setFilterKeyColumn(TorrentContentModelItem::COL_NAME);
@@ -42,7 +42,7 @@ TorrentContentFilterModel::TorrentContentFilterModel(QObject* parent)
     setSortRole(TorrentContentModel::UnderlyingDataRole);
 }
 
-void TorrentContentFilterModel::setSourceModel(TorrentContentModel* model)
+void TorrentContentFilterModel::setSourceModel(TorrentContentModel* const model)
 {
     m_model = model;
     QSortFilterProxyModel::setSourceModel(m_model);
@@ -79,7 +79,7 @@ QModelIndex TorrentContentFilterModel::parent(const QModelIndex& child) const
     return mapFromSource(sourceParent);
 }
 
-bool TorrentContentFilterModel::filterAcceptsRow(int sourceRow, const QModelIndex& sourceParent) const
+bool TorrentContentFilterModel::filterAcceptsRow(const int sourceRow, const QModelIndex& sourceParent) const
 {
     const QModelIndex sourceIndex = m_model->index(sourceRow, 0, sourceParent);
     if (m_model->itemType(sourceIndex) == TorrentContentModelItem::FolderType)

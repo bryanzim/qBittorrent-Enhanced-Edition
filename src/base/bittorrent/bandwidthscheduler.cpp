@@ -39,8 +39,8 @@
 
 using namespace std::chrono_literals;
 
-BandwidthScheduler::BandwidthScheduler(QObject* parent)
-    : QObject(parent)
+BandwidthScheduler::BandwidthScheduler(QObject* const parent)
+    : QObject{ parent }
 {
     connect(&m_timer, &QTimer::timeout, this, &BandwidthScheduler::onTimeout);
 }

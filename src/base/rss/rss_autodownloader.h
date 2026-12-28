@@ -68,7 +68,7 @@ namespace RSS
 
         friend class ::Application;
 
-        explicit AutoDownloader(IApplication* app);
+        explicit AutoDownloader(IApplication* const app);
         ~AutoDownloader() override;
 
     public:
@@ -78,32 +78,32 @@ namespace RSS
             JSON
         };
 
-        static AutoDownloader* instance();
+        [[nodiscard]] static AutoDownloader* instance();
 
         [[nodiscard]] bool isProcessingEnabled() const;
-        void setProcessingEnabled(bool enabled);
+        void setProcessingEnabled(const bool enabled);
 
         [[nodiscard]] QStringList smartEpisodeFilters() const;
         void setSmartEpisodeFilters(const QStringList& filters);
         [[nodiscard]] QRegularExpression smartEpisodeRegex() const;
 
         [[nodiscard]] bool downloadRepacks() const;
-        void setDownloadRepacks(bool enabled);
+        void setDownloadRepacks(const bool enabled);
 
         [[nodiscard]] bool hasRule(const QString& ruleName) const;
         [[nodiscard]] AutoDownloadRule ruleByName(const QString& ruleName) const;
         [[nodiscard]] QList<AutoDownloadRule> rules() const;
 
         void setRule(const AutoDownloadRule& rule);
-        bool cloneRule(const QString& ruleName, const QString& cloneRuleName);
-        bool renameRule(const QString& ruleName, const QString& newRuleName);
+        [[nodiscard]] bool cloneRule(const QString& ruleName, const QString& cloneRuleName);
+        [[nodiscard]] bool renameRule(const QString& ruleName, const QString& newRuleName);
         void removeRule(const QString& ruleName);
 
-        [[nodiscard]] QByteArray exportRules(RulesFileFormat format = RulesFileFormat::JSON) const;
-        void importRules(const QByteArray& data, RulesFileFormat format = RulesFileFormat::JSON);
+        [[nodiscard]] QByteArray exportRules(const RulesFileFormat format = RulesFileFormat::JSON) const;
+        void importRules(const QByteArray& data, const RulesFileFormat format = RulesFileFormat::JSON);
 
     signals:
-        void processingStateChanged(bool enabled);
+        void processingStateChanged(const bool enabled);
         void ruleAdded(const QString& ruleName);
         void ruleChanged(const QString& ruleName);
         void ruleRenamed(const QString& ruleName, const QString& oldRuleName);
@@ -113,16 +113,16 @@ namespace RSS
         void process();
         void handleTorrentAdded(const QString& source);
         void handleAddTorrentFailed(const QString& url, const QString& error);
-        void handleNewArticle(const Article* article);
-        void handleFeedURLChanged(Feed* feed, const QString& oldURL);
+        void handleNewArticle(const Article* const article);
+        void handleFeedURLChanged(Feed* const feed, const QString& oldURL);
 
     private:
-        void timerEvent(QTimerEvent* event) override;
+        void timerEvent(QTimerEvent* const event) override;
         void setRule_impl(const AutoDownloadRule& rule);
         void sortRules();
         void resetProcessingQueue();
         void startProcessing();
-        void addJobForArticle(const Article* article);
+        void addJobForArticle(const Article* const article);
         void processJob(const QSharedPointer<ProcessingJob>& job);
         void load();
         void loadRules(const QByteArray& data);

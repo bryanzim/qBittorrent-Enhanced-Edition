@@ -32,6 +32,7 @@
 
 #include "base/pathfwd.h"
 
+#include <QMetaEnum>
 #include <QtSystemDetection>
 
 class QString;
@@ -62,41 +63,41 @@ class IApplication
 public:
     virtual ~IApplication() = default;
 
-    virtual QString instanceName() const = 0;
+    [[nodiscard]] virtual QString instanceName() const = 0;
     virtual void setInstanceName(const QString& name) = 0;
 
-    virtual bool loadTranslation(const QString& locale) = 0;
+    [[nodiscard]] virtual bool loadTranslation(const QString& locale) = 0;
 
-    virtual qint64 launchTimeSecsSinceEpoch() const = 0;
+    [[nodiscard]] virtual qint64 launchTimeSecsSinceEpoch() const = 0;
 
     // FileLogger properties
-    virtual bool isFileLoggerEnabled() const = 0;
-    virtual void setFileLoggerEnabled(bool value) = 0;
-    virtual Path fileLoggerPath() const = 0;
+    [[nodiscard]] virtual bool isFileLoggerEnabled() const = 0;
+    virtual void setFileLoggerEnabled(const bool value) = 0;
+    [[nodiscard]] virtual Path fileLoggerPath() const = 0;
     virtual void setFileLoggerPath(const Path& path) = 0;
-    virtual bool isFileLoggerBackup() const = 0;
-    virtual void setFileLoggerBackup(bool value) = 0;
-    virtual bool isFileLoggerDeleteOld() const = 0;
-    virtual void setFileLoggerDeleteOld(bool value) = 0;
-    virtual int fileLoggerMaxSize() const = 0;
-    virtual void setFileLoggerMaxSize(int bytes) = 0;
-    virtual int fileLoggerAge() const = 0;
-    virtual void setFileLoggerAge(int value) = 0;
-    virtual int fileLoggerAgeType() const = 0;
-    virtual void setFileLoggerAgeType(int value) = 0;
+    [[nodiscard]] virtual bool isFileLoggerBackup() const = 0;
+    virtual void setFileLoggerBackup(const bool value) = 0;
+    [[nodiscard]] virtual bool isFileLoggerDeleteOld() const = 0;
+    virtual void setFileLoggerDeleteOld(const bool value) = 0;
+    [[nodiscard]] virtual int fileLoggerMaxSize() const = 0;
+    virtual void setFileLoggerMaxSize(const int bytes) = 0;
+    [[nodiscard]] virtual int fileLoggerAge() const = 0;
+    virtual void setFileLoggerAge(const int value) = 0;
+    [[nodiscard]] virtual int fileLoggerAgeType() const = 0;
+    virtual void setFileLoggerAgeType(const int value) = 0;
 
-    virtual int memoryWorkingSetLimit() const = 0;
-    virtual void setMemoryWorkingSetLimit(int size) = 0;
+    [[nodiscard]] virtual int memoryWorkingSetLimit() const = 0;
+    virtual void setMemoryWorkingSetLimit(const int size) = 0;
 
     virtual void sendTestEmail() = 0;
 
 #ifdef Q_OS_WIN
-    virtual MemoryPriority processMemoryPriority() const = 0;
-    virtual void setProcessMemoryPriority(MemoryPriority priority) = 0;
+    [[nodiscard]] virtual MemoryPriority processMemoryPriority() const = 0;
+    virtual void setProcessMemoryPriority(const MemoryPriority priority) = 0;
 #endif
 
-    virtual AddTorrentManager* addTorrentManager() const = 0;
+    [[nodiscard]] virtual AddTorrentManager* addTorrentManager() const = 0;
 #ifndef DISABLE_WEBUI
-    virtual WebUI* webUI() const = 0;
+    [[nodiscard]] virtual WebUI* webUI() const = 0;
 #endif
 };

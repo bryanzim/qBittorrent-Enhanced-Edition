@@ -48,13 +48,13 @@ public:
         SpeedTab
     };
 
-    explicit PropTabBar(QWidget* parent = nullptr);
+    explicit PropTabBar(QWidget* const parent = nullptr);
 
     [[nodiscard]] int currentIndex() const;
 
 signals:
-    void tabChanged(int index);
-    void visibilityToggled(bool visible);
+    void tabChanged(const int index);
+    void visibilityToggled(const bool visible);
 
 public slots:
     void setCurrentIndex(int index);

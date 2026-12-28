@@ -46,11 +46,11 @@ namespace Net
 struct SearchPluginInfo
 {
     QString name;
-    SearchPluginVersion version;
+    SearchPluginVersion version{};
     QString fullName;
     QString url;
     QStringList supportedCategories;
-    Path iconPath;
+    Path iconPath{};
     bool enabled = false;
 };
 
@@ -63,10 +63,10 @@ class SearchPluginManager final : public QObject
     Q_DISABLE_COPY_MOVE(SearchPluginManager)
 
 public:
-    SearchPluginManager();
+    explicit SearchPluginManager();
     ~SearchPluginManager() override;
 
-    static SearchPluginManager* instance();
+    [[nodiscard]] static SearchPluginManager* instance();
     static void freeInstance();
 
     [[nodiscard]] QStringList allPlugins() const;
@@ -76,26 +76,26 @@ public:
     [[nodiscard]] SearchPluginInfo* pluginInfo(const QString& name) const;
     [[nodiscard]] QString pluginNameBySiteURL(const QString& siteURL) const;
 
-    void enablePlugin(const QString& name, bool enabled = true);
+    void enablePlugin(const QString& name, const bool enabled = true);
     void updatePlugin(const QString& name);
     void installPlugin(const QString& source);
-    bool uninstallPlugin(const QString& name);
-    static void updateIconPath(SearchPluginInfo* plugin);
+    [[nodiscard]] bool uninstallPlugin(const QString& name);
+    static void updateIconPath(SearchPluginInfo* const plugin);
     void checkForUpdates();
 
-    SearchHandler* startSearch(const QString& pattern, const QString& category, const QStringList& usedPlugins);
-    SearchDownloadHandler* downloadTorrent(const QString& pluginName, const QString& url);
+    [[nodiscard]] SearchHandler* startSearch(const QString& pattern, const QString& category, const QStringList& usedPlugins);
+    [[nodiscard]] SearchDownloadHandler* downloadTorrent(const QString& pluginName, const QString& url);
 
     [[nodiscard]] QProcessEnvironment proxyEnvironment() const;
 
-    static SearchPluginVersion getPluginVersion(const Path& filePath);
-    static QString categoryFullName(const QString& categoryName);
+    [[nodiscard]] static SearchPluginVersion getPluginVersion(const Path& filePath);
+    [[nodiscard]] static QString categoryFullName(const QString& categoryName);
     [[nodiscard]] QString pluginFullName(const QString& pluginName) const;
-    static Path pluginsLocation();
-    static Path engineLocation();
+    [[nodiscard]] static Path pluginsLocation();
+    [[nodiscard]] static Path engineLocation();
 
 signals:
-    void pluginEnabled(const QString& name, bool enabled);
+    void pluginEnabled(const QString& name, const bool enabled);
     void pluginInstalled(const QString& name);
     void pluginInstallationFailed(const QString& name, const QString& reason);
     void pluginUninstalled(const QString& name);
@@ -116,7 +116,7 @@ private:
     void versionInfoDownloadFinished(const Net::DownloadResult& result);
     void pluginDownloadFinished(const Net::DownloadResult& result);
 
-    static Path pluginPath(const QString& name);
+    [[nodiscard]] static Path pluginPath(const QString& name);
 
     static QPointer<SearchPluginManager> m_instance;
 

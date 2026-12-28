@@ -37,14 +37,14 @@ class QPaintEvent;
 class HidableTabWidget final : public QTabWidget
 {
 public:
-    explicit HidableTabWidget(QWidget* parent = nullptr);
+    explicit HidableTabWidget(QWidget* const parent = nullptr);
 
 private:
-    void tabInserted(int index) override;
-    void tabRemoved(int index) override;
+    void tabInserted(const int index) override;
+    void tabRemoved(const int index) override;
     void tabsCountChanged();
 
 #ifdef Q_OS_MACOS
-    void paintEvent(QPaintEvent* event) override;
+    void paintEvent(QPaintEvent* const event) override;
 #endif
 };

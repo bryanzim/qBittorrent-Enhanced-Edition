@@ -60,10 +60,10 @@ public:
         UnderlyingDataRole = Qt::UserRole
     };
 
-    explicit TorrentContentModel(QObject* parent = nullptr);
+    explicit TorrentContentModel(QObject* const parent = nullptr);
     ~TorrentContentModel() override;
 
-    void setContentHandler(BitTorrent::TorrentContentHandler* contentHandler);
+    void setContentHandler(BitTorrent::TorrentContentHandler* const contentHandler);
     [[nodiscard]] BitTorrent::TorrentContentHandler* contentHandler() const;
 
     void refresh();
@@ -75,16 +75,16 @@ public:
     [[nodiscard]] Path getItemPath(const QModelIndex& index) const;
 
     [[nodiscard]] int columnCount(const QModelIndex& parent = {}) const override;
-    bool setData(const QModelIndex& index, const QVariant& value, int role = Qt::EditRole) override;
-    [[nodiscard]] QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
+    [[nodiscard]] bool setData(const QModelIndex& index, const QVariant& value, const int role = Qt::EditRole) override;
+    [[nodiscard]] QVariant data(const QModelIndex& index, const int role = Qt::DisplayRole) const override;
     [[nodiscard]] Qt::ItemFlags flags(const QModelIndex& index) const override;
-    [[nodiscard]] QVariant headerData(int section, Qt::Orientation orientation, int role) const override;
-    [[nodiscard]] QModelIndex index(int row, int column, const QModelIndex& parent = {}) const override;
+    [[nodiscard]] QVariant headerData(const int section, const Qt::Orientation orientation, const int role) const override;
+    [[nodiscard]] QModelIndex index(const int row, const int column, const QModelIndex& parent = {}) const override;
     [[nodiscard]] QModelIndex parent(const QModelIndex& index) const override;
     [[nodiscard]] int rowCount(const QModelIndex& parent = {}) const override;
 
     [[nodiscard]] QModelIndex index(const Path& itemPath) const;
-    QModelIndex index(const TorrentContentModelItem* item) const;
+    [[nodiscard]] QModelIndex index(const TorrentContentModelItem* const item) const;
 
 signals:
     void renameFailed(const QString& errorMessage);
@@ -101,19 +101,19 @@ private:
     [[nodiscard]] QMimeData* mimeData(const QModelIndexList& indexes) const override;
     [[nodiscard]] QStringList mimeTypes() const override;
     void populate();
-    TorrentContentModelFolder* populateFolder(const Path& folderPath, PopulateFolderFlags flags = None);
+    [[nodiscard]] TorrentContentModelFolder* populateFolder(const Path& folderPath, const PopulateFolderFlags flags = None);
     void removeEmptyBranch(const Path& folderPath);
     void updateItemByPathMapping(const Path& oldFolderPath, const Path& newFolderPath);
 
     void onMetadataReceived();
-    void onFileRenamed(int index, const Path& oldFilePath);
+    void onFileRenamed(const int index, const Path& oldFilePath);
     void onFolderRenamed(const Path& newFolderPath, const Path& oldFolderPath);
     void onFolderRenamingFailed(const Path& newFolderPath, const Path& oldFolderPath, const QHash<int, Path>& renamedFiles, const QList<int>& failedFileIndexes);
 
     void updateFilesProgress();
     void updateFilesPriorities();
     void updateFilesAvailability();
-    bool setItemPriority(const QModelIndex& index, BitTorrent::DownloadPriority priority);
+    [[nodiscard]] bool setItemPriority(const QModelIndex& index, const BitTorrent::DownloadPriority priority);
     void notifySubtreeUpdated(const QModelIndex& index, const QList<ColumnInterval>& columns);
 
     BitTorrent::TorrentContentHandler* m_contentHandler = nullptr;

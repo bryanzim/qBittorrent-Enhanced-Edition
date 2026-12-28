@@ -48,10 +48,10 @@ namespace BitTorrent
 
         [[nodiscard]] virtual bool hasMetadata() const = 0;
         [[nodiscard]] virtual int filesCount() const = 0;
-        [[nodiscard]] virtual Path filePath(int index) const = 0;
-        [[nodiscard]] virtual qlonglong fileSize(int index) const = 0;
+        [[nodiscard]] virtual Path filePath(const int index) const = 0;
+        [[nodiscard]] virtual qlonglong fileSize(const int index) const = 0;
         [[nodiscard]] virtual Path actualStorageLocation() const = 0;
-        [[nodiscard]] virtual Path actualFilePath(int fileIndex) const = 0;
+        [[nodiscard]] virtual Path actualFilePath(const int fileIndex) const = 0;
         [[nodiscard]] virtual QList<DownloadPriority> filePriorities() const = 0;
         [[nodiscard]] virtual QList<qreal> filesProgress() const = 0;
         /**
@@ -62,7 +62,7 @@ namespace BitTorrent
          */
         [[nodiscard]] virtual QFuture<QList<qreal>> fetchAvailableFileFractions() const = 0;
 
-        virtual void renameFile(int index, const Path& newPath) = 0;
+        virtual void renameFile(const int index, const Path& newPath) = 0;
         virtual void prioritizeFiles(const QList<DownloadPriority>& priorities) = 0;
         virtual void flushCache() const = 0;
 
@@ -71,7 +71,7 @@ namespace BitTorrent
 
     signals:
         void metadataReceived();
-        void fileRenamed(int index, const Path& oldFilePath);
+        void fileRenamed(const int index, const Path& oldFilePath);
         void folderRenamed(const Path& newFolderPath, const Path& oldFolderPath, const QHash<int, Path>& renamedFiles);
         void folderRenamingFailed(const Path& newFolderPath, const Path& oldFolderPath, const QHash<int, Path>& renamedFiles, const QList<int>& failedFileIndexes);
 

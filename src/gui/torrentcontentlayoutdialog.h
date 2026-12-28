@@ -52,8 +52,8 @@ class TorrentContentLayoutDialog final : public QDialog
     Q_DISABLE_COPY_MOVE(TorrentContentLayoutDialog)
 
 public:
-    explicit TorrentContentLayoutDialog(BitTorrent::TorrentContentHandler* contentHandler, QWidget* parent = nullptr);
-    TorrentContentLayoutDialog(BitTorrent::TorrentContentHandler* contentHandler, const QSet<int>& selectedIndexes, QWidget* parent = nullptr);
+    explicit TorrentContentLayoutDialog(BitTorrent::TorrentContentHandler* const contentHandler, QWidget* const parent = nullptr);
+    TorrentContentLayoutDialog(BitTorrent::TorrentContentHandler* const contentHandler, const QSet<int>& selectedIndexes, QWidget* const parent = nullptr);
     ~TorrentContentLayoutDialog() override;
 
 private slots:

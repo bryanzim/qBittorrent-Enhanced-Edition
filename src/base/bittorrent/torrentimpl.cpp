@@ -29,23 +29,7 @@
 
 #include "torrentimpl.h"
 
-#include <algorithm>
-#include <memory>
-
-#ifdef Q_OS_WIN
-#include <Windows.h>
-#endif
-
-#include <libtorrent/address.hpp>
-#include <libtorrent/session.hpp>
-#include <libtorrent/storage_defs.hpp>
-#include <libtorrent/time.hpp>
-#include <libtorrent/version.hpp>
-#include <libtorrent/write_resume_data.hpp>
-
-#ifdef QBT_USES_LIBTORRENT2
-#include <libtorrent/info_hash.hpp>
-#endif
+#include <QtSystemDetection>
 
 #include "base/exceptions.h"
 #include "base/global.h"
@@ -67,6 +51,14 @@
 #include "sessionimpl.h"
 #include "trackerentry.h"
 
+#if defined(Q_OS_MACOS) || defined(Q_OS_WIN)
+#include "base/utils/os.h"
+#endif // Q_OS_MACOS || Q_OS_WIN
+
+#ifndef QBT_USES_LIBTORRENT2
+#include "customstorage.h"
+#endif
+
 #include <QByteArray>
 #include <QCache>
 #include <QDebug>
@@ -76,38 +68,48 @@
 #include <QSet>
 #include <QStringList>
 #include <QUrl>
-#include <QtSystemDetection>
 
-#if defined(Q_OS_MACOS) || defined(Q_OS_WIN)
-#include "base/utils/os.h"
-#endif // Q_OS_MACOS || Q_OS_WIN
+#include <libtorrent/address.hpp>
+#include <libtorrent/session.hpp>
+#include <libtorrent/storage_defs.hpp>
+#include <libtorrent/time.hpp>
+#include <libtorrent/version.hpp>
+#include <libtorrent/write_resume_data.hpp>
 
-#ifndef QBT_USES_LIBTORRENT2
-#include "customstorage.h"
+#ifdef QBT_USES_LIBTORRENT2
+#include <libtorrent/info_hash.hpp>
 #endif
+
+#ifdef Q_OS_WIN
+#include <Windows.h>
+#endif
+
+#include <algorithm>
+#include <memory>
+#include <utility>
 
 using namespace BitTorrent;
 
 namespace
 {
-    lt::announce_entry makeNativeAnnounceEntry(const QString& url, const int tier)
+    [[nodiscard]] lt::announce_entry makeNativeAnnounceEntry(const QString& url, const int tier)
     {
         lt::announce_entry entry{ url.toStdString() };
         entry.tier = tier;
         return entry;
     }
 
-    QString toString(const lt::tcp::endpoint& ltTCPEndpoint)
+    [[nodiscard]] QString toString(const lt::tcp::endpoint& ltTCPEndpoint)
     {
         static QCache<lt::tcp::endpoint, QString> cache;
 
-        if (const QString* endpointName = cache.object(ltTCPEndpoint))
+        if (const QString* const endpointName = cache.object(ltTCPEndpoint))
         {
             return *endpointName;
         }
 
         const auto endpointName = Utils::String::fromLatin1((std::ostringstream() << ltTCPEndpoint).str());
-        cache.insert(ltTCPEndpoint, new QString(endpointName));
+        cache.insert(ltTCPEndpoint, new QString{ endpointName });
         return endpointName;
     }
 
@@ -264,7 +266,7 @@ namespace
 
             if (endpointStatus.state == trackerEntryStatus.state)
             {
-                if ((trackerEntryStatus.nextAnnounceTime == AnnounceTimePoint()) || (trackerEntryStatus.nextAnnounceTime > endpointStatus.nextAnnounceTime))
+                if ((trackerEntryStatus.nextAnnounceTime == AnnounceTimePoint{}) || (trackerEntryStatus.nextAnnounceTime > endpointStatus.nextAnnounceTime))
                 {
                     trackerEntryStatus.nextAnnounceTime = endpointStatus.nextAnnounceTime;
                     trackerEntryStatus.minAnnounceTime = endpointStatus.minAnnounceTime;
@@ -286,7 +288,7 @@ namespace
     }
 
     template <typename Vector>
-    Vector resized(const Vector& inVector, const typename Vector::size_type size, const typename Vector::value_type& defaultValue)
+    [[nodiscard]] Vector resized(const Vector& inVector, const typename Vector::size_type size, const typename Vector::value_type& defaultValue)
     {
         Vector outVector = inVector;
         outVector.resize(size, defaultValue);
@@ -295,7 +297,7 @@ namespace
 
     // This is an imitation of limit normalization performed by libtorrent itself.
     // We need perform it to keep cached values in line with the ones used by libtorrent.
-    int cleanLimitValue(const int value)
+    [[nodiscard]] constexpr int cleanLimitValue(const int value)
     {
         return ((value < 0) || (value == std::numeric_limits<int>::max())) ? 0 : value;
     }
@@ -303,8 +305,8 @@ namespace
 
 // TorrentImpl
 
-TorrentImpl::TorrentImpl(SessionImpl* session, const lt::torrent_handle& nativeHandle, LoadTorrentParams params)
-    : Torrent(session), m_session{ session }, m_nativeHandle{ nativeHandle }
+TorrentImpl::TorrentImpl(SessionImpl* const session, const lt::torrent_handle& nativeHandle, LoadTorrentParams params)
+    : Torrent{ session }, m_session{ session }, m_nativeHandle{ nativeHandle }
 #ifdef QBT_USES_LIBTORRENT2
       ,
       m_infoHash{ m_nativeHandle.info_hashes() }
@@ -335,7 +337,7 @@ TorrentImpl::TorrentImpl(SessionImpl* session, const lt::torrent_handle& nativeH
 
         // Initialize it only if torrent is added with metadata.
         // Otherwise it should be initialized in "Metadata received" handler.
-        m_torrentInfo = TorrentInfo(*m_ltAddTorrentParams.ti);
+        m_torrentInfo = TorrentInfo{ *m_ltAddTorrentParams.ti };
 
         Q_ASSERT(m_filePaths.isEmpty());
         Q_ASSERT(m_indexMap.isEmpty());
@@ -356,7 +358,7 @@ TorrentImpl::TorrentImpl(SessionImpl* session, const lt::torrent_handle& nativeH
 
             const auto fileIter = m_ltAddTorrentParams.renamed_files.find(nativeIndex);
             const Path filePath = ((fileIter != m_ltAddTorrentParams.renamed_files.end())
-                                       ? makeUserPath(Path(fileIter->second))
+                                       ? makeUserPath(Path{ fileIter->second })
                                        : m_torrentInfo.filePath(i));
             m_filePaths.append(filePath);
 
@@ -372,7 +374,7 @@ TorrentImpl::TorrentImpl(SessionImpl* session, const lt::torrent_handle& nativeH
 
     setStopCondition(params.stopCondition);
 
-    const auto* extensionData = static_cast<ExtensionData*>(m_ltAddTorrentParams.userdata);
+    const auto* const extensionData = static_cast<ExtensionData*>(m_ltAddTorrentParams.userdata);
     m_trackerEntryStatuses.reserve(static_cast<decltype(m_trackerEntryStatuses)::size_type>(extensionData->trackers.size()));
     for (const lt::announce_entry& announceEntry : extensionData->trackers)
     {
@@ -589,13 +591,13 @@ Path TorrentImpl::rootPath() const
 {
     if (!hasMetadata())
     {
-        return {};
+        return Path{};
     }
 
     const Path relativeRootPath = Path::findRootFolder(filePaths());
     if (relativeRootPath.isEmpty())
     {
-        return {};
+        return Path{};
     }
 
     return (actualStorageLocation() / relativeRootPath);
@@ -605,7 +607,7 @@ Path TorrentImpl::contentPath() const
 {
     if (!hasMetadata())
     {
-        return {};
+        return Path{};
     }
 
     if (filesCount() == 1)
@@ -622,7 +624,7 @@ bool TorrentImpl::isAutoTMMEnabled() const
     return m_useAutoTMM;
 }
 
-void TorrentImpl::setAutoTMMEnabled(bool enabled)
+void TorrentImpl::setAutoTMMEnabled(const bool enabled)
 {
     if (m_useAutoTMM == enabled)
     {
@@ -646,10 +648,10 @@ Path TorrentImpl::actualStorageLocation() const
 {
     if (!hasMetadata())
     {
-        return {};
+        return Path{};
     }
 
-    return Path(m_nativeStatus.save_path);
+    return Path{ m_nativeStatus.save_path };
 }
 
 void TorrentImpl::setAutoManaged(const bool enable)
@@ -664,7 +666,7 @@ void TorrentImpl::setAutoManaged(const bool enable)
     }
 }
 
-Path TorrentImpl::makeActualPath(int index, const Path& path) const
+Path TorrentImpl::makeActualPath(const int index, const Path& path) const
 {
     Path actualPath = path;
 
@@ -677,7 +679,7 @@ Path TorrentImpl::makeActualPath(int index, const Path& path) const
     {
         const Path parentPath = actualPath.parentPath();
         const QString fileName = actualPath.filename();
-        actualPath = parentPath / Path(UNWANTED_FOLDER_NAME) / Path(fileName);
+        actualPath = parentPath / Path{ UNWANTED_FOLDER_NAME } / Path{ fileName };
     }
 
     return actualPath;
@@ -692,7 +694,7 @@ Path TorrentImpl::makeUserPath(const Path& path) const
     {
         const QString fileName = userPath.filename();
         const Path relPath = parentRelPath.parentPath();
-        userPath = relPath / Path(fileName);
+        userPath = relPath / Path{ fileName };
     }
 
     return userPath;
@@ -714,13 +716,13 @@ void TorrentImpl::addTrackers(QList<TrackerEntry> trackers)
         currentTrackerSet.insert({ .url = status.url, .tier = status.tier });
     }
 
-    const auto newTrackerSet = QSet<TrackerEntry>(trackers.cbegin(), trackers.cend()) - currentTrackerSet;
+    const auto newTrackerSet = QSet<TrackerEntry>{ trackers.cbegin(), trackers.cend() } - currentTrackerSet;
     if (newTrackerSet.isEmpty())
     {
         return;
     }
 
-    trackers = QList<TrackerEntry>(newTrackerSet.cbegin(), newTrackerSet.cend());
+    trackers = QList<TrackerEntry>{ newTrackerSet.cbegin(), newTrackerSet.cend() };
     for (const TrackerEntry& tracker : asConst(trackers))
     {
         m_nativeHandle.add_tracker(makeNativeAnnounceEntry(tracker.url, tracker.tier));
@@ -765,8 +767,8 @@ void TorrentImpl::replaceTrackers(QList<TrackerEntry> trackers)
     trackers.removeIf([](const TrackerEntry& trackerEntry) { return trackerEntry.url.isEmpty(); });
 
     // Filter out duplicate trackers
-    const auto uniqueTrackers = QSet<TrackerEntry>(trackers.cbegin(), trackers.cend());
-    trackers = QList<TrackerEntry>(uniqueTrackers.cbegin(), uniqueTrackers.cend());
+    const auto uniqueTrackers = QSet<TrackerEntry>{ trackers.cbegin(), trackers.cend() };
+    trackers = QList<TrackerEntry>{ uniqueTrackers.cbegin(), uniqueTrackers.cend() };
     std::ranges::sort(trackers, [](const TrackerEntry& left, const TrackerEntry& right) { return left.tier < right.tier; });
 
     std::vector<lt::announce_entry> nativeTrackers;
@@ -904,7 +906,7 @@ bool TorrentImpl::connectPeer(const PeerAddress& peerAddress)
         return false;
     }
 
-    const lt::tcp::endpoint endpoint(addr, peerAddress.port);
+    const lt::tcp::endpoint endpoint{ addr, peerAddress.port };
     try
     {
         m_nativeHandle.connect_peer(endpoint);
@@ -1069,7 +1071,7 @@ void TorrentImpl::clearTags()
 {
     for (const Tag& tag : asConst(tags()))
     {
-        removeTag(tag);
+        std::ignore = removeTag(tag);
     }
 }
 
@@ -1182,7 +1184,7 @@ Path TorrentImpl::filePath(const int index) const
     Q_ASSERT(index >= 0);
     Q_ASSERT(index < m_filePaths.size());
 
-    return m_filePaths.value(index, {});
+    return m_filePaths.value(index, Path{});
 }
 
 Path TorrentImpl::actualFilePath(const int index) const
@@ -1193,7 +1195,7 @@ Path TorrentImpl::actualFilePath(const int index) const
     Q_ASSERT(index < nativeIndexes.size());
     if ((index < 0) || (index >= nativeIndexes.size()))
     {
-        return {};
+        return Path{};
     }
 
 #if LIBTORRENT_VERSION_NUM >= 20100
@@ -1202,7 +1204,7 @@ Path TorrentImpl::actualFilePath(const int index) const
 #else
     const lt::file_storage& files = nativeTorrentInfo()->files();
 #endif
-    return Path(files.file_path(nativeIndexes[index]));
+    return Path{ files.file_path(nativeIndexes[index]) };
 }
 
 qlonglong TorrentImpl::fileSize(const int index) const
@@ -2053,7 +2055,7 @@ void TorrentImpl::endReceivedMetadataHandling(const Path& savePath, const PathLi
     lt::add_torrent_params& p = m_ltAddTorrentParams;
 
     const std::shared_ptr<lt::torrent_info> metadata = std::const_pointer_cast<lt::torrent_info>(nativeTorrentInfo());
-    m_torrentInfo = TorrentInfo(*metadata);
+    m_torrentInfo = TorrentInfo{ *metadata };
     m_filePriorities.reserve(filesCount());
     const auto nativeIndexes = m_torrentInfo.nativeIndexes();
 
@@ -2158,11 +2160,11 @@ void TorrentImpl::reload()
     }
     catch (const lt::system_error& err)
     {
-        throw RuntimeError(tr("Failed to reload torrent. Torrent: %1. Reason: %2")
+        throw RuntimeError{ tr("Failed to reload torrent. Torrent: %1. Reason: %2")
 #if LIBTORRENT_VERSION_NUM >= 20100
-                               .arg(id().toString(), QString::fromStdString(err.what())));
+                               .arg(id().toString(), QString::fromStdString(err.what())) };
 #else
-                               .arg(id().toString(), QString::fromLocal8Bit(err.what())));
+                               .arg(id().toString(), QString::fromLocal8Bit(err.what())) };
 #endif
     }
 }
@@ -2428,7 +2430,7 @@ void TorrentImpl::handleSaveResumeData(lt::add_torrent_params params)
 
         m_nativeStatus.torrent_file = m_ltAddTorrentParams.ti;
 
-        const auto metadata = TorrentInfo(*m_ltAddTorrentParams.ti);
+        const auto metadata = TorrentInfo{ *m_ltAddTorrentParams.ti };
 
         const auto& renamedFiles = m_ltAddTorrentParams.renamed_files;
         const auto nativeIndexes = metadata.nativeIndexes();
@@ -2441,7 +2443,7 @@ void TorrentImpl::handleSaveResumeData(lt::add_torrent_params params)
 
             if (const auto it = renamedFiles.find(nativeIndex); it != renamedFiles.cend())
             {
-                filePaths[i] = Path(it->second);
+                filePaths[i] = Path{ it->second };
             }
         }
 
@@ -2522,8 +2524,8 @@ void TorrentImpl::prepareResumeData(lt::add_torrent_params params)
         .name = m_name,
         .category = m_category,
         .tags = m_tags,
-        .savePath = (!m_useAutoTMM ? m_savePath : Path()),
-        .downloadPath = (!m_useAutoTMM ? m_downloadPath : Path()),
+        .savePath = (!m_useAutoTMM ? m_savePath : Path{}),
+        .downloadPath = (!m_useAutoTMM ? m_downloadPath : Path{}),
         .comment = m_comment,
         .contentLayout = m_contentLayout,
         .operatingMode = m_operatingMode,
@@ -2582,13 +2584,13 @@ void TorrentImpl::handleFileRenamed(const lt::file_index_t nativeFileIndex, cons
         {
             if (newActualParentPath.filename() != UNWANTED_FOLDER_NAME)
             {
-                Utils::Fs::rmdir(actualStorageLocation() / oldActualParentPath);
+                std::ignore = Utils::Fs::rmdir(actualStorageLocation() / oldActualParentPath);
             }
         }
 #else
         else
         {
-            Utils::Fs::rmdir(actualStorageLocation() / newActualParentPath / Path(UNWANTED_FOLDER_NAME));
+            Utils::Fs::rmdir(actualStorageLocation() / newActualParentPath / Path{ UNWANTED_FOLDER_NAME });
         }
 #endif
     }
@@ -2603,7 +2605,7 @@ void TorrentImpl::handleFileRenamed(const lt::file_index_t nativeFileIndex, cons
         const Path commonBasePath = Path::commonPath(oldParentPath, newFilePath.parentPath());
         while (oldParentPath != commonBasePath)
         {
-            Utils::Fs::rmdir(actualStorageLocation() / oldParentPath);
+            std::ignore = Utils::Fs::rmdir(actualStorageLocation() / oldParentPath);
             oldParentPath = oldParentPath.parentPath();
         }
 
@@ -2611,7 +2613,7 @@ void TorrentImpl::handleFileRenamed(const lt::file_index_t nativeFileIndex, cons
         {
             m_renamingFolders.head().renamedFiles.insert(fileIndex, oldFilePath);
 
-            const FileRenameInfo& nextFileRenameInfo = m_renamingFiles.isEmpty() ? FileRenameInfo() : m_renamingFiles.head();
+            const FileRenameInfo& nextFileRenameInfo = m_renamingFiles.isEmpty() ? FileRenameInfo{} : m_renamingFiles.head();
             if (currentFileRenameInfo.folderRenameJobID != nextFileRenameInfo.folderRenameJobID)
             {
                 // last file from current folder rename job
@@ -2656,7 +2658,7 @@ void TorrentImpl::handleFileRenameFailed(const lt::file_index_t nativeFileIndex)
     {
         m_renamingFolders.head().failedFileIndexes.append(fileIndex);
 
-        const FileRenameInfo& nextFileRenameInfo = m_renamingFiles.isEmpty() ? FileRenameInfo() : m_renamingFiles.head();
+        const FileRenameInfo& nextFileRenameInfo = m_renamingFiles.isEmpty() ? FileRenameInfo{} : m_renamingFiles.head();
         if (currentFileRenameInfo.folderRenameJobID != nextFileRenameInfo.folderRenameJobID)
         {
             // last file from current folder rename job
@@ -2694,7 +2696,7 @@ void TorrentImpl::handleFileCompleted(const lt::file_index_t nativeFileIndex)
     if (Preferences::instance()->isMarkOfTheWebEnabled() && (m_nativeStatus.state == lt::torrent_status::downloading))
     {
         const Path fullpath = actualStorageLocation() / actualPath;
-        Utils::OS::applyMarkOfTheWeb(fullpath);
+        std::ignore = Utils::OS::applyMarkOfTheWeb(fullpath);
     }
 #endif // Q_OS_MACOS || Q_OS_WIN
 
@@ -2718,7 +2720,7 @@ void TorrentImpl::handleMetadataReceived()
 {
 #ifdef QBT_USES_LIBTORRENT2
     const InfoHash prevInfoHash = infoHash();
-    m_infoHash = InfoHash(m_nativeHandle.info_hashes());
+    m_infoHash = InfoHash{ m_nativeHandle.info_hashes() };
     if (prevInfoHash != infoHash())
     {
         m_session->handleTorrentInfoHashChanged(this, prevInfoHash);
@@ -2875,7 +2877,7 @@ void TorrentImpl::setSSLParameters(const SSLParameters& sslParams)
     }
 
     m_sslParams = sslParams;
-    applySSLParameters();
+    std::ignore = applySSLParameters();
 
     deferredRequestResumeData();
 }
@@ -2915,7 +2917,7 @@ void TorrentImpl::updateStatus(const lt::torrent_status& nativeStatus)
 
     if (m_nativeStatus.completed_time != oldStatus.completed_time)
     {
-        m_completedTime = (m_nativeStatus.completed_time > 0) ? QDateTime::fromSecsSinceEpoch(m_nativeStatus.completed_time) : QDateTime();
+        m_completedTime = (m_nativeStatus.completed_time > 0) ? QDateTime::fromSecsSinceEpoch(m_nativeStatus.completed_time) : QDateTime{};
     }
 
     if (m_nativeStatus.last_seen_complete != oldStatus.last_seen_complete)
@@ -3151,7 +3153,7 @@ nonstd::expected<lt::entry, QString> TorrentImpl::exportTorrent() const
 
     try
     {
-        [[maybe_unused]] const auto infoGuard = qScopeGuard([this] { m_ltAddTorrentParams.ti.reset(); });
+        [[maybe_unused]] auto infoGuard = qScopeGuard([this] { m_ltAddTorrentParams.ti.reset(); });
         m_ltAddTorrentParams.ti = info().nativeInfo();
         return lt::write_torrent_file(m_ltAddTorrentParams);
     }
@@ -3209,7 +3211,7 @@ QFuture<QList<PeerInfo>> TorrentImpl::fetchPeerInfo() const
             peers.reserve(static_cast<decltype(peers)::size_type>(nativePeers.size()));
             for (const lt::peer_info& peer : nativePeers)
             {
-                peers.append(PeerInfo(peer, allPieces));
+                peers.append(PeerInfo{ peer, allPieces });
             }
             return peers;
         }
@@ -3247,7 +3249,7 @@ QFuture<QList<int>> TorrentImpl::fetchPieceAvailability() const
 {
     if (!hasMetadata())
     {
-        return QtFuture::makeReadyValueFuture(QList<int>());
+        return QtFuture::makeReadyValueFuture(QList<int>{});
     }
 
     return invokeAsync([nativeHandle = m_nativeHandle]() -> QList<int> {
@@ -3255,7 +3257,7 @@ QFuture<QList<int>> TorrentImpl::fetchPieceAvailability() const
         {
             std::vector<int> piecesAvailability;
             nativeHandle.piece_availability(piecesAvailability);
-            return QList<int>(piecesAvailability.cbegin(), piecesAvailability.cend());
+            return QList<int>{ piecesAvailability.cbegin(), piecesAvailability.cend() };
         }
         catch (const std::exception&)
         {
@@ -3269,7 +3271,7 @@ QFuture<QBitArray> TorrentImpl::fetchDownloadingPieces() const
 {
     if (!hasMetadata())
     {
-        return QtFuture::makeReadyValueFuture(QBitArray());
+        return QtFuture::makeReadyValueFuture(QBitArray{});
     }
 
     return invokeAsync([nativeHandle = m_nativeHandle, torrentInfo = m_torrentInfo]() -> QBitArray {
@@ -3301,7 +3303,7 @@ QFuture<QList<qreal>> TorrentImpl::fetchAvailableFileFractions() const
 {
     if (!hasMetadata())
     {
-        return QtFuture::makeReadyValueFuture(QList<qreal>());
+        return QtFuture::makeReadyValueFuture(QList<qreal>{});
     }
 
     return invokeAsync([nativeHandle = m_nativeHandle, torrentInfo = m_torrentInfo]() -> QList<qreal> {

@@ -46,7 +46,7 @@ namespace Utils::Dict
     };
 
     template <Dict T>
-    std::optional<typename T::mapped_type> get(const T& dict, const typename T::key_type& key)
+    [[nodiscard]] std::optional<typename T::mapped_type> get(const T& dict, const typename T::key_type& key)
     {
         const auto it = dict.find(key);
         if (it != dict.cend())
@@ -58,9 +58,9 @@ namespace Utils::Dict
     }
 
     template <Dict T>
-    std::optional<typename T::mapped_type> take(T& dict, const typename T::key_type& key)
+    [[nodiscard]] std::optional<typename T::mapped_type> take(T& dict, const typename T::key_type& key)
     {
-        auto it = dict.find(key);
+        const auto it = dict.find(key);
         if (it != dict.end())
         {
             const typename T::mapped_type result = std::move(*it);

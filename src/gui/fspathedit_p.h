@@ -60,33 +60,33 @@ namespace Private
             CantWrite
         };
 
-        explicit FileSystemPathValidator(QObject* parent = nullptr);
+        explicit FileSystemPathValidator(QObject* const parent = nullptr);
 
-        bool strictMode() const;
-        void setStrictMode(bool value);
+        [[nodiscard]] bool strictMode() const;
+        void setStrictMode(const bool value);
 
-        bool existingOnly() const;
-        void setExistingOnly(bool value);
+        [[nodiscard]] bool existingOnly() const;
+        void setExistingOnly(const bool value);
 
-        bool filesOnly() const;
-        void setFilesOnly(bool value);
+        [[nodiscard]] bool filesOnly() const;
+        void setFilesOnly(const bool value);
 
-        bool directoriesOnly() const;
-        void setDirectoriesOnly(bool value);
+        [[nodiscard]] bool directoriesOnly() const;
+        void setDirectoriesOnly(const bool value);
 
-        bool checkReadPermission() const;
-        void setCheckReadPermission(bool value);
+        [[nodiscard]] bool checkReadPermission() const;
+        void setCheckReadPermission(const bool value);
 
-        bool checkWritePermission() const;
-        void setCheckWritePermission(bool value);
+        [[nodiscard]] bool checkWritePermission() const;
+        void setCheckWritePermission(const bool value);
 
-        TestResult lastTestResult() const;
-        QValidator::State lastValidationState() const;
+        [[nodiscard]] TestResult lastTestResult() const;
+        [[nodiscard]] QValidator::State lastValidationState() const;
 
-        QValidator::State validate(QString& input, int& pos) const override;
+        [[nodiscard]] QValidator::State validate(QString& input, int& pos) const override;
 
     private:
-        TestResult testPath(const Path& path) const;
+        [[nodiscard]] TestResult testPath(const Path& path) const;
 
         bool m_strictMode = false;
         bool m_existingOnly = false;
@@ -103,13 +103,13 @@ namespace Private
     {
     public:
         virtual ~IFileEditorWithCompletion() = default;
-        virtual void completeDirectoriesOnly(bool completeDirsOnly) = 0;
+        virtual void completeDirectoriesOnly(const bool completeDirsOnly) = 0;
         virtual void setFilenameFilters(const QStringList& filters) = 0;
-        virtual void setBrowseAction(QAction* action) = 0;
-        virtual void setValidator(QValidator* validator) = 0;
+        virtual void setBrowseAction(QAction* const action) = 0;
+        virtual void setValidator(QValidator* const validator) = 0;
         [[nodiscard]] virtual QString placeholder() const = 0;
         virtual void setPlaceholder(const QString& val) = 0;
-        virtual QWidget* widget() = 0;
+        [[nodiscard]] virtual QWidget* widget() = 0;
     };
 
     class FileLineEdit final : public QLineEdit, public IFileEditorWithCompletion
@@ -118,26 +118,26 @@ namespace Private
         Q_DISABLE_COPY_MOVE(FileLineEdit)
 
     public:
-        explicit FileLineEdit(QWidget* parent = nullptr);
+        explicit FileLineEdit(QWidget* const parent = nullptr);
         ~FileLineEdit();
 
-        void completeDirectoriesOnly(bool completeDirsOnly) override;
+        void completeDirectoriesOnly(const bool completeDirsOnly) override;
         void setFilenameFilters(const QStringList& filters) override;
-        void setBrowseAction(QAction* action) override;
-        void setValidator(QValidator* validator) override;
+        void setBrowseAction(QAction* const action) override;
+        void setValidator(QValidator* const validator) override;
         [[nodiscard]] QString placeholder() const override;
         void setPlaceholder(const QString& val) override;
-        QWidget* widget() override;
+        [[nodiscard]] QWidget* widget() override;
 
     protected:
-        void keyPressEvent(QKeyEvent* event) override;
-        void contextMenuEvent(QContextMenuEvent* event) override;
+        void keyPressEvent(QKeyEvent* const event) override;
+        void contextMenuEvent(QContextMenuEvent* const event) override;
 
     private:
         void showCompletionPopup();
         void validateText();
 
-        static QString warningText(FileSystemPathValidator::TestResult result);
+        [[nodiscard]] static QString warningText(const FileSystemPathValidator::TestResult result);
 
         QFileSystemModel* m_completerModel = nullptr;
         QAction* m_browseAction = nullptr;
@@ -153,15 +153,15 @@ namespace Private
         Q_DISABLE_COPY_MOVE(FileComboEdit)
 
     public:
-        explicit FileComboEdit(QWidget* parent = nullptr);
+        explicit FileComboEdit(QWidget* const parent = nullptr);
 
-        void completeDirectoriesOnly(bool completeDirsOnly) override;
+        void completeDirectoriesOnly(const bool completeDirsOnly) override;
         void setFilenameFilters(const QStringList& filters) override;
-        void setBrowseAction(QAction* action) override;
-        void setValidator(QValidator* validator) override;
+        void setBrowseAction(QAction* const action) override;
+        void setValidator(QValidator* const validator) override;
         [[nodiscard]] QString placeholder() const override;
         void setPlaceholder(const QString& val) override;
-        QWidget* widget() override;
+        [[nodiscard]] QWidget* widget() override;
 
     protected:
         [[nodiscard]] QString text() const;

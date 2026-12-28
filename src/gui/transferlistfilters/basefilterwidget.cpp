@@ -34,8 +34,8 @@
 
 constexpr int ALL_ROW = 0;
 
-BaseFilterWidget::BaseFilterWidget(QWidget* parent, TransferListWidget* transferList)
-    : QListWidget(parent), m_transferList{ transferList }
+BaseFilterWidget::BaseFilterWidget(QWidget* const parent, TransferListWidget* const transferList)
+    : QListWidget{ parent }, m_transferList{ transferList }
 {
     setFrameShape(QFrame::NoFrame);
     setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);

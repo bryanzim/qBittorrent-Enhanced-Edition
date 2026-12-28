@@ -63,7 +63,7 @@ public:
         FolderType
     };
 
-    TorrentContentModelItem();
+    explicit TorrentContentModelItem();
     virtual ~TorrentContentModelItem();
 
     [[nodiscard]] bool isRootItem() const;
@@ -80,11 +80,11 @@ public:
     [[nodiscard]] qreal availability() const;
 
     [[nodiscard]] BitTorrent::DownloadPriority priority() const;
-    virtual void setPriority(BitTorrent::DownloadPriority newPriority, bool updateParent = true) = 0;
+    virtual void setPriority(const BitTorrent::DownloadPriority newPriority, const bool updateParent = true) = 0;
 
     [[nodiscard]] int columnCount() const;
-    [[nodiscard]] QString displayData(int column) const;
-    [[nodiscard]] QVariant underlyingData(int column) const;
+    [[nodiscard]] QString displayData(const int column) const;
+    [[nodiscard]] QVariant underlyingData(const int column) const;
     [[nodiscard]] int row() const;
 
 protected:

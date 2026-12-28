@@ -34,13 +34,13 @@
 #include <QModelIndex>
 #include <QPainter>
 
-TrackerListItemDelegate::TrackerListItemDelegate(TrackerListWidget* view)
-    : QStyledItemDelegate(view), m_view{ view }
+TrackerListItemDelegate::TrackerListItemDelegate(TrackerListWidget* const view)
+    : QStyledItemDelegate{ view }, m_view{ view }
 {
     Q_ASSERT(m_view);
 }
 
-void TrackerListItemDelegate::initStyleOption(QStyleOptionViewItem* option, const QModelIndex& index) const
+void TrackerListItemDelegate::initStyleOption(QStyleOptionViewItem* const option, const QModelIndex& index) const
 {
     QStyledItemDelegate::initStyleOption(option, index);
 

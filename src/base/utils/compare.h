@@ -28,11 +28,11 @@
 
 #pragma once
 
-#include <Qt>
-#include <QtSystemDetection>
-
 // for QT_FEATURE_xxx, see: https://wiki.qt.io/Qt5_Build_System#How_to
 #include <QtCore/private/qtcore-config_p.h>
+#include <QtSystemDetection>
+
+#include <Qt>
 
 #ifndef QBT_USE_QCOLLATOR
 // macOS and Windows support 'case sensitivity' and 'numeric mode' natively
@@ -51,7 +51,7 @@ class QString;
 
 namespace Utils::Compare
 {
-    int naturalCompare(const QString& left, const QString& right, Qt::CaseSensitivity caseSensitivity);
+    [[nodiscard]] int naturalCompare(const QString& left, const QString& right, const Qt::CaseSensitivity caseSensitivity);
 
     template <Qt::CaseSensitivity caseSensitivity>
     class NaturalCompare
@@ -63,7 +63,7 @@ namespace Utils::Compare
             return naturalCompare(left, right, caseSensitivity);
         }
 #else
-        NaturalCompare()
+        explicit NaturalCompare()
         {
             m_collator.setNumericMode(true);
             m_collator.setCaseSensitivity(caseSensitivity);

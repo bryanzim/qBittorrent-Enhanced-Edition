@@ -41,7 +41,7 @@ class TestUtilsByteArray final : public QObject
     Q_DISABLE_COPY_MOVE(TestUtilsByteArray)
 
 public:
-    TestUtilsByteArray() = default;
+    explicit TestUtilsByteArray() = default;
 
 private slots:
     void testSplitToViews() const
@@ -55,13 +55,13 @@ private slots:
             // verify it has the same behavior as `split(Qt::SkipEmptyParts)`
             using Latin1Views = QList<QLatin1StringView>;
 
-            const Latin1Views reference = QLatin1StringView(in)
-                                              .tokenize(QLatin1StringView(sep), Qt::SkipEmptyParts)
+            const Latin1Views reference = QLatin1StringView{ in }
+                                              .tokenize(QLatin1StringView{ sep }, Qt::SkipEmptyParts)
                                               .toContainer();
             Latin1Views expectedStrings;
             for (const auto& string : expected)
             {
-                expectedStrings.append(QLatin1StringView(string));
+                expectedStrings.append(QLatin1StringView{ string });
             }
             QCOMPARE(reference, expectedStrings);
         };
@@ -89,13 +89,13 @@ private slots:
             // verify it has the same behavior as `split(Qt::KeepEmptyParts)`
             using Latin1Views = QList<QLatin1StringView>;
 
-            const Latin1Views reference = QLatin1StringView(in)
-                                              .tokenize(QLatin1StringView(sep), Qt::KeepEmptyParts)
+            const Latin1Views reference = QLatin1StringView{ in }
+                                              .tokenize(QLatin1StringView{ sep }, Qt::KeepEmptyParts)
                                               .toContainer();
             Latin1Views expectedStrings;
             for (const auto& string : expected)
             {
-                expectedStrings.append(QLatin1StringView(string));
+                expectedStrings.append(QLatin1StringView{ string });
             }
             QCOMPARE(reference, expectedStrings);
         };
@@ -125,7 +125,7 @@ private slots:
 
     void testToBase32() const
     {
-        QCOMPARE(Utils::ByteArray::toBase32({}), QByteArray());
+        QCOMPARE(Utils::ByteArray::toBase32({}), QByteArray{});
         QCOMPARE(Utils::ByteArray::toBase32(""), "");
         QCOMPARE(Utils::ByteArray::toBase32("0123456789"), "GAYTEMZUGU3DOOBZ");
         QCOMPARE(Utils::ByteArray::toBase32("ABCDE"), "IFBEGRCF");

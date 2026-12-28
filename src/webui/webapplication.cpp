@@ -73,6 +73,8 @@
 #include <QThread>
 #include <QUrl>
 
+#include <array>
+
 const int MAX_ALLOWED_FILESIZE = 10 * 1024 * 1024;
 const QString SESSION_COOKIE_NAME_PREFIX = u"QBT_SID_"_s;
 
@@ -88,7 +90,7 @@ const QString API_PATH = u"/api/v2/"_s;
 
 namespace
 {
-    QStringMap parseCookie(const QStringView cookieStr)
+    [[nodiscard]] QStringMap parseCookie(const QStringView cookieStr)
     {
         // [rfc6265] 4.2.1. Syntax
         QStringMap ret;
@@ -109,7 +111,7 @@ namespace
         return ret;
     }
 
-    std::tuple<QString, QString> parseAPIEndpoint(const QString& endpoint)
+    [[nodiscard]] std::tuple<QString, QString> parseAPIEndpoint(const QString& endpoint)
     {
         const QRegularExpression apiEndpointPattern{ u"^(?<scope>[A-Za-z_][A-Za-z_0-9]*)/(?<action>[A-Za-z_][A-Za-z_0-9]*)$"_s };
         if (const QRegularExpressionMatch match = apiEndpointPattern.match(endpoint); match.hasMatch())
@@ -120,7 +122,7 @@ namespace
         return {};
     }
 
-    std::tuple<QString, QString> parseAuthorizationHeader(const QString& authHeader)
+    [[nodiscard]] std::tuple<QString, QString> parseAuthorizationHeader(const QString& authHeader)
     {
         const QRegularExpression authHeaderPattern{ u"^(?<scheme>\\S+)\\s+(?<value>.+)$"_s, QRegularExpression::DotMatchesEverythingOption };
         if (const QRegularExpressionMatch match = authHeaderPattern.match(authHeader); match.hasMatch())
@@ -131,7 +133,7 @@ namespace
         return {};
     }
 
-    QUrl urlFromHostHeader(const QString& hostHeader)
+    [[nodiscard]] QUrl urlFromHostHeader(const QString& hostHeader)
     {
         if (!hostHeader.contains(u"://"))
         {
@@ -140,7 +142,7 @@ namespace
         return hostHeader;
     }
 
-    QString getCachingInterval(QString contentType)
+    [[nodiscard]] QString getCachingInterval(QString contentType)
     {
         contentType = contentType.toLower();
 
@@ -158,10 +160,10 @@ namespace
         return u"no-store"_s;
     }
 
-    QString createLanguagesOptionsHtml()
+    [[nodiscard]] QString createLanguagesOptionsHtml()
     {
         // List language files
-        const QStringList langFiles = QDir(u":/www/translations"_s)
+        const QStringList langFiles = QDir{ u":/www/translations"_s }
                                           .entryList({ u"webui_*.qm"_s }, QDir::Files, QDir::Name);
 
         QStringList languages;
@@ -169,7 +171,7 @@ namespace
 
         for (const QString& langFile : langFiles)
         {
-            const auto langCode = QStringView(langFile).sliced(6).chopped(3); // remove "webui_" and ".qm"
+            const auto langCode = QStringView{ langFile }.sliced(6).chopped(3); // remove "webui_" and ".qm"
             const QString entry = u"<option value=\"%1\">%2</option>"_s
                                       .arg(langCode, Utils::Misc::languageToLocalizedString(langCode));
             languages.append(entry);
@@ -179,8 +181,8 @@ namespace
     }
 }
 
-WebApplication::WebApplication(IApplication* app, QObject* parent)
-    : ApplicationComponent(app, parent), m_cacheID{ QString::number(Utils::Random::rand(), 36) }, m_trRegex{ u"QBT_TR\\((([^\\)]|\\)(?!QBT_TR))+)\\)QBT_TR\\[CONTEXT=([a-zA-Z_][a-zA-Z0-9_]*)\\]"_s }, m_authController{ new AuthController(this, app, this) }, m_torrentCreationManager{ new BitTorrent::TorrentCreationManager(app, this) }, m_searchJobManager{ new SearchJobManager(this) }, m_clientDataStorage{ new ClientDataStorage(this) }
+WebApplication::WebApplication(IApplication* const app, QObject* const parent)
+    : ApplicationComponent{ app, parent }, m_cacheID{ QString::number(Utils::Random::rand(), 36) }, m_trRegex{ u"QBT_TR\\((([^\\)]|\\)(?!QBT_TR))+)\\)QBT_TR\\[CONTEXT=([a-zA-Z_][a-zA-Z0-9_]*)\\]"_s }, m_authController{ new AuthController{ this, app, this } }, m_torrentCreationManager{ new BitTorrent::TorrentCreationManager{ app, this } }, m_searchJobManager{ new SearchJobManager{ this } }, m_clientDataStorage{ new ClientDataStorage{ this } }
 {
     declarePublicAPI(u"auth/login"_s);
 
@@ -198,23 +200,23 @@ void WebApplication::sendWebUIFile(const Http::HeaderMap& commonHeaders, Http::R
 {
     if (request().path.contains(u'\\'))
     {
-        throw BadRequestHTTPError();
+        throw BadRequestHTTPError{};
     }
 
-    if (const QList<QStringView> pathItems = QStringView(request().path).split(u'/', Qt::SkipEmptyParts); pathItems.contains(u".") || pathItems.contains(u".."))
+    if (const QList<QStringView> pathItems = QStringView{ request().path }.split(u'/', Qt::SkipEmptyParts); pathItems.contains(u".") || pathItems.contains(u".."))
     {
-        throw BadRequestHTTPError();
+        throw BadRequestHTTPError{};
     }
 
     const QString path = (request().path != u"/")
                              ? request().path
                              : INDEX_HTML;
 
-    Path localPath = m_rootFolder / Path(session() ? PRIVATE_FOLDER : PUBLIC_FOLDER) / Path(path);
+    Path localPath = m_rootFolder / Path{ session() ? PRIVATE_FOLDER : PUBLIC_FOLDER } / Path{ path };
     if (!localPath.exists() && session())
     {
         // try to send public file if there is no private one
-        localPath = m_rootFolder / Path(PUBLIC_FOLDER) / Path(path);
+        localPath = m_rootFolder / Path{ PUBLIC_FOLDER } / Path{ path };
     }
 
     if (m_isAltUIUsed)
@@ -224,12 +226,12 @@ void WebApplication::sendWebUIFile(const Http::HeaderMap& commonHeaders, Http::R
 #ifdef DISABLE_GUI
             if (path == INDEX_HTML)
             {
-                auto* preferences = Preferences::instance();
+                auto* const preferences = Preferences::instance();
                 preferences->setAltWebUIEnabled(false);
                 preferences->apply();
             }
 #endif
-            throw InternalServerErrorHTTPError(tr("Unacceptable file type, only regular file is allowed."));
+            throw InternalServerErrorHTTPError{ tr("Unacceptable file type, only regular file is allowed.") };
         }
 
         const QString rootFolder = m_rootFolder.data();
@@ -242,12 +244,12 @@ void WebApplication::sendWebUIFile(const Http::HeaderMap& commonHeaders, Http::R
 #ifdef DISABLE_GUI
                 if (path == INDEX_HTML)
                 {
-                    auto* preferences = Preferences::instance();
+                    auto* const preferences = Preferences::instance();
                     preferences->setAltWebUIEnabled(false);
                     preferences->apply();
                 }
 #endif
-                throw InternalServerErrorHTTPError(tr("Symlinks inside alternative UI folder are forbidden."));
+                throw InternalServerErrorHTTPError{ tr("Symlinks inside alternative UI folder are forbidden.") };
             }
 
             fileInfo.setFile(fileInfo.path());
@@ -275,7 +277,7 @@ void WebApplication::translateDocument(QString& data) const
 
             const QString loadedText = m_translationFileLoaded
                                            ? m_translator.translate(context.toUtf8().constData(), sourceText.toUtf8().constData())
-                                           : QString();
+                                           : QString{};
             // `loadedText` is empty when translation is not provided
             // it should fallback to `sourceText`
             QString translation = loadedText.isEmpty() ? sourceText.toString() : loadedText;
@@ -326,13 +328,13 @@ void WebApplication::processAPIRequest(const QString& endpoint, const Http::Head
     const auto [scope, action] = parseAPIEndpoint(endpoint);
     if (scope.isEmpty())
     {
-        throw NotFoundHTTPError();
+        throw NotFoundHTTPError{};
     }
 
     // Check public/private scope
     if (!session() && !isPublicAPI(scope, action))
     {
-        throw ForbiddenHTTPError();
+        throw ForbiddenHTTPError{};
     }
 
     // Find matching API
@@ -350,7 +352,7 @@ void WebApplication::processAPIRequest(const QString& endpoint, const Http::Head
         }
         else
         {
-            throw NotFoundHTTPError();
+            throw NotFoundHTTPError{};
         }
     }
 
@@ -366,14 +368,14 @@ void WebApplication::processAPIRequest(const QString& endpoint, const Http::Head
         // by default allow GET, POST and HEAD methods
         if (!defaultAllowedMethods.contains(m_request.method))
         {
-            throw MethodNotAllowedHTTPError();
+            throw MethodNotAllowedHTTPError{};
         }
     }
     else
     {
         if (*allowedMethodIter != m_request.method)
         {
-            throw MethodNotAllowedHTTPError();
+            throw MethodNotAllowedHTTPError{};
         }
     }
 
@@ -468,17 +470,17 @@ void WebApplication::processAPIRequest(const QString& endpoint, const Http::Head
         switch (error.type())
         {
         case APIErrorType::AccessDenied:
-            throw ForbiddenHTTPError(error.message());
+            throw ForbiddenHTTPError{ error.message() };
         case APIErrorType::BadData:
-            throw UnsupportedMediaTypeHTTPError(error.message());
+            throw UnsupportedMediaTypeHTTPError{ error.message() };
         case APIErrorType::BadParams:
-            throw BadRequestHTTPError(error.message());
+            throw BadRequestHTTPError{ error.message() };
         case APIErrorType::Conflict:
-            throw ConflictHTTPError(error.message());
+            throw ConflictHTTPError{ error.message() };
         case APIErrorType::NotFound:
-            throw NotFoundHTTPError(error.message());
+            throw NotFoundHTTPError{ error.message() };
         case APIErrorType::Unauthorized:
-            throw UnauthorizedHTTPError(error.message());
+            throw UnauthorizedHTTPError{ error.message() };
         default:
             Q_UNREACHABLE();
             break;
@@ -488,10 +490,10 @@ void WebApplication::processAPIRequest(const QString& endpoint, const Http::Head
 
 void WebApplication::configure()
 {
-    const auto* pref = Preferences::instance();
+    const auto* const pref = Preferences::instance();
 
     const bool isAltUIUsed = pref->isAltWebUIEnabled();
-    const Path rootFolder = (!isAltUIUsed ? Path(WWW_FOLDER) : pref->getWebUIRootFolder());
+    const Path rootFolder = (!isAltUIUsed ? Path{ WWW_FOLDER } : pref->getWebUIRootFolder());
     if ((isAltUIUsed != m_isAltUIUsed) || (rootFolder != m_rootFolder))
     {
         m_isAltUIUsed = isAltUIUsed;
@@ -513,7 +515,7 @@ void WebApplication::configure()
         m_currentLocale = newLocale;
         m_translatedFiles.clear();
 
-        m_translationFileLoaded = m_translator.load((m_rootFolder / Path(u"translations/webui_"_s) + newLocale).data());
+        m_translationFileLoaded = m_translator.load((m_rootFolder / Path{ u"translations/webui_"_s } + newLocale).data());
         if (m_translationFileLoaded)
         {
             LogMsg(tr("WebUI translation for selected locale (%1) has been successfully loaded.")
@@ -533,7 +535,7 @@ void WebApplication::configure()
     m_sessionCookieName = SESSION_COOKIE_NAME_PREFIX + QString::number(pref->getWebUIPort());
 
     // all sessions need to update the cookie expiration date
-    for (WebSession* session : asConst(m_sessions))
+    for (WebSession* const session : asConst(m_sessions))
     {
         if (session->type() == WebSessionType::CookieBased)
         {
@@ -574,9 +576,9 @@ void WebApplication::configure()
 
     const QString contentSecurityPolicy =
         (m_isAltUIUsed
-             ? QString()
+             ? QString{}
              : u"default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'self' 'unsafe-inline'; object-src 'none'; form-action 'self'; frame-src 'self' blob:;"_s) +
-        (isClickjackingProtectionEnabled ? u" frame-ancestors 'self';"_s : QString()) + (m_isHttpsEnabled ? u" upgrade-insecure-requests;"_s : QString());
+        (isClickjackingProtectionEnabled ? u" frame-ancestors 'self';"_s : QString{}) + (m_isHttpsEnabled ? u" upgrade-insecure-requests;"_s : QString{});
     if (!contentSecurityPolicy.isEmpty())
     {
         m_prebuiltHeaders.insert(Http::HEADER_CONTENT_SECURITY_POLICY, contentSecurityPolicy);
@@ -585,7 +587,7 @@ void WebApplication::configure()
     if (pref->isWebUICustomHTTPHeadersEnabled())
     {
         const QString customHeaders = pref->getWebUICustomHTTPHeaders();
-        const QList<QStringView> customHeaderLines = QStringView(customHeaders).trimmed().split(u'\n', Qt::SkipEmptyParts);
+        const QList<QStringView> customHeaderLines = QStringView{ customHeaders }.trimmed().split(u'\n', Qt::SkipEmptyParts);
 
         for (const QStringView line : customHeaderLines)
         {
@@ -615,7 +617,7 @@ void WebApplication::configure()
         {
             if (!proxy.contains(u'/'))
             {
-                const QAbstractSocket::NetworkLayerProtocol protocol = QHostAddress(proxy).protocol();
+                const QAbstractSocket::NetworkLayerProtocol protocol = QHostAddress{ proxy }.protocol();
                 if (protocol == QAbstractSocket::IPv4Protocol)
                 {
                     proxy.append(u"/32");
@@ -677,24 +679,24 @@ void WebApplication::sendFile(const Path& path, const Http::HeaderMap& commonHea
         case Utils::IO::ReadError::NotExist:
             qDebug("%s", qUtf8Printable(message));
             // don't write log messages here to avoid exhausting the disk space
-            throw NotFoundHTTPError();
+            throw NotFoundHTTPError{};
 
         case Utils::IO::ReadError::ExceedSize:
             qWarning("%s", qUtf8Printable(message));
             LogMsg(message, Log::WARNING);
-            throw InternalServerErrorHTTPError(readResult.error().message);
+            throw InternalServerErrorHTTPError{ readResult.error().message };
 
         case Utils::IO::ReadError::Failed:
         case Utils::IO::ReadError::SizeMismatch:
             LogMsg(message, Log::WARNING);
-            throw InternalServerErrorHTTPError(readResult.error().message);
+            throw InternalServerErrorHTTPError{ readResult.error().message };
         }
 
-        throw InternalServerErrorHTTPError(tr("Web server error. Unknown error."));
+        throw InternalServerErrorHTTPError{ tr("Web server error. Unknown error.") };
     }
 
     QByteArray data = readResult.value();
-    const QMimeType mimeType = QMimeDatabase().mimeTypeForFileNameAndData(path.data(), data);
+    const QMimeType mimeType = QMimeDatabase{}.mimeTypeForFileNameAndData(path.data(), data);
     const bool isTranslatable = mimeType.inherits(u"text/plain"_s);
 
     if (isTranslatable)
@@ -704,7 +706,7 @@ void WebApplication::sendFile(const Path& path, const Http::HeaderMap& commonHea
         translateDocument(dataStr);
 
         // Add the language options
-        if (path == (m_rootFolder / Path(PRIVATE_FOLDER) / Path(u"views/preferences.html"_s)))
+        if (path == (m_rootFolder / Path{ PRIVATE_FOLDER } / Path{ u"views/preferences.html"_s }))
         {
             dataStr.replace(u"${LANGUAGE_OPTIONS}"_s, createLanguagesOptionsHtml());
         }
@@ -740,7 +742,7 @@ void WebApplication::processRequest(const Http::Request& request, const Http::En
         const bool isWebRoot = (request.path == u"/") || (request.path == INDEX_HTML);
         if ((!isUsingApiKey && m_isCSRFProtectionEnabled && !isWebRoot && isCrossSiteRequest(m_request)) || (m_isHostHeaderValidationEnabled && !validateHostHeader()))
         {
-            throw UnauthorizedHTTPError();
+            throw UnauthorizedHTTPError{};
         }
 
         // reverse proxy resolve client address
@@ -765,7 +767,7 @@ void WebApplication::processRequest(const Http::Request& request, const Http::En
 
             if (isUsingApiKey && (endpoint.startsWith(u"auth/")))
             {
-                throw ForbiddenHTTPError();
+                throw ForbiddenHTTPError{};
             }
 
             processAPIRequest(endpoint, commonHeaders, responseWriter);
@@ -774,7 +776,7 @@ void WebApplication::processRequest(const Http::Request& request, const Http::En
         {
             if (isUsingApiKey)
             {
-                throw NotFoundHTTPError();
+                throw NotFoundHTTPError{};
             }
 
             sendWebUIFile(commonHeaders, responseWriter);
@@ -799,7 +801,7 @@ void WebApplication::setSessionCookie(Http::HeaderMap& headers)
 {
     Q_ASSERT(m_currentSession && (m_currentSession->type() == WebSessionType::CookieBased));
 
-    auto* currentSession = static_cast<CookieBasedWebSession*>(m_currentSession);
+    auto* const currentSession = static_cast<CookieBasedWebSession*>(m_currentSession);
     if (currentSession->shouldRefreshCookie())
     {
         // 'Permanent Cookie' still require an expiration date so set it to a date in the distant future
@@ -829,7 +831,7 @@ void WebApplication::cookieSessionInitialize(const QString& authScheme, const QS
     if (const QString sessionId = parseCookie(m_request.headers.value(Http::HEADER_COOKIE)).value(m_sessionCookieName);
         !sessionId.isEmpty())
     {
-        if (WebSession* session = m_sessions.value(sessionId))
+        if (WebSession* const session = m_sessions.value(sessionId))
         {
             Q_ASSERT(session->type() == WebSessionType::CookieBased);
             if (session->type() != WebSessionType::CookieBased)
@@ -860,7 +862,7 @@ void WebApplication::cookieSessionInitialize(const QString& authScheme, const QS
         {
             if (!validateBasicAuth(authData))
             {
-                throw UnauthorizedHTTPError();
+                throw UnauthorizedHTTPError{};
             }
 
             sessionStart();
@@ -879,7 +881,7 @@ void WebApplication::apiKeySessionInitialize(const QString& apiKey)
 
     if (Utils::Password::slowEquals(apiKey.toLatin1(), m_apiKey.toLatin1()))
     {
-        if (WebSession* session = m_sessions.value(apiKey))
+        if (WebSession* const session = m_sessions.value(apiKey))
         {
             Q_ASSERT(session->type() == WebSessionType::APIKeyBased);
             if (session->type() != WebSessionType::APIKeyBased)
@@ -903,8 +905,8 @@ QString WebApplication::generateSid() const
 
     do
     {
-        const quint32 tmp[] = { Utils::Random::rand(), Utils::Random::rand(), Utils::Random::rand(), Utils::Random::rand(), Utils::Random::rand(), Utils::Random::rand() };
-        sid = QString::fromLatin1(QByteArray::fromRawData(reinterpret_cast<const char*>(tmp), sizeof(tmp)).toBase64());
+        const std::array tmp{ Utils::Random::rand(), Utils::Random::rand(), Utils::Random::rand(), Utils::Random::rand(), Utils::Random::rand(), Utils::Random::rand() };
+        sid = QString::fromLatin1(QByteArray::fromRawData(reinterpret_cast<const char*>(tmp.data()), static_cast<qsizetype>(tmp.size() * sizeof(quint32))).toBase64());
     } while (m_sessions.contains(sid));
 
     return sid;
@@ -938,7 +940,7 @@ void WebApplication::sessionStartImpl(const QString& sessionId, const WebSession
     Q_ASSERT(!m_currentSession);
 
     // remove outdated sessions
-    Algorithm::removeIf(m_sessions, [this](const QString&, const WebSession* session) {
+    Algorithm::removeIf(m_sessions, [this]([[maybe_unused]] const QString& text, const WebSession* const session) {
         if (session->hasExpired(m_sessionTimeout))
         {
             delete session;
@@ -952,7 +954,7 @@ void WebApplication::sessionStartImpl(const QString& sessionId, const WebSession
     {
         while (m_sessions.size() >= m_sessionsCountLimit)
         {
-            const auto coldSessionIter = std::ranges::min_element(m_sessions, [](const WebSession* lhs, const WebSession* rhs) {
+            const auto coldSessionIter = std::ranges::min_element(m_sessions, [](const WebSession* const lhs, const WebSession* const rhs) {
                 return lhs->timestamp() < rhs->timestamp();
             });
             delete *coldSessionIter;
@@ -967,22 +969,22 @@ void WebApplication::sessionStartImpl(const QString& sessionId, const WebSession
         m_cookieBasedSessionStateChange = SessionStateChange::Start;
     }
 
-    m_currentSession->registerAPIController(u"app"_s, [app = app(), parent = m_currentSession] { return new AppController(app, parent); });
-    m_currentSession->registerAPIController(u"log"_s, [app = app(), parent = m_currentSession] { return new LogController(app, parent); });
-    m_currentSession->registerAPIController(u"rss"_s, [app = app(), parent = m_currentSession] { return new RSSController(app, parent); });
-    m_currentSession->registerAPIController(u"torrents"_s, [app = app(), parent = m_currentSession] { return new TorrentsController(app, parent); });
-    m_currentSession->registerAPIController(u"transfer"_s, [app = app(), parent = m_currentSession] { return new TransferController(app, parent); });
+    m_currentSession->registerAPIController(u"app"_s, [app = app(), parent = m_currentSession] { return new AppController{ app, parent }; });
+    m_currentSession->registerAPIController(u"log"_s, [app = app(), parent = m_currentSession] { return new LogController{ app, parent }; });
+    m_currentSession->registerAPIController(u"rss"_s, [app = app(), parent = m_currentSession] { return new RSSController{ app, parent }; });
+    m_currentSession->registerAPIController(u"torrents"_s, [app = app(), parent = m_currentSession] { return new TorrentsController{ app, parent }; });
+    m_currentSession->registerAPIController(u"transfer"_s, [app = app(), parent = m_currentSession] { return new TransferController{ app, parent }; });
     m_currentSession->registerAPIController(u"clientdata"_s, [app = app(), parent = m_currentSession, clientDataStorage = m_clientDataStorage] {
-        return new ClientDataController(clientDataStorage, app, parent);
+        return new ClientDataController{ clientDataStorage, app, parent };
     });
     m_currentSession->registerAPIController(u"torrentcreator"_s, [app = app(), parent = m_currentSession, torrentCreationManager = m_torrentCreationManager] {
-        return new TorrentCreatorController(torrentCreationManager, app, parent);
+        return new TorrentCreatorController{ torrentCreationManager, app, parent };
     });
     m_currentSession->registerAPIController(u"search"_s, [app = app(), parent = m_currentSession, searchJobManager = m_searchJobManager] {
-        return new SearchController(searchJobManager, app, parent);
+        return new SearchController{ searchJobManager, app, parent };
     });
     m_currentSession->registerAPIController(u"sync"_s, [app = app(), parent = m_currentSession, btSession = BitTorrent::Session::instance()] {
-        auto* syncController = new SyncController(app, parent);
+        auto* const syncController = new SyncController{ app, parent };
         syncController->updateFreeDiskSpace(btSession->freeDiskSpace());
         connect(btSession, &BitTorrent::Session::freeDiskSpaceChecked, syncController, &SyncController::updateFreeDiskSpace);
         return syncController;
@@ -1104,7 +1106,7 @@ bool WebApplication::validateHostHeader() const
     }
 
     // try matching host header with local address
-    const bool sameAddr = m_env.localAddress.isEqual(QHostAddress(requestHost));
+    const bool sameAddr = m_env.localAddress.isEqual(QHostAddress{ requestHost });
     if (sameAddr)
     {
         return true;
@@ -1145,7 +1147,7 @@ bool WebApplication::validateCredentials(const QStringView username, const QStri
         LogMsg(tr("WebAPI login failure. Reason: IP has been banned, IP: %1, username: %2")
                    .arg(clientAddr, username),
                Log::WARNING);
-        throw ForbiddenHTTPError(tr("Your IP address has been banned after too many failed authentication attempts."));
+        throw ForbiddenHTTPError{ tr("Your IP address has been banned after too many failed authentication attempts.") };
     }
 
     const bool usernameEqual = Utils::Password::slowEquals(username.toUtf8(), m_username.toUtf8());
@@ -1158,7 +1160,7 @@ bool WebApplication::validateCredentials(const QStringView username, const QStri
         return true;
     }
 
-    const auto* pref = Preferences::instance();
+    const auto* const pref = Preferences::instance();
     if (pref->getWebUIMaxAuthFailCount() > 0)
     {
         increaseFailedAttempts();
@@ -1173,7 +1175,7 @@ bool WebApplication::validateCredentials(const QStringView username, const QStri
 bool WebApplication::validateBasicAuth(const QStringView credentials) const
 {
     const QString decodedCredentials = QString::fromUtf8(QByteArray::fromBase64(credentials.toLatin1()));
-    const auto usernamePassword = QStringView(decodedCredentials);
+    const auto usernamePassword = QStringView{ decodedCredentials };
     if (const qsizetype idx = usernamePassword.indexOf(u':'); idx > 0)
     {
         const QStringView username = usernamePassword.first(idx);

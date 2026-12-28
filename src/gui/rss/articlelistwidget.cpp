@@ -37,8 +37,8 @@
 #include <QApplication>
 #include <QListWidgetItem>
 
-ArticleListWidget::ArticleListWidget(QWidget* parent)
-    : QListWidget(parent)
+ArticleListWidget::ArticleListWidget(QWidget* const parent)
+    : QListWidget{ parent }
 {
     setContextMenuPolicy(Qt::CustomContextMenu);
     setIconSize(Utils::Gui::smallIconSize());
@@ -54,18 +54,18 @@ ArticleListWidget::ArticleListWidget(QWidget* parent)
     });
 }
 
-RSS::Article* ArticleListWidget::getRSSArticle(QListWidgetItem* item) const
+RSS::Article* ArticleListWidget::getRSSArticle(QListWidgetItem* const item) const
 {
     Q_ASSERT(item);
     return item->data(Qt::UserRole).value<RSS::Article*>();
 }
 
-QListWidgetItem* ArticleListWidget::mapRSSArticle(RSS::Article* rssArticle) const
+QListWidgetItem* ArticleListWidget::mapRSSArticle(RSS::Article* const rssArticle) const
 {
     return m_rssArticleToListItemMapping.value(rssArticle);
 }
 
-void ArticleListWidget::setRSSItem(RSS::Item* rssItem, bool unreadOnly, const QString& filter)
+void ArticleListWidget::setRSSItem(RSS::Item* const rssItem, const bool unreadOnly, const QString& filter)
 {
     // Clear the list first
     clear();
@@ -83,11 +83,11 @@ void ArticleListWidget::setRSSItem(RSS::Item* rssItem, bool unreadOnly, const QS
         connect(m_rssItem, &RSS::Item::articleRead, this, &ArticleListWidget::handleArticleRead);
         connect(m_rssItem, &RSS::Item::articleAboutToBeRemoved, this, &ArticleListWidget::handleArticleAboutToBeRemoved);
 
-        for (auto* article : asConst(rssItem->articles()))
+        for (auto* const article : asConst(rssItem->articles()))
         {
             if (!(m_unreadOnly && article->isRead()) && (filter.isEmpty() || article->title().contains(filter, Qt::CaseInsensitive)))
             {
-                auto* item = createItem(article);
+                auto* const item = createItem(article);
                 addItem(item);
                 m_rssArticleToListItemMapping.insert(article, item);
             }
@@ -97,11 +97,11 @@ void ArticleListWidget::setRSSItem(RSS::Item* rssItem, bool unreadOnly, const QS
     checkInvariant();
 }
 
-void ArticleListWidget::handleArticleAdded(RSS::Article* rssArticle)
+void ArticleListWidget::handleArticleAdded(RSS::Article* const rssArticle)
 {
     if (!(m_unreadOnly && rssArticle->isRead()))
     {
-        auto* item = createItem(rssArticle);
+        auto* const item = createItem(rssArticle);
         insertItem(0, item);
         m_rssArticleToListItemMapping.insert(rssArticle, item);
     }
@@ -109,9 +109,9 @@ void ArticleListWidget::handleArticleAdded(RSS::Article* rssArticle)
     checkInvariant();
 }
 
-void ArticleListWidget::handleArticleRead(RSS::Article* rssArticle)
+void ArticleListWidget::handleArticleRead(RSS::Article* const rssArticle)
 {
-    auto* item = mapRSSArticle(rssArticle);
+    auto* const item = mapRSSArticle(rssArticle);
     if (!item)
     {
         return;
@@ -122,7 +122,7 @@ void ArticleListWidget::handleArticleRead(RSS::Article* rssArticle)
     checkInvariant();
 }
 
-void ArticleListWidget::handleArticleAboutToBeRemoved(RSS::Article* rssArticle)
+void ArticleListWidget::handleArticleAboutToBeRemoved(RSS::Article* const rssArticle)
 {
     delete m_rssArticleToListItemMapping.take(rssArticle);
     checkInvariant();
@@ -133,10 +133,10 @@ void ArticleListWidget::checkInvariant() const
     Q_ASSERT(count() == m_rssArticleToListItemMapping.count());
 }
 
-QListWidgetItem* ArticleListWidget::createItem(RSS::Article* article) const
+QListWidgetItem* ArticleListWidget::createItem(RSS::Article* const article) const
 {
     Q_ASSERT(article);
-    auto* item = new QListWidgetItem;
+    auto* const item = new QListWidgetItem;
 
     item->setData(Qt::DisplayRole, article->title());
     item->setData(Qt::UserRole, QVariant::fromValue(article));
@@ -145,10 +145,10 @@ QListWidgetItem* ArticleListWidget::createItem(RSS::Article* article) const
     return item;
 }
 
-void ArticleListWidget::applyUITheme(QListWidgetItem* item) const
+void ArticleListWidget::applyUITheme(QListWidgetItem* const item) const
 {
     const bool isRead = getRSSArticle(item)->isRead();
-    const auto* themeManager = UIThemeManager::instance();
+    const auto* const themeManager = UIThemeManager::instance();
     if (isRead)
     {
         const QColor color = themeManager->getColor(u"RSS.ReadArticle"_s);

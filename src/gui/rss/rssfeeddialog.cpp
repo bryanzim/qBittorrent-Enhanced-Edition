@@ -32,8 +32,8 @@
 
 #include <QPushButton>
 
-RSSFeedDialog::RSSFeedDialog(QWidget* parent)
-    : QDialog(parent), m_ui{ new Ui::RSSFeedDialog }
+RSSFeedDialog::RSSFeedDialog(QWidget* const parent)
+    : QDialog{ parent }, m_ui{ new Ui::RSSFeedDialog }
 {
     m_ui->setupUi(this);
 

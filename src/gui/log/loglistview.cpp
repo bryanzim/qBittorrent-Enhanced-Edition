@@ -29,8 +29,14 @@
 
 #include "loglistview.h"
 
+#include <QtSystemDetection>
+
 #include "base/global.h"
 #include "logmodel.h"
+
+#ifdef Q_OS_WIN
+#include "base/preferences.h"
+#endif
 
 #include <QApplication>
 #include <QClipboard>
@@ -39,22 +45,17 @@
 #include <QPainter>
 #include <QStyle>
 #include <QStyledItemDelegate>
-#include <QtSystemDetection>
-
-#ifdef Q_OS_WIN
-#include "base/preferences.h"
-#endif
 
 namespace
 {
     const QString SEPARATOR = u" - "_s;
 
-    int horizontalAdvance(const QFontMetrics& fontMetrics, const QString& text)
+    [[nodiscard]] int horizontalAdvance(const QFontMetrics& fontMetrics, const QString& text)
     {
         return fontMetrics.horizontalAdvance(text);
     }
 
-    QString logText(const QModelIndex& index)
+    [[nodiscard]] QString logText(const QModelIndex& index)
     {
         return index.data(BaseLogModel::TimeRole).toString() + SEPARATOR + index.data(BaseLogModel::MessageRole).toString();
     }
@@ -62,22 +63,22 @@ namespace
     class LogItemDelegate final : public QStyledItemDelegate
     {
     public:
-        explicit LogItemDelegate(QObject* parent = nullptr)
-            : QStyledItemDelegate(parent)
+        explicit LogItemDelegate(QObject* const parent = nullptr)
+            : QStyledItemDelegate{ parent }
 #ifdef Q_OS_WIN
               ,
-              m_useCustomUITheme(Preferences::instance()->useCustomUITheme())
+              m_useCustomUITheme{ Preferences::instance()->useCustomUITheme() }
 #endif
         {
         }
 
     private:
-        void paint(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const override
+        void paint(QPainter* const painter, const QStyleOptionViewItem& option, const QModelIndex& index) const override
         {
             painter->save();
             QStyledItemDelegate::paint(painter, option, index); // paints background, focus rect and selection rect
 
-            const QStyle* style = option.widget ? option.widget->style() : QApplication::style();
+            const QStyle* const style = option.widget ? option.widget->style() : QApplication::style();
             const QRect textRect = option.rect.adjusted(1, 0, 0, 0); // shift 1 to avoid text being too close to focus rect
             const bool isEnabled = option.state.testFlag(QStyle::State_Enabled);
 
@@ -120,7 +121,7 @@ namespace
 
         [[nodiscard]] QSize sizeHint(const QStyleOptionViewItem& option, const QModelIndex& index) const override
         {
-            const QSize minimumFontPadding(4, 4);
+            const QSize minimumFontPadding{ 4, 4 };
             const QSize fontSize = option.fontMetrics.size(0, logText(index)) + minimumFontPadding;
             const QSize defaultSize = QStyledItemDelegate::sizeHint(option, index);
             const QSize margins = (defaultSize - fontSize).expandedTo({ 0, 0 });
@@ -133,18 +134,18 @@ namespace
     };
 }
 
-LogListView::LogListView(QWidget* parent)
-    : QListView(parent)
+LogListView::LogListView(QWidget* const parent)
+    : QListView{ parent }
 {
     setSelectionMode(QAbstractItemView::ExtendedSelection);
-    setItemDelegate(new LogItemDelegate(this));
+    setItemDelegate(new LogItemDelegate{ this });
 
 #ifdef Q_OS_MACOS
     setAttribute(Qt::WA_MacShowFocusRect, false);
 #endif
 }
 
-void LogListView::keyPressEvent(QKeyEvent* event)
+void LogListView::keyPressEvent(QKeyEvent* const event)
 {
     if (event->matches(QKeySequence::Copy))
     {

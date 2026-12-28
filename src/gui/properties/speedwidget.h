@@ -45,7 +45,7 @@ class ComboBoxMenuButton final : public QComboBox
     Q_DISABLE_COPY_MOVE(ComboBoxMenuButton)
 
 public:
-    ComboBoxMenuButton(QWidget* parent, QMenu* menu);
+    ComboBoxMenuButton(QWidget* const parent, QMenu* const menu);
     void showPopup() override;
 
 private:
@@ -59,12 +59,12 @@ class SpeedWidget : public QWidget
     Q_DISABLE_COPY_MOVE(SpeedWidget)
 
 public:
-    explicit SpeedWidget(PropertiesWidget* parent);
+    explicit SpeedWidget(PropertiesWidget* const parent);
     ~SpeedWidget();
 
 private slots:
-    void onPeriodChange(int period);
-    void onGraphChange(int id);
+    void onPeriodChange(const int period);
+    void onGraphChange(const int id);
     void update();
 
 private:

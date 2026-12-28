@@ -29,6 +29,8 @@
 
 #include "addnewtorrentdialog.h"
 
+#include <QtVersionChecks>
+
 #include "base/bittorrent/addtorrentparams.h"
 #include "base/bittorrent/downloadpriority.h"
 #include "base/bittorrent/infohash.h"
@@ -68,10 +70,10 @@
 #include <QSize>
 #include <QString>
 #include <QUrl>
-#include <QtVersionChecks>
 
 #include <algorithm>
 #include <functional>
+#include <utility>
 
 namespace
 {
@@ -80,13 +82,13 @@ namespace
     const QString KEY_DOWNLOADPATHHISTORY = SETTINGS_KEY(u"DownloadPathHistory"_s);
 
     // just a shortcut
-    inline SettingsStorage* settings()
+    [[nodiscard]] inline SettingsStorage* settings()
     {
         return SettingsStorage::instance();
     }
 
     // savePath is a folder, not an absolute file path
-    int indexOfPath(const FileSystemPathComboEdit* fsPathEdit, const Path& savePath)
+    [[nodiscard]] int indexOfPath(const FileSystemPathComboEdit* const fsPathEdit, const Path& savePath)
     {
         for (qsizetype i = 0; i < fsPathEdit->count(); ++i)
         {
@@ -98,7 +100,7 @@ namespace
         return -1;
     }
 
-    void setPath(FileSystemPathComboEdit* fsPathEdit, const Path& newPath)
+    void setPath(FileSystemPathComboEdit* const fsPathEdit, const Path& newPath)
     {
         int existingIndex = indexOfPath(fsPathEdit, newPath);
         if (existingIndex < 0)
@@ -143,23 +145,23 @@ public:
 
     [[nodiscard]] bool hasMetadata() const override;
     [[nodiscard]] int filesCount() const override;
-    [[nodiscard]] qlonglong fileSize(int index) const override;
-    [[nodiscard]] Path filePath(int index) const override;
+    [[nodiscard]] qlonglong fileSize(const int index) const override;
+    [[nodiscard]] Path filePath(const int index) const override;
     [[nodiscard]] PathList filePaths() const;
     [[nodiscard]] QList<BitTorrent::DownloadPriority> filePriorities() const override;
     [[nodiscard]] QList<qreal> filesProgress() const override;
     [[nodiscard]] QFuture<QList<qreal>> fetchAvailableFileFractions() const override;
     [[nodiscard]] Path actualStorageLocation() const override;
-    [[nodiscard]] Path actualFilePath(int fileIndex) const override;
+    [[nodiscard]] Path actualFilePath(const int fileIndex) const override;
     void flushCache() const override;
 
-    void renameFile(int index, const Path& newFilePath) override;
+    void renameFile(const int index, const Path& newFilePath) override;
     void applyContentLayout(const BitTorrent::TorrentContentLayout contentLayout);
     void prioritizeFiles(const QList<BitTorrent::DownloadPriority>& priorities) override;
 
 private:
     void doRenameFolder(const Path& oldFolderPath, const Path& newFolderPath) override;
-    void doRenameFile(int index, const Path& newFilePath);
+    void doRenameFile(const int index, const Path& newFilePath);
 
     const BitTorrent::TorrentInfo& m_torrentInfo;
     PathList& m_filePaths;
@@ -176,10 +178,10 @@ struct AddNewTorrentDialog::Context
 };
 
 AddNewTorrentDialog::AddNewTorrentDialog(const BitTorrent::TorrentDescriptor& torrentDescr
-        , const BitTorrent::AddTorrentParams& inParams, QWidget* parent)
-    : QDialog(parent)
+        , const BitTorrent::AddTorrentParams& inParams, QWidget* const parent)
+    : QDialog{ parent }
     , m_ui{ new Ui::AddNewTorrentDialog }
-    , m_filterLine{ new LineEdit(this) }
+    , m_filterLine{ new LineEdit{ this } }
     , m_storeDefaultCategory{ SETTINGS_KEY(u"DefaultCategory"_s) }
     , m_storeRememberLastSavePath{ SETTINGS_KEY(u"RememberLastSavePath"_s) }
     , m_storeLastStopCondition{ SETTINGS_KEY(u"LastStopCondition"_s) }
@@ -215,7 +217,7 @@ AddNewTorrentDialog::AddNewTorrentDialog(const BitTorrent::TorrentDescriptor& to
     m_filterLine->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(m_filterLine, &QWidget::customContextMenuRequested, this, &AddNewTorrentDialog::showContentFilterContextMenu);
     m_ui->contentFilterLayout->insertWidget(3, m_filterLine);
-    const auto* focusSearchHotkey = new QShortcut(QKeySequence::Find, this);
+    const auto* const focusSearchHotkey = new QShortcut{ QKeySequence::Find, this };
     connect(focusSearchHotkey, &QShortcut::activated, this, [this]() {
         m_filterLine->setFocus();
         m_filterLine->selectAll();
@@ -264,13 +266,13 @@ AddNewTorrentDialog::AddNewTorrentDialog(const BitTorrent::TorrentDescriptor& to
     // the updateMetadata() reset to "None" once metadata arrives). Relying on it (instead of
     // persisting in saveState()) keeps updateMetadata()'s transient reset from clobbering the
     // user's remembered preference with "None" for the next dialog.
-    connect(m_ui->stopConditionComboBox, &QComboBox::activated, this, [this](const int) {
+    connect(m_ui->stopConditionComboBox, &QComboBox::activated, this, [this]([[maybe_unused]] const int index) {
         m_storeLastStopCondition = static_cast<int>(m_ui->stopConditionComboBox->currentData().value<BitTorrent::Torrent::StopCondition>());
     });
     connect(m_ui->contentLayoutComboBox, &QComboBox::currentIndexChanged, this, &AddNewTorrentDialog::contentLayoutChanged);
     connect(m_ui->categoryComboBox, &QComboBox::currentIndexChanged, this, &AddNewTorrentDialog::categoryChanged);
     connect(m_ui->tagsEditButton, &QAbstractButton::clicked, this, [this] {
-        auto* dlg = new TorrentTagsDialog(m_currentContext->torrentParams.tags, this);
+        auto* const dlg = new TorrentTagsDialog{ m_currentContext->torrentParams.tags, this };
         dlg->setAttribute(Qt::WA_DeleteOnClose);
         connect(dlg, &TorrentTagsDialog::accepted, this, [this, dlg] {
             m_currentContext->torrentParams.tags = dlg->tags();
@@ -343,7 +345,7 @@ bool AddNewTorrentDialog::hasRestoredGeometry() const
     return m_geometryRestored;
 }
 
-void AddNewTorrentDialog::showEvent(QShowEvent* event)
+void AddNewTorrentDialog::showEvent(QShowEvent* const event)
 {
     QDialog::showEvent(event);
     if (!Preferences::instance()->isAddNewTorrentDialogTopLevel())
@@ -371,7 +373,7 @@ void AddNewTorrentDialog::setCurrentContext(const std::shared_ptr<Context> conte
     const QSignalBlocker categoryComboBoxSignalBlocker{ m_ui->categoryComboBox };
 
     const BitTorrent::AddTorrentParams& addTorrentParams = m_currentContext->torrentParams;
-    const auto* session = BitTorrent::Session::instance();
+    const auto* const session = BitTorrent::Session::instance();
 
     // TODO: set dialog file properties using m_torrentParams.filePriorities
 
@@ -552,13 +554,13 @@ void AddNewTorrentDialog::updateCurrentContext()
         }
         else
         {
-            addTorrentParams.downloadPath = Path();
+            addTorrentParams.downloadPath = Path{};
         }
     }
     else
     {
-        addTorrentParams.savePath = Path();
-        addTorrentParams.downloadPath = Path();
+        addTorrentParams.savePath = Path{};
+        addTorrentParams.downloadPath = Path{};
         addTorrentParams.useDownloadPath = std::nullopt;
     }
 }
@@ -622,7 +624,7 @@ void AddNewTorrentDialog::categoryChanged([[maybe_unused]] const int index)
 {
     if (m_ui->comboTMM->currentIndex() == 1)
     {
-        const auto* btSession = BitTorrent::Session::instance();
+        const auto* const btSession = BitTorrent::Session::instance();
         const QString categoryName = m_ui->categoryComboBox->currentText();
 
         const Path savePath = btSession->categorySavePath(categoryName);
@@ -697,9 +699,9 @@ void AddNewTorrentDialog::saveTorrentFile()
 
 void AddNewTorrentDialog::showContentFilterContextMenu()
 {
-    QMenu* menu = m_filterLine->createStandardContextMenu();
+    QMenu* const menu = m_filterLine->createStandardContextMenu();
 
-    auto* formatMenu = new FilterPatternFormatMenu(m_storeFilterPatternFormat.get(FilterPatternFormat::Wildcards), menu);
+    auto* const formatMenu = new FilterPatternFormatMenu{ m_storeFilterPatternFormat.get(FilterPatternFormat::Wildcards), menu };
     connect(formatMenu, &FilterPatternFormatMenu::patternFormatChanged, this, [this](const FilterPatternFormat format) {
         m_storeFilterPatternFormat = format;
         setContentFilterPattern();
@@ -725,7 +727,7 @@ void AddNewTorrentDialog::populateSavePaths()
     }
 
     const BitTorrent::AddTorrentParams& addTorrentParams = m_currentContext->torrentParams;
-    const auto* btSession = BitTorrent::Session::instance();
+    const auto* const btSession = BitTorrent::Session::instance();
 
     m_ui->savePath->blockSignals(true);
     m_ui->savePath->clear();
@@ -734,7 +736,7 @@ void AddNewTorrentDialog::populateSavePaths()
     {
         for (const QString& path : savePathHistory)
         {
-            m_ui->savePath->addItem(Path(path));
+            m_ui->savePath->addItem(Path{ path });
         }
     }
     else
@@ -773,7 +775,7 @@ void AddNewTorrentDialog::populateSavePaths()
     {
         for (const QString& path : downloadPathHistory)
         {
-            m_ui->downloadPath->addItem(Path(path));
+            m_ui->downloadPath->addItem(Path{ path });
         }
     }
     else
@@ -854,7 +856,7 @@ void AddNewTorrentDialog::reject()
     if (!hasMetadata)
     {
         setMetadataProgressIndicator(false);
-        BitTorrent::Session::instance()->cancelDownloadMetadata(torrentDescr.infoHash().toTorrentID());
+        std::ignore = BitTorrent::Session::instance()->cancelDownloadMetadata(torrentDescr.infoHash().toTorrentID());
     }
 
     QDialog::reject();
@@ -922,7 +924,7 @@ void AddNewTorrentDialog::updateMetadata(const BitTorrent::TorrentInfo& metadata
     }
 }
 
-void AddNewTorrentDialog::setMetadataProgressIndicator(bool visibleIndicator, const QString& labelText)
+void AddNewTorrentDialog::setMetadataProgressIndicator(const bool visibleIndicator, const QString& labelText)
 {
     // Always show info label when waiting for metadata
     m_ui->lblMetaLoading->setVisible(true);
@@ -952,7 +954,7 @@ void AddNewTorrentDialog::setupTreeview()
 
     // Set torrent information
     m_ui->labelCommentData->setText(Utils::Misc::parseHtmlLinks(torrentDescr.comment().toHtmlEscaped()));
-    m_ui->labelDateData->setText(!torrentDescr.creationDate().isNull() ? QLocale().toString(torrentDescr.creationDate(), QLocale::ShortFormat) : tr("Not available"));
+    m_ui->labelDateData->setText(!torrentDescr.creationDate().isNull() ? QLocale{}.toString(torrentDescr.creationDate(), QLocale::ShortFormat) : tr("Not available"));
 
     const auto& torrentInfo = *torrentDescr.info();
 
@@ -1005,7 +1007,7 @@ void AddNewTorrentDialog::setupTreeview()
     updateDiskSpaceLabel();
 }
 
-void AddNewTorrentDialog::TMMChanged(int index)
+void AddNewTorrentDialog::TMMChanged(const int index)
 {
     if (index != 1)
     { // 0 is Manual mode and 1 is Automatic mode. Handle all non 1 values as manual mode.
@@ -1014,7 +1016,7 @@ void AddNewTorrentDialog::TMMChanged(int index)
     }
     else
     {
-        const auto* session = BitTorrent::Session::instance();
+        const auto* const session = BitTorrent::Session::instance();
 
         m_ui->groupBoxSavePath->setEnabled(false);
 
@@ -1101,12 +1103,12 @@ QFuture<QList<qreal>> AddNewTorrentDialog::TorrentContentAdaptor::fetchAvailable
 
 Path AddNewTorrentDialog::TorrentContentAdaptor::actualStorageLocation() const
 {
-    return {};
+    return Path{};
 }
 
 Path AddNewTorrentDialog::TorrentContentAdaptor::actualFilePath([[maybe_unused]] const int fileIndex) const
 {
-    return {};
+    return Path{};
 }
 
 void AddNewTorrentDialog::TorrentContentAdaptor::flushCache() const

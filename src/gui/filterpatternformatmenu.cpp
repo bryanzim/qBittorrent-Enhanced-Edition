@@ -30,23 +30,23 @@
 
 #include <QActionGroup>
 
-FilterPatternFormatMenu::FilterPatternFormatMenu(const FilterPatternFormat format, QWidget* parent)
-    : QMenu(parent)
+FilterPatternFormatMenu::FilterPatternFormatMenu(const FilterPatternFormat format, QWidget* const parent)
+    : QMenu{ parent }
 {
     setTitle(tr("Pattern Format"));
 
-    auto* patternFormatGroup = new QActionGroup(this);
+    auto* const patternFormatGroup = new QActionGroup{ this };
     patternFormatGroup->setExclusive(true);
 
-    QAction* plainTextAction = addAction(tr("Plain text"));
+    QAction* const plainTextAction = addAction(tr("Plain text"));
     plainTextAction->setCheckable(true);
     patternFormatGroup->addAction(plainTextAction);
 
-    QAction* wildcardsAction = addAction(tr("Wildcards"));
+    QAction* const wildcardsAction = addAction(tr("Wildcards"));
     wildcardsAction->setCheckable(true);
     patternFormatGroup->addAction(wildcardsAction);
 
-    QAction* regexAction = addAction(tr("Regular expression"));
+    QAction* const regexAction = addAction(tr("Regular expression"));
     regexAction->setCheckable(true);
     patternFormatGroup->addAction(regexAction);
 

@@ -40,8 +40,8 @@ struct ISession
 struct ISessionManager
 {
     virtual ~ISessionManager() = default;
-    virtual ISession* session() = 0;
+    [[nodiscard]] virtual ISession* session() = 0;
     virtual void sessionStart() = 0;
     virtual void sessionEnd() = 0;
-    [[nodiscard]] virtual bool validateCredentials(QStringView username, QStringView password) const = 0;
+    [[nodiscard]] virtual bool validateCredentials(const QStringView username, const QStringView password) const = 0;
 };

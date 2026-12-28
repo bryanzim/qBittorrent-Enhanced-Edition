@@ -30,7 +30,7 @@
 #include "speedmonitor.h"
 
 SpeedMonitor::SpeedMonitor()
-    : m_speedSamples(MAX_SAMPLES)
+    : m_speedSamples{ MAX_SAMPLES }
 {
 }
 
@@ -49,7 +49,7 @@ SpeedSampleAvg SpeedMonitor::average() const
 {
     if (m_speedSamples.empty())
     {
-        return {};
+        return SpeedSampleAvg{};
     }
 
     const qreal k = static_cast<qreal>(1.) / m_speedSamples.size();
@@ -58,6 +58,6 @@ SpeedSampleAvg SpeedMonitor::average() const
 
 void SpeedMonitor::reset()
 {
-    m_sum = SpeedSample();
+    m_sum = SpeedSample{};
     m_speedSamples.clear();
 }

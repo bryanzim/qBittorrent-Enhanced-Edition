@@ -50,7 +50,7 @@ public:
     [[nodiscard]] QString getNewVersion() const;
     [[nodiscard]] QString getNewContent() const;
     [[nodiscard]] QString getNextUpdate() const;
-    bool updateProgram() const;
+    [[nodiscard]] bool updateProgram() const;
 
 signals:
     void updateCheckFinished();

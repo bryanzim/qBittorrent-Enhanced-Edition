@@ -40,7 +40,7 @@ class AuthController : public APIController
     Q_DISABLE_COPY_MOVE(AuthController)
 
 public:
-    explicit AuthController(ISessionManager* sessionManager, IApplication* app, QObject* parent = nullptr);
+    explicit AuthController(ISessionManager* const sessionManager, IApplication* const app, QObject* const parent = nullptr);
 
 private slots:
     void loginAction();

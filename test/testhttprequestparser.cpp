@@ -26,12 +26,12 @@
  * exception statement from your version.
  */
 
+#include "base/http/requestparser.h"
+
 #include <QByteArray>
 #include <QObject>
 #include <QString>
 #include <QTest>
-
-#include "base/http/requestparser.h"
 
 using namespace Qt::Literals::StringLiterals;
 
@@ -41,7 +41,7 @@ class TestHttpRequestParser final : public QObject
     Q_DISABLE_COPY_MOVE(TestHttpRequestParser)
 
 public:
-    TestHttpRequestParser() = default;
+    explicit TestHttpRequestParser() = default;
 
 private slots:
     void testQueryParameters_data() const
@@ -51,7 +51,7 @@ private slots:
         QTest::addColumn<QString>("name");
         QTest::addColumn<QByteArray>("value");
 
-        const auto addRow = [](const char *label, const QByteArray &encodedName,
+        const auto addRow = [](const char* const label, const QByteArray &encodedName,
                                const QByteArray &encodedValue, const QString &name,
                                const QByteArray &value) -> void
         {

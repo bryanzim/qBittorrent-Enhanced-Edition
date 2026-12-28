@@ -52,6 +52,7 @@
 #include <QUrl>
 
 #include <functional>
+#include <utility>
 
 #define SETTINGS_KEY(name) u"TorrentCreator/" name
 
@@ -74,8 +75,8 @@ namespace
     public:
         using CalcFunc = std::function<int()>;
 
-        explicit PieceCalculationThread(CalcFunc calc, QObject* parent = nullptr)
-            : QThread(parent), m_calc{ std::move(calc) }
+        explicit PieceCalculationThread(CalcFunc calc, QObject* const parent = nullptr)
+            : QThread{ parent }, m_calc{ std::move(calc) }
         {
         }
 
@@ -85,7 +86,7 @@ namespace
         }
 
     signals:
-        void resultReady(int pieces);
+        void resultReady(const int pieces);
 
     private:
         void run() override
@@ -97,27 +98,27 @@ namespace
     };
 }
 
-TorrentCreatorDialog::TorrentCreatorDialog(QWidget* parent, const Path& defaultPath)
-    : QDialog(parent)
-    , m_ui(new Ui::TorrentCreatorDialog)
-    , m_threadPool{ new QThreadPool(this) }
-    , m_storePieceSize(SETTINGS_KEY(u"PieceSize"_s))
-    , m_storeIgnoreDotfiles(SETTINGS_KEY(u"IgnoreDotfiles"_s))
-    , m_storePrivateTorrent(SETTINGS_KEY(u"PrivateTorrent"_s))
-    , m_storeStartSeeding(SETTINGS_KEY(u"StartSeeding"_s))
-    , m_storeIgnoreRatio(SETTINGS_KEY(u"IgnoreRatio"_s))
+TorrentCreatorDialog::TorrentCreatorDialog(QWidget* const parent, const Path& defaultPath)
+    : QDialog{ parent }
+    , m_ui{ new Ui::TorrentCreatorDialog }
+    , m_threadPool{ new QThreadPool{ this } }
+    , m_storePieceSize{ SETTINGS_KEY(u"PieceSize"_s) }
+    , m_storeIgnoreDotfiles{ SETTINGS_KEY(u"IgnoreDotfiles"_s) }
+    , m_storePrivateTorrent{ SETTINGS_KEY(u"PrivateTorrent"_s) }
+    , m_storeStartSeeding{ SETTINGS_KEY(u"StartSeeding"_s) }
+    , m_storeIgnoreRatio{ SETTINGS_KEY(u"IgnoreRatio"_s) }
 #ifdef QBT_USES_LIBTORRENT2
-    , m_storeTorrentFormat(SETTINGS_KEY(u"TorrentFormat"_s))
+    , m_storeTorrentFormat{ SETTINGS_KEY(u"TorrentFormat"_s) }
 #else
-    , m_storeOptimizeAlignment(SETTINGS_KEY(u"OptimizeAlignment"_s))
-    , m_paddedFileSizeLimit(SETTINGS_KEY(u"PaddedFileSizeLimit"_s))
+    , m_storeOptimizeAlignment{ SETTINGS_KEY(u"OptimizeAlignment"_s) }
+    , m_paddedFileSizeLimit{ SETTINGS_KEY(u"PaddedFileSizeLimit"_s) }
 #endif
-    , m_storeLastAddPath(SETTINGS_KEY(u"LastAddPath"_s))
-    , m_storeTrackerList(SETTINGS_KEY(u"TrackerList"_s))
-    , m_storeWebSeedList(SETTINGS_KEY(u"WebSeedList"_s))
-    , m_storeComments(SETTINGS_KEY(u"Comments"_s))
-    , m_storeLastSavePath(SETTINGS_KEY(u"LastSavePath"_s))
-    , m_storeSource(SETTINGS_KEY(u"Source"_s))
+    , m_storeLastAddPath{ SETTINGS_KEY(u"LastAddPath"_s) }
+    , m_storeTrackerList{ SETTINGS_KEY(u"TrackerList"_s) }
+    , m_storeWebSeedList{ SETTINGS_KEY(u"WebSeedList"_s) }
+    , m_storeComments{ SETTINGS_KEY(u"Comments"_s) }
+    , m_storeLastSavePath{ SETTINGS_KEY(u"LastSavePath"_s) }
+    , m_storeSource{ SETTINGS_KEY(u"Source"_s) }
 {
     m_ui->setupUi(this);
 
@@ -180,7 +181,7 @@ void TorrentCreatorDialog::onAddFolderButtonClicked()
 void TorrentCreatorDialog::onAddFileButtonClicked()
 {
     const QString oldPath = m_ui->textInputPath->selectedPath().data();
-    const Path path{ QFileDialog::getOpenFileName(this, tr("Select file"), oldPath, QString(), nullptr, FILE_DIALOG_OPTIONS) };
+    const Path path{ QFileDialog::getOpenFileName(this, tr("Select file"), oldPath, QString{}, nullptr, FILE_DIALOG_OPTIONS) };
     updateInputPath(path);
 }
 
@@ -211,7 +212,7 @@ int TorrentCreatorDialog::getPaddedFileSizeLimit() const
 }
 #endif
 
-void TorrentCreatorDialog::dropEvent(QDropEvent* event)
+void TorrentCreatorDialog::dropEvent(QDropEvent* const event)
 {
     event->acceptProposedAction();
 
@@ -228,7 +229,7 @@ void TorrentCreatorDialog::dropEvent(QDropEvent* event)
     }
 }
 
-void TorrentCreatorDialog::dragEnterEvent(QDragEnterEvent* event)
+void TorrentCreatorDialog::dragEnterEvent(QDragEnterEvent* const event)
 {
     if (event->mimeData()->hasFormat(u"text/plain"_s) || event->mimeData()->hasFormat(u"text/uri-list"_s))
     {
@@ -253,7 +254,7 @@ void TorrentCreatorDialog::onCalculatePiecesButtonClicked()
 
     // since the calculation (in libtorrent) cannot be interrupted, always let it run to completion and
     // not managed by `parent`
-    auto* thread = new PieceCalculationThread(std::move(calc), nullptr);
+    auto* const thread = new PieceCalculationThread{ std::move(calc), nullptr };
     thread->setObjectName("PieceCalculationThread thread");
     connect(thread, &PieceCalculationThread::finished, thread, &QObject::deleteLater);
     connect(thread, &PieceCalculationThread::resultReady, this, [this](const int pieces) {
@@ -281,7 +282,7 @@ void TorrentCreatorDialog::onCreateButtonClicked()
     }
 
     // get save path
-    const Path lastSavePath = (m_storeLastSavePath.get(Utils::Fs::homePath()) / Path(inputPath.filename() + u".torrent"));
+    const Path lastSavePath = (m_storeLastSavePath.get(Utils::Fs::homePath()) / Path{ inputPath.filename() + u".torrent" });
     Path destPath{ QFileDialog::getSaveFileName(this, tr("Select where to save the new torrent"), lastSavePath.data(), tr("Torrent Files (*.torrent)")) };
     if (destPath.isEmpty())
     {
@@ -300,9 +301,9 @@ void TorrentCreatorDialog::onCreateButtonClicked()
 
     // Disable dialog & set busy cursor
     setInteractionEnabled(false);
-    setCursor(QCursor(Qt::WaitCursor));
+    setCursor(QCursor{ Qt::WaitCursor });
 
-    const QStringList trackers = m_ui->trackersList->toPlainText().trimmed().replace(QRegularExpression(u"\n\n[\n]+"_s), u"\n\n"_s).split(u'\n');
+    const QStringList trackers = m_ui->trackersList->toPlainText().trimmed().replace(QRegularExpression{ u"\n\n[\n]+"_s }, u"\n\n"_s).split(u'\n');
     const BitTorrent::TorrentCreatorParams params{
         .ignoreDotfiles = m_ui->checkIgnoreDotfiles->isChecked(),
         .isPrivate = m_ui->checkPrivate->isChecked(),
@@ -321,7 +322,7 @@ void TorrentCreatorDialog::onCreateButtonClicked()
         .urlSeeds = m_ui->URLSeedsList->toPlainText().split(u'\n', Qt::SkipEmptyParts)
     };
 
-    auto* torrentCreator = new BitTorrent::TorrentCreator(params);
+    auto* const torrentCreator = new BitTorrent::TorrentCreator{ params };
     connect(this, &QDialog::rejected, torrentCreator, &BitTorrent::TorrentCreator::requestInterruption);
     connect(torrentCreator, &BitTorrent::TorrentCreator::creationSuccess, this, &TorrentCreatorDialog::handleCreationSuccess);
     connect(torrentCreator, &BitTorrent::TorrentCreator::creationFailure, this, &TorrentCreatorDialog::handleCreationFailure);
@@ -334,14 +335,14 @@ void TorrentCreatorDialog::onCreateButtonClicked()
 void TorrentCreatorDialog::handleCreationFailure(const QString& msg)
 {
     // Remove busy cursor
-    setCursor(QCursor(Qt::ArrowCursor));
+    setCursor(QCursor{ Qt::ArrowCursor });
     QMessageBox::information(this, tr("Torrent creation failed"), msg);
     setInteractionEnabled(true);
 }
 
 void TorrentCreatorDialog::handleCreationSuccess(const BitTorrent::TorrentCreatorResult& result)
 {
-    setCursor(QCursor(Qt::ArrowCursor));
+    setCursor(QCursor{ Qt::ArrowCursor });
     setInteractionEnabled(true);
 
     QMessageBox::information(this, tr("Torrent creator"), u"%1\n%2"_s.arg(tr("Torrent created:"), result.torrentFilePath.toString()));
@@ -369,7 +370,7 @@ void TorrentCreatorDialog::handleCreationSuccess(const BitTorrent::TorrentCreato
                 };
             }
 
-            BitTorrent::Session::instance()->addTorrent(loadResult.value(), params);
+            std::ignore = BitTorrent::Session::instance()->addTorrent(loadResult.value(), params);
         }
         else
         {
@@ -454,7 +455,7 @@ void TorrentCreatorDialog::loadSettings()
     m_ui->txtComment->setPlainText(m_storeComments);
     m_ui->lineEditSource->setText(m_storeSource);
 
-    DialogGeometry::restore(this, SETTINGS_KEY(u"Geometry"_s), SETTINGS_KEY(u"Size"_s));
+    std::ignore = DialogGeometry::restore(this, SETTINGS_KEY(u"Geometry"_s), SETTINGS_KEY(u"Size"_s));
 }
 
 #include "torrentcreatordialog.moc"

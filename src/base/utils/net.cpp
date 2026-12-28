@@ -45,7 +45,7 @@ namespace
     const QChar CIDR_INDICATOR = u'/';
 
     // avoid using Qt parsing, which allows non-standard notation.
-    bool isValidIPv4(const QStringView ip)
+    [[nodiscard]] bool isValidIPv4(const QStringView ip)
     {
         const QList<QStringView> octets = ip.split(IPV4_SEPARATOR, Qt::SkipEmptyParts);
         if (octets.size() != 4)
@@ -80,7 +80,7 @@ namespace
         return true;
     }
 
-    bool isValidIPRange(const QHostAddress& first, const QHostAddress& last)
+    [[nodiscard]] bool isValidIPRange(const QHostAddress& first, const QHostAddress& last)
     {
         if (first.isNull() || last.isNull())
         {
@@ -106,15 +106,15 @@ namespace Utils
 {
     namespace Net
     {
-        bool isValidIP(const QString& ip)
+        [[nodiscard]] bool isValidIP(const QString& ip)
         {
-            return !QHostAddress(ip).isNull();
+            return !QHostAddress{ ip }.isNull();
         }
 
-        std::optional<Subnet> parseSubnet(const QString& subnetStr)
+        [[nodiscard]] std::optional<Subnet> parseSubnet(const QString& subnetStr)
         {
             const Subnet subnet = QHostAddress::parseSubnet(subnetStr);
-            const Subnet invalid = { QHostAddress(), -1 };
+            const Subnet invalid = { QHostAddress{}, -1 };
             if (subnet == invalid)
             {
                 return std::nullopt;
@@ -122,7 +122,7 @@ namespace Utils
             return subnet;
         }
 
-        bool isIPInSubnets(const QHostAddress& addr, const QList<Subnet>& subnets)
+        [[nodiscard]] bool isIPInSubnets(const QHostAddress& addr, const QList<Subnet>& subnets)
         {
             QHostAddress protocolEquivalentAddress;
             bool addrConversionOk = false;
@@ -130,13 +130,13 @@ namespace Utils
             if (addr.protocol() == QAbstractSocket::IPv4Protocol)
             {
                 // always succeeds
-                protocolEquivalentAddress = QHostAddress(addr.toIPv6Address());
+                protocolEquivalentAddress = QHostAddress{ addr.toIPv6Address() };
                 addrConversionOk = true;
             }
             else
             {
                 // only succeeds when addr is an ipv4-mapped ipv6 address
-                protocolEquivalentAddress = QHostAddress(addr.toIPv4Address(&addrConversionOk));
+                protocolEquivalentAddress = QHostAddress{ addr.toIPv4Address(&addrConversionOk) };
             }
 
             return std::ranges::any_of(subnets, [&](const Subnet& subnet) {
@@ -144,12 +144,12 @@ namespace Utils
             });
         }
 
-        QString subnetToString(const Subnet& subnet)
+        [[nodiscard]] QString subnetToString(const Subnet& subnet)
         {
             return subnet.first.toString() + u'/' + QString::number(subnet.second);
         }
 
-        IPRange subnetToIPRange(const Subnet& subnet)
+        [[nodiscard]] IPRange subnetToIPRange(const Subnet& subnet)
         {
             const QHostAddress address = subnet.first;
             const int prefixLength = subnet.second;
@@ -200,7 +200,7 @@ namespace Utils
             return {};
         }
 
-        QHostAddress canonicalIPv6Addr(const QHostAddress& addr)
+        [[nodiscard]] QHostAddress canonicalIPv6Addr(const QHostAddress& addr)
         {
             // Link-local IPv6 textual address always contains a scope id (or zone index)
             // The scope id is appended to the IPv6 address using the '%' character
@@ -232,12 +232,12 @@ namespace Utils
                 return addr;
             }
 
-            QHostAddress canonical(addr.toIPv6Address());
+            QHostAddress canonical{ addr.toIPv6Address() };
             canonical.setScopeId(QString::number(id));
             return canonical;
         }
 
-        QHostAddress resolveForwardedClientAddress(const QHostAddress& peerAddress, const QStringView forwardedFor, const QList<Subnet>& trustedProxies)
+        [[nodiscard]] QHostAddress resolveForwardedClientAddress(const QHostAddress& peerAddress, const QStringView forwardedFor, const QList<Subnet>& trustedProxies)
         {
             // only a trusted proxy may declare an address on the client's behalf
             if (!isIPInSubnets(peerAddress, trustedProxies))
@@ -271,13 +271,13 @@ namespace Utils
             return hopAddress;
         }
 
-        std::optional<IPRange> parseIPRange(QStringView filterStr, const bool isStrictIPv4)
+        [[nodiscard]] std::optional<IPRange> parseIPRange(QStringView filterStr, const bool isStrictIPv4)
         {
             filterStr = filterStr.trimmed();
 
             QHostAddress first, last;
             QStringView firstIPStr, lastIPStr;
-            QList<QStringView> parts = filterStr.split(IP_RANGE_SEPARATOR);
+            const QList<QStringView> parts = filterStr.split(IP_RANGE_SEPARATOR);
 
             if (parts.isEmpty() || (parts.size() > 2))
             {
@@ -290,8 +290,8 @@ namespace Utils
                 // "127.0.0.0 - 127.255.255.255"
                 firstIPStr = parts.first().trimmed();
                 lastIPStr = parts.last().trimmed();
-                first = QHostAddress(firstIPStr.toString());
-                last = QHostAddress(lastIPStr.toString());
+                first = QHostAddress{ firstIPStr.toString() };
+                last = QHostAddress{ lastIPStr.toString() };
             }
             else if (filterStr.contains(CIDR_INDICATOR))
             {
@@ -329,7 +329,7 @@ namespace Utils
             return std::make_pair(first, last);
         }
 
-        QString ipRangeToString(const IPRange& ipRange)
+        [[nodiscard]] QString ipRangeToString(const IPRange& ipRange)
         {
             const QHostAddress firstIP = ipRange.first;
             const QHostAddress lastIP = ipRange.second;
@@ -341,21 +341,21 @@ namespace Utils
             return (firstIP.toString() + u" - " + lastIP.toString());
         }
 
-        QList<QSslCertificate> loadSSLCertificate(const QByteArray& data)
+        [[nodiscard]] QList<QSslCertificate> loadSSLCertificate(const QByteArray& data)
         {
             const QList<QSslCertificate> certs{ QSslCertificate::fromData(data) };
             const bool hasInvalidCerts = std::ranges::any_of(certs, [](const QSslCertificate& cert) {
                 return cert.isNull();
             });
-            return hasInvalidCerts ? QList<QSslCertificate>() : certs;
+            return hasInvalidCerts ? QList<QSslCertificate>{} : certs;
         }
 
-        bool isSSLCertificatesValid(const QByteArray& data)
+        [[nodiscard]] bool isSSLCertificatesValid(const QByteArray& data)
         {
             return !loadSSLCertificate(data).isEmpty();
         }
 
-        bool lessThan(const QHostAddress& left, const QHostAddress& right)
+        [[nodiscard]] bool lessThan(const QHostAddress& left, const QHostAddress& right)
         {
             const QAbstractSocket::NetworkLayerProtocol leftProtocol = left.protocol();
             const QAbstractSocket::NetworkLayerProtocol rightProtocol = right.protocol();

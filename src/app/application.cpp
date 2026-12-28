@@ -29,48 +29,6 @@
 
 #include "application.h"
 
-#include <algorithm>
-
-#ifdef DISABLE_GUI
-#include <cstdio>
-#endif
-
-#ifdef Q_OS_WIN
-#include <Windows.h>
-
-#include <functional>
-#include <memory>
-#include <shellapi.h>
-#elif defined(Q_OS_UNIX)
-#include <sys/resource.h>
-#endif
-
-#include <QByteArray>
-#include <QDateTime>
-#include <QDebug>
-#include <QLibraryInfo>
-#include <QLocale>
-#include <QMetaObject>
-#include <QProcess>
-
-#ifndef DISABLE_GUI
-#include <QAbstractButton>
-#include <QMenu>
-#include <QMessageBox>
-#include <QPixmapCache>
-#include <QProgressDialog>
-#ifdef Q_OS_WIN
-#include <QAbstractNativeEventFilter>
-#ifndef QT_NO_SESSIONMANAGER
-#include <QSessionManager>
-#endif
-#endif // Q_OS_WIN
-#ifdef Q_OS_MACOS
-#include <QAccessible>
-#include <QFileOpenEvent>
-#endif // Q_OS_MACOS
-#endif
-
 #include "applicationinstancemanager.h"
 #include "base/addtorrentmanager.h"
 #include "base/bittorrent/addtorrentparams.h"
@@ -119,6 +77,52 @@
 #include "base/plugins/pluginsengine.h"
 #endif
 
+#include <QByteArray>
+#include <QDateTime>
+#include <QDebug>
+#include <QLibraryInfo>
+#include <QLocale>
+#include <QMetaObject>
+#include <QProcess>
+
+#ifndef DISABLE_GUI
+#include <QAbstractButton>
+#include <QMenu>
+#include <QMessageBox>
+#include <QPixmapCache>
+#include <QProgressDialog>
+#ifdef Q_OS_WIN
+#include <QAbstractNativeEventFilter>
+#ifndef QT_NO_SESSIONMANAGER
+#include <QSessionManager>
+#endif
+#endif // Q_OS_WIN
+#ifdef Q_OS_MACOS
+#include <QAccessible>
+#include <QFileOpenEvent>
+#endif // Q_OS_MACOS
+#endif
+
+#ifdef Q_OS_WIN
+#include <Windows.h>
+#include <shellapi.h>
+#elif defined(Q_OS_UNIX)
+#include <sys/resource.h>
+#endif
+
+#include <algorithm>
+#include <cstring>
+#include <utility>
+
+#ifdef Q_OS_WIN
+#include <functional>
+#include <memory>
+#endif
+
+#ifdef DISABLE_GUI
+#include <cstdio>
+#endif
+
 namespace
 {
 #define SETTINGS_KEY(name) u"Application/" name
@@ -155,14 +159,14 @@ namespace
         {
         }
 
-        bool nativeEventFilter(const QByteArray& eventType, void* message, qintptr* result) override
+        [[nodiscard]] bool nativeEventFilter(const QByteArray& eventType, void* const message, qintptr* const result) override
         {
             if (eventType != "windows_generic_MSG")
             {
                 return false;
             }
 
-            const auto* msg = static_cast<const MSG*>(message);
+            const auto* const msg = static_cast<const MSG*>(message);
             const bool sessionEnding = (msg->message == WM_QUERYENDSESSION) || ((msg->message == WM_ENDSESSION) && (msg->wParam != FALSE));
             if (!sessionEnding)
             {
@@ -189,16 +193,16 @@ namespace
         Q_DISABLE_COPY_MOVE(NativeEventFilter)
 
     public:
-        explicit NativeEventFilter(UIThemeManager* uiThemeManager, QObject* parent = nullptr)
-            : QObject(parent), m_uiThemeManager{ uiThemeManager }
+        explicit NativeEventFilter(UIThemeManager* const uiThemeManager, QObject* const parent = nullptr)
+            : QObject{ parent }, m_uiThemeManager{ uiThemeManager }
         {
         }
 
-        bool nativeEventFilter(const QByteArray& eventType, void* message, [[maybe_unused]] qintptr* result) override
+        [[nodiscard]] bool nativeEventFilter(const QByteArray& eventType, void* const message, [[maybe_unused]] qintptr* const result) override
         {
             if (eventType == "windows_generic_MSG")
             {
-                auto* msg = static_cast<const MSG*>(message);
+                const auto* const msg = static_cast<const MSG*>(message);
                 if (msg->message == WM_SETTINGCHANGE)
                 {
                     // Only refresh the theme if the user changes the personalize settings
@@ -220,12 +224,12 @@ namespace
     };
 #endif
 
-    QString bindParamValue(const QStringView paramName, const QStringView paramValue)
+    [[nodiscard]] QString bindParamValue(const QStringView paramName, const QStringView paramValue)
     {
         return paramName + u'=' + paramValue;
     }
 
-    std::pair<QStringView, QStringView> parseParam(const QStringView param)
+    [[nodiscard]] std::pair<QStringView, QStringView> parseParam(const QStringView param)
     {
         const qsizetype sepIndex = param.indexOf(u'=');
         if (sepIndex >= 0)
@@ -236,7 +240,7 @@ namespace
         return { param, {} };
     }
 
-    QString serializeParams(const QBtCommandLineParameters& params)
+    [[nodiscard]] QString serializeParams(const QBtCommandLineParameters& params)
     {
         QStringList result;
         // Because we're passing a string list to the currently running
@@ -289,7 +293,7 @@ namespace
         return result.join(PARAMS_SEPARATOR);
     }
 
-    QBtCommandLineParameters parseParams(const QStringView str)
+    [[nodiscard]] QBtCommandLineParameters parseParams(const QStringView str)
     {
         QBtCommandLineParameters parsedParams;
         BitTorrent::AddTorrentParams& addTorrentParams = parsedParams.addTorrentParams;
@@ -303,7 +307,7 @@ namespace
 
             if (paramName == PARAM_SAVEPATH)
             {
-                addTorrentParams.savePath = Path(paramValue.toString());
+                addTorrentParams.savePath = Path{ paramValue.toString() };
                 continue;
             }
 
@@ -350,15 +354,15 @@ namespace
     }
 }
 
-Application::Application(int& argc, char** argv)
-    : BaseApplication(argc, argv), m_commandLineArgs(parseCommandLine(Application::arguments())), m_storeInstanceName(SETTINGS_KEY(u"InstanceName"_s)), m_storeFileLoggerEnabled(FILELOGGER_SETTINGS_KEY(u"Enabled"_s)), m_storeFileLoggerBackup(FILELOGGER_SETTINGS_KEY(u"Backup"_s)), m_storeFileLoggerDeleteOld(FILELOGGER_SETTINGS_KEY(u"DeleteOld"_s)), m_storeFileLoggerMaxSize(FILELOGGER_SETTINGS_KEY(u"MaxSizeBytes"_s)), m_storeFileLoggerAge(FILELOGGER_SETTINGS_KEY(u"Age"_s)), m_storeFileLoggerAgeType(FILELOGGER_SETTINGS_KEY(u"AgeType"_s)), m_storeFileLoggerPath(FILELOGGER_SETTINGS_KEY(u"Path"_s)), m_storeMemoryWorkingSetLimit(SETTINGS_KEY(u"MemoryWorkingSetLimit"_s))
+Application::Application(int& argc, char** const argv)
+    : BaseApplication{ argc, argv }, m_commandLineArgs{ parseCommandLine(Application::arguments()) }, m_storeInstanceName{ SETTINGS_KEY(u"InstanceName"_s) }, m_storeFileLoggerEnabled{ FILELOGGER_SETTINGS_KEY(u"Enabled"_s) }, m_storeFileLoggerBackup{ FILELOGGER_SETTINGS_KEY(u"Backup"_s) }, m_storeFileLoggerDeleteOld{ FILELOGGER_SETTINGS_KEY(u"DeleteOld"_s) }, m_storeFileLoggerMaxSize{ FILELOGGER_SETTINGS_KEY(u"MaxSizeBytes"_s) }, m_storeFileLoggerAge{ FILELOGGER_SETTINGS_KEY(u"Age"_s) }, m_storeFileLoggerAgeType{ FILELOGGER_SETTINGS_KEY(u"AgeType"_s) }, m_storeFileLoggerPath{ FILELOGGER_SETTINGS_KEY(u"Path"_s) }, m_storeMemoryWorkingSetLimit{ SETTINGS_KEY(u"MemoryWorkingSetLimit"_s) }
 #ifdef Q_OS_WIN
       ,
-      m_processMemoryPriority(SETTINGS_KEY(u"ProcessMemoryPriority"_s))
+      m_processMemoryPriority{ SETTINGS_KEY(u"ProcessMemoryPriority"_s) }
 #endif
 #ifndef DISABLE_GUI
       ,
-      m_startUpWindowState(u"GUI/StartUpWindowState"_s), m_storeNotificationTorrentAdded(NOTIFICATIONS_SETTINGS_KEY(u"TorrentAdded"_s))
+      m_startUpWindowState{ u"GUI/StartUpWindowState"_s }, m_storeNotificationTorrentAdded{ NOTIFICATIONS_SETTINGS_KEY(u"TorrentAdded"_s) }
 #endif
 {
     qRegisterMetaType<Log::Msg>("Log::Msg");
@@ -377,13 +381,13 @@ Application::Application(int& argc, char** argv)
 
     Logger::initInstance();
 
-    const auto portableProfilePath = Path(QCoreApplication::applicationDirPath()) / DEFAULT_PORTABLE_MODE_PROFILE_DIR;
+    const auto portableProfilePath = Path{ QCoreApplication::applicationDirPath() } / DEFAULT_PORTABLE_MODE_PROFILE_DIR;
     const bool portableModeEnabled = m_commandLineArgs.profileDir.isEmpty() && Utils::Fs::isDir(portableProfilePath);
     const Path profileDir = portableModeEnabled ? portableProfilePath : m_commandLineArgs.profileDir;
     Profile::initInstance(profileDir, m_commandLineArgs.configurationName,
                           (m_commandLineArgs.relativeFastresumePaths || portableModeEnabled));
 
-    m_instanceManager = new ApplicationInstanceManager(Profile::instance()->location(SpecialFolder::Config), this);
+    m_instanceManager = new ApplicationInstanceManager{ Profile::instance()->location(SpecialFolder::Config), this };
 
     SettingsStorage::initInstance();
     Preferences::initInstance();
@@ -398,7 +402,7 @@ Application::Application(int& argc, char** argv)
     {
         if (!upgrade())
         {
-            throw RuntimeError(u"Failed migration of old settings"_s); // Not translatable. Translation isn't configured yet.
+            throw RuntimeError{ u"Failed migration of old settings"_s }; // Not translatable. Translation isn't configured yet.
         }
         handleChangedDefaults(DefaultPreferencesMode::Legacy);
     }
@@ -410,7 +414,7 @@ Application::Application(int& argc, char** argv)
 #if defined(Q_OS_WIN) && !defined(DISABLE_GUI) && !defined(QT_NO_SESSIONMANAGER)
     connect(this, &QGuiApplication::commitDataRequest, this, qOverload<QSessionManager&>(&Application::shutdownCleanup), Qt::DirectConnection);
 #elif defined(Q_OS_WIN) && !defined(DISABLE_GUI)
-    installNativeEventFilter(new EndSessionEventFilter([this] { shutdownCleanup(); }));
+    installNativeEventFilter(new EndSessionEventFilter{ [this] { shutdownCleanup(); } });
 #endif
 
     LogMsg(tr("qBittorrent %1 started. Process ID: %2", "qBittorrent v3.2.0alpha started")
@@ -430,7 +434,7 @@ Application::Application(int& argc, char** argv)
 
     if (isFileLoggerEnabled())
     {
-        m_fileLogger = new FileLogger(fileLoggerPath(), isFileLoggerBackup(), fileLoggerMaxSize(), isFileLoggerDeleteOld(), fileLoggerAge(), static_cast<FileLogger::FileLogAgeType>(fileLoggerAgeType()));
+        m_fileLogger = new FileLogger{ fileLoggerPath(), isFileLoggerBackup(), fileLoggerMaxSize(), isFileLoggerDeleteOld(), fileLoggerAge(), static_cast<FileLogger::FileLogAgeType>(fileLoggerAgeType()) };
     }
 
     if (m_commandLineArgs.webUIPort > 0)
@@ -503,7 +507,7 @@ void Application::setInstanceName(const QString& name)
 
     m_storeInstanceName = name;
 #ifndef DISABLE_GUI
-    if (MainWindow* mw = mainWindow())
+    if (MainWindow* const mw = mainWindow())
     {
         mw->setTitleSuffix(name);
     }
@@ -537,7 +541,7 @@ void Application::setFileLoggerEnabled(const bool value)
 {
     if (value && !m_fileLogger)
     {
-        m_fileLogger = new FileLogger(fileLoggerPath(), isFileLoggerBackup(), fileLoggerMaxSize(), isFileLoggerDeleteOld(), fileLoggerAge(), static_cast<FileLogger::FileLogAgeType>(fileLoggerAgeType()));
+        m_fileLogger = new FileLogger{ fileLoggerPath(), isFileLoggerBackup(), fileLoggerMaxSize(), isFileLoggerDeleteOld(), fileLoggerAge(), static_cast<FileLogger::FileLogAgeType>(fileLoggerAgeType()) };
     }
     else if (!value)
     {
@@ -548,7 +552,7 @@ void Application::setFileLoggerEnabled(const bool value)
 
 Path Application::fileLoggerPath() const
 {
-    return m_storeFileLoggerPath.get(Path(LOG_FOLDER));
+    return m_storeFileLoggerPath.get(Path{ LOG_FOLDER });
 }
 
 void Application::setFileLoggerPath(const Path& path)
@@ -631,7 +635,7 @@ void Application::processMessage(const QString& message)
 #ifndef DISABLE_GUI
     if (message.isEmpty())
     {
-        if (const auto* btSession = BitTorrent::Session::instance();
+        if (const auto* const btSession = BitTorrent::Session::instance();
             btSession && btSession->isRestored()) [[likely]]
         {
             m_window->activate(); // show UI
@@ -664,7 +668,7 @@ void Application::processMessage(const QString& message)
     }
 }
 
-void Application::runExternalProgram(const QString& programTemplate, const BitTorrent::Torrent* torrent) const
+void Application::runExternalProgram(const QString& programTemplate, const BitTorrent::Torrent* const torrent) const
 {
     // Cannot give users shell environment by default, as doing so could
     // enable command injection via torrent name and other arguments
@@ -761,7 +765,7 @@ void Application::runExternalProgram(const QString& programTemplate, const BitTo
     QProcess proc;
     proc.setProgram(QString::fromWCharArray(args[0]));
     proc.setArguments(argList);
-    proc.setCreateProcessArgumentsModifier([](QProcess::CreateProcessArguments* processArgs) {
+    proc.setCreateProcessArgumentsModifier([](QProcess::CreateProcessArguments* const processArgs) {
         if (Preferences::instance()->isAutoRunConsoleEnabled())
         {
             processArgs->flags |= CREATE_NEW_CONSOLE;
@@ -832,19 +836,19 @@ void Application::runExternalProgram(const QString& programTemplate, const BitTo
 #endif
 }
 
-void Application::sendNotificationEmail(const BitTorrent::Torrent* torrent)
+void Application::sendNotificationEmail(const BitTorrent::Torrent* const torrent)
 {
     // Prepare mail content
     const QString content = tr("Torrent name: %1").arg(torrent->name()) + u'\n' + tr("Torrent size: %1").arg(Utils::Misc::friendlyUnit(torrent->wantedSize())) + u'\n' + tr("Save path: %1").arg(torrent->savePath().toString()) + u"\n\n" + tr("The torrent was downloaded in %1.", "The torrent was downloaded in 1 hour and 20 seconds").arg(Utils::Misc::userFriendlyDuration(torrent->activeTime())) + u"\n\n\n" + tr("Thank you for using qBittorrent.") + u'\n';
 
     // Send the notification email
-    const Preferences* pref = Preferences::instance();
+    const Preferences* const pref = Preferences::instance();
     Net::SMTPClient::sendMail(pref->getMailNotificationSender(), pref->getMailNotificationEmail(), tr("Torrent \"%1\" has finished downloading").arg(torrent->name()), content, this);
 }
 
 void Application::sendTestEmail()
 {
-    const Preferences* pref = Preferences::instance();
+    const Preferences* const pref = Preferences::instance();
     if (pref->isMailNotificationEnabled())
     {
         // Prepare mail content
@@ -855,9 +859,9 @@ void Application::sendTestEmail()
     }
 }
 
-void Application::torrentAdded(const BitTorrent::Torrent* torrent) const
+void Application::torrentAdded(const BitTorrent::Torrent* const torrent) const
 {
-    const Preferences* pref = Preferences::instance();
+    const Preferences* const pref = Preferences::instance();
 
     // AutoRun program
     if (pref->isAutoRunOnTorrentAddedEnabled())
@@ -866,9 +870,9 @@ void Application::torrentAdded(const BitTorrent::Torrent* torrent) const
     }
 }
 
-void Application::torrentFinished(const BitTorrent::Torrent* torrent)
+void Application::torrentFinished(const BitTorrent::Torrent* const torrent)
 {
-    const Preferences* pref = Preferences::instance();
+    const Preferences* const pref = Preferences::instance();
 
     // AutoRun program
     if (pref->isAutoRunOnTorrentFinishedEnabled())
@@ -946,7 +950,7 @@ void Application::allTorrentsFinished()
             return;
         }
 
-        m_shutdownConfirmDialog = new ShutdownConfirmDialog(m_window, action);
+        m_shutdownConfirmDialog = new ShutdownConfirmDialog{ m_window, action };
         m_shutdownConfirmDialog->setAttribute(Qt::WA_DeleteOnClose);
         const bool isConfirmed = (m_shutdownConfirmDialog->exec() == QDialog::Accepted);
         if (!isConfirmed)
@@ -993,7 +997,7 @@ void Application::processParams(const QBtCommandLineParameters& params)
     }
     for (const QString& torrentSource : params.torrentSources)
     {
-        m_addTorrentManager->addTorrent(torrentSource, params.addTorrentParams, addTorrentOption);
+        std::ignore = m_addTorrentManager->addTorrent(torrentSource, params.addTorrentParams, addTorrentOption);
     }
 #else
     for (const QString& torrentSource : params.torrentSources)
@@ -1007,7 +1011,7 @@ int Application::exec()
 {
 #if !defined(DISABLE_WEBUI) && defined(DISABLE_GUI)
     const QString loadingStr = tr("WebUI will be started shortly after internal preparations. Please wait...");
-    printf("%s\n", qUtf8Printable(loadingStr));
+    std::printf("%s\n", qUtf8Printable(loadingStr));
 #endif
 
 #if defined(QBT_USES_LIBTORRENT2) && !defined(Q_OS_LINUX) && !defined(Q_OS_MACOS)
@@ -1028,14 +1032,14 @@ int Application::exec()
     UIThemeManager::initInstance();
 
 #ifdef Q_OS_WIN
-    installNativeEventFilter(new NativeEventFilter(UIThemeManager::instance(), this));
+    installNativeEventFilter(new NativeEventFilter{ UIThemeManager::instance(), this });
 #endif
 
     m_desktopIntegration = new DesktopIntegration;
     m_desktopIntegration->setToolTip(tr("Loading torrents..."));
 #ifndef Q_OS_MACOS
-    auto* desktopIntegrationMenu = m_desktopIntegration->menu();
-    auto* actionExit = new QAction(tr("E&xit"), desktopIntegrationMenu);
+    auto* const desktopIntegrationMenu = m_desktopIntegration->menu();
+    auto* const actionExit = new QAction{ tr("E&xit"), desktopIntegrationMenu };
     actionExit->setIcon(UIThemeManager::instance()->getIcon(u"application-exit"_s));
     actionExit->setMenuRole(QAction::QuitRole);
     actionExit->setShortcut(Qt::CTRL | Qt::Key_Q);
@@ -1069,7 +1073,7 @@ int Application::exec()
         connect(BitTorrent::Session::instance(), &BitTorrent::Session::torrentFinished, this, &Application::torrentFinished);
         connect(BitTorrent::Session::instance(), &BitTorrent::Session::allTorrentsFinished, this, &Application::allTorrentsFinished, Qt::QueuedConnection);
 
-        m_addTorrentManager = new AddTorrentManagerImpl(this, BitTorrent::Session::instance(), this);
+        m_addTorrentManager = new AddTorrentManagerImpl{ this, BitTorrent::Session::instance(), this };
 
 #ifdef ENABLE_PLUGINS
         PluginsEngine::initInstance();
@@ -1080,17 +1084,17 @@ int Application::exec()
         TorrentFilesWatcher::initInstance();
 
         new RSS::Session;              // create RSS::Session singleton
-        new RSS::AutoDownloader(this); // create RSS::AutoDownloader singleton
+        new RSS::AutoDownloader{ this }; // create RSS::AutoDownloader singleton
 
 #ifndef DISABLE_GUI
-        const auto* btSession = BitTorrent::Session::instance();
-        connect(btSession, &BitTorrent::Session::torrentIOError, this, [this](const BitTorrent::Torrent* torrent, const QString& msg) {
+        const auto* const btSession = BitTorrent::Session::instance();
+        connect(btSession, &BitTorrent::Session::torrentIOError, this, [this](const BitTorrent::Torrent* const torrent, const QString& msg) {
             m_desktopIntegration->showNotification(tr("I/O Error", "i.e: Input/Output Error"), tr("An I/O error occurred for torrent '%1'.\n Reason: %2", "e.g: An error occurred for torrent 'xxx.avi'.\n Reason: disk is full.").arg(torrent->name(), msg));
         });
-        connect(btSession, &BitTorrent::Session::torrentFinished, this, [this](const BitTorrent::Torrent* torrent) {
+        connect(btSession, &BitTorrent::Session::torrentFinished, this, [this](const BitTorrent::Torrent* const torrent) {
             m_desktopIntegration->showNotification(tr("Download completed"), tr("'%1' has finished downloading.", "e.g: xxx.avi has finished downloading.").arg(torrent->name()));
         });
-        connect(m_addTorrentManager, &AddTorrentManager::torrentAdded, this, [this]([[maybe_unused]] const QString& source, const BitTorrent::Torrent* torrent) {
+        connect(m_addTorrentManager, &AddTorrentManager::torrentAdded, this, [this]([[maybe_unused]] const QString& source, const BitTorrent::Torrent* const torrent) {
             if (isTorrentAddedNotificationsEnabled())
             {
                 m_desktopIntegration->showNotification(tr("Torrent added"), tr("'%1' was added.", "e.g: xxx.avi was added.").arg(torrent->name()));
@@ -1109,32 +1113,32 @@ int Application::exec()
         const WindowState windowState = (m_startupProgressDialog->windowState() & Qt::WindowMinimized)
                 ? WindowState::Minimized : WindowState::Normal;
 #endif
-        m_window = new MainWindow(this, windowState, instanceName());
+        m_window = new MainWindow{ this, windowState, instanceName() };
 
         delete m_startupProgressDialog;
 #endif // DISABLE_GUI
 
 #ifndef DISABLE_WEBUI
 #ifndef DISABLE_GUI
-        m_webui = new WebUI(this);
+        m_webui = new WebUI{ this };
 #else
-        const auto *pref = Preferences::instance();
+        const auto* const pref = Preferences::instance();
 
         const QString tempPassword = pref->getWebUIPassword().isEmpty()
-                ? Utils::Password::generate(9) : QString();
-        m_webui = new WebUI(this, (!tempPassword.isEmpty() ? Utils::Password::PBKDF2::generate(tempPassword) : QByteArray()));
+                ? Utils::Password::generate(9) : QString{};
+        m_webui = new WebUI{ this, (!tempPassword.isEmpty() ? Utils::Password::PBKDF2::generate(tempPassword) : QByteArray{}) };
         connect(m_webui, &WebUI::error, this, [](const QString &message)
         {
-            fprintf(stderr, "WebUI configuration failed. Reason: %s\n", qUtf8Printable(message));
+            std::fprintf(stderr, "WebUI configuration failed. Reason: %s\n", qUtf8Printable(message));
         });
 
-        printf("%s", qUtf8Printable(u"\n******** %1 ********\n"_s.arg(tr("Information"))));
+        std::printf("%s", qUtf8Printable(u"\n******** %1 ********\n"_s.arg(tr("Information"))));
 
         if (m_webui->isErrored())
         {
             const QString error = m_webui->errorMessage() + u'\n'
                     + tr("To fix the error, you may need to edit the config file manually.");
-            fprintf(stderr, "%s\n", qUtf8Printable(error));
+            std::fprintf(stderr, "%s\n", qUtf8Printable(error));
         }
         else if (m_webui->isEnabled())
         {
@@ -1142,19 +1146,19 @@ int Application::exec()
             const QString url = u"%1://%2:%3"_s.arg((m_webui->isHttps() ? u"https"_s : u"http"_s)
                     , (address.isEqual(QHostAddress::Any, QHostAddress::ConvertUnspecifiedAddress) ? u"localhost"_s : address.toString())
                     , QString::number(m_webui->port()));
-            printf("%s\n", qUtf8Printable(tr("To control qBittorrent, access the WebUI at: %1").arg(url)));
+            std::printf("%s\n", qUtf8Printable(tr("To control qBittorrent, access the WebUI at: %1").arg(url)));
 
             if (!tempPassword.isEmpty())
             {
                 const QString warning = tr("The WebUI administrator username is: %1").arg(pref->getWebUIUsername()) + u'\n'
                         + tr("The WebUI administrator password was not set. A temporary password is provided for this session: %1").arg(tempPassword) + u'\n'
                         + tr("You should set your own password in program preferences.") + u'\n';
-                printf("%s", qUtf8Printable(warning));
+                std::printf("%s", qUtf8Printable(warning));
             }
         }
         else
         {
-            printf("%s\n", qUtf8Printable(tr("The WebUI is disabled! To enable the WebUI, edit the config file manually.")));
+            std::printf("%s\n", qUtf8Printable(tr("The WebUI is disabled! To enable the WebUI, edit the config file manually.")));
         }
 #endif // DISABLE_GUI
 #endif // DISABLE_WEBUI
@@ -1189,7 +1193,7 @@ void Application::createStartupProgressDialog()
 
     disconnect(m_desktopIntegration, &DesktopIntegration::activationRequested, this, &Application::createStartupProgressDialog);
 
-    m_startupProgressDialog = new QProgressDialog(tr("Loading torrents..."), tr("Exit"), 0, 100);
+    m_startupProgressDialog = new QProgressDialog{ tr("Loading torrents..."), tr("Exit"), 0, 100 };
     m_startupProgressDialog->setAttribute(Qt::WA_DeleteOnClose);
     m_startupProgressDialog->setWindowFlag(Qt::WindowMinimizeButtonHint);
     m_startupProgressDialog->setMinimumDuration(0); // Show dialog immediately by default
@@ -1229,18 +1233,18 @@ void Application::createStartupProgressDialog()
     });
 }
 
-void Application::askRecursiveTorrentDownloadConfirmation(const BitTorrent::Torrent* torrent)
+void Application::askRecursiveTorrentDownloadConfirmation(const BitTorrent::Torrent* const torrent)
 {
     const auto torrentID = torrent->id();
 
-    QMessageBox* confirmBox = new QMessageBox(QMessageBox::Question, tr("Recursive download confirmation"), tr("The torrent '%1' contains .torrent files, do you want to proceed with their downloads?").arg(torrent->name()), (QMessageBox::Yes | QMessageBox::No | QMessageBox::NoToAll), mainWindow());
+    QMessageBox* const confirmBox = new QMessageBox{ QMessageBox::Question, tr("Recursive download confirmation"), tr("The torrent '%1' contains .torrent files, do you want to proceed with their downloads?").arg(torrent->name()), (QMessageBox::Yes | QMessageBox::No | QMessageBox::NoToAll), mainWindow() };
     confirmBox->setAttribute(Qt::WA_DeleteOnClose);
 
-    const QAbstractButton* yesButton = confirmBox->button(QMessageBox::Yes);
-    QAbstractButton* neverButton = confirmBox->button(QMessageBox::NoToAll);
+    const QAbstractButton* const yesButton = confirmBox->button(QMessageBox::Yes);
+    QAbstractButton* const neverButton = confirmBox->button(QMessageBox::NoToAll);
     neverButton->setText(tr("Never"));
 
-    connect(confirmBox, &QMessageBox::buttonClicked, this, [this, torrentID, yesButton, neverButton](const QAbstractButton* button) {
+    connect(confirmBox, &QMessageBox::buttonClicked, this, [this, torrentID, yesButton, neverButton](const QAbstractButton* const button) {
         if (button == yesButton)
         {
             recursiveTorrentDownload(torrentID);
@@ -1255,7 +1259,7 @@ void Application::askRecursiveTorrentDownloadConfirmation(const BitTorrent::Torr
 
 void Application::recursiveTorrentDownload(const BitTorrent::TorrentID& torrentID)
 {
-    const BitTorrent::Torrent* torrent = BitTorrent::Session::instance()->getTorrent(torrentID);
+    const BitTorrent::Torrent* const torrent = BitTorrent::Session::instance()->getTorrent(torrentID);
     if (!torrent)
     {
         return;
@@ -1273,13 +1277,13 @@ void Application::recursiveTorrentDownload(const BitTorrent::TorrentID& torrentI
             BitTorrent::AddTorrentParams params;
             // Passing the save path along to the sub torrent file
             params.savePath = torrent->savePath();
-            addTorrentManager()->addTorrent(torrentFullpath.data(), params, AddTorrentOption::SkipDialog);
+            std::ignore = addTorrentManager()->addTorrent(torrentFullpath.data(), params, AddTorrentOption::SkipDialog);
         }
     }
 }
 
 #ifdef Q_OS_MACOS
-bool Application::event(QEvent* ev)
+bool Application::event(QEvent* const ev)
 {
     if (ev->type() == QEvent::FileOpen)
     {
@@ -1317,10 +1321,10 @@ void Application::initializeTranslation()
     QCoreApplication::installTranslator(&m_qtTranslator);
     QCoreApplication::installTranslator(&m_translator);
 
-    const auto* pref = Preferences::instance();
+    const auto* const pref = Preferences::instance();
     const QString localeStr = pref->getLocale();
 
-    loadTranslation(localeStr);
+    std::ignore = loadTranslation(localeStr);
 #ifndef DISABLE_GUI
     if (localeStr.startsWith(u"ar") || localeStr.startsWith(u"he"))
     {
@@ -1395,7 +1399,7 @@ void Application::applyMemoryWorkingSetLimit() const
         newLimit.rlim_max = newSize;
         if (::setrlimit(RLIMIT_RSS, &newLimit) != 0)
         {
-            const auto message = QString::fromLocal8Bit(strerror(errno));
+            const auto message = QString::fromLocal8Bit(std::strerror(errno));
             LogMsg(tr("Failed to set physical memory (RAM) usage hard limit. Requested size: %1. System hard limit: %2. Error code: %3. Error message: \"%4\"")
                        .arg(QString::number(newSize), QString::number(limit.rlim_max), QString::number(errno), message),
                    Log::WARNING);
@@ -1406,7 +1410,7 @@ void Application::applyMemoryWorkingSetLimit() const
     limit.rlim_cur = newSize;
     if (::setrlimit(RLIMIT_RSS, &limit) != 0)
     {
-        const auto message = QString::fromLocal8Bit(strerror(errno));
+        const auto message = QString::fromLocal8Bit(std::strerror(errno));
         LogMsg(logMessage.arg(QString::number(errno), message), Log::WARNING);
     }
 #endif
@@ -1510,7 +1514,7 @@ bool Application::loadTranslation(const QString& locale)
     }
     else
     {
-        if (QLocale(locale).language() != QLocale::English)
+        if (QLocale{ locale }.language() != QLocale::English)
         {
             LogMsg(tr("Load Qt translation failed. Temporarily falling back to English. Locale not found: %1.")
                        .arg(locale),

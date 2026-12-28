@@ -38,7 +38,7 @@ class ClientDataController final : public APIController
     Q_DISABLE_COPY_MOVE(ClientDataController)
 
 public:
-    ClientDataController(ClientDataStorage* clientDataStorage, IApplication* app, QObject* parent = nullptr);
+    ClientDataController(ClientDataStorage* const clientDataStorage, IApplication* const app, QObject* const parent = nullptr);
 
 private slots:
     void loadAction();

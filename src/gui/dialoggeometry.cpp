@@ -38,7 +38,7 @@ namespace DialogGeometry
 {
     namespace
     {
-        SettingsStorage* settings()
+        [[nodiscard]] SettingsStorage* settings()
         {
             return SettingsStorage::instance();
         }
@@ -76,19 +76,19 @@ namespace DialogGeometry
 
         // Kept as hundredths of a ratio so the value survives an INI round-trip
         // without depending on QVariant's double formatting.
-        int scaleOf(QWidget* dlg)
+        [[nodiscard]] int scaleOf(QWidget* const dlg)
         {
             return qRound(dlg->devicePixelRatioF() * 100.0);
         }
 
-        QString scaleKey(const QString& geometryKey)
+        [[nodiscard]] QString scaleKey(const QString& geometryKey)
         {
             return geometryKey + QStringLiteral("Ratio");
         }
 
     }
 
-    bool restore(QWidget* dlg, const QString& geometryKey, const QString& legacySizeKey)
+    [[nodiscard]] bool restore(QWidget* const dlg, const QString& geometryKey, const QString& legacySizeKey)
     {
         // loadValue<QByteArray>() coalesces any leftover value of a different type
         // under this key (SettingsStorage guards the conversion) into an empty
@@ -133,7 +133,7 @@ namespace DialogGeometry
         return false;
     }
 
-    void save(QWidget* dlg, const QString& geometryKey)
+    void save(QWidget* const dlg, const QString& geometryKey)
     {
         settings()->storeValue(geometryKey, dlg->saveGeometry());
         // Recorded next to the geometry it describes; restore() refuses to

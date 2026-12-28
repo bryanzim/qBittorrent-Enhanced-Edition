@@ -88,7 +88,7 @@ class MainWindow final : public GUIApplicationComponent<QMainWindow>
     Q_DISABLE_COPY_MOVE(MainWindow)
 
 public:
-    explicit MainWindow(IGUIApplication* app, WindowState initialState = WindowState::Normal, const QString& titleSuffix = {});
+    explicit MainWindow(IGUIApplication* const app, const WindowState initialState = WindowState::Normal, const QString& titleSuffix = {});
     ~MainWindow() override;
 
     [[nodiscard]] QWidget* currentTabWidget() const;
@@ -97,13 +97,13 @@ public:
 
     // ExecutionLog properties
     [[nodiscard]] bool isExecutionLogEnabled() const;
-    void setExecutionLogEnabled(bool value);
+    void setExecutionLogEnabled(const bool value);
     [[nodiscard]] Log::MsgTypes executionLogMsgTypes() const;
-    void setExecutionLogMsgTypes(Log::MsgTypes value);
+    void setExecutionLogMsgTypes(const Log::MsgTypes value);
 
     // Misc properties
     [[nodiscard]] bool isDownloadTrackerFavicon() const;
-    void setDownloadTrackerFavicon(bool value);
+    void setDownloadTrackerFavicon(const bool value);
 
     void setTitleSuffix(const QString& suffix);
 
@@ -116,11 +116,11 @@ private slots:
     void saveSettings() const;
     void loadSettings();
     void saveSplitterSettings() const;
-    void tabChanged(int newTab);
-    bool defineUILockPassword();
+    void tabChanged(const int newTab);
+    [[nodiscard]] bool defineUILockPassword();
     void clearUILockPassword();
-    bool unlockUI();
-    void notifyOfUpdate(const QString&);
+    [[nodiscard]] bool unlockUI();
+    void notifyOfUpdate([[maybe_unused]] const QString& text);
     void showConnectionSettings();
     void minimizeWindow();
     // Keyboard shortcuts
@@ -143,27 +143,27 @@ private slots:
 #endif
 
     void downloadFromURLList(const QStringList& urlList);
-    void updateAltSpeedsBtn(bool alternative);
+    void updateAltSpeedsBtn(const bool alternative);
     void updateNbTorrents();
-    void handleRSSUnreadCountUpdated(int count);
+    void handleRSSUnreadCountUpdated(const int count);
 
     void on_actionSearchWidget_triggered();
     void on_actionRSSReader_triggered();
     void on_actionSpeedInTitleBar_triggered();
     void on_actionTopToolBar_triggered();
     void on_actionShowStatusbar_triggered();
-    void on_actionShowFiltersSidebar_triggered(bool checked);
+    void on_actionShowFiltersSidebar_triggered(const bool checked);
     void on_actionDonateMoney_triggered();
-    void on_actionExecutionLogs_triggered(bool checked);
-    void on_actionNormalMessages_triggered(bool checked);
-    void on_actionInformationMessages_triggered(bool checked);
-    void on_actionWarningMessages_triggered(bool checked);
-    void on_actionCriticalMessages_triggered(bool checked);
-    void on_actionAutoExit_toggled(bool);
-    void on_actionAutoSuspend_toggled(bool);
-    void on_actionAutoHibernate_toggled(bool);
-    void on_actionAutoShutdown_toggled(bool);
-    void on_actionAutoReboot_toggled(bool);
+    void on_actionExecutionLogs_triggered(const bool checked);
+    void on_actionNormalMessages_triggered(const bool checked);
+    void on_actionInformationMessages_triggered(const bool checked);
+    void on_actionWarningMessages_triggered(const bool checked);
+    void on_actionCriticalMessages_triggered(const bool checked);
+    void on_actionAutoExit_toggled(const bool enabled);
+    void on_actionAutoSuspend_toggled(const bool enabled);
+    void on_actionAutoHibernate_toggled(const bool enabled);
+    void on_actionAutoShutdown_toggled(const bool enabled);
+    void on_actionAutoReboot_toggled(const bool enabled);
     void on_actionAbout_triggered();
     void on_actionStatistics_triggered();
     void on_actionCreateTorrent_triggered();
@@ -195,15 +195,15 @@ private slots:
 private:
     void populateDesktopIntegrationMenu();
 
-    void closeEvent(QCloseEvent*) override;
-    void showEvent(QShowEvent*) override;
-    void keyPressEvent(QKeyEvent* event) override;
-    bool event(QEvent* e) override;
-    void displayRSSTab(bool enable);
-    void displaySearchTab(bool enable);
+    void closeEvent([[maybe_unused]] QCloseEvent* const event) override;
+    void showEvent([[maybe_unused]] QShowEvent* const event) override;
+    void keyPressEvent(QKeyEvent* const event) override;
+    [[nodiscard]] bool event(QEvent* const e) override;
+    void displayRSSTab(const bool enable);
+    void displaySearchTab(const bool enable);
     void createTorrentTriggered(const Path& path);
-    void showStatusBar(bool show);
-    void showFiltersSidebar(bool show);
+    void showStatusBar(const bool show);
+    void showFiltersSidebar(const bool show);
     void applyTransferListFilter();
     void refreshWindowTitle();
     void refreshTrayIconTooltip();
@@ -267,8 +267,8 @@ private:
     CachedSettingValue<Log::MsgTypes> m_storeExecutionLogTypes;
 
 #if defined(Q_OS_WIN) || defined(Q_OS_MACOS)
-    void checkProgramUpdate(bool invokedByUser);
-    void handleUpdateCheckFinished(ProgramUpdater* updater, bool invokedByUser);
+    void checkProgramUpdate(const bool invokedByUser);
+    void handleUpdateCheckFinished(ProgramUpdater* const updater, const bool invokedByUser);
 
     QTimer* m_programUpdateTimer = nullptr;
 #endif

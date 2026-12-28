@@ -71,7 +71,7 @@ class FileSystemPathEdit::FileSystemPathEditPrivate
     Q_DISABLE_COPY_MOVE(FileSystemPathEditPrivate)
 
 private:
-    FileSystemPathEditPrivate(FileSystemPathEdit* q, Private::IFileEditorWithCompletion* editor);
+    FileSystemPathEditPrivate(FileSystemPathEdit* const q, Private::IFileEditorWithCompletion* const editor);
 
     void modeChanged();
     void browseActionTriggered();
@@ -88,8 +88,8 @@ private:
 };
 
 FileSystemPathEdit::FileSystemPathEditPrivate::FileSystemPathEditPrivate(
-    FileSystemPathEdit* q, Private::IFileEditorWithCompletion* editor)
-    : q_ptr{ q }, m_editor{ editor }, m_browseAction{ new QAction(QApplication::style()->standardIcon(QStyle::SP_DirOpenIcon), browseButtonFullText.tr(), q) }, m_browseBtn{ new QToolButton(q) }, m_fileNameFilter{ tr("Any file") + u" (*)" }, m_validator{ new Private::FileSystemPathValidator(q) }
+    FileSystemPathEdit* const q, Private::IFileEditorWithCompletion* const editor)
+    : q_ptr{ q }, m_editor{ editor }, m_browseAction{ new QAction{ QApplication::style()->standardIcon(QStyle::SP_DirOpenIcon), browseButtonFullText.tr(), q } }, m_browseBtn{ new QToolButton{ q } }, m_fileNameFilter{ tr("Any file") + u" (*)" }, m_validator{ new Private::FileSystemPathValidator{ q } }
 {
     m_browseAction->setIconText(browseButtonBriefText.tr());
     m_browseAction->setShortcut(Qt::CTRL | Qt::Key_B);
@@ -137,7 +137,7 @@ void FileSystemPathEdit::FileSystemPathEditPrivate::browseActionTriggered()
 
     if (!newPath.isEmpty())
     {
-        q->setSelectedPath(Path(newPath));
+        q->setSelectedPath(Path{ newPath });
     }
 }
 
@@ -175,8 +175,8 @@ void FileSystemPathEdit::FileSystemPathEditPrivate::modeChanged()
     m_validator->setCheckWritePermission((m_mode == FileSystemPathEdit::Mode::FileSave) || (m_mode == FileSystemPathEdit::Mode::DirectorySave));
 }
 
-FileSystemPathEdit::FileSystemPathEdit(Private::IFileEditorWithCompletion* editor, QWidget* parent)
-    : QWidget(parent), d_ptr(new FileSystemPathEditPrivate(this, editor))
+FileSystemPathEdit::FileSystemPathEdit(Private::IFileEditorWithCompletion* const editor, QWidget* const parent)
+    : QWidget{ parent }, d_ptr{ new FileSystemPathEditPrivate{ this, editor } }
 {
     Q_D(FileSystemPathEdit);
     editor->widget()->setParent(this);
@@ -185,7 +185,7 @@ FileSystemPathEdit::FileSystemPathEdit(Private::IFileEditorWithCompletion* edito
     // required, otherwise the button cannot be selected via keyboard tab
     setTabOrder(editor->widget(), d_ptr->m_browseBtn);
 
-    auto* layout = new QHBoxLayout(this);
+    auto* const layout = new QHBoxLayout{ this };
     layout->setContentsMargins(0, 0, 0, 0);
     layout->addWidget(editor->widget());
     layout->addWidget(d->m_browseBtn);
@@ -284,7 +284,7 @@ bool FileSystemPathEdit::briefBrowseButtonCaption() const
     return d->m_browseBtn->text() == browseButtonBriefText.tr();
 }
 
-void FileSystemPathEdit::setBriefBrowseButtonCaption(bool brief)
+void FileSystemPathEdit::setBriefBrowseButtonCaption(const bool brief)
 {
     Q_D(FileSystemPathEdit);
     d->m_browseBtn->setText(brief ? browseButtonBriefText.tr() : browseButtonFullText.tr());
@@ -341,8 +341,8 @@ Path FileSystemPathEdit::getResolvedPath() const
 }
 
 // ------------------------- FileSystemPathLineEdit ----------------------
-FileSystemPathLineEdit::FileSystemPathLineEdit(QWidget* parent)
-    : FileSystemPathEdit(new WidgetType(), parent)
+FileSystemPathLineEdit::FileSystemPathLineEdit(QWidget* const parent)
+    : FileSystemPathEdit{ new WidgetType{}, parent }
 {
     connect(editWidget<WidgetType>(), &QLineEdit::editingFinished, this, &FileSystemPathLineEdit::onPathEdited);
     connect(editWidget<WidgetType>(), &QLineEdit::textChanged, this, &FileSystemPathLineEdit::onPathEdited);
@@ -364,8 +364,8 @@ void FileSystemPathLineEdit::setEditWidgetText(const QString& text)
 }
 
 // ----------------------- FileSystemPathComboEdit -----------------------
-FileSystemPathComboEdit::FileSystemPathComboEdit(QWidget* parent)
-    : FileSystemPathEdit(new WidgetType(), parent)
+FileSystemPathComboEdit::FileSystemPathComboEdit(QWidget* const parent)
+    : FileSystemPathEdit{ new WidgetType{}, parent }
 {
     editWidget<WidgetType>()->setEditable(true);
     connect(editWidget<WidgetType>(), &QComboBox::currentTextChanged, this, &FileSystemPathComboEdit::onPathEdited);
@@ -382,9 +382,9 @@ int FileSystemPathComboEdit::count() const
     return editWidget<WidgetType>()->count();
 }
 
-Path FileSystemPathComboEdit::item(int index) const
+Path FileSystemPathComboEdit::item(const int index) const
 {
-    return Path(editWidget<WidgetType>()->itemText(index));
+    return Path{ editWidget<WidgetType>()->itemText(index) };
 }
 
 void FileSystemPathComboEdit::addItem(const Path& path)
@@ -392,7 +392,7 @@ void FileSystemPathComboEdit::addItem(const Path& path)
     editWidget<WidgetType>()->addItem(path.toString());
 }
 
-void FileSystemPathComboEdit::insertItem(int index, const Path& path)
+void FileSystemPathComboEdit::insertItem(const int index, const Path& path)
 {
     editWidget<WidgetType>()->insertItem(index, path.toString());
 }
@@ -402,7 +402,7 @@ int FileSystemPathComboEdit::currentIndex() const
     return editWidget<WidgetType>()->currentIndex();
 }
 
-void FileSystemPathComboEdit::setCurrentIndex(int index)
+void FileSystemPathComboEdit::setCurrentIndex(const int index)
 {
     editWidget<WidgetType>()->setCurrentIndex(index);
 }
@@ -412,7 +412,7 @@ int FileSystemPathComboEdit::maxVisibleItems() const
     return editWidget<WidgetType>()->maxVisibleItems();
 }
 
-void FileSystemPathComboEdit::setMaxVisibleItems(int maxItems)
+void FileSystemPathComboEdit::setMaxVisibleItems(const int maxItems)
 {
     editWidget<WidgetType>()->setMaxVisibleItems(maxItems);
 }

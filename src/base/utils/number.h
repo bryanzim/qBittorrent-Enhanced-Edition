@@ -31,5 +31,5 @@
 namespace Utils::Number
 {
     // math addition that the result will never overflow/underflow
-    int clampingAdd(int num1, int num2);
+    [[nodiscard]] int clampingAdd(const int num1, const int num2);
 }

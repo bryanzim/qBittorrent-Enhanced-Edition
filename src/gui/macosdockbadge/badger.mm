@@ -46,10 +46,12 @@ namespace MacUtils
 
     Badger::~Badger() = default;
 
-    void Badger::updateSpeed(const int64_t dlRate, const int64_t ulRate)
+    void Badger::updateSpeed(const std::int64_t dlRate, const std::int64_t ulRate)
     {
         // only update if the badged values change
         if ([m_impl->view setRatesWithDownload:dlRate upload:ulRate])
+        {
             [NSApp.dockTile display];
+        }
     }
 }

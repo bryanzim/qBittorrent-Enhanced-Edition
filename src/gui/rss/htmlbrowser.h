@@ -41,10 +41,10 @@ class HtmlBrowser final : public QTextBrowser
     Q_DISABLE_COPY_MOVE(HtmlBrowser)
 
 public:
-    explicit HtmlBrowser(QWidget* parent = nullptr);
+    explicit HtmlBrowser(QWidget* const parent = nullptr);
     ~HtmlBrowser() = default;
 
-    QVariant loadResource(int type, const QUrl& name) override;
+    [[nodiscard]] QVariant loadResource(const int type, const QUrl& name) override;
 
 protected:
     QNetworkAccessManager* m_netManager = nullptr;
@@ -52,5 +52,5 @@ protected:
     QHash<QUrl, bool> m_activeRequests;
 
 protected slots:
-    void resourceLoaded(QNetworkReply* reply);
+    void resourceLoaded(QNetworkReply* const reply);
 };

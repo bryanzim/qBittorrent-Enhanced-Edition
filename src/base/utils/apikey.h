@@ -32,6 +32,6 @@ class QString;
 
 namespace Utils::APIKey
 {
-    QString generate();
-    bool isValid(const QString& key);
+    [[nodiscard]] QString generate();
+    [[nodiscard]] bool isValid(const QString& key);
 }

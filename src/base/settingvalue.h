@@ -43,12 +43,12 @@ public:
     {
     }
 
-    [[nodiscard]] T get(const T& defaultValue = {}) const
+    [[nodiscard]] T get(const T& defaultValue = T{}) const
     {
         return SettingsStorage::instance()->loadValue(m_keyName, defaultValue);
     }
 
-    operator T() const
+    [[nodiscard]] operator T() const
     {
         return get();
     }
@@ -67,7 +67,7 @@ template <typename T>
 class CachedSettingValue
 {
 public:
-    explicit CachedSettingValue(const QString& keyName, const T& defaultValue = {})
+    explicit CachedSettingValue(const QString& keyName, const T& defaultValue = T{})
         : m_setting{ keyName }, m_cache{ m_setting.get(defaultValue) }
     {
     }
@@ -80,12 +80,12 @@ public:
     {
     }
 
-    T get() const
+    [[nodiscard]] T get() const
     {
         return m_cache;
     }
 
-    operator T() const
+    [[nodiscard]] operator T() const
     {
         return get();
     }

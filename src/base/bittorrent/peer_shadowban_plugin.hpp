@@ -10,17 +10,17 @@ using client_data = lt::client_data_t;
 using client_data = void*;
 #endif
 
-using filter_function = std::function<bool(const lt::peer_info&, bool, bool*)>;
+using filter_function = std::function<bool(const lt::peer_info& peer, const bool handshake, bool* const stopFiltering)>;
 
 class peer_shadowban_plugin final : public lt::peer_plugin
 {
 public:
-    explicit peer_shadowban_plugin(lt::peer_connection_handle p)
-        : m_peer_connection(p)
+    explicit peer_shadowban_plugin(const lt::peer_connection_handle p)
+        : m_peer_connection{ p }
     {
     }
 
-    bool on_request(const lt::peer_request& r) override
+    [[nodiscard]] bool on_request(const lt::peer_request& r) override
     {
         if (is_shadowbanned_peer())
         {
@@ -30,7 +30,7 @@ public:
     }
 
     // don't send request if peer shadowbanned to prevent use this function to leech
-    bool write_request(const lt::peer_request& r) override
+    [[nodiscard]] bool write_request(const lt::peer_request& r) override
     {
         if (is_shadowbanned_peer())
         {
@@ -40,7 +40,7 @@ public:
     }
 
 protected:
-    bool is_shadowbanned_peer()
+    [[nodiscard]] bool is_shadowbanned_peer()
     {
         lt::peer_info info;
         m_peer_connection.get_peer_info(info);
@@ -52,7 +52,7 @@ protected:
 #endif
         const QString peer_ip = QString::fromStdString(endpoint.address().to_string());
         const QStringList shadowbannedIPs =
-            CachedSettingValue<QStringList>(u"State/ShadowBannedIPs"_s, QStringList(), Algorithm::sorted<QStringList>).get();
+            CachedSettingValue<QStringList>(u"State/ShadowBannedIPs"_s, QStringList{}, Algorithm::sorted<QStringList>).get();
 
         return shadowbannedIPs.contains(peer_ip);
     }
@@ -64,17 +64,17 @@ private:
 class peer_shadowban_action_plugin : public lt::torrent_plugin
 {
 public:
-    peer_shadowban_action_plugin()
+    explicit peer_shadowban_action_plugin()
     {
     }
 
-    std::shared_ptr<lt::peer_plugin> new_connection(const lt::peer_connection_handle& p) override
+    [[nodiscard]] std::shared_ptr<lt::peer_plugin> new_connection(const lt::peer_connection_handle& p) override
     {
         return std::make_shared<peer_shadowban_plugin>(p);
     }
 };
 
-std::shared_ptr<lt::torrent_plugin> create_peer_shadowban_plugin(const lt::torrent_handle& th, client_data)
+[[nodiscard]] std::shared_ptr<lt::torrent_plugin> create_peer_shadowban_plugin(const lt::torrent_handle& th, [[maybe_unused]] const client_data clientData)
 {
     // ignore private torrents
     if (th.torrent_file() && th.torrent_file()->priv())

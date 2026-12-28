@@ -28,8 +28,10 @@
 
 #include "legalnotice.h"
 
-#ifdef DISABLE_GUI
-#include <cstdio>
+#include "base/global.h"
+
+#ifndef DISABLE_GUI
+#include "gui/utils.h"
 #endif // DISABLE_GUI
 
 #include <QCoreApplication>
@@ -39,10 +41,8 @@
 #include <QMessageBox>
 #endif // DISABLE_GUI
 
-#include "base/global.h"
-
-#ifndef DISABLE_GUI
-#include "gui/utils.h"
+#ifdef DISABLE_GUI
+#include <cstdio>
 #endif // DISABLE_GUI
 
 void showLegalNotice(const bool isInteractive)
@@ -54,13 +54,13 @@ void showLegalNotice(const bool isInteractive)
     if (!isInteractive)
     {
         const QString legalNotice = u"\n*** %1 ***\n"_s.arg(noticeTitle) + noticeBody + u"\n\n" + QCoreApplication::translate("LegalNotice", "If you have read the legal notice, you can use command line option `--confirm-legal-notice` to suppress this message.");
-        printf("%s\n\n", qUtf8Printable(legalNotice));
+        std::printf("%s\n\n", qUtf8Printable(legalNotice));
         return;
     }
 
 #ifdef DISABLE_GUI
     const QString legalNotice = u"\n*** %1 ***\n"_s.arg(noticeTitle) + noticeBody + u"\n\n" + noticeEnd + u"\n\n" + QCoreApplication::translate("LegalNotice", "Press 'Enter' key to continue...");
-    printf("%s", qUtf8Printable(legalNotice));
+    std::printf("%s", qUtf8Printable(legalNotice));
     getchar();
 #else  // DISABLE_GUI
     const QString messageBody = noticeBody + u"\n\n" + noticeEnd;

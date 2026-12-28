@@ -66,7 +66,7 @@ const QList<TorrentContentModelItem*>& TorrentContentModelFolder::children() con
     return m_childItems;
 }
 
-void TorrentContentModelFolder::appendChild(TorrentContentModelItem* item)
+void TorrentContentModelFolder::appendChild(TorrentContentModelItem* const item)
 {
     Q_ASSERT(item);
     if (!item)
@@ -83,7 +83,7 @@ void TorrentContentModelFolder::appendChild(TorrentContentModelItem* item)
     }
 }
 
-void TorrentContentModelFolder::removeChild(TorrentContentModelItem* item)
+void TorrentContentModelFolder::removeChild(TorrentContentModelItem* const item)
 {
     Q_ASSERT(item);
     if (!item)
@@ -142,7 +142,7 @@ void TorrentContentModelFolder::updatePriority()
     setPriority(prio);
 }
 
-void TorrentContentModelFolder::setPriority(BitTorrent::DownloadPriority newPriority, bool updateParent)
+void TorrentContentModelFolder::setPriority(const BitTorrent::DownloadPriority newPriority, const bool updateParent)
 {
     if (m_priority == newPriority)
     {
@@ -160,7 +160,7 @@ void TorrentContentModelFolder::setPriority(BitTorrent::DownloadPriority newPrio
     // Update children
     if (m_priority != BitTorrent::DownloadPriority::Mixed)
     {
-        for (TorrentContentModelItem* child : asConst(m_childItems))
+        for (TorrentContentModelItem* const child : asConst(m_childItems))
         {
             child->setPriority(m_priority, false);
         }
@@ -172,7 +172,7 @@ void TorrentContentModelFolder::recalculateProgress()
     qreal tProgress = 0;
     qulonglong tSize = 0U;
     qulonglong tRemaining = 0U;
-    for (TorrentContentModelItem* child : asConst(m_childItems))
+    for (TorrentContentModelItem* const child : asConst(m_childItems))
     {
         if (child->priority() == BitTorrent::DownloadPriority::Ignored)
         {
@@ -210,7 +210,7 @@ void TorrentContentModelFolder::recalculateAvailability()
     qreal tAvailability = 0;
     qulonglong tSize = 0U;
     bool foundAnyData = false;
-    for (TorrentContentModelItem* child : asConst(m_childItems))
+    for (TorrentContentModelItem* const child : asConst(m_childItems))
     {
         if (child->priority() == BitTorrent::DownloadPriority::Ignored)
         {

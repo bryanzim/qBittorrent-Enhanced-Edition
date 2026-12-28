@@ -42,21 +42,21 @@ class TrackerStatusFilterWidget final : public BaseFilterWidget
     Q_DISABLE_COPY_MOVE(TrackerStatusFilterWidget)
 
 public:
-    TrackerStatusFilterWidget(QWidget* parent, TransferListWidget* transferList);
+    TrackerStatusFilterWidget(QWidget* const parent, TransferListWidget* const transferList);
 
 private:
     // These 4 methods are virtual slots in the base class.
     // No need to redeclare them here as slots.
     void showMenu() override;
-    void applyFilter(int row) override;
+    void applyFilter(const int row) override;
     void handleTorrentsLoaded(const QList<BitTorrent::Torrent*>& torrents) override;
-    void torrentAboutToBeDeleted(BitTorrent::Torrent* torrent) override;
+    void torrentAboutToBeDeleted(BitTorrent::Torrent* const torrent) override;
 
-    void handleTorrentTrackersRemoved(const BitTorrent::Torrent* torrent);
-    void handleTorrentTrackersReset(const BitTorrent::Torrent* torrent, const QList<BitTorrent::TrackerEntryStatus>& oldEntries, const QList<BitTorrent::TrackerEntry>& newEntries);
-    void handleTorrentTrackerStatusesUpdated(const BitTorrent::Torrent* torrent);
+    void handleTorrentTrackersRemoved(const BitTorrent::Torrent* const torrent);
+    void handleTorrentTrackersReset(const BitTorrent::Torrent* const torrent, const QList<BitTorrent::TrackerEntryStatus>& oldEntries, const QList<BitTorrent::TrackerEntry>& newEntries);
+    void handleTorrentTrackerStatusesUpdated(const BitTorrent::Torrent* const torrent);
 
-    void refreshItems(const BitTorrent::Torrent* torrent);
+    void refreshItems(const BitTorrent::Torrent* const torrent);
 
     QSet<const BitTorrent::Torrent*> m_errors;
     QSet<const BitTorrent::Torrent*> m_trackerErrors;

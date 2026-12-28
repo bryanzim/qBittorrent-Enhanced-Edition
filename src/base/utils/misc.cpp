@@ -79,7 +79,7 @@ namespace
         Utils::Misc::SizeUnit unit;
     };
 
-    std::optional<SplitToFriendlyUnitResult> splitToFriendlyUnit(const qint64 bytes, const int unitThreshold = 1024)
+    [[nodiscard]] std::optional<SplitToFriendlyUnitResult> splitToFriendlyUnit(const qint64 bytes, const int unitThreshold = 1024)
     {
         if (bytes < 0)
         {
@@ -147,23 +147,6 @@ QString Utils::Misc::friendlyUnitCompact(const qint64 bytes)
            + QChar::Nbsp + unitString(result->unit, false)[0];
 }
 
-int Utils::Misc::friendlyUnitPrecision(const SizeUnit unit)
-{
-    // friendlyUnit's number of digits after the decimal point
-    switch (unit)
-    {
-    case SizeUnit::Byte:
-        return 0;
-    case SizeUnit::KibiByte:
-    case SizeUnit::MebiByte:
-        return 1;
-    case SizeUnit::GibiByte:
-        return 2;
-    default:
-        return 3;
-    }
-}
-
 qlonglong Utils::Misc::sizeInBytes(qreal size, const Utils::Misc::SizeUnit unit)
 {
     for (int i = 0; i < static_cast<int>(unit); ++i)
@@ -175,7 +158,7 @@ qlonglong Utils::Misc::sizeInBytes(qreal size, const Utils::Misc::SizeUnit unit)
 
 bool Utils::Misc::isPreviewable(const Path& filePath)
 {
-    const QString mime = QMimeDatabase().mimeTypeForFile(filePath.data(), QMimeDatabase::MatchExtension).name();
+    const QString mime = QMimeDatabase{}.mimeTypeForFile(filePath.data(), QMimeDatabase::MatchExtension).name();
 
     if (mime.startsWith(u"audio", Qt::CaseInsensitive) || mime.startsWith(u"video", Qt::CaseInsensitive))
     {

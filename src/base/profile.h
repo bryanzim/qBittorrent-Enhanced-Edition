@@ -55,11 +55,11 @@ class Profile
 {
 public:
     static void initInstance(const Path& rootProfilePath, const QString& configurationName,
-                             bool convertPathsToProfileRelative);
+                             const bool convertPathsToProfileRelative);
     static void freeInstance();
-    static const Profile* instance();
+    [[nodiscard]] static const Profile* instance();
 
-    [[nodiscard]] Path location(SpecialFolder folder) const;
+    [[nodiscard]] Path location(const SpecialFolder folder) const;
     [[nodiscard]] std::unique_ptr<QSettings> applicationSettings(const QString& name) const;
 
     [[nodiscard]] Path rootPath() const;
@@ -73,14 +73,14 @@ public:
     [[nodiscard]] Path fromPortablePath(const Path& portablePath) const;
 
 private:
-    Profile(const Path& rootProfilePath, const QString& configurationName, bool convertPathsToProfileRelative);
+    Profile(const Path& rootProfilePath, const QString& configurationName, const bool convertPathsToProfileRelative);
     ~Profile() = default; // to generate correct call to ProfilePrivate::~ProfileImpl()
 
-    void ensureDirectoryExists(SpecialFolder folder) const;
+    void ensureDirectoryExists(const SpecialFolder folder) const;
 
     std::unique_ptr<Private::Profile> m_profileImpl;
     std::unique_ptr<Private::PathConverter> m_pathConverterImpl;
     static Profile* m_instance;
 };
 
-Path specialFolderLocation(SpecialFolder folder);
+[[nodiscard]] Path specialFolderLocation(const SpecialFolder folder);

@@ -44,9 +44,9 @@ public:
 
     [[nodiscard]] QString toString() const noexcept;
 
-    explicit operator QString() const noexcept;
+    [[nodiscard]] explicit operator QString() const noexcept;
 
-    friend bool operator==(const Tag&, const Tag&) = default;
+    friend bool operator==(const Tag& left, const Tag& right) = default;
 
 private:
     QString m_tagStr;
@@ -60,7 +60,7 @@ QDataStream& operator>>(QDataStream& in, Tag& tag);
 template <>
 struct std::hash<Tag>
 {
-    std::size_t operator()(const Tag& tag, const std::size_t seed = 0U) const noexcept
+    [[nodiscard]] std::size_t operator()(const Tag& tag, const std::size_t seed = 0U) const noexcept
     {
         return qHash(tag.toString(), seed);
     }

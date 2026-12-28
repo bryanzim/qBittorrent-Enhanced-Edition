@@ -77,30 +77,30 @@ public:
         COL_COUNT
     };
 
-    explicit PeerListWidget(PropertiesWidget* parent);
+    explicit PeerListWidget(PropertiesWidget* const parent);
     ~PeerListWidget() override;
 
-    void loadPeers(const BitTorrent::Torrent* torrent);
+    void loadPeers(const BitTorrent::Torrent* const torrent);
     void updatePeerHostNameResolutionState();
     void updatePeerCountryResolutionState();
     void clear();
 
 private slots:
-    bool loadSettings();
+    [[nodiscard]] bool loadSettings();
     void saveSettings() const;
     void displayColumnHeaderMenu();
     void showPeerListMenu();
     void banSelectedPeers();
     void shadowbanSelectedPeers();
     void copySelectedPeers();
-    void handleSortColumnChanged(int col);
+    void handleSortColumnChanged(const int col);
     void handleResolved(const QHostAddress& ip, const QString& hostname) const;
 
 private:
-    void updatePeer(int row, const BitTorrent::Torrent* torrent, const BitTorrent::PeerInfo& peer, bool hideZeroValues);
+    void updatePeer(const int row, const BitTorrent::Torrent* const torrent, const BitTorrent::PeerInfo& peer, const bool hideZeroValues);
     [[nodiscard]] int visibleColumnsCount() const;
 
-    void wheelEvent(QWheelEvent* event) override;
+    void wheelEvent(QWheelEvent* const event) override;
 
     QStandardItemModel* m_listModel = nullptr;
     PeerListSortModel* m_proxyModel = nullptr;

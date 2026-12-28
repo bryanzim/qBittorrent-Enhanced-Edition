@@ -55,7 +55,7 @@ public:
 
     static void initInstance();
     static void freeInstance();
-    static TorrentFilesWatcher* instance();
+    [[nodiscard]] static TorrentFilesWatcher* instance();
 
     [[nodiscard]] QHash<Path, WatchedFolderOptions> folders() const;
     void setWatchedFolder(const Path& path, const WatchedFolderOptions& options);
@@ -69,7 +69,7 @@ private slots:
     void onTorrentFound(const BitTorrent::TorrentDescriptor& torrentDescr, const BitTorrent::AddTorrentParams& addTorrentParams);
 
 private:
-    explicit TorrentFilesWatcher(QObject* parent = nullptr);
+    explicit TorrentFilesWatcher(QObject* const parent = nullptr);
 
     void load();
     void loadLegacy();

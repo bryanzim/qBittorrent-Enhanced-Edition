@@ -66,7 +66,7 @@ public:
         return BaseType::empty();
     }
 
-    bool remove(const key_type& value)
+    [[nodiscard]] bool remove(const key_type& value)
     {
         return (BaseType::erase(value) > 0);
     }
@@ -79,7 +79,7 @@ public:
     }
 
     template <typename Set>
-    ThisType united(const Set& other) const
+    [[nodiscard]] ThisType united(const Set& other) const
     {
         ThisType result = *this;
         result.unite(other);

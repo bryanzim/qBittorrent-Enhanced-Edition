@@ -37,12 +37,12 @@ class TestUtilsDateTime final : public QObject
     Q_DISABLE_COPY_MOVE(TestUtilsDateTime)
 
 public:
-    TestUtilsDateTime() = default;
+    explicit TestUtilsDateTime() = default;
 
 private slots:
     void testToSecsSinceEpoch() const
     {
-        QCOMPARE(Utils::DateTime::toSecsSinceEpoch(QDateTime()), -1);
+        QCOMPARE(Utils::DateTime::toSecsSinceEpoch(QDateTime{}), -1);
         QCOMPARE(Utils::DateTime::toSecsSinceEpoch(QDateTime::fromSecsSinceEpoch(0)), 0);
         QCOMPARE(Utils::DateTime::toSecsSinceEpoch(QDateTime::fromSecsSinceEpoch(1)), 1);
     }

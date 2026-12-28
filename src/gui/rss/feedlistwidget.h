@@ -46,31 +46,31 @@ class FeedListWidget final : public QTreeWidget
     Q_DISABLE_COPY_MOVE(FeedListWidget)
 
 public:
-    explicit FeedListWidget(QWidget* parent);
+    explicit FeedListWidget(QWidget* const parent);
 
     [[nodiscard]] QTreeWidgetItem* stickyItemAllArticles() const;
     [[nodiscard]] QTreeWidgetItem* stickyItemUnreadArticles() const;
-    bool isStickyItem(QTreeWidgetItem* item) const;
-    QList<QTreeWidgetItem*> getAllOpenedFolders(QTreeWidgetItem* parent = nullptr) const;
-    RSS::Item* getRSSItem(QTreeWidgetItem* item) const;
-    QTreeWidgetItem* mapRSSItem(RSS::Item* rssItem) const;
-    QString itemPath(QTreeWidgetItem* item) const;
-    bool isFeed(QTreeWidgetItem* item) const;
-    bool isFolder(QTreeWidgetItem* item) const;
+    [[nodiscard]] bool isStickyItem(QTreeWidgetItem* const item) const;
+    [[nodiscard]] QList<QTreeWidgetItem*> getAllOpenedFolders(QTreeWidgetItem* const parent = nullptr) const;
+    [[nodiscard]] RSS::Item* getRSSItem(QTreeWidgetItem* const item) const;
+    [[nodiscard]] QTreeWidgetItem* mapRSSItem(RSS::Item* const rssItem) const;
+    [[nodiscard]] QString itemPath(QTreeWidgetItem* const item) const;
+    [[nodiscard]] bool isFeed(QTreeWidgetItem* const item) const;
+    [[nodiscard]] bool isFolder(QTreeWidgetItem* const item) const;
 
 private slots:
-    void handleItemAdded(RSS::Item* rssItem);
-    void handleFeedStateChanged(RSS::Feed* feed);
-    void handleFeedIconLoaded(RSS::Feed* feed);
-    void handleItemUnreadCountChanged(RSS::Item* rssItem);
-    void handleItemPathChanged(RSS::Item* rssItem);
-    void handleItemAboutToBeRemoved(RSS::Item* rssItem);
+    void handleItemAdded(RSS::Item* const rssItem);
+    void handleFeedStateChanged(RSS::Feed* const feed);
+    void handleFeedIconLoaded(RSS::Feed* const feed);
+    void handleItemUnreadCountChanged(RSS::Item* const rssItem);
+    void handleItemPathChanged(RSS::Item* const rssItem);
+    void handleItemAboutToBeRemoved(RSS::Item* const rssItem);
 
 private:
-    void dragMoveEvent(QDragMoveEvent* event) override;
-    void dropEvent(QDropEvent* event) override;
-    QTreeWidgetItem* createItem(RSS::Item* rssItem, QTreeWidgetItem* parentItem = nullptr);
-    void fill(QTreeWidgetItem* parent, RSS::Folder* rssParent);
+    void dragMoveEvent(QDragMoveEvent* const event) override;
+    void dropEvent(QDropEvent* const event) override;
+    [[nodiscard]] QTreeWidgetItem* createItem(RSS::Item* const rssItem, QTreeWidgetItem* const parentItem = nullptr);
+    void fill(QTreeWidgetItem* const parent, RSS::Folder* const rssParent);
 
     QHash<RSS::Item*, QTreeWidgetItem*> m_rssToTreeItemMapping;
     QTreeWidgetItem* m_stickyItemAllArticles = nullptr;

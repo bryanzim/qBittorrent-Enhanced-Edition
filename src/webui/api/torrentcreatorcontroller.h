@@ -42,7 +42,7 @@ class TorrentCreatorController final : public APIController
     Q_DISABLE_COPY_MOVE(TorrentCreatorController)
 
 public:
-    TorrentCreatorController(BitTorrent::TorrentCreationManager* torrentCreationManager, IApplication* app, QObject* parent = nullptr);
+    TorrentCreatorController(BitTorrent::TorrentCreationManager* const torrentCreationManager, IApplication* const app, QObject* const parent = nullptr);
 
 private slots:
     void addTaskAction();

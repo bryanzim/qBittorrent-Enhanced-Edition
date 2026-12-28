@@ -37,7 +37,7 @@ class QPromise;
 
 struct FileSearchResult
 {
-    Path savePath;
+    Path savePath{};
     PathList fileNames;
 };
 
@@ -49,5 +49,5 @@ class FileSearcher final : public QObject
 public:
     using QObject::QObject;
 
-    void search(const PathList& originalFileNames, const Path& savePath, const Path& downloadPath, bool forceAppendExt, QPromise<FileSearchResult>& promise);
+    void search(const PathList& originalFileNames, const Path& savePath, const Path& downloadPath, const bool forceAppendExt, QPromise<FileSearchResult>& promise);
 };

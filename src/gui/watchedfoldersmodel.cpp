@@ -34,7 +34,9 @@
 
 #include <QDir>
 
-WatchedFoldersModel::WatchedFoldersModel(TorrentFilesWatcher* fsWatcher, QObject* parent)
+#include <utility>
+
+WatchedFoldersModel::WatchedFoldersModel(TorrentFilesWatcher* const fsWatcher, QObject* const parent)
     : QAbstractListModel{ parent }, m_fsWatcher{ fsWatcher }, m_watchedFolders{ m_fsWatcher->folders().keys() }, m_watchedFoldersOptions{ m_fsWatcher->folders() }
 {
     connect(m_fsWatcher, &TorrentFilesWatcher::watchedFolderSet, this, &WatchedFoldersModel::onFolderSet);
@@ -103,32 +105,32 @@ void WatchedFoldersModel::addFolder(const Path& path, const TorrentFilesWatcher:
 {
     if (path.isEmpty())
     {
-        throw InvalidArgument(tr("Watched folder path cannot be empty."));
+        throw InvalidArgument{ tr("Watched folder path cannot be empty.") };
     }
 
     if (path.isRelative())
     {
-        throw InvalidArgument(tr("Watched folder path cannot be relative."));
+        throw InvalidArgument{ tr("Watched folder path cannot be relative.") };
     }
 
     if (m_watchedFoldersOptions.contains(path))
     {
-        throw RuntimeError(tr("Folder '%1' is already in watch list.").arg(path.toString()));
+        throw RuntimeError{ tr("Folder '%1' is already in watch list.").arg(path.toString()) };
     }
 
     const QDir watchDir{ path.data() };
     if (!watchDir.exists())
     {
-        throw RuntimeError(tr("Folder '%1' doesn't exist.").arg(path.toString()));
+        throw RuntimeError{ tr("Folder '%1' doesn't exist.").arg(path.toString()) };
     }
     if (!watchDir.isReadable())
     {
-        throw RuntimeError(tr("Folder '%1' isn't readable.").arg(path.toString()));
+        throw RuntimeError{ tr("Folder '%1' isn't readable.").arg(path.toString()) };
     }
 
     m_deletedFolders.remove(path);
 
-    beginInsertRows(QModelIndex(), rowCount(), rowCount());
+    beginInsertRows(QModelIndex{}, rowCount(), rowCount());
     m_watchedFolders.append(path);
     m_watchedFoldersOptions[path] = options;
     endInsertRows();
@@ -173,7 +175,7 @@ void WatchedFoldersModel::onFolderSet(const Path& path, const TorrentFilesWatche
     {
         m_deletedFolders.remove(path);
 
-        beginInsertRows(QModelIndex(), rowCount(), rowCount());
+        beginInsertRows(QModelIndex{}, rowCount(), rowCount());
         m_watchedFolders.append(path);
         m_watchedFoldersOptions[path] = options;
         endInsertRows();
@@ -189,7 +191,7 @@ void WatchedFoldersModel::onFolderRemoved(const Path& path)
     const qsizetype row = m_watchedFolders.indexOf(path);
     if (row >= 0)
     {
-        removeRows(row, 1);
+        std::ignore = removeRows(row, 1);
     }
 
     m_deletedFolders.remove(path);

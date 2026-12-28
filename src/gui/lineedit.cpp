@@ -46,10 +46,10 @@ namespace
     const std::chrono::milliseconds FILTER_INPUT_DELAY{ 400 };
 }
 
-LineEdit::LineEdit(QWidget* parent)
-    : QLineEdit(parent), m_delayedTextChangedTimer{ new QTimer(this) }
+LineEdit::LineEdit(QWidget* const parent)
+    : QLineEdit{ parent }, m_delayedTextChangedTimer{ new QTimer{ this } }
 {
-    auto* action = new QAction(UIThemeManager::instance()->getIcon(u"edit-find"_s), QString(), this);
+    auto* const action = new QAction{ UIThemeManager::instance()->getIcon(u"edit-find"_s), QString{}, this };
     addAction(action, QLineEdit::LeadingPosition);
 
     setClearButtonEnabled(true);
@@ -70,7 +70,7 @@ LineEdit::LineEdit(QWidget* parent)
     });
 }
 
-void LineEdit::keyPressEvent(QKeyEvent* event)
+void LineEdit::keyPressEvent(QKeyEvent* const event)
 {
     if ((event->modifiers() == Qt::NoModifier) && (event->key() == Qt::Key_Escape))
     {

@@ -41,7 +41,7 @@
 
 namespace
 {
-    std::optional<bool> toOptionalBool(const QVariant& data)
+    [[nodiscard]] std::optional<bool> toOptionalBool(const QVariant& data)
     {
         if (!data.isValid())
         {
@@ -52,26 +52,26 @@ namespace
         return data.toBool();
     }
 
-    BitTorrent::AddTorrentParams cleanParams(BitTorrent::AddTorrentParams params)
+    [[nodiscard]] BitTorrent::AddTorrentParams cleanParams(BitTorrent::AddTorrentParams params)
     {
         if (!params.useAutoTMM.has_value() || params.useAutoTMM.value())
         {
-            params.savePath = Path();
-            params.downloadPath = Path();
+            params.savePath = Path{};
+            params.downloadPath = Path{};
             params.useDownloadPath = std::nullopt;
         }
 
         if (!params.useDownloadPath.has_value() || !params.useDownloadPath.value())
         {
-            params.downloadPath = Path();
+            params.downloadPath = Path{};
         }
 
         return params;
     }
 }
 
-AddTorrentParamsWidget::AddTorrentParamsWidget(BitTorrent::AddTorrentParams addTorrentParams, QWidget* parent)
-    : QWidget(parent), m_ui{ new Ui::AddTorrentParamsWidget }
+AddTorrentParamsWidget::AddTorrentParamsWidget(BitTorrent::AddTorrentParams addTorrentParams, QWidget* const parent)
+    : QWidget{ parent }, m_ui{ new Ui::AddTorrentParamsWidget }
 {
     m_ui->setupUi(this);
 
@@ -108,7 +108,7 @@ AddTorrentParamsWidget::AddTorrentParamsWidget(BitTorrent::AddTorrentParams addT
     m_ui->addToQueueTopComboBox->addItem(tr("No"), false);
 
     connect(m_ui->tagsEditButton, &QAbstractButton::clicked, this, [this] {
-        auto* dlg = new TorrentTagsDialog(m_addTorrentParams.tags, this);
+        auto* const dlg = new TorrentTagsDialog{ m_addTorrentParams.tags, this };
         dlg->setAttribute(Qt::WA_DeleteOnClose);
         connect(dlg, &TorrentTagsDialog::accepted, this, [this, dlg] {
             m_addTorrentParams.tags = dlg->tags();
@@ -117,7 +117,7 @@ AddTorrentParamsWidget::AddTorrentParamsWidget(BitTorrent::AddTorrentParams addT
         dlg->open();
     });
 
-    auto* miscParamsLayout = new FlowLayout(m_ui->miscParamsWidget);
+    auto* const miscParamsLayout = new FlowLayout{ m_ui->miscParamsWidget };
     miscParamsLayout->setContentsMargins(0, 0, 0, 0);
     miscParamsLayout->addWidget(m_ui->contentLayoutWidget);
     miscParamsLayout->addWidget(m_ui->seedModeCheckBox);
@@ -183,7 +183,7 @@ void AddTorrentParamsWidget::populate()
     connect(m_ui->categoryComboBox, &QComboBox::currentIndexChanged, this, [this] {
         m_addTorrentParams.category = m_ui->categoryComboBox->currentText();
 
-        const auto* btSession = BitTorrent::Session::instance();
+        const auto* const btSession = BitTorrent::Session::instance();
         const bool useAutoTMM = m_addTorrentParams.useAutoTMM.value_or(!btSession->isAutoTMMDisabledByDefault());
         if (useAutoTMM)
         {
@@ -297,7 +297,7 @@ void AddTorrentParamsWidget::populate()
 
 void AddTorrentParamsWidget::loadCustomSavePathOptions()
 {
-    [[maybe_unused]] const auto* btSession = BitTorrent::Session::instance();
+    [[maybe_unused]] const auto* const btSession = BitTorrent::Session::instance();
     Q_ASSERT(!m_addTorrentParams.useAutoTMM.value_or(!btSession->isAutoTMMDisabledByDefault()));
 
     m_ui->savePathEdit->setSelectedPath(m_addTorrentParams.savePath);
@@ -319,7 +319,7 @@ void AddTorrentParamsWidget::loadCustomDownloadPath()
 
         m_ui->downloadPathEdit->setEnabled(false);
         m_ui->downloadPathEdit->blockSignals(true);
-        m_ui->downloadPathEdit->setSelectedPath(Path());
+        m_ui->downloadPathEdit->setSelectedPath(Path{});
     }
     else
     {
@@ -338,14 +338,14 @@ void AddTorrentParamsWidget::loadCustomDownloadPath()
             m_ui->downloadPathEdit->setEnabled(false);
             m_ui->downloadPathEdit->blockSignals(true);
 
-            m_ui->downloadPathEdit->setSelectedPath(Path());
+            m_ui->downloadPathEdit->setSelectedPath(Path{});
         }
     }
 }
 
 void AddTorrentParamsWidget::loadCategorySavePathOptions()
 {
-    const auto* btSession = BitTorrent::Session::instance();
+    const auto* const btSession = BitTorrent::Session::instance();
     Q_ASSERT(m_addTorrentParams.useAutoTMM.value_or(!btSession->isAutoTMMDisabledByDefault()));
 
     const auto downloadPathOption = btSession->categoryOptions(m_addTorrentParams.category).downloadPath;
@@ -356,7 +356,7 @@ void AddTorrentParamsWidget::loadCategorySavePathOptions()
 
 void AddTorrentParamsWidget::populateDefaultPaths()
 {
-    const auto* btSession = BitTorrent::Session::instance();
+    const auto* const btSession = BitTorrent::Session::instance();
 
     const Path defaultSavePath = btSession->suggestedSavePath(
         m_ui->categoryComboBox->currentText(), toOptionalBool(m_ui->comboTTM->currentData()));
@@ -367,7 +367,7 @@ void AddTorrentParamsWidget::populateDefaultPaths()
 
 void AddTorrentParamsWidget::populateDefaultDownloadPath()
 {
-    const auto* btSession = BitTorrent::Session::instance();
+    const auto* const btSession = BitTorrent::Session::instance();
 
     const std::optional<bool> useDownloadPath = toOptionalBool(m_ui->useDownloadPathComboBox->currentData());
     if (useDownloadPath.value_or(btSession->isDownloadPathEnabled()))
@@ -378,7 +378,7 @@ void AddTorrentParamsWidget::populateDefaultDownloadPath()
     }
     else
     {
-        m_ui->downloadPathEdit->setPlaceholder(QString());
+        m_ui->downloadPathEdit->setPlaceholder(QString{});
     }
 }
 
@@ -391,12 +391,12 @@ void AddTorrentParamsWidget::populateSavePathOptions()
         m_ui->groupBoxSavePath->setEnabled(false);
         m_ui->defaultsNoteLabel->setVisible(true);
         m_ui->savePathEdit->blockSignals(true);
-        m_ui->savePathEdit->setSelectedPath(Path());
+        m_ui->savePathEdit->setSelectedPath(Path{});
         m_ui->downloadPathEdit->blockSignals(true);
         m_ui->useDownloadPathComboBox->blockSignals(true);
-        m_ui->downloadPathEdit->setSelectedPath(Path());
+        m_ui->downloadPathEdit->setSelectedPath(Path{});
 
-        const auto* btSession = BitTorrent::Session::instance();
+        const auto* const btSession = BitTorrent::Session::instance();
         const bool useAutoTMM = !btSession->isAutoTMMDisabledByDefault();
 
         if (useAutoTMM)
@@ -419,10 +419,10 @@ void AddTorrentParamsWidget::populateSavePathOptions()
             m_ui->groupBoxSavePath->setEnabled(false);
             m_ui->defaultsNoteLabel->setVisible(true);
             m_ui->savePathEdit->blockSignals(true);
-            m_ui->savePathEdit->setSelectedPath(Path());
+            m_ui->savePathEdit->setSelectedPath(Path{});
             m_ui->downloadPathEdit->blockSignals(true);
             m_ui->useDownloadPathComboBox->blockSignals(true);
-            m_ui->downloadPathEdit->setSelectedPath(Path());
+            m_ui->downloadPathEdit->setSelectedPath(Path{});
 
             loadCategorySavePathOptions();
         }
@@ -442,6 +442,6 @@ void AddTorrentParamsWidget::populateSavePathOptions()
 
 void AddTorrentParamsWidget::resetShareLimitsWidgetDefaults()
 {
-    const auto* btSession = BitTorrent::Session::instance();
+    const auto* const btSession = BitTorrent::Session::instance();
     m_ui->torrentShareLimitsWidget->setDefaults((m_addTorrentParams.category.isEmpty() ? TorrentShareLimitsWidget::UsedDefaults::Global : TorrentShareLimitsWidget::UsedDefaults::Category), btSession->categoryShareLimits(m_addTorrentParams.category));
 }

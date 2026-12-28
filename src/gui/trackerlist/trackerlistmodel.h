@@ -83,24 +83,24 @@ public:
         SortRole = Qt::UserRole
     };
 
-    explicit TrackerListModel(BitTorrent::Session* btSession, QObject* parent = nullptr);
+    explicit TrackerListModel(BitTorrent::Session* const btSession, QObject* const parent = nullptr);
     ~TrackerListModel() override;
 
-    void setTorrent(BitTorrent::Torrent* torrent);
+    void setTorrent(BitTorrent::Torrent* const torrent);
     [[nodiscard]] BitTorrent::Torrent* torrent() const;
 
     [[nodiscard]] int columnCount(const QModelIndex& parent = {}) const override;
     [[nodiscard]] int rowCount(const QModelIndex& parent = {}) const override;
-    [[nodiscard]] QVariant headerData(int section, Qt::Orientation orientation, int role) const override;
-    [[nodiscard]] QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
-    [[nodiscard]] QModelIndex index(int row, int column, const QModelIndex& parent = {}) const override;
+    [[nodiscard]] QVariant headerData(const int section, const Qt::Orientation orientation, const int role) const override;
+    [[nodiscard]] QVariant data(const QModelIndex& index, const int role = Qt::DisplayRole) const override;
+    [[nodiscard]] QModelIndex index(const int row, const int column, const QModelIndex& parent = {}) const override;
     [[nodiscard]] QModelIndex parent(const QModelIndex& index) const override;
 
 private:
     struct Item;
 
     void populate();
-    std::shared_ptr<Item> createTrackerItem(const BitTorrent::TrackerEntryStatus& trackerEntryStatus);
+    [[nodiscard]] std::shared_ptr<Item> createTrackerItem(const BitTorrent::TrackerEntryStatus& trackerEntryStatus);
     void addTrackerItem(const BitTorrent::TrackerEntryStatus& trackerEntryStatus);
     void updateTrackerItem(const std::shared_ptr<Item>& item, const BitTorrent::TrackerEntryStatus& trackerEntryStatus);
     void refreshAnnounceTimes();

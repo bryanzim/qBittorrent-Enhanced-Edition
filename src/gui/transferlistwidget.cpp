@@ -60,6 +60,11 @@
 #include "utils.h"
 #include "utils/keysequence.h"
 
+#ifdef Q_OS_MACOS
+#include "macosshiftclickhandler.h"
+#include "macutilities.h"
+#endif
+
 #include <QClipboard>
 #include <QDebug>
 #include <QFileDialog>
@@ -74,26 +79,22 @@
 #include <QWheelEvent>
 
 #include <algorithm>
-
-#ifdef Q_OS_MACOS
-#include "macosshiftclickhandler.h"
-#include "macutilities.h"
-#endif
+#include <utility>
 
 namespace
 {
-    QList<BitTorrent::TorrentID> extractIDs(const QList<BitTorrent::Torrent*>& torrents)
+    [[nodiscard]] QList<BitTorrent::TorrentID> extractIDs(const QList<BitTorrent::Torrent*>& torrents)
     {
         QList<BitTorrent::TorrentID> torrentIDs;
         torrentIDs.reserve(torrents.size());
-        for (const BitTorrent::Torrent* torrent : torrents)
+        for (const BitTorrent::Torrent* const torrent : torrents)
         {
             torrentIDs << torrent->id();
         }
         return torrentIDs;
     }
 
-    bool torrentContainsPreviewableFiles(const BitTorrent::Torrent* const torrent)
+    [[nodiscard]] bool torrentContainsPreviewableFiles(const BitTorrent::Torrent* const torrent)
     {
         if (!torrent->hasMetadata())
         {
@@ -113,25 +114,25 @@ namespace
 
     void removeTorrents(const QList<BitTorrent::Torrent*>& torrents, const bool isDeleteFileSelected)
     {
-        auto* session = BitTorrent::Session::instance();
+        auto* const session = BitTorrent::Session::instance();
         const BitTorrent::TorrentRemoveOption removeOption = isDeleteFileSelected
                                                                  ? BitTorrent::TorrentRemoveOption::RemoveContent
                                                                  : BitTorrent::TorrentRemoveOption::KeepContent;
-        for (const BitTorrent::Torrent* torrent : torrents)
+        for (const BitTorrent::Torrent* const torrent : torrents)
         {
-            session->removeTorrent(torrent->id(), removeOption);
+            std::ignore = session->removeTorrent(torrent->id(), removeOption);
         }
     }
 }
 
-TransferListWidget::TransferListWidget(IGUIApplication* app, QWidget* parent)
-    : GUIApplicationComponent(app, parent), m_listModel{ new TransferListModel(this) }, m_sortFilterModel{ new TransferListSortModel(this) }
+TransferListWidget::TransferListWidget(IGUIApplication* const app, QWidget* const parent)
+    : GUIApplicationComponent{ app, parent }, m_listModel{ new TransferListModel{ this } }, m_sortFilterModel{ new TransferListSortModel{ this } }
 {
     // Load settings
     const bool columnLoaded = loadSettings();
 
     // Create and apply delegate
-    setItemDelegate(new TransferListDelegate(this));
+    setItemDelegate(new TransferListDelegate{ this });
 
     m_sortFilterModel->setDynamicSortFilter(true);
     m_sortFilterModel->setSourceModel(m_listModel);
@@ -154,7 +155,7 @@ TransferListWidget::TransferListWidget(IGUIApplication* app, QWidget* parent)
     setDropIndicatorShown(true);
 #if defined(Q_OS_MACOS)
     setAttribute(Qt::WA_MacShowFocusRect, false);
-    new MacOSShiftClickHandler(this);
+    new MacOSShiftClickHandler{ this };
 #endif
     header()->setFirstSectionMovable(true);
     header()->setStretchLastSection(false);
@@ -226,19 +227,19 @@ TransferListWidget::TransferListWidget(IGUIApplication* app, QWidget* parent)
     connect(header(), &QHeaderView::sectionResized, this, &TransferListWidget::saveSettings);
     connect(header(), &QHeaderView::sortIndicatorChanged, this, &TransferListWidget::saveSettings);
 
-    const auto* editHotkey = new QShortcut(Qt::Key_F2, this, nullptr, nullptr, Qt::WidgetShortcut);
+    const auto* const editHotkey = new QShortcut{ Qt::Key_F2, this, nullptr, nullptr, Qt::WidgetShortcut };
     connect(editHotkey, &QShortcut::activated, this, &TransferListWidget::renameSelectedTorrent);
-    const auto* deleteHotkey = new QShortcut(Utils::KeySequence::deleteItem(), this, nullptr, nullptr, Qt::WidgetShortcut);
+    const auto* const deleteHotkey = new QShortcut{ Utils::KeySequence::deleteItem(), this, nullptr, nullptr, Qt::WidgetShortcut };
     connect(deleteHotkey, &QShortcut::activated, this, &TransferListWidget::softDeleteSelectedTorrents);
-    const auto* permDeleteHotkey = new QShortcut(Utils::KeySequence::permanentlyDeleteItem(), this, nullptr, nullptr, Qt::WidgetShortcut);
+    const auto* const permDeleteHotkey = new QShortcut{ Utils::KeySequence::permanentlyDeleteItem(), this, nullptr, nullptr, Qt::WidgetShortcut };
     connect(permDeleteHotkey, &QShortcut::activated, this, &TransferListWidget::permDeleteSelectedTorrents);
-    const auto* doubleClickHotkeyReturn = new QShortcut(Qt::Key_Return, this, nullptr, nullptr, Qt::WidgetShortcut);
+    const auto* const doubleClickHotkeyReturn = new QShortcut{ Qt::Key_Return, this, nullptr, nullptr, Qt::WidgetShortcut };
     connect(doubleClickHotkeyReturn, &QShortcut::activated, this, &TransferListWidget::torrentDoubleClicked);
-    const auto* doubleClickHotkeyEnter = new QShortcut(Qt::Key_Enter, this, nullptr, nullptr, Qt::WidgetShortcut);
+    const auto* const doubleClickHotkeyEnter = new QShortcut{ Qt::Key_Enter, this, nullptr, nullptr, Qt::WidgetShortcut };
     connect(doubleClickHotkeyEnter, &QShortcut::activated, this, &TransferListWidget::torrentDoubleClicked);
-    const auto* recheckHotkey = new QShortcut((Qt::CTRL | Qt::Key_R), this, nullptr, nullptr, Qt::WidgetShortcut);
+    const auto* const recheckHotkey = new QShortcut{ (Qt::CTRL | Qt::Key_R), this, nullptr, nullptr, Qt::WidgetShortcut };
     connect(recheckHotkey, &QShortcut::activated, this, &TransferListWidget::recheckSelectedTorrents);
-    const auto* forceStartHotkey = new QShortcut((Qt::CTRL | Qt::Key_M), this, nullptr, nullptr, Qt::WidgetShortcut);
+    const auto* const forceStartHotkey = new QShortcut{ (Qt::CTRL | Qt::Key_M), this, nullptr, nullptr, Qt::WidgetShortcut };
     connect(forceStartHotkey, &QShortcut::activated, this, &TransferListWidget::forceStartSelectedTorrents);
 }
 
@@ -379,7 +380,7 @@ void TransferListWidget::setSelectedTorrentsLocation()
 
     const Path oldLocation = torrents[0]->savePath();
 
-    auto* fileDialog = new QFileDialog(this, tr("Choose save path"), oldLocation.data());
+    auto* const fileDialog = new QFileDialog{ this, tr("Choose save path"), oldLocation.data() };
     fileDialog->setAttribute(Qt::WA_DeleteOnClose);
     fileDialog->setFileMode(QFileDialog::Directory);
     fileDialog->setOptions(QFileDialog::DontConfirmOverwrite | QFileDialog::ShowDirsOnly | QFileDialog::HideNameFilterDetails);
@@ -490,7 +491,7 @@ void TransferListWidget::deleteSelectedTorrents(const bool deleteLocalFiles)
 
     if (Preferences::instance()->confirmTorrentDeletion())
     {
-        auto* dialog = new DeletionConfirmationDialog(this, torrents.size(), torrents[0]->name(), deleteLocalFiles);
+        auto* const dialog = new DeletionConfirmationDialog(this, torrents.size(), torrents[0]->name(), deleteLocalFiles);
         dialog->setAttribute(Qt::WA_DeleteOnClose);
         connect(dialog, &DeletionConfirmationDialog::accepted, this, [this, dialog]() {
             // Some torrents might be removed when waiting for user input, so refetch the torrent list
@@ -515,7 +516,7 @@ void TransferListWidget::deleteVisibleTorrents()
 
     if (Preferences::instance()->confirmTorrentDeletion())
     {
-        auto* dialog = new DeletionConfirmationDialog(this, torrents.size(), torrents[0]->name(), false);
+        auto* const dialog = new DeletionConfirmationDialog(this, torrents.size(), torrents[0]->name(), false);
         dialog->setAttribute(Qt::WA_DeleteOnClose);
         connect(dialog, &DeletionConfirmationDialog::accepted, this, [this, dialog]() {
             // Some torrents might be removed when waiting for user input, so refetch the torrent list
@@ -609,7 +610,7 @@ void TransferListWidget::copySelectedInfohashes(const CopyInfohashPolicy policy)
     switch (policy)
     {
     case CopyInfohashPolicy::Version1:
-        for (const BitTorrent::Torrent* torrent : selectedTorrents)
+        for (const BitTorrent::Torrent* const torrent : selectedTorrents)
         {
             if (const auto infoHash = torrent->infoHash().v1(); infoHash.isValid())
             {
@@ -618,7 +619,7 @@ void TransferListWidget::copySelectedInfohashes(const CopyInfohashPolicy policy)
         }
         break;
     case CopyInfohashPolicy::Version2:
-        for (const BitTorrent::Torrent* torrent : selectedTorrents)
+        for (const BitTorrent::Torrent* const torrent : selectedTorrents)
         {
             if (const auto infoHash = torrent->infoHash().v2(); infoHash.isValid())
             {
@@ -645,7 +646,7 @@ void TransferListWidget::copySelectedIDs() const
 void TransferListWidget::copySelectedComments() const
 {
     QStringList torrentComments;
-    for (const BitTorrent::Torrent* torrent : asConst(getSelectedTorrents()))
+    for (const BitTorrent::Torrent* const torrent : asConst(getSelectedTorrents()))
     {
         if (!torrent->comment().isEmpty())
         {
@@ -656,7 +657,7 @@ void TransferListWidget::copySelectedComments() const
     qApp->clipboard()->setText(torrentComments.join(u"\n---------\n"));
 }
 
-void TransferListWidget::hideQueuePosColumn(bool hide)
+void TransferListWidget::hideQueuePosColumn(const bool hide)
 {
     setColumnHidden(TransferListModel::TR_QUEUE_POSITION, hide);
     if (!hide && (columnWidth(TransferListModel::TR_QUEUE_POSITION) == 0))
@@ -676,7 +677,7 @@ void TransferListWidget::openSelectedTorrentsFolder()
         const Path contentPath = torrent->contentPath();
         paths.insert(!contentPath.isEmpty() ? contentPath : torrent->savePath());
     }
-    MacUtils::openFiles(PathList(paths.cbegin(), paths.cend()));
+    MacUtils::openFiles(PathList{ paths.cbegin(), paths.cend() });
 #else
     for (BitTorrent::Torrent* const torrent : asConst(getSelectedTorrents()))
     {
@@ -718,7 +719,7 @@ void TransferListWidget::openDestinationFolder(const BitTorrent::Torrent* const 
 
 void TransferListWidget::previewSelectedTorrents()
 {
-    for (const BitTorrent::Torrent* torrent : asConst(getSelectedTorrents()))
+    for (const BitTorrent::Torrent* const torrent : asConst(getSelectedTorrents()))
     {
         if (torrentContainsPreviewableFiles(torrent))
         {
@@ -739,7 +740,7 @@ void TransferListWidget::setTorrentOptions()
         return;
     }
 
-    auto* dialog = new TorrentOptionsDialog{ this, selectedTorrents };
+    auto* const dialog = new TorrentOptionsDialog{ this, selectedTorrents };
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->open();
 }
@@ -787,7 +788,7 @@ int TransferListWidget::visibleColumnsCount() const
 // hide/show columns menu
 void TransferListWidget::displayColumnHeaderMenu()
 {
-    auto* menu = new QMenu(this);
+    auto* const menu = new QMenu{ this };
     menu->setAttribute(Qt::WA_DeleteOnClose);
     menu->setTitle(tr("Column visibility"));
     menu->setToolTipsVisible(true);
@@ -801,7 +802,7 @@ void TransferListWidget::displayColumnHeaderMenu()
 
         const auto columnName = m_listModel->headerData(i, Qt::Horizontal, Qt::DisplayRole).toString();
         const QVariant columnToolTip = m_listModel->headerData(i, Qt::Horizontal, Qt::ToolTipRole);
-        QAction* action = menu->addAction(columnName, this, [this, i](const bool checked) {
+        QAction* const action = menu->addAction(columnName, this, [this, i](const bool checked) {
             if (!checked && (visibleColumnsCount() <= 1))
             {
                 return;
@@ -825,7 +826,7 @@ void TransferListWidget::displayColumnHeaderMenu()
     }
 
     menu->addSeparator();
-    QAction* resizeAction = menu->addAction(tr("Resize columns"), this, [this]() {
+    QAction* const resizeAction = menu->addAction(tr("Resize columns"), this, [this]() {
         for (int i = 0, count = header()->count(); i < count; ++i)
         {
             if (!isColumnHidden(i))
@@ -914,7 +915,7 @@ void TransferListWidget::editTorrentTrackers()
             commonTrackers.append({ .url = status.url, .tier = status.tier });
         }
 
-        for (const BitTorrent::Torrent* torrent : torrents)
+        for (const BitTorrent::Torrent* const torrent : torrents)
         {
             QSet<BitTorrent::TrackerEntry> trackerSet;
             for (const BitTorrent::TrackerEntryStatus& status : asConst(torrent->trackers()))
@@ -928,12 +929,12 @@ void TransferListWidget::editTorrentTrackers()
         }
     }
 
-    auto* trackerDialog = new TrackerEntriesDialog(this);
+    auto* const trackerDialog = new TrackerEntriesDialog{ this };
     trackerDialog->setAttribute(Qt::WA_DeleteOnClose);
     trackerDialog->setTrackers(commonTrackers);
 
     connect(trackerDialog, &QDialog::accepted, this, [torrents, trackerDialog]() {
-        for (BitTorrent::Torrent* torrent : torrents)
+        for (BitTorrent::Torrent* const torrent : torrents)
         {
             torrent->replaceTrackers(trackerDialog->trackers());
         }
@@ -957,7 +958,7 @@ void TransferListWidget::manageTorrentContent()
         return;
     }
 
-    auto* dialog = new TorrentContentLayoutDialog(torrent, this);
+    auto* const dialog = new TorrentContentLayoutDialog{ torrent, this };
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     connect(torrent, &QObject::destroyed, dialog, &QDialog::reject);
     dialog->open();
@@ -970,7 +971,7 @@ void TransferListWidget::exportTorrent()
         return;
     }
 
-    auto* fileDialog = new QFileDialog(this, tr("Choose folder to save exported .torrent files"));
+    auto* const fileDialog = new QFileDialog{ this, tr("Choose folder to save exported .torrent files") };
     fileDialog->setAttribute(Qt::WA_DeleteOnClose);
     fileDialog->setFileMode(QFileDialog::Directory);
     fileDialog->setOptions(QFileDialog::ShowDirsOnly);
@@ -990,17 +991,17 @@ void TransferListWidget::exportTorrent()
         const QString errorMsg = tr("Export .torrent file failed. Torrent: \"%1\". Save path: \"%2\". Reason: \"%3\"");
 
         bool hasError = false;
-        for (const BitTorrent::Torrent* torrent : torrents)
+        for (const BitTorrent::Torrent* const torrent : torrents)
         {
             const QString validName = Utils::Fs::toValidFileName(torrent->name());
             QString torrentExportFilename = u"%1.torrent"_s.arg(validName);
-            Path newTorrentPath = savePath / Path(torrentExportFilename);
+            Path newTorrentPath = savePath / Path{ torrentExportFilename };
             int counter = 0;
             while (newTorrentPath.exists())
             {
                 // Append number to torrent name to make it unique
                 torrentExportFilename = u"%1 (%2).torrent"_s.arg(validName).arg(++counter);
-                newTorrentPath = savePath / Path(torrentExportFilename);
+                newTorrentPath = savePath / Path{ torrentExportFilename };
             }
 
             if (const nonstd::expected<void, QString> result = torrent->exportToFile(newTorrentPath); !result)
@@ -1101,25 +1102,25 @@ void TransferListWidget::renameSelectedTorrent()
     QString name = AutoExpandableDialog::getText(this, tr("Rename"), tr("New name:"), QLineEdit::Normal, torrent->name(), &ok);
     if (ok && !name.isEmpty())
     {
-        name.replace(QRegularExpression(u"\r?\n|\r"_s), u" "_s);
+        name.replace(QRegularExpression{ u"\r?\n|\r"_s }, u" "_s);
         // Rename the torrent
-        m_listModel->setData(mi, name, Qt::DisplayRole);
+        std::ignore = m_listModel->setData(mi, name, Qt::DisplayRole);
     }
 }
 
 void TransferListWidget::setSelectionCategory(const QString& category)
 {
-    applyToSelectedTorrents([&category](BitTorrent::Torrent* torrent) { torrent->setCategory(category); });
+    applyToSelectedTorrents([&category](BitTorrent::Torrent* const torrent) { std::ignore = torrent->setCategory(category); });
 }
 
 void TransferListWidget::addSelectionTag(const Tag& tag)
 {
-    applyToSelectedTorrents([&tag](BitTorrent::Torrent* const torrent) { torrent->addTag(tag); });
+    applyToSelectedTorrents([&tag](BitTorrent::Torrent* const torrent) { std::ignore = torrent->addTag(tag); });
 }
 
 void TransferListWidget::removeSelectionTag(const Tag& tag)
 {
-    applyToSelectedTorrents([&tag](BitTorrent::Torrent* const torrent) { torrent->removeTag(tag); });
+    applyToSelectedTorrents([&tag](BitTorrent::Torrent* const torrent) { std::ignore = torrent->removeTag(tag); });
 }
 
 void TransferListWidget::clearSelectionTags()
@@ -1135,70 +1136,70 @@ void TransferListWidget::displayListMenu()
         return;
     }
 
-    auto* listMenu = new QMenu(this);
+    auto* const listMenu = new QMenu{ this };
     listMenu->setAttribute(Qt::WA_DeleteOnClose);
     listMenu->setToolTipsVisible(true);
 
     // Create actions
 
-    auto* actionStart = new QAction(UIThemeManager::instance()->getIcon(u"torrent-start"_s, u"media-playback-start"_s), tr("&Start", "Resume/start the torrent"), listMenu);
+    auto* const actionStart = new QAction{ UIThemeManager::instance()->getIcon(u"torrent-start"_s, u"media-playback-start"_s), tr("&Start", "Resume/start the torrent"), listMenu };
     connect(actionStart, &QAction::triggered, this, &TransferListWidget::startSelectedTorrents);
-    auto* actionStop = new QAction(UIThemeManager::instance()->getIcon(u"torrent-stop"_s, u"media-playback-pause"_s), tr("Sto&p", "Stop the torrent"), listMenu);
+    auto* const actionStop = new QAction{ UIThemeManager::instance()->getIcon(u"torrent-stop"_s, u"media-playback-pause"_s), tr("Sto&p", "Stop the torrent"), listMenu };
     connect(actionStop, &QAction::triggered, this, &TransferListWidget::stopSelectedTorrents);
-    auto* actionForceStart = new QAction(UIThemeManager::instance()->getIcon(u"torrent-start-forced"_s, u"media-playback-start"_s), tr("Force Star&t", "Force Resume/start the torrent"), listMenu);
+    auto* const actionForceStart = new QAction{ UIThemeManager::instance()->getIcon(u"torrent-start-forced"_s, u"media-playback-start"_s), tr("Force Star&t", "Force Resume/start the torrent"), listMenu };
     connect(actionForceStart, &QAction::triggered, this, &TransferListWidget::forceStartSelectedTorrents);
-    auto* actionDelete = new QAction(UIThemeManager::instance()->getIcon(u"list-remove"_s), tr("&Remove", "Remove the torrent"), listMenu);
+    auto* const actionDelete = new QAction{ UIThemeManager::instance()->getIcon(u"list-remove"_s), tr("&Remove", "Remove the torrent"), listMenu };
     connect(actionDelete, &QAction::triggered, this, &TransferListWidget::softDeleteSelectedTorrents);
-    auto* actionPreviewFile = new QAction(UIThemeManager::instance()->getIcon(u"view-preview"_s), tr("Pre&view file..."), listMenu);
+    auto* const actionPreviewFile = new QAction{ UIThemeManager::instance()->getIcon(u"view-preview"_s), tr("Pre&view file..."), listMenu };
     connect(actionPreviewFile, &QAction::triggered, this, &TransferListWidget::previewSelectedTorrents);
-    auto* actionTorrentOptions = new QAction(UIThemeManager::instance()->getIcon(u"configure"_s), tr("Torrent &options..."), listMenu);
+    auto* const actionTorrentOptions = new QAction{ UIThemeManager::instance()->getIcon(u"configure"_s), tr("Torrent &options..."), listMenu };
     connect(actionTorrentOptions, &QAction::triggered, this, &TransferListWidget::setTorrentOptions);
-    auto* actionOpenDestinationFolder = new QAction(UIThemeManager::instance()->getIcon(u"directory"_s), tr("Open destination &folder"), listMenu);
+    auto* const actionOpenDestinationFolder = new QAction{ UIThemeManager::instance()->getIcon(u"directory"_s), tr("Open destination &folder"), listMenu };
     connect(actionOpenDestinationFolder, &QAction::triggered, this, &TransferListWidget::openSelectedTorrentsFolder);
-    auto* actionIncreaseQueuePos = new QAction(UIThemeManager::instance()->getIcon(u"go-up"_s), tr("Move &up", "i.e. move up in the queue"), listMenu);
+    auto* const actionIncreaseQueuePos = new QAction{ UIThemeManager::instance()->getIcon(u"go-up"_s), tr("Move &up", "i.e. move up in the queue"), listMenu };
     connect(actionIncreaseQueuePos, &QAction::triggered, this, &TransferListWidget::increaseQueuePosSelectedTorrents);
-    auto* actionDecreaseQueuePos = new QAction(UIThemeManager::instance()->getIcon(u"go-down"_s), tr("Move &down", "i.e. Move down in the queue"), listMenu);
+    auto* const actionDecreaseQueuePos = new QAction{ UIThemeManager::instance()->getIcon(u"go-down"_s), tr("Move &down", "i.e. Move down in the queue"), listMenu };
     connect(actionDecreaseQueuePos, &QAction::triggered, this, &TransferListWidget::decreaseQueuePosSelectedTorrents);
-    auto* actionTopQueuePos = new QAction(UIThemeManager::instance()->getIcon(u"go-top"_s), tr("Move to &top", "i.e. Move to top of the queue"), listMenu);
+    auto* const actionTopQueuePos = new QAction{ UIThemeManager::instance()->getIcon(u"go-top"_s), tr("Move to &top", "i.e. Move to top of the queue"), listMenu };
     connect(actionTopQueuePos, &QAction::triggered, this, &TransferListWidget::topQueuePosSelectedTorrents);
-    auto* actionBottomQueuePos = new QAction(UIThemeManager::instance()->getIcon(u"go-bottom"_s), tr("Move to &bottom", "i.e. Move to bottom of the queue"), listMenu);
+    auto* const actionBottomQueuePos = new QAction{ UIThemeManager::instance()->getIcon(u"go-bottom"_s), tr("Move to &bottom", "i.e. Move to bottom of the queue"), listMenu };
     connect(actionBottomQueuePos, &QAction::triggered, this, &TransferListWidget::bottomQueuePosSelectedTorrents);
-    auto* actionSetTorrentPath = new QAction(UIThemeManager::instance()->getIcon(u"set-location"_s, u"inode-directory"_s), tr("Set loc&ation..."), listMenu);
+    auto* const actionSetTorrentPath = new QAction{ UIThemeManager::instance()->getIcon(u"set-location"_s, u"inode-directory"_s), tr("Set loc&ation..."), listMenu };
     connect(actionSetTorrentPath, &QAction::triggered, this, &TransferListWidget::setSelectedTorrentsLocation);
-    auto* actionForceRecheck = new QAction(UIThemeManager::instance()->getIcon(u"force-recheck"_s, u"document-edit-verify"_s), tr("Force rec&heck"), listMenu);
+    auto* const actionForceRecheck = new QAction{ UIThemeManager::instance()->getIcon(u"force-recheck"_s, u"document-edit-verify"_s), tr("Force rec&heck"), listMenu };
     connect(actionForceRecheck, &QAction::triggered, this, &TransferListWidget::recheckSelectedTorrents);
-    auto* actionForceReannounce = new QAction(UIThemeManager::instance()->getIcon(u"reannounce"_s, u"document-edit-verify"_s), tr("Force r&eannounce"), listMenu);
+    auto* const actionForceReannounce = new QAction{ UIThemeManager::instance()->getIcon(u"reannounce"_s, u"document-edit-verify"_s), tr("Force r&eannounce"), listMenu };
     connect(actionForceReannounce, &QAction::triggered, this, &TransferListWidget::reannounceSelectedTorrents);
-    auto* actionCopyMagnetLink = new QAction(UIThemeManager::instance()->getIcon(u"torrent-magnet"_s, u"kt-magnet"_s), tr("&Magnet link"), listMenu);
+    auto* const actionCopyMagnetLink = new QAction{ UIThemeManager::instance()->getIcon(u"torrent-magnet"_s, u"kt-magnet"_s), tr("&Magnet link"), listMenu };
     connect(actionCopyMagnetLink, &QAction::triggered, this, &TransferListWidget::copySelectedMagnetURIs);
-    auto* actionCopyID = new QAction(UIThemeManager::instance()->getIcon(u"help-about"_s, u"edit-copy"_s), tr("Torrent &ID"), listMenu);
+    auto* const actionCopyID = new QAction{ UIThemeManager::instance()->getIcon(u"help-about"_s, u"edit-copy"_s), tr("Torrent &ID"), listMenu };
     connect(actionCopyID, &QAction::triggered, this, &TransferListWidget::copySelectedIDs);
-    auto* actionCopyComment = new QAction(UIThemeManager::instance()->getIcon(u"edit-copy"_s), tr("&Comment"), listMenu);
+    auto* const actionCopyComment = new QAction{ UIThemeManager::instance()->getIcon(u"edit-copy"_s), tr("&Comment"), listMenu };
     connect(actionCopyComment, &QAction::triggered, this, &TransferListWidget::copySelectedComments);
-    auto* actionCopyName = new QAction(UIThemeManager::instance()->getIcon(u"name"_s, u"edit-copy"_s), tr("&Name"), listMenu);
+    auto* const actionCopyName = new QAction{ UIThemeManager::instance()->getIcon(u"name"_s, u"edit-copy"_s), tr("&Name"), listMenu };
     connect(actionCopyName, &QAction::triggered, this, &TransferListWidget::copySelectedNames);
-    auto* actionCopyHash1 = new QAction(UIThemeManager::instance()->getIcon(u"hash"_s, u"edit-copy"_s), tr("Info &hash v1"), listMenu);
+    auto* const actionCopyHash1 = new QAction{ UIThemeManager::instance()->getIcon(u"hash"_s, u"edit-copy"_s), tr("Info &hash v1"), listMenu };
     connect(actionCopyHash1, &QAction::triggered, this, [this]() { copySelectedInfohashes(CopyInfohashPolicy::Version1); });
-    auto* actionCopyHash2 = new QAction(UIThemeManager::instance()->getIcon(u"hash"_s, u"edit-copy"_s), tr("Info h&ash v2"), listMenu);
+    auto* const actionCopyHash2 = new QAction{ UIThemeManager::instance()->getIcon(u"hash"_s, u"edit-copy"_s), tr("Info h&ash v2"), listMenu };
     connect(actionCopyHash2, &QAction::triggered, this, [this]() { copySelectedInfohashes(CopyInfohashPolicy::Version2); });
-    auto* actionCopyContentPath = new QAction(UIThemeManager::instance()->getIcon(u"directory"_s, u"edit-copy"_s), tr("Content &Path"), listMenu);
+    auto* const actionCopyContentPath = new QAction{ UIThemeManager::instance()->getIcon(u"directory"_s, u"edit-copy"_s), tr("Content &Path"), listMenu };
     connect(actionCopyContentPath, &QAction::triggered, this, &TransferListWidget::copyContentPaths);
-    auto* actionSuperSeedingMode = new TriStateAction(tr("Super seeding mode"), listMenu);
+    auto* const actionSuperSeedingMode = new TriStateAction{ tr("Super seeding mode"), listMenu };
     connect(actionSuperSeedingMode, &QAction::triggered, this, &TransferListWidget::setSelectedTorrentsSuperSeeding);
-    auto* actionRename = new QAction(UIThemeManager::instance()->getIcon(u"edit-rename"_s), tr("Re&name..."), listMenu);
+    auto* const actionRename = new QAction{ UIThemeManager::instance()->getIcon(u"edit-rename"_s), tr("Re&name..."), listMenu };
     connect(actionRename, &QAction::triggered, this, &TransferListWidget::renameSelectedTorrent);
-    auto* actionManageContent = new QAction(UIThemeManager::instance()->getIcon(u"edit-rename"_s), tr("Manage content..."), listMenu);
+    auto* const actionManageContent = new QAction{ UIThemeManager::instance()->getIcon(u"edit-rename"_s), tr("Manage content..."), listMenu };
     connect(actionManageContent, &QAction::triggered, this, &TransferListWidget::manageTorrentContent);
-    auto* actionSequentialDownload = new TriStateAction(tr("Download in sequential order"), listMenu);
+    auto* const actionSequentialDownload = new TriStateAction{ tr("Download in sequential order"), listMenu };
     connect(actionSequentialDownload, &QAction::triggered, this, &TransferListWidget::setSelectedTorrentsSequentialDownload);
-    auto* actionFirstLastPiecePrio = new TriStateAction(tr("Download first and last pieces first"), listMenu);
+    auto* const actionFirstLastPiecePrio = new TriStateAction{ tr("Download first and last pieces first"), listMenu };
     connect(actionFirstLastPiecePrio, &QAction::triggered, this, &TransferListWidget::setSelectedFirstLastPiecePrio);
-    auto* actionAutoTMM = new TriStateAction(tr("Automatic Torrent Management"), listMenu);
+    auto* const actionAutoTMM = new TriStateAction{ tr("Automatic Torrent Management"), listMenu };
     actionAutoTMM->setToolTip(tr("Automatic mode means that various torrent properties (e.g. save path) will be decided by the associated category"));
     connect(actionAutoTMM, &QAction::triggered, this, &TransferListWidget::setSelectedAutoTMMEnabled);
-    auto* actionEditTracker = new QAction(UIThemeManager::instance()->getIcon(u"edit-rename"_s), tr("Edit trac&kers..."), listMenu);
+    auto* const actionEditTracker = new QAction{ UIThemeManager::instance()->getIcon(u"edit-rename"_s), tr("Edit trac&kers..."), listMenu };
     connect(actionEditTracker, &QAction::triggered, this, &TransferListWidget::editTorrentTrackers);
-    auto* actionExportTorrent = new QAction(UIThemeManager::instance()->getIcon(u"edit-copy"_s), tr("E&xport .torrent..."), listMenu);
+    auto* const actionExportTorrent = new QAction{ UIThemeManager::instance()->getIcon(u"edit-copy"_s), tr("E&xport .torrent..."), listMenu };
     connect(actionExportTorrent, &QAction::triggered, this, &TransferListWidget::exportTorrent);
     // End of actions
 
@@ -1221,7 +1222,7 @@ void TransferListWidget::displayListMenu()
 
     for (const QModelIndex& index : selectedIndexes)
     {
-        const BitTorrent::Torrent* torrent = m_listModel->torrentHandle(mapToSource(index));
+        const BitTorrent::Torrent* const torrent = m_listModel->torrentHandle(mapToSource(index));
         if (!torrent)
         {
             continue;
@@ -1382,7 +1383,7 @@ void TransferListWidget::displayListMenu()
     QStringList categories = BitTorrent::Session::instance()->categories();
     std::ranges::sort(categories, Utils::Compare::NaturalLessThan<Qt::CaseInsensitive>());
 
-    QMenu* categoryMenu = listMenu->addMenu(UIThemeManager::instance()->getIcon(u"view-categories"_s), tr("Categor&y"));
+    QMenu* const categoryMenu = listMenu->addMenu(UIThemeManager::instance()->getIcon(u"view-categories"_s), tr("Categor&y"));
 
     categoryMenu->addAction(UIThemeManager::instance()->getIcon(u"list-add"_s), tr("&New...", "New category..."), this, &TransferListWidget::askNewCategoryForSelection);
     categoryMenu->addAction(UIThemeManager::instance()->getIcon(u"edit-clear"_s), tr("&Reset", "Reset category"), this, [this]() { setSelectionCategory(u""_s); });
@@ -1390,8 +1391,8 @@ void TransferListWidget::displayListMenu()
 
     for (const QString& category : asConst(categories))
     {
-        const QString escapedCategory = QString(category).replace(u'&', u"&&"_s); // avoid '&' becomes accelerator key
-        QAction* categoryAction = categoryMenu->addAction(UIThemeManager::instance()->getIcon(u"view-categories"_s), escapedCategory, this, [this, category]() { setSelectionCategory(category); });
+        const QString escapedCategory = QString{ category }.replace(u'&', u"&&"_s); // avoid '&' becomes accelerator key
+        QAction* const categoryAction = categoryMenu->addAction(UIThemeManager::instance()->getIcon(u"view-categories"_s), escapedCategory, this, [this, category]() { setSelectionCategory(category); });
 
         if (allSameCategory && (category == firstCategory))
         {
@@ -1401,7 +1402,7 @@ void TransferListWidget::displayListMenu()
     }
 
     // Tag Menu
-    QMenu* tagsMenu = listMenu->addMenu(UIThemeManager::instance()->getIcon(u"tags"_s, u"view-categories"_s), tr("Ta&gs"));
+    QMenu* const tagsMenu = listMenu->addMenu(UIThemeManager::instance()->getIcon(u"tags"_s, u"view-categories"_s), tr("Ta&gs"));
 
     tagsMenu->addAction(UIThemeManager::instance()->getIcon(u"list-add"_s), tr("&Add...", "Add / assign multiple tags..."), this, &TransferListWidget::askAddTagsForSelection);
     tagsMenu->addAction(UIThemeManager::instance()->getIcon(u"edit-clear"_s), tr("&Remove All", "Remove all tags"), this, [this]() {
@@ -1419,7 +1420,7 @@ void TransferListWidget::displayListMenu()
     const TagSet tags = BitTorrent::Session::instance()->tags();
     for (const Tag& tag : asConst(tags))
     {
-        auto* action = new TriStateAction(Utils::Gui::tagToWidgetText(tag), tagsMenu);
+        auto* const action = new TriStateAction{ Utils::Gui::tagToWidgetText(tag), tagsMenu };
         action->setCloseOnInteraction(false);
 
         const Qt::CheckState initialState = tagsInAll.contains(tag)   ? Qt::Checked
@@ -1498,7 +1499,7 @@ void TransferListWidget::displayListMenu()
     if (BitTorrent::Session::instance()->isQueueingSystemEnabled() && oneNotFinished)
     {
         listMenu->addSeparator();
-        QMenu* queueMenu = listMenu->addMenu(
+        QMenu* const queueMenu = listMenu->addMenu(
             UIThemeManager::instance()->getIcon(u"queued"_s), tr("&Queue"));
         queueMenu->addAction(actionTopQueuePos);
         queueMenu->addAction(actionIncreaseQueuePos);
@@ -1506,7 +1507,7 @@ void TransferListWidget::displayListMenu()
         queueMenu->addAction(actionBottomQueuePos);
     }
 
-    QMenu* copySubMenu = listMenu->addMenu(UIThemeManager::instance()->getIcon(u"edit-copy"_s), tr("&Copy"));
+    QMenu* const copySubMenu = listMenu->addMenu(UIThemeManager::instance()->getIcon(u"edit-copy"_s), tr("&Copy"));
     copySubMenu->addAction(actionCopyName);
     copySubMenu->addAction(actionCopyHash1);
     actionCopyHash1->setEnabled(hasInfohashV1);
@@ -1583,7 +1584,7 @@ void TransferListWidget::applyFilter(const QString& name, const TransferListMode
     const QString pattern = (Preferences::instance()->getRegexAsFilteringPatternForTransferList()
                                  ? name
                                  : Utils::String::wildcardToRegexPattern(name));
-    m_sortFilterModel->setFilterRegularExpression(QRegularExpression(pattern, QRegularExpression::CaseInsensitiveOption));
+    m_sortFilterModel->setFilterRegularExpression(QRegularExpression{ pattern, QRegularExpression::CaseInsensitiveOption });
 }
 
 void TransferListWidget::applyStatusFilter(const int filterIndex)
@@ -1608,31 +1609,31 @@ bool TransferListWidget::loadSettings()
     return header()->restoreState(Preferences::instance()->getTransHeaderState());
 }
 
-void TransferListWidget::dragEnterEvent(QDragEnterEvent* event)
+void TransferListWidget::dragEnterEvent(QDragEnterEvent* const event)
 {
-    if (const QMimeData* mimeData = event->mimeData(); mimeData->hasText() || mimeData->hasUrls())
+    if (const QMimeData* const mimeData = event->mimeData(); mimeData->hasText() || mimeData->hasUrls())
     {
         event->setDropAction(Qt::CopyAction);
         event->accept();
     }
 }
 
-void TransferListWidget::dragMoveEvent(QDragMoveEvent* event)
+void TransferListWidget::dragMoveEvent(QDragMoveEvent* const event)
 {
     event->acceptProposedAction(); // required, otherwise we won't get `dropEvent`
 }
 
-void TransferListWidget::dropEvent(QDropEvent* event)
+void TransferListWidget::dropEvent(QDropEvent* const event)
 {
     event->acceptProposedAction();
 
     QStringList files;
 
-    const QMimeData* mimeData = event->mimeData();
+    const QMimeData* const mimeData = event->mimeData();
     if (mimeData->hasText())
     {
         const QString text = mimeData->text();
-        const QList<QStringView> parts = QStringView(text).split(u'\n', Qt::SkipEmptyParts);
+        const QList<QStringView> parts = QStringView{ text }.split(u'\n', Qt::SkipEmptyParts);
         files.reserve(parts.size());
 
         for (const QStringView part : parts)
@@ -1687,7 +1688,7 @@ void TransferListWidget::dropEvent(QDropEvent* event)
     {
         for (const QString& file : asConst(torrentFiles))
         {
-            app()->addTorrentManager()->addTorrent(file);
+            std::ignore = app()->addTorrentManager()->addTorrent(file);
         }
 
         return;
@@ -1696,7 +1697,7 @@ void TransferListWidget::dropEvent(QDropEvent* event)
     // Create torrent
     for (const QString& file : asConst(otherFiles))
     {
-        auto torrentCreator = new TorrentCreatorDialog(this, Path(file));
+        auto* const torrentCreator = new TorrentCreatorDialog{ this, Path{ file } };
         torrentCreator->setAttribute(Qt::WA_DeleteOnClose);
         torrentCreator->show();
 
@@ -1706,7 +1707,7 @@ void TransferListWidget::dropEvent(QDropEvent* event)
     }
 }
 
-void TransferListWidget::wheelEvent(QWheelEvent* event)
+void TransferListWidget::wheelEvent(QWheelEvent* const event)
 {
     if (event->modifiers() & Qt::ShiftModifier)
     {
@@ -1720,9 +1721,9 @@ void TransferListWidget::wheelEvent(QWheelEvent* event)
     QTreeView::wheelEvent(event); // event delegated to base class
 }
 
-void TransferListWidget::openPreviewSelectDialog(const BitTorrent::Torrent* torrent)
+void TransferListWidget::openPreviewSelectDialog(const BitTorrent::Torrent* const torrent)
 {
-    auto* dialog = new PreviewSelectDialog(this, torrent);
+    auto* const dialog = new PreviewSelectDialog{ this, torrent };
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     // Qt::QueuedConnection is required to prevent a bug on wayland compositors where the preview won't open.
     // It occurs when the window focus shifts immediately after TransferListWidget::previewFile has been called.

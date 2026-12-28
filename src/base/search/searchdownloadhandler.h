@@ -42,13 +42,13 @@ class SearchDownloadHandler : public QObject
 
     friend class SearchPluginManager;
 
-    SearchDownloadHandler(const QString& pluginName, const QString& url, SearchPluginManager* manager);
+    SearchDownloadHandler(const QString& pluginName, const QString& url, SearchPluginManager* const manager);
 
 signals:
     void downloadFinished(const QString& path, const QString& errorMessage);
 
 private:
-    void downloadProcessFinished(int exitcode);
+    void downloadProcessFinished(const int exitcode);
 
     QString m_pluginName;
     QString m_url;

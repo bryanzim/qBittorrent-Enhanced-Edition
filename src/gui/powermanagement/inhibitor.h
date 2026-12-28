@@ -33,6 +33,6 @@ class Inhibitor
 public:
     virtual ~Inhibitor() = default;
 
-    virtual bool requestBusy();
-    virtual bool requestIdle();
+    [[nodiscard]] virtual bool requestBusy();
+    [[nodiscard]] virtual bool requestIdle();
 };

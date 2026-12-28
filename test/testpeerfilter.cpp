@@ -43,7 +43,7 @@ using namespace Qt::Literals::StringLiterals;
 
 namespace
 {
-    lt::peer_info makePeer(const QString& ip = u"1.2.3.4"_s, const int port = 6881, const std::string& client = {}, const std::string& peerId = {})
+    [[nodiscard]] lt::peer_info makePeer(const QString& ip = u"1.2.3.4"_s, const int port = 6881, const std::string& client = {}, const std::string& peerId = {})
     {
         lt::peer_info info;
         const lt::tcp::endpoint endpoint{ lt::make_address(ip.toStdString()), static_cast<unsigned short>(port) };
@@ -55,7 +55,7 @@ namespace
         info.client = client;
         // peer_info::pid is a fixed-size (160 bit) peer_id and the filters only
         // look at its first 8 bytes.
-        std::memcpy(info.pid.data(), peerId.data(), std::min<std::size_t>(8, peerId.size()));
+        std::memcpy(info.pid.data(), peerId.data(), std::min<std::size_t>(8U, peerId.size()));
         return info;
     }
 }
@@ -79,7 +79,7 @@ class TestPeerFilter final : public QObject
     Q_DISABLE_COPY_MOVE(TestPeerFilter)
 
 public:
-    TestPeerFilter() = default;
+    explicit TestPeerFilter() = default;
 
 private slots:
     void initTestCase()
@@ -149,7 +149,7 @@ private slots:
     {
         QVERIFY(Net::GeoIPManager::instance() == nullptr);
 
-        const BitTorrent::PeerInfo peerInfo(makePeer(u"1.2.3.4"_s, 6881, "client", "-AA0000-"), QBitArray());
+        const BitTorrent::PeerInfo peerInfo{ makePeer(u"1.2.3.4"_s, 6881, "client", "-AA0000-"), QBitArray{} };
         QVERIFY(peerInfo.country().isEmpty());
         QVERIFY(peerInfo.country().isEmpty()); // a second (cached) query must not crash either
     }

@@ -36,17 +36,21 @@
 #include <QHash>
 #include <QRegularExpression>
 #include <QStringList>
+#include <QStringView>
 #include <QTimeZone>
 #include <QVariant>
 #include <QXmlStreamEntityResolver>
 #include <QXmlStreamReader>
+
+#include <array>
+#include <cctype>
 
 namespace
 {
     class XmlStreamEntityResolver final : public QXmlStreamEntityResolver
     {
     public:
-        QString resolveUndeclaredEntity(const QString& name) override
+        [[nodiscard]] QString resolveUndeclaredEntity(const QString& name) override
         {
             // (X)HTML entities declared in:
             //     http://www.w3.org/TR/xhtml1/DTD/xhtml-lat1.ent
@@ -356,19 +360,19 @@ namespace
     };
 
     // Ported to Qt from KDElibs4
-    QDateTime parseDate(const QString& string, const QDateTime& fallbackDate)
+    [[nodiscard]] QDateTime parseDate(const QString& string, const QDateTime& fallbackDate)
     {
-        const char16_t shortDay[][4] = {
+        constexpr std::array<QStringView, 7U> shortDay{
             u"Mon", u"Tue", u"Wed",
             u"Thu", u"Fri", u"Sat",
             u"Sun"
         };
-        const char16_t longDay[][10] = {
+        constexpr std::array<QStringView, 7U> longDay{
             u"Monday", u"Tuesday", u"Wednesday",
             u"Thursday", u"Friday", u"Saturday",
             u"Sunday"
         };
-        const char16_t shortMonth[][4] = {
+        constexpr std::array<QStringView, 12U> shortMonth{
             u"Jan", u"Feb", u"Mar", u"Apr",
             u"May", u"Jun", u"Jul", u"Aug",
             u"Sep", u"Oct", u"Nov", u"Dec"
@@ -421,7 +425,7 @@ namespace
             parts = rxMatch.capturedTexts();
         }
 
-        bool ok[4];
+        std::array<bool, 4U> ok{};
         const int day = parts[nday].toInt(&ok[0]);
         int year = parts[nyear].toInt(&ok[1]);
         const int hour = parts[nhour].toInt(&ok[2]);
@@ -505,7 +509,7 @@ namespace
             {
                 // Check for an obsolete time zone name
                 const QByteArray zone = parts[10].toLatin1();
-                if ((zone.length() == 1) && (isalpha(zone[0])) && (toupper(zone[0]) != 'J'))
+                if ((zone.length() == 1) && (std::isalpha(static_cast<unsigned char>(zone[0]))) && (std::toupper(static_cast<unsigned char>(zone[0])) != 'J'))
                 {
                     negOffset = true; // military zone: RFC 2822 treats as '-0000'
                 }
@@ -528,7 +532,7 @@ namespace
                         bool nonalpha = false;
                         for (qsizetype charIndex = 0, zoneEnd = zone.size(); (charIndex < zoneEnd) && !nonalpha; ++charIndex)
                         {
-                            nonalpha = !isalpha(zone[charIndex]);
+                            nonalpha = !std::isalpha(static_cast<unsigned char>(zone[charIndex]));
                         }
                         if (nonalpha)
                         {
@@ -541,14 +545,14 @@ namespace
             }
         }
 
-        const QDate qDate(year, month + 1, day); // convert date, and check for out-of-range
+        const QDate qDate{ year, month + 1, day }; // convert date, and check for out-of-range
         if (!qDate.isValid())
         {
             return fallbackDate;
         }
 
-        const QTime qTime(hour, minute, second);
-        QDateTime result(qDate, qTime, QTimeZone::UTC);
+        const QTime qTime{ hour, minute, second };
+        QDateTime result{ qDate, qTime, QTimeZone::UTC };
         if (offset)
         {
             result = result.addSecs(-offset);
@@ -645,7 +649,7 @@ void RSS::Private::Parser::parseRssArticle(QXmlStreamReader& xml)
     while (!xml.atEnd())
     {
         xml.readNext();
-        const QString name(xml.name().toString());
+        const QString name{ xml.name().toString() };
 
         if (xml.isEndElement() && (name == u"item"))
         {
@@ -753,7 +757,7 @@ void RSS::Private::Parser::parseAtomArticle(QXmlStreamReader& xml)
     while (!xml.atEnd())
     {
         xml.readNext();
-        const QString name(xml.name().toString());
+        const QString name{ xml.name().toString() };
 
         if (xml.isEndElement() && (name == u"entry"))
         {

@@ -49,18 +49,18 @@ class PiecesBar : public QWidget
     using base = QWidget;
 
 public:
-    explicit PiecesBar(QWidget* parent = nullptr);
+    explicit PiecesBar(QWidget* const parent = nullptr);
 
-    void setTorrent(const BitTorrent::Torrent* torrent);
+    void setTorrent(const BitTorrent::Torrent* const torrent);
 
     virtual void clear();
 
 protected:
-    bool event(QEvent* e) override;
-    void enterEvent(QEnterEvent* e) override;
-    void leaveEvent(QEvent* e) override;
-    void mouseMoveEvent(QMouseEvent* e) override;
-    void paintEvent(QPaintEvent* e) override;
+    [[nodiscard]] bool event(QEvent* const e) override;
+    void enterEvent(QEnterEvent* const e) override;
+    void leaveEvent(QEvent* const e) override;
+    void mouseMoveEvent(QMouseEvent* const e) override;
+    void paintEvent(QPaintEvent* const e) override;
 
     virtual void updateColors();
     void redraw();
@@ -74,16 +74,16 @@ protected:
     [[nodiscard]] const QList<QRgb>& pieceColors() const;
 
     // mix two colors by light model, ratio <0, 1>
-    static QRgb mixTwoColors(QRgb rgb1, QRgb rgb2, float ratio);
+    [[nodiscard]] static QRgb mixTwoColors(const QRgb rgb1, const QRgb rgb2, const float ratio);
 
     static constexpr int borderWidth = 1;
 
 private:
-    void showToolTip(const QHelpEvent*);
-    void highlightFile(int imagePos);
+    void showToolTip([[maybe_unused]] const QHelpEvent* const event);
+    void highlightFile(const int imagePos);
 
     [[nodiscard]] virtual QString simpleToolTipText() const = 0;
-    virtual QImage renderImage() = 0;
+    [[nodiscard]] virtual QImage renderImage() = 0;
 
     void updateColorsImpl();
 

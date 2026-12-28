@@ -43,9 +43,9 @@
 
 namespace
 {
-    QWidget* createSeparator(QWidget* parent)
+    [[nodiscard]] QWidget* createSeparator(QWidget* const parent)
     {
-        auto* separator = new QFrame(parent);
+        auto* const separator = new QFrame{ parent };
         separator->setFrameStyle(QFrame::VLine);
 #ifndef Q_OS_MACOS
         separator->setFrameShadow(QFrame::Raised);
@@ -53,9 +53,9 @@ namespace
         return separator;
     }
 
-    QPushButton* createSpeedButton(const QIcon& icon, QWidget* parent)
+    [[nodiscard]] QPushButton* createSpeedButton(const QIcon& icon, QWidget* const parent)
     {
-        auto* button = new QPushButton(icon, {}, parent);
+        auto* const button = new QPushButton{ icon, {}, parent };
         button->setCursor(Qt::PointingHandCursor);
         button->setFlat(true);
         button->setFocusPolicy(Qt::NoFocus);
@@ -65,8 +65,8 @@ namespace
     }
 }
 
-StatusBar::StatusBar(QWidget* parent)
-    : QStatusBar(parent)
+StatusBar::StatusBar(QWidget* const parent)
+    : QStatusBar{ parent }
 {
     QString styleSheet = u"QWidget { margin: 0; }"_s;
 #ifndef Q_OS_MACOS
@@ -76,10 +76,10 @@ StatusBar::StatusBar(QWidget* parent)
 #endif
     setStyleSheet(styleSheet);
 
-    const auto* session = BitTorrent::Session::instance();
+    const auto* const session = BitTorrent::Session::instance();
     connect(session, &BitTorrent::Session::speedLimitModeChanged, this, &StatusBar::updateAltSpeedsBtn);
 
-    m_connecStatusLblIcon = new QPushButton(UIThemeManager::instance()->getIcon(u"firewalled"_s), {}, this);
+    m_connecStatusLblIcon = new QPushButton{ UIThemeManager::instance()->getIcon(u"firewalled"_s), {}, this };
     m_connecStatusLblIcon->setCursor(Qt::PointingHandCursor);
     m_connecStatusLblIcon->setFlat(true);
     m_connecStatusLblIcon->setFocusPolicy(Qt::NoFocus);
@@ -92,22 +92,22 @@ StatusBar::StatusBar(QWidget* parent)
     m_upSpeedLbl = createSpeedButton(UIThemeManager::instance()->getIcon(u"upload"_s, u"seeding"_s), this);
     connect(m_upSpeedLbl, &QAbstractButton::clicked, this, &StatusBar::capSpeed);
 
-    m_freeDiskSpaceLbl = new QLabel(tr("Free space: N/A"));
+    m_freeDiskSpaceLbl = new QLabel{ tr("Free space: N/A") };
     m_freeDiskSpaceLbl->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Preferred);
     m_freeDiskSpaceSeparator = createSeparator(this);
 
-    m_lastExternalIPsLbl = new QLabel(tr("External IP: N/A"));
+    m_lastExternalIPsLbl = new QLabel{ tr("External IP: N/A") };
     m_lastExternalIPsLbl->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Preferred);
     m_lastExternalIPsSeparator = createSeparator(this);
 
     const bool isDHTVisible = session->isDHTEnabled();
-    m_DHTLbl = new QLabel(tr("DHT: %1 nodes").arg(0), this);
+    m_DHTLbl = new QLabel{ tr("DHT: %1 nodes").arg(0), this };
     m_DHTLbl->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Preferred);
     m_DHTLbl->setVisible(isDHTVisible);
     m_DHTSeparator = createSeparator(this);
     m_DHTSeparator->setVisible(isDHTVisible);
 
-    m_altSpeedsBtn = new QPushButton(this);
+    m_altSpeedsBtn = new QPushButton{ this };
     m_altSpeedsBtn->setCursor(Qt::PointingHandCursor);
     m_altSpeedsBtn->setFlat(true);
     m_altSpeedsBtn->setFocusPolicy(Qt::NoFocus);
@@ -156,12 +156,12 @@ void StatusBar::showRestartRequired()
     const QString restartText = tr("qBittorrent needs to be restarted!");
 
     const QPixmap pixmap = style()->standardIcon(QStyle::SP_MessageBoxWarning).pixmap(Utils::Gui::smallIconSize());
-    auto* restartIconLbl = new QLabel(this);
+    auto* const restartIconLbl = new QLabel{ this };
     restartIconLbl->setPixmap(pixmap);
     restartIconLbl->setToolTip(restartText);
     insertWidget(0, restartIconLbl);
 
-    auto* restartLbl = new QLabel(this);
+    auto* const restartLbl = new QLabel{ this };
     restartLbl->setText(restartText);
     insertWidget(1, restartLbl);
 }
@@ -299,7 +299,7 @@ void StatusBar::updateAltSpeedsBtn(const bool alternative)
 
 void StatusBar::capSpeed()
 {
-    auto* dialog = new SpeedLimitDialog{ parentWidget() };
+    auto* const dialog = new SpeedLimitDialog{ parentWidget() };
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->open();
 }

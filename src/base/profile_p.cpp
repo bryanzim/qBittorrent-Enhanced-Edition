@@ -46,7 +46,7 @@ QString Private::Profile::configurationName() const
 
 QString Private::Profile::configurationSuffix() const
 {
-    return (m_configurationName.isEmpty() ? QString() : (u'_' + m_configurationName));
+    return (m_configurationName.isEmpty() ? QString{} : (u'_' + m_configurationName));
 }
 
 QString Private::Profile::profileName() const
@@ -61,7 +61,7 @@ Private::DefaultProfile::DefaultProfile(const QString& configurationName)
 
 Path Private::DefaultProfile::rootPath() const
 {
-    return {};
+    return Path{};
 }
 
 Path Private::DefaultProfile::basePath() const
@@ -92,7 +92,7 @@ Path Private::DefaultProfile::dataLocation() const
     // On Linux keep using the legacy directory ~/.local/share/data/ if it exists
     const Path genericDataPath{ QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) };
     const Path profilePath{ profileName() };
-    const Path legacyDir = genericDataPath / Path(u"data"_s) / profilePath;
+    const Path legacyDir = genericDataPath / Path{ u"data"_s } / profilePath;
 
     const Path dataDir = genericDataPath / profilePath;
 
@@ -110,7 +110,7 @@ Path Private::DefaultProfile::dataLocation() const
 
 Path Private::DefaultProfile::downloadLocation() const
 {
-    return Path(QStandardPaths::writableLocation(QStandardPaths::DownloadLocation));
+    return Path{ QStandardPaths::writableLocation(QStandardPaths::DownloadLocation) };
 }
 
 std::unique_ptr<QSettings> Private::DefaultProfile::applicationSettings(const QString& name) const
@@ -124,11 +124,11 @@ std::unique_ptr<QSettings> Private::DefaultProfile::applicationSettings(const QS
 
 Path Private::DefaultProfile::locationWithConfigurationName(const QStandardPaths::StandardLocation location) const
 {
-    return Path(QStandardPaths::writableLocation(location) + configurationSuffix());
+    return Path{ QStandardPaths::writableLocation(location) + configurationSuffix() };
 }
 
 Private::CustomProfile::CustomProfile(const Path& rootPath, const QString& configurationName)
-    : Profile{ configurationName }, m_rootPath{ rootPath }, m_basePath{ m_rootPath / Path(profileName()) }, m_cacheLocation{ m_basePath / Path(u"cache"_s) }, m_configLocation{ m_basePath / Path(u"config"_s) }, m_dataLocation{ m_basePath / Path(u"data"_s) }, m_downloadLocation{ m_basePath / Path(u"downloads"_s) }
+    : Profile{ configurationName }, m_rootPath{ rootPath }, m_basePath{ m_rootPath / Path{ profileName() } }, m_cacheLocation{ m_basePath / Path{ u"cache"_s } }, m_configLocation{ m_basePath / Path{ u"config"_s } }, m_dataLocation{ m_basePath / Path{ u"data"_s } }, m_downloadLocation{ m_basePath / Path{ u"downloads"_s } }
 {
 }
 
@@ -170,7 +170,7 @@ std::unique_ptr<QSettings> Private::CustomProfile::applicationSettings(const QSt
 #else
     const auto CONF_FILE_EXTENSION = u".conf"_s;
 #endif
-    const Path settingsFilePath = configLocation() / Path(name + CONF_FILE_EXTENSION);
+    const Path settingsFilePath = configLocation() / Path{ name + CONF_FILE_EXTENSION };
     return std::make_unique<QSettings>(settingsFilePath.data(), QSettings::IniFormat);
 }
 

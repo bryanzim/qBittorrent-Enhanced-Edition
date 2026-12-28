@@ -38,11 +38,11 @@ class BandwidthScheduler : public QObject
     Q_DISABLE_COPY_MOVE(BandwidthScheduler)
 
 public:
-    explicit BandwidthScheduler(QObject* parent = nullptr);
+    explicit BandwidthScheduler(QObject* const parent = nullptr);
     void start();
 
 signals:
-    void bandwidthLimitRequested(bool alternative);
+    void bandwidthLimitRequested(const bool alternative);
 
 private:
     [[nodiscard]] bool isTimeForAlternative() const;

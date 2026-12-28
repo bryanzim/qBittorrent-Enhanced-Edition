@@ -22,7 +22,7 @@
 #include <array>
 #include <regex>
 
-inline lt::tcp::endpoint peerInfoEndpoint(const lt::peer_info& info)
+[[nodiscard]] inline lt::tcp::endpoint peerInfoEndpoint(const lt::peer_info& info)
 {
 #if (LIBTORRENT_VERSION_NUM >= 20100)
     return info.remote_endpoint();
@@ -36,7 +36,7 @@ inline lt::tcp::endpoint peerInfoEndpoint(const lt::peer_info& info)
 // debug builds, where it is written to the log as raw return addresses. Resolve
 // them against the matching PDB with a symbolizer (cdb, or a DIA-based tool)
 // when reproducing a problem. Release builds compile this out entirely.
-inline QString callStackToString()
+[[nodiscard]] inline QString callStackToString()
 {
     constexpr int maxFrames{ 32 };
     std::array<void*, maxFrames> frames{};
@@ -69,12 +69,12 @@ inline QString callStackToString()
 // (GeoIPManager::lookup with a null `this`). Report the condition once and
 // treat the peer as having no country, exactly as when geolocation lookups are
 // disabled.
-inline QString lookup_peer_country(const lt::peer_info& info)
+[[nodiscard]] inline QString lookup_peer_country(const lt::peer_info& info)
 {
     const lt::tcp::endpoint endpoint{ peerInfoEndpoint(info) };
     if (const Net::GeoIPManager* const geoIPManager = Net::GeoIPManager::instance())
     {
-        return geoIPManager->lookup(QHostAddress(endpoint.data()));
+        return geoIPManager->lookup(QHostAddress{ endpoint.data() });
     }
 
     static bool reported = false;
@@ -96,7 +96,7 @@ inline QString lookup_peer_country(const lt::peer_info& info)
 
 
 // bad peer filter
-inline bool is_bad_peer(const lt::peer_info& info)
+[[nodiscard]] inline bool is_bad_peer(const lt::peer_info& info)
 {
     static const std::regex id_filter("-(XL|SD|XF|QD|BN|DL|TS|DT|HP)(\\d+)-");
     static const std::regex ua_filter(R"((\d+.\d+.\d+.\d+|cacao_torrent))");
@@ -105,7 +105,7 @@ inline bool is_bad_peer(const lt::peer_info& info)
     // TODO: trafficConsume by thank243(senis) but it's hard to determine GT0003 is legitimate client or not...
     // Anyway, block dt/torrent and Taipei-torrent with specific case first.
     const QString country{ lookup_peer_country(info) };
-    if ((country == QLatin1String("CN")) && std::regex_match(info.client, consume_filter))
+    if ((country == QLatin1String{ "CN" }) && std::regex_match(info.client, consume_filter))
     {
         return true;
     }
@@ -114,28 +114,28 @@ inline bool is_bad_peer(const lt::peer_info& info)
 }
 
 // Unknown Peer filter
-inline bool is_unknown_peer(const lt::peer_info& info)
+[[nodiscard]] inline bool is_unknown_peer(const lt::peer_info& info)
 {
     const QString country{ lookup_peer_country(info) };
-    return (info.client.find("Unknown") != std::string::npos) && (country == QLatin1String("CN"));
+    return (info.client.find("Unknown") != std::string::npos) && (country == QLatin1String{ "CN" });
 }
 
 // Offline Downloader filter
-inline bool is_offline_downloader(const lt::peer_info& info)
+[[nodiscard]] inline bool is_offline_downloader(const lt::peer_info& info)
 {
     static const std::regex id_filter("-LT(1220|2070)-");
     const unsigned short port{ peerInfoEndpoint(info).port() };
     const QString country{ lookup_peer_country(info) };
     // 115: Old data, may out of date.
-    const bool fake_transmission{ (port >= 65000) && (country == QLatin1String("CN")) && (info.client.find("Transmission") != std::string::npos) };
+    const bool fake_transmission{ (port >= 65000) && (country == QLatin1String{ "CN" }) && (info.client.find("Transmission") != std::string::npos) };
     // PikPak: PikPak is renting Worldstream server and announce as LT1220/LT2070, the best way is block the ip range via ip filter(?)
     // Xunlei: it seems Xunlei is using LT2070 too
-    const bool fake_libtorrent{ ((country == QLatin1String("NL")) || (country == QLatin1String("CN"))) && std::regex_match(info.pid.data(), info.pid.data() + 8, id_filter) };
+    const bool fake_libtorrent{ ((country == QLatin1String{ "NL" }) || (country == QLatin1String{ "CN" })) && std::regex_match(info.pid.data(), info.pid.data() + 8, id_filter) };
     return fake_transmission || fake_libtorrent;
 }
 
 // BitTorrent Media Player Peer filter
-inline bool is_bittorrent_media_player(const lt::peer_info& info)
+[[nodiscard]] inline bool is_bittorrent_media_player(const lt::peer_info& info)
 {
     if ((info.client.find("StellarPlayer") != std::string::npos) || (info.client.find("Elementum") != std::string::npos))
     {
@@ -154,9 +154,9 @@ inline void drop_connection(lt::peer_connection_handle ph)
 
 
 template <typename F>
-auto wrap_filter(F filter)
+[[nodiscard]] auto wrap_filter(F filter)
 {
-    return [=](const lt::peer_info& info, bool handshake, bool* stop_filtering) {
+    return [=](const lt::peer_info& info, const bool handshake, bool* const stop_filtering) {
         const bool matched = filter(info);
         *stop_filtering = !handshake && !matched;
         return matched;
@@ -164,7 +164,7 @@ auto wrap_filter(F filter)
 }
 
 
-inline std::shared_ptr<lt::torrent_plugin> create_peer_action_plugin(
+[[nodiscard]] inline std::shared_ptr<lt::torrent_plugin> create_peer_action_plugin(
     const lt::torrent_handle& th,
     filter_function filter,
     action_function action)
@@ -181,22 +181,22 @@ inline std::shared_ptr<lt::torrent_plugin> create_peer_action_plugin(
 
 // plugins factory functions
 
-inline std::shared_ptr<lt::torrent_plugin> create_drop_bad_peers_plugin(const lt::torrent_handle& th, client_data)
+[[nodiscard]] inline std::shared_ptr<lt::torrent_plugin> create_drop_bad_peers_plugin(const lt::torrent_handle& th, [[maybe_unused]] const client_data clientData)
 {
     return create_peer_action_plugin(th, wrap_filter(is_bad_peer), drop_connection);
 }
 
-inline std::shared_ptr<lt::torrent_plugin> create_drop_unknown_peers_plugin(const lt::torrent_handle& th, client_data)
+[[nodiscard]] inline std::shared_ptr<lt::torrent_plugin> create_drop_unknown_peers_plugin(const lt::torrent_handle& th, [[maybe_unused]] const client_data clientData)
 {
     return create_peer_action_plugin(th, wrap_filter(is_unknown_peer), drop_connection);
 }
 
-inline std::shared_ptr<lt::torrent_plugin> create_drop_offline_downloader_plugin(const lt::torrent_handle& th, client_data)
+[[nodiscard]] inline std::shared_ptr<lt::torrent_plugin> create_drop_offline_downloader_plugin(const lt::torrent_handle& th, [[maybe_unused]] const client_data clientData)
 {
     return create_peer_action_plugin(th, wrap_filter(is_offline_downloader), drop_connection);
 }
 
-inline std::shared_ptr<lt::torrent_plugin> create_drop_bittorrent_media_player_plugin(const lt::torrent_handle& th, client_data)
+[[nodiscard]] inline std::shared_ptr<lt::torrent_plugin> create_drop_bittorrent_media_player_plugin(const lt::torrent_handle& th, [[maybe_unused]] const client_data clientData)
 {
     return create_peer_action_plugin(th, wrap_filter(is_bittorrent_media_player), drop_connection);
 }

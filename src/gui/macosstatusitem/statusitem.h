@@ -35,11 +35,11 @@ namespace MacUtils
     class StatusItem final
     {
     public:
-        StatusItem();
+        explicit StatusItem();
         ~StatusItem();
 
-        void updateSpeed(std::int64_t downloadRate, std::int64_t uploadRate);
-        void setVisible(bool visible);
+        void updateSpeed(const std::int64_t downloadRate, const std::int64_t uploadRate);
+        void setVisible(const bool visible);
 
     private:
         struct Impl;

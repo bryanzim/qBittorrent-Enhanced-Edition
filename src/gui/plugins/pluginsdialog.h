@@ -53,23 +53,23 @@ class PluginsDialog final : public QDialog
     Q_DISABLE_COPY_MOVE(PluginsDialog)
 
 public:
-    explicit PluginsDialog(PluginsEngine* pluginsEngine, QWidget* parent = nullptr);
+    explicit PluginsDialog(PluginsEngine* const pluginsEngine, QWidget* const parent = nullptr);
     ~PluginsDialog() override;
 
-    QTreeWidgetItem* findItem(const QString& pluginID);
+    [[nodiscard]] QTreeWidgetItem* findItem(const QString& pluginID);
 
 protected:
-    void dragEnterEvent(QDragEnterEvent* event) override;
-    void dragMoveEvent(QDragMoveEvent* event) override;
-    void dropEvent(QDropEvent* event) override;
+    void dragEnterEvent(QDragEnterEvent* const event) override;
+    void dragMoveEvent(QDragMoveEvent* const event) override;
+    void dropEvent(QDropEvent* const event) override;
 
 private slots:
     void onActionInstallTriggered();
     void onActionUninstallTriggered();
-    void togglePluginState(QTreeWidgetItem*);
-    void setRowColor(int row, const QString& color);
+    void togglePluginState([[maybe_unused]] QTreeWidgetItem* const item);
+    void setRowColor(const int row, const QString& color);
     void displayContextMenu();
-    void enableSelection(bool enable);
+    void enableSelection(const bool enable);
 
     void pluginInstalled(const Path& pluginPath, const PluginInfo& pluginInfo);
     void pluginInstallationFailed(const Path& pluginPath, const QString& reason);
@@ -77,7 +77,7 @@ private slots:
     void pluginUpdateFailed(const Path& pluginPath, const PluginInfo& currentPluginInfo, const PluginInfo& newPluginInfo, const QString& reason);
     void pluginUninstalled(const QString& pluginID);
     void pluginUninstallationFailed(const QString& pluginID, const QString& reason);
-    void pluginEnabledChanged(const QString& pluginID, bool isEnabled);
+    void pluginEnabledChanged(const QString& pluginID, const bool isEnabled);
 
 private:
     void loadPlugins();

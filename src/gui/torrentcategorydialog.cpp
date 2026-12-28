@@ -36,8 +36,10 @@
 #include <QMessageBox>
 #include <QPushButton>
 
-TorrentCategoryDialog::TorrentCategoryDialog(QWidget* parent)
-    : QDialog(parent), m_ui{ new Ui::TorrentCategoryDialog }
+#include <utility>
+
+TorrentCategoryDialog::TorrentCategoryDialog(QWidget* const parent)
+    : QDialog{ parent }, m_ui{ new Ui::TorrentCategoryDialog }
 {
     m_ui->setupUi(this);
 
@@ -60,8 +62,8 @@ TorrentCategoryDialog::TorrentCategoryDialog(QWidget* parent)
     resetShareLimitsWidgetDefaults();
 }
 
-TorrentCategoryDialog::TorrentCategoryDialog(QWidget* parent, const QString& categoryName, const BitTorrent::CategoryOptions& categoryOptions)
-    : TorrentCategoryDialog(parent)
+TorrentCategoryDialog::TorrentCategoryDialog(QWidget* const parent, const QString& categoryName, const BitTorrent::CategoryOptions& categoryOptions)
+    : TorrentCategoryDialog{ parent }
 {
     setCategoryName(categoryName);
     setCategoryOptions(categoryOptions);
@@ -72,7 +74,7 @@ TorrentCategoryDialog::~TorrentCategoryDialog()
     delete m_ui;
 }
 
-QString TorrentCategoryDialog::createCategory(QWidget* parent, const QString& parentCategoryName)
+QString TorrentCategoryDialog::createCategory(QWidget* const parent, const QString& parentCategoryName)
 {
     using BitTorrent::CategoryOptions;
     using BitTorrent::Session;
@@ -104,7 +106,7 @@ QString TorrentCategoryDialog::createCategory(QWidget* parent, const QString& pa
         }
         else
         {
-            Session::instance()->addCategory(newCategoryName, dialog.categoryOptions());
+            std::ignore = Session::instance()->addCategory(newCategoryName, dialog.categoryOptions());
             return newCategoryName;
         }
     }
@@ -112,22 +114,22 @@ QString TorrentCategoryDialog::createCategory(QWidget* parent, const QString& pa
     return {};
 }
 
-void TorrentCategoryDialog::editCategory(QWidget* parent, const QString& categoryName)
+void TorrentCategoryDialog::editCategory(QWidget* const parent, const QString& categoryName)
 {
     using BitTorrent::Session;
 
     Q_ASSERT(Session::instance()->categories().contains(categoryName));
 
-    auto* dialog = new TorrentCategoryDialog(parent, categoryName, Session::instance()->categoryOptions(categoryName));
+    auto* const dialog = new TorrentCategoryDialog{ parent, categoryName, Session::instance()->categoryOptions(categoryName) };
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->setCategoryNameEditable(false);
     connect(dialog, &TorrentCategoryDialog::accepted, parent, [dialog, categoryName]() {
-        Session::instance()->setCategoryOptions(categoryName, dialog->categoryOptions());
+        std::ignore = Session::instance()->setCategoryOptions(categoryName, dialog->categoryOptions());
     });
     dialog->open();
 }
 
-void TorrentCategoryDialog::setCategoryNameEditable(bool editable)
+void TorrentCategoryDialog::setCategoryNameEditable(const bool editable)
 {
     m_ui->textCategoryName->setEnabled(editable);
 }
@@ -175,7 +177,7 @@ void TorrentCategoryDialog::setCategoryOptions(const BitTorrent::CategoryOptions
     if (categoryOptions.downloadPath)
     {
         m_ui->comboUseDownloadPath->setCurrentIndex(categoryOptions.downloadPath->enabled ? 1 : 2);
-        m_ui->comboDownloadPath->setSelectedPath(categoryOptions.downloadPath->enabled ? categoryOptions.downloadPath->path : Path());
+        m_ui->comboDownloadPath->setSelectedPath(categoryOptions.downloadPath->enabled ? categoryOptions.downloadPath->path : Path{});
     }
     else
     {
@@ -192,7 +194,7 @@ void TorrentCategoryDialog::setCategoryOptions(const BitTorrent::CategoryOptions
 
 void TorrentCategoryDialog::categoryNameChanged(const QString& categoryName)
 {
-    const auto* btSession = BitTorrent::Session::instance();
+    const auto* const btSession = BitTorrent::Session::instance();
     m_ui->comboSavePath->setPlaceholder(btSession->categorySavePath(categoryName, categoryOptions()).toString());
 
     const int index = m_ui->comboUseDownloadPath->currentIndex();
@@ -221,17 +223,17 @@ void TorrentCategoryDialog::useDownloadPathChanged(const int index)
 
     m_ui->labelDownloadPath->setEnabled(index == 1);
     m_ui->comboDownloadPath->setEnabled(index == 1);
-    m_ui->comboDownloadPath->setSelectedPath((index == 1) ? m_lastEnteredDownloadPath : Path());
+    m_ui->comboDownloadPath->setSelectedPath((index == 1) ? m_lastEnteredDownloadPath : Path{});
 
-    const auto* btSession = BitTorrent::Session::instance();
+    const auto* const btSession = BitTorrent::Session::instance();
     const QString categoryName = m_ui->textCategoryName->text();
     const bool useDownloadPath = (index == 1) || ((index == 0) && btSession->isDownloadPathEnabled());
     const Path categoryPath = btSession->categoryDownloadPath(categoryName, categoryOptions());
-    m_ui->comboDownloadPath->setPlaceholder(useDownloadPath ? categoryPath.toString() : QString());
+    m_ui->comboDownloadPath->setPlaceholder(useDownloadPath ? categoryPath.toString() : QString{});
 }
 
 void TorrentCategoryDialog::resetShareLimitsWidgetDefaults()
 {
-    const auto* btSession = BitTorrent::Session::instance();
+    const auto* const btSession = BitTorrent::Session::instance();
     m_ui->torrentShareLimitsWidget->setDefaults((m_parentCategoryName.isEmpty() ? TorrentShareLimitsWidget::UsedDefaults::Global : TorrentShareLimitsWidget::UsedDefaults::Category), btSession->categoryShareLimits(m_parentCategoryName));
 }

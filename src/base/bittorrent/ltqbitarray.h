@@ -34,5 +34,5 @@ class QBitArray;
 
 namespace BitTorrent::LT
 {
-    QBitArray toQBitArray(const lt::bitfield& bits);
+    [[nodiscard]] QBitArray toQBitArray(const lt::bitfield& bits);
 }

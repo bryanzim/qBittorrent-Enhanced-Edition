@@ -34,8 +34,8 @@
 
 #include <QAbstractSocket>
 
-Http::ResponseWriterImpl::ResponseWriterImpl(QAbstractSocket* socket, QObject* parent)
-    : ResponseWriter(parent), m_socket{ socket }
+Http::ResponseWriterImpl::ResponseWriterImpl(QAbstractSocket* const socket, QObject* const parent)
+    : ResponseWriter{ parent }, m_socket{ socket }
 {
 }
 
@@ -84,7 +84,7 @@ void Http::ResponseWriterImpl::streamFile(const Path& filePath, const HeaderMap&
         [[unlikely]] return;
     }
 
-    m_asyncFileSender = new AsyncFileSender(m_request, filePath, headers, m_socket);
+    m_asyncFileSender = new AsyncFileSender{ m_request, filePath, headers, m_socket };
 
     connect(m_asyncFileSender, &AsyncFileSender::failed, this, [this] {
         m_asyncFileSender->deleteLater();

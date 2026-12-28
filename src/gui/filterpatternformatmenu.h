@@ -38,8 +38,8 @@ class FilterPatternFormatMenu final : public QMenu
     Q_DISABLE_COPY_MOVE(FilterPatternFormatMenu)
 
 public:
-    explicit FilterPatternFormatMenu(FilterPatternFormat format, QWidget* parent = nullptr);
+    explicit FilterPatternFormatMenu(const FilterPatternFormat format, QWidget* const parent = nullptr);
 
 signals:
-    void patternFormatChanged(FilterPatternFormat format);
+    void patternFormatChanged(const FilterPatternFormat format);
 };

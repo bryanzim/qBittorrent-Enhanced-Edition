@@ -48,13 +48,13 @@ namespace BitTorrent
         Q_DISABLE_COPY_MOVE(TorrentCreationManager)
 
     public:
-        explicit TorrentCreationManager(IApplication* app, QObject* parent = nullptr);
+        explicit TorrentCreationManager(IApplication* const app, QObject* const parent = nullptr);
         ~TorrentCreationManager() override;
 
-        std::shared_ptr<TorrentCreationTask> createTask(const TorrentCreatorParams& params, bool startSeeding = true);
+        [[nodiscard]] std::shared_ptr<TorrentCreationTask> createTask(const TorrentCreatorParams& params, const bool startSeeding = true);
         [[nodiscard]] std::shared_ptr<TorrentCreationTask> getTask(const QString& id) const;
         [[nodiscard]] QList<std::shared_ptr<TorrentCreationTask>> tasks() const;
-        bool deleteTask(const QString& id);
+        [[nodiscard]] bool deleteTask(const QString& id);
 
     private:
         [[nodiscard]] QString generateTaskID() const;

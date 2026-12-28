@@ -148,7 +148,7 @@ namespace Utils
             return (left.m_components < right.m_components);
         }
 
-        static Version fromString(const QStringView string, const Version& defaultVersion = {})
+        [[nodiscard]] static Version fromString(const QStringView string, const Version& defaultVersion = Version{})
         {
             const QList<QStringView> stringParts = string.split(u'.');
             const qsizetype count = stringParts.size();
@@ -177,19 +177,19 @@ namespace Utils
     };
 
     template <int N, int Mandatory>
-    constexpr bool operator>(const Version<N, Mandatory>& left, const Version<N, Mandatory>& right)
+    [[nodiscard]] constexpr bool operator>(const Version<N, Mandatory>& left, const Version<N, Mandatory>& right)
     {
         return (right < left);
     }
 
     template <int N, int Mandatory>
-    constexpr bool operator<=(const Version<N, Mandatory>& left, const Version<N, Mandatory>& right)
+    [[nodiscard]] constexpr bool operator<=(const Version<N, Mandatory>& left, const Version<N, Mandatory>& right)
     {
         return !(left > right);
     }
 
     template <int N, int Mandatory>
-    constexpr bool operator>=(const Version<N, Mandatory>& left, const Version<N, Mandatory>& right)
+    [[nodiscard]] constexpr bool operator>=(const Version<N, Mandatory>& left, const Version<N, Mandatory>& right)
     {
         return !(left < right);
     }

@@ -43,7 +43,7 @@ class StatusFilterWidget final : public BaseFilterWidget
     Q_DISABLE_COPY_MOVE(StatusFilterWidget)
 
 public:
-    StatusFilterWidget(QWidget* parent, TransferListWidget* transferList);
+    StatusFilterWidget(QWidget* const parent, TransferListWidget* const transferList);
     ~StatusFilterWidget() override;
 
 private:
@@ -52,14 +52,14 @@ private:
     // These 4 methods are virtual slots in the base class.
     // No need to redeclare them here as slots.
     void showMenu() override;
-    void applyFilter(int row) override;
+    void applyFilter(const int row) override;
     void handleTorrentsLoaded(const QList<BitTorrent::Torrent*>& torrents) override;
-    void torrentAboutToBeDeleted(BitTorrent::Torrent*) override;
+    void torrentAboutToBeDeleted([[maybe_unused]] BitTorrent::Torrent* const torrent) override;
 
     void configure();
 
     void update(const QList<BitTorrent::Torrent*>& torrents);
-    void updateTorrentStatus(const BitTorrent::Torrent* torrent);
+    void updateTorrentStatus(const BitTorrent::Torrent* const torrent);
     void updateTexts();
     void hideZeroItems();
 

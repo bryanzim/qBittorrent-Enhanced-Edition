@@ -44,7 +44,7 @@ class StatusBar final : public QStatusBar
     Q_DISABLE_COPY_MOVE(StatusBar)
 
 public:
-    explicit StatusBar(QWidget* parent = nullptr);
+    explicit StatusBar(QWidget* const parent = nullptr);
 
 signals:
     void alternativeSpeedsButtonClicked();
@@ -55,14 +55,14 @@ public slots:
 
 private slots:
     void refresh();
-    void updateAltSpeedsBtn(bool alternative);
+    void updateAltSpeedsBtn(const bool alternative);
     void capSpeed();
     void optionsSaved();
 
 private:
     void updateConnectionStatus();
     void updateDHTNodesNumber();
-    void updateFreeDiskSpaceLabel(qint64 value);
+    void updateFreeDiskSpaceLabel(const qint64 value);
     void updateFreeDiskSpaceVisibility();
     void updateExternalAddressesLabel();
     void updateExternalAddressesVisibility();

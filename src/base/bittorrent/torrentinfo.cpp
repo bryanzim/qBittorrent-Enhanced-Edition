@@ -41,7 +41,7 @@
 
 namespace
 {
-    const lt::file_storage& getFileStorage(const lt::torrent_info& torrentInfo)
+    [[nodiscard]] const lt::file_storage& getFileStorage(const lt::torrent_info& torrentInfo)
     {
 #if LIBTORRENT_VERSION_NUM >= 20100
         return torrentInfo.layout();
@@ -90,13 +90,13 @@ InfoHash TorrentInfo::infoHash() const
 {
     if (!isValid())
     {
-        return {};
+        return InfoHash{};
     }
 
 #ifdef QBT_USES_LIBTORRENT2
-    return InfoHash(m_nativeInfo->info_hashes());
+    return InfoHash{ m_nativeInfo->info_hashes() };
 #else
-    return InfoHash(m_nativeInfo->info_hash());
+    return InfoHash{ m_nativeInfo->info_hash() };
 #endif
 }
 
@@ -174,17 +174,17 @@ Path TorrentInfo::filePath(const int index) const
 {
     if (!isValid())
     {
-        return {};
+        return Path{};
     }
 
     Q_ASSERT(index >= 0);
     Q_ASSERT(index < m_nativeIndexes.size());
     if ((index < 0) || (index >= m_nativeIndexes.size()))
     {
-        return {};
+        return Path{};
     }
 
-    return Path(getFileStorage(*m_nativeInfo).file_path(m_nativeIndexes[index]));
+    return Path{ getFileStorage(*m_nativeInfo).file_path(m_nativeIndexes[index]) };
 }
 
 PathList TorrentInfo::filePaths() const
@@ -313,12 +313,12 @@ TorrentInfo::PieceRange TorrentInfo::filePieces(const int fileIndex) const
 {
     if (!isValid())
     {
-        return {};
+        return PieceRange{};
     }
 
     if ((fileIndex < 0) || (fileIndex >= filesCount()))
     {
-        return {};
+        return PieceRange{};
     }
 
     const lt::file_storage& files = getFileStorage(*m_nativeInfo);
@@ -332,7 +332,7 @@ TorrentInfo::PieceRange TorrentInfo::filePieces(const int fileIndex) const
     {
         return { beginIdx, 0 };
     }
-    return makeInterval(beginIdx, endIdx);
+    return PieceRange{ makeInterval(beginIdx, endIdx) };
 }
 
 bool TorrentInfo::matchesInfoHash(const InfoHash& otherInfoHash) const

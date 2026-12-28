@@ -37,7 +37,7 @@
 namespace
 {
     template <typename T>
-    QList<T> loadFromBuffer(const boost::circular_buffer_space_optimized<T>& src, const int offset = 0)
+    [[nodiscard]] QList<T> loadFromBuffer(const boost::circular_buffer_space_optimized<T>& src, const int offset = 0)
     {
         QList<T> ret;
         ret.reserve(static_cast<typename decltype(ret)::size_type>(src.size()) - offset);
@@ -49,7 +49,7 @@ namespace
 Logger* Logger::m_instance = nullptr;
 
 Logger::Logger()
-    : m_messages(MAX_LOG_MESSAGES), m_peers(MAX_LOG_MESSAGES)
+    : m_messages{ MAX_LOG_MESSAGES }, m_peers{ MAX_LOG_MESSAGES }
 {
 }
 
@@ -74,7 +74,7 @@ void Logger::freeInstance()
 
 void Logger::addMessage(const QString& message, const Log::MsgType& type)
 {
-    QWriteLocker locker(&m_lock);
+    QWriteLocker locker{ &m_lock };
     const Log::Msg msg = { m_msgCounter++, type, QDateTime::currentSecsSinceEpoch(), message };
     m_messages.push_back(msg);
     locker.unlock();
@@ -84,7 +84,7 @@ void Logger::addMessage(const QString& message, const Log::MsgType& type)
 
 void Logger::addPeer(const QString& ip, const bool blocked, const QString& reason)
 {
-    QWriteLocker locker(&m_lock);
+    QWriteLocker locker{ &m_lock };
     const Log::Peer msg = { m_peerCounter++, blocked, QDateTime::currentSecsSinceEpoch(), ip, reason };
     m_peers.push_back(msg);
     locker.unlock();
@@ -94,7 +94,7 @@ void Logger::addPeer(const QString& ip, const bool blocked, const QString& reaso
 
 QList<Log::Msg> Logger::getMessages(const int lastKnownId) const
 {
-    const QReadLocker locker(&m_lock);
+    const QReadLocker locker{ &m_lock };
 
     const int diff = m_msgCounter - lastKnownId - 1;
     const int size = static_cast<int>(m_messages.size());
@@ -114,7 +114,7 @@ QList<Log::Msg> Logger::getMessages(const int lastKnownId) const
 
 QList<Log::Peer> Logger::getPeers(const int lastKnownId) const
 {
-    const QReadLocker locker(&m_lock);
+    const QReadLocker locker{ &m_lock };
 
     const int diff = m_peerCounter - lastKnownId - 1;
     const int size = static_cast<int>(m_peers.size());

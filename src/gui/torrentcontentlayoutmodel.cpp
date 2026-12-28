@@ -33,8 +33,8 @@
 #include "base/global.h"
 #include "base/path.h"
 
-TorrentContentLayoutModel::TorrentContentLayoutModel(BitTorrent::TorrentContentHandler* contentHandler, QObject* parent)
-    : QAbstractItemModel(parent), m_contentHandler{ contentHandler }
+TorrentContentLayoutModel::TorrentContentLayoutModel(BitTorrent::TorrentContentHandler* const contentHandler, QObject* const parent)
+    : QAbstractItemModel{ parent }, m_contentHandler{ contentHandler }
 {
     Q_ASSERT(m_contentHandler);
 
@@ -62,7 +62,7 @@ QVariant TorrentContentLayoutModel::headerData(const int section, const Qt::Orie
     return {};
 }
 
-QModelIndex TorrentContentLayoutModel::index(int row, int column, const QModelIndex& parent) const
+QModelIndex TorrentContentLayoutModel::index(const int row, const int column, const QModelIndex& parent) const
 {
     if (parent.isValid() // no items with valid parent
         || (row < 0) || (row >= getFilesCount()) || (column < 0) || (column >= NB_COLUMNS))
@@ -93,7 +93,7 @@ int TorrentContentLayoutModel::columnCount([[maybe_unused]] const QModelIndex& p
     return NB_COLUMNS;
 }
 
-QVariant TorrentContentLayoutModel::data(const QModelIndex& index, int role) const
+QVariant TorrentContentLayoutModel::data(const QModelIndex& index, const int role) const
 {
     if (!index.isValid() || (index.row() >= getFilesCount()))
     {
@@ -135,7 +135,7 @@ QVariant TorrentContentLayoutModel::data(const QModelIndex& index, int role) con
     return {};
 }
 
-bool TorrentContentLayoutModel::setData(const QModelIndex& index, const QVariant& value, int role)
+bool TorrentContentLayoutModel::setData(const QModelIndex& index, const QVariant& value, const int role)
 {
     if (role != Qt::EditRole)
     {
@@ -145,7 +145,7 @@ bool TorrentContentLayoutModel::setData(const QModelIndex& index, const QVariant
     if (index.column() == COL_PATH)
     {
         const int fileIndex = index.row();
-        Path filePath{ value.toString() };
+        const Path filePath{ value.toString() };
         if (getFilePath(fileIndex) != filePath)
         {
             if (filePath == m_contentHandler->filePath(fileIndex))

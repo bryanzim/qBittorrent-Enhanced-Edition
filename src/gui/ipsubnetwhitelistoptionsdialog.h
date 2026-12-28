@@ -44,7 +44,7 @@ class IPSubnetWhitelistOptionsDialog final : public QDialog
     Q_DISABLE_COPY_MOVE(IPSubnetWhitelistOptionsDialog)
 
 public:
-    explicit IPSubnetWhitelistOptionsDialog(QWidget* parent = nullptr);
+    explicit IPSubnetWhitelistOptionsDialog(QWidget* const parent = nullptr);
     ~IPSubnetWhitelistOptionsDialog() override;
 
 private slots:

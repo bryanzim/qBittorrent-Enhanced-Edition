@@ -49,7 +49,7 @@ const int PATHLIST_TYPEID = qRegisterMetaType<PathList>("PathList");
 
 namespace
 {
-    QString cleanPath(const QString& path)
+    [[nodiscard]] QString cleanPath(const QString& path)
     {
         const bool hasSeparator = std::ranges::any_of(path, [](const QChar c) {
             return (c == u'/') || (c == u'\\');
@@ -58,7 +58,7 @@ namespace
     }
 
 #ifdef Q_OS_WIN
-    bool hasDriveLetter(const QStringView path)
+    [[nodiscard]] bool hasDriveLetter(const QStringView path)
     {
         const QRegularExpression driveLetterRegex{ u"^[A-Za-z]:/"_s };
         return driveLetterRegex.matchView(path).hasMatch();
@@ -75,7 +75,7 @@ Path::Path(const QString& pathStr)
 }
 
 Path::Path(const std::string_view pathStr)
-    : Path(QString::fromUtf8(pathStr.data(), pathStr.size()))
+    : Path{ QString::fromUtf8(pathStr.data(), pathStr.size()) }
 {
 }
 
@@ -177,12 +177,12 @@ Path Path::parentPath() const
     const qsizetype slashIndex = m_pathStr.lastIndexOf(u'/');
     if (slashIndex == -1)
     {
-        return {};
+        return Path{};
     }
 
     if (slashIndex == 0)
     { // *nix absolute path
-        return (m_pathStr.size() == 1) ? Path() : createUnchecked(u"/"_s);
+        return (m_pathStr.size() == 1) ? Path{} : createUnchecked(u"/"_s);
     }
 
 #ifdef Q_OS_WIN
@@ -190,7 +190,7 @@ Path Path::parentPath() const
     // Windows "drive letter" is limited to one alphabet
     if ((slashIndex == 2) && hasDriveLetter(m_pathStr))
     {
-        return (m_pathStr.size() == 3) ? Path() : createUnchecked(m_pathStr.first(slashIndex + 1));
+        return (m_pathStr.size() == 3) ? Path{} : createUnchecked(m_pathStr.first(slashIndex + 1));
     }
 #endif
     return createUnchecked(m_pathStr.first(slashIndex));
@@ -209,16 +209,16 @@ QString Path::filename() const
 
 QString Path::extension() const
 {
-    const QString suffix = QMimeDatabase().suffixForFileName(m_pathStr);
+    const QString suffix = QMimeDatabase{}.suffixForFileName(m_pathStr);
     if (!suffix.isEmpty())
     {
         return (u"." + suffix);
     }
 
     const qsizetype slashIndex = m_pathStr.lastIndexOf(u'/');
-    const auto filename = QStringView(m_pathStr).sliced(slashIndex + 1);
+    const auto filename = QStringView{ m_pathStr }.sliced(slashIndex + 1);
     const qsizetype dotIndex = filename.lastIndexOf(u'.', -2);
-    return ((dotIndex == -1) ? QString() : filename.sliced(dotIndex).toString());
+    return ((dotIndex == -1) ? QString{} : filename.sliced(dotIndex).toString());
 }
 
 bool Path::hasExtension(const QStringView ext) const
@@ -243,10 +243,10 @@ Path Path::relativePathOf(const Path& childPath) const
     // If both paths are relative, we assume that they have the same base path
     if (isRelative() && childPath.isRelative())
     {
-        return Path(QDir(QDir::home().absoluteFilePath(m_pathStr)).relativeFilePath(QDir::home().absoluteFilePath(childPath.data())));
+        return Path{ QDir{ QDir::home().absoluteFilePath(m_pathStr) }.relativeFilePath(QDir::home().absoluteFilePath(childPath.data())) };
     }
 
-    return Path(QDir(m_pathStr).relativeFilePath(childPath.data()));
+    return Path{ QDir{ m_pathStr }.relativeFilePath(childPath.data()) };
 }
 
 void Path::removeExtension()
@@ -305,23 +305,23 @@ Path& Path::operator+=(const QStringView str)
 
 Path::Iterator Path::begin() const
 {
-    return Iterator(*this);
+    return Iterator{ *this };
 }
 
 Path::Iterator Path::end() const
 {
-    return Iterator(*this, {});
+    return Iterator{ *this, {} };
 }
 
 Path Path::commonPath(const Path& left, const Path& right)
 {
     if (left.isEmpty() || right.isEmpty())
     {
-        return {};
+        return Path{};
     }
 
-    const QList<QStringView> leftPathItems = QStringView(left.m_pathStr).split(u'/');
-    const QList<QStringView> rightPathItems = QStringView(right.m_pathStr).split(u'/');
+    const QList<QStringView> leftPathItems = QStringView{ left.m_pathStr }.split(u'/');
+    const QList<QStringView> rightPathItems = QStringView{ right.m_pathStr }.split(u'/');
     int commonItemsCount = 0;
     qsizetype commonPathSize = 0;
     while ((commonItemsCount < leftPathItems.size()) && (commonItemsCount < rightPathItems.size()))
@@ -349,7 +349,7 @@ Path Path::commonPath(const PathList& filePaths)
 {
     if (filePaths.isEmpty())
     {
-        return {};
+        return Path{};
     }
 
     Path commonPath = filePaths.at(0);
@@ -374,11 +374,11 @@ Path Path::findRootFolder(const PathList& filePaths)
     {
         Q_ASSERT(!filePath.m_pathStr.startsWith(u'/')); // currently this function doesn't know how to handle absolute paths
 
-        const auto filePathElements = QStringView(filePath.m_pathStr).split(u'/', Qt::SkipEmptyParts);
+        const auto filePathElements = QStringView{ filePath.m_pathStr }.split(u'/', Qt::SkipEmptyParts);
         // if at least one file has no root folder, no common root folder exists
         if (filePathElements.count() <= 1)
         {
-            return {};
+            return Path{};
         }
 
         if (rootFolder.isEmpty())
@@ -387,7 +387,7 @@ Path Path::findRootFolder(const PathList& filePaths)
         }
         else if (rootFolder.m_pathStr != filePathElements.at(0))
         {
-            return {};
+            return Path{};
         }
     }
 
@@ -447,12 +447,12 @@ Path operator/(const Path& lhs, const Path& rhs)
         return rhs;
     }
 
-    return Path(lhs.m_pathStr + u'/' + rhs.m_pathStr);
+    return Path{ lhs.m_pathStr + u'/' + rhs.m_pathStr };
 }
 
 Path operator+(const Path& lhs, const QStringView rhs)
 {
-    return Path(lhs.data() + rhs);
+    return Path{ lhs.data() + rhs };
 }
 
 QDataStream& operator<<(QDataStream& out, const Path& path)
@@ -465,11 +465,11 @@ QDataStream& operator>>(QDataStream& in, Path& path)
 {
     QString pathStr;
     in >> pathStr;
-    path = Path(pathStr);
+    path = Path{ pathStr };
     return in;
 }
 
-std::size_t qHash(const Path& key, const std::size_t seed)
+[[nodiscard]] std::size_t qHash(const Path& key, const std::size_t seed)
 {
     return ::qHash(key.data(), seed);
 }
@@ -543,15 +543,15 @@ Path::Iterator& Path::Iterator::operator++()
     }
     else
     {
-        m_currentPath = {};
+        m_currentPath = Path{};
     }
 
     return *this;
 }
 
-Path::Iterator Path::Iterator::operator++(int)
+Path::Iterator Path::Iterator::operator++([[maybe_unused]] const int unused)
 {
-    Iterator tmp = *this;
+    const Iterator tmp{ *this };
     ++(*this);
     return tmp;
 }

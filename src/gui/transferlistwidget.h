@@ -58,7 +58,7 @@ class TransferListWidget final : public GUIApplicationComponent<QTreeView>
     Q_DISABLE_COPY_MOVE(TransferListWidget)
 
 public:
-    TransferListWidget(IGUIApplication* app, QWidget* parent);
+    TransferListWidget(IGUIApplication* const app, QWidget* const parent);
     ~TransferListWidget() override;
     [[nodiscard]] TransferListModel* getSourceModel() const;
 
@@ -78,7 +78,7 @@ public slots:
     void stopVisibleTorrents();
     void softDeleteSelectedTorrents();
     void permDeleteSelectedTorrents();
-    void deleteSelectedTorrents(bool deleteLocalFiles);
+    void deleteSelectedTorrents(const bool deleteLocalFiles);
     void deleteVisibleTorrents();
     void increaseQueuePosSelectedTorrents();
     void decreaseQueuePosSelectedTorrents();
@@ -87,18 +87,18 @@ public slots:
     void copySelectedMagnetURIs() const;
     void copySelectedNames() const;
     void copyContentPaths() const;
-    void copySelectedInfohashes(CopyInfohashPolicy policy) const;
+    void copySelectedInfohashes(const CopyInfohashPolicy policy) const;
     void copySelectedIDs() const;
     void copySelectedComments() const;
     void openSelectedTorrentsFolder();
-    void openDestinationFolder(const BitTorrent::Torrent* torrent);
+    void openDestinationFolder(const BitTorrent::Torrent* const torrent);
     void recheckSelectedTorrents();
     void reannounceSelectedTorrents();
     void setTorrentOptions();
     void previewSelectedTorrents();
-    void hideQueuePosColumn(bool hide);
+    void hideQueuePosColumn(const bool hide);
     void applyFilter(const QString& name, const TransferListModel::Column& type);
-    void applyStatusFilter(int filterIndex);
+    void applyStatusFilter(const int filterIndex);
     void applyCategoryFilter(const QString& category);
     void applyTagFilter(const std::optional<Tag>& tag);
     void applyTrackerFilter(const std::optional<QString>& trackerHost);
@@ -107,37 +107,37 @@ public slots:
     void renameSelectedTorrent();
 
 signals:
-    void currentTorrentChanged(BitTorrent::Torrent* torrent);
+    void currentTorrentChanged(BitTorrent::Torrent* const torrent);
 
 private slots:
     void torrentDoubleClicked();
     void displayListMenu();
     void displayColumnHeaderMenu();
     void currentChanged(const QModelIndex& current, const QModelIndex& previous) override;
-    void setSelectedTorrentsSuperSeeding(bool enabled) const;
-    void setSelectedTorrentsSequentialDownload(bool enabled) const;
-    void setSelectedFirstLastPiecePrio(bool enabled) const;
-    void setSelectedAutoTMMEnabled(bool enabled);
+    void setSelectedTorrentsSuperSeeding(const bool enabled) const;
+    void setSelectedTorrentsSequentialDownload(const bool enabled) const;
+    void setSelectedFirstLastPiecePrio(const bool enabled) const;
+    void setSelectedAutoTMMEnabled(const bool enabled);
     void askNewCategoryForSelection();
     void saveSettings();
 
 private:
-    void dragEnterEvent(QDragEnterEvent* event) override;
-    void dragMoveEvent(QDragMoveEvent* event) override;
-    void dropEvent(QDropEvent* event) override;
-    void wheelEvent(QWheelEvent* event) override;
-    void openPreviewSelectDialog(const BitTorrent::Torrent* torrent);
+    void dragEnterEvent(QDragEnterEvent* const event) override;
+    void dragMoveEvent(QDragMoveEvent* const event) override;
+    void dropEvent(QDropEvent* const event) override;
+    void wheelEvent(QWheelEvent* const event) override;
+    void openPreviewSelectDialog(const BitTorrent::Torrent* const torrent);
     [[nodiscard]] QModelIndex mapToSource(const QModelIndex& index) const;
     [[nodiscard]] QModelIndexList mapToSource(const QModelIndexList& indexes) const;
     [[nodiscard]] QModelIndex mapFromSource(const QModelIndex& index) const;
-    bool loadSettings();
+    [[nodiscard]] bool loadSettings();
     [[nodiscard]] QList<BitTorrent::Torrent*> getSelectedTorrents() const;
     void askAddTagsForSelection();
     void editTorrentTrackers();
     void manageTorrentContent();
     void exportTorrent();
     void confirmRemoveAllTagsForSelection();
-    TagSet askTagsForSelection(const QString& dialogTitle);
+    [[nodiscard]] TagSet askTagsForSelection(const QString& dialogTitle);
     void applyToSelectedTorrents(const std::function<void(BitTorrent::Torrent* const)>& fn);
     [[nodiscard]] QList<BitTorrent::Torrent*> getVisibleTorrents() const;
     [[nodiscard]] int visibleColumnsCount() const;

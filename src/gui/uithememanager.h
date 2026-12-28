@@ -30,9 +30,20 @@
 
 #pragma once
 
+#include <QtSystemDetection>
+#include <QtVersionChecks>
+
 #include "base/settingvalue.h"
 #include "trayiconstyle.h"
 #include "uithemesource.h"
+
+
+#if (QT_VERSION >= QT_VERSION_CHECK(6, 8, 0))
+#define QBT_HAS_COLORSCHEME_OPTION
+#endif
+#ifdef QBT_HAS_COLORSCHEME_OPTION
+#include "colorscheme.h"
+#endif
 
 #include <QColor>
 #include <QHash>
@@ -40,16 +51,6 @@
 #include <QObject>
 #include <QPixmap>
 #include <QString>
-#include <QtSystemDetection>
-#include <QtVersionChecks>
-
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 8, 0))
-#define QBT_HAS_COLORSCHEME_OPTION
-#endif
-
-#ifdef QBT_HAS_COLORSCHEME_OPTION
-#include "colorscheme.h"
-#endif
 
 class UIThemeManager final : public QObject
 {
@@ -59,21 +60,21 @@ class UIThemeManager final : public QObject
 public:
     static void initInstance();
     static void freeInstance();
-    static UIThemeManager* instance();
+    [[nodiscard]] static UIThemeManager* instance();
 
 #ifdef QBT_HAS_COLORSCHEME_OPTION
-    ColorScheme colorScheme() const;
-    void setColorScheme(ColorScheme value);
+    [[nodiscard]] ColorScheme colorScheme() const;
+    void setColorScheme(const ColorScheme value);
 #endif
-    TrayIconStyle trayIconStyle() const;
-    void setTrayIconStyle(TrayIconStyle value);
+    [[nodiscard]] TrayIconStyle trayIconStyle() const;
+    void setTrayIconStyle(const TrayIconStyle value);
 
-    QIcon getIcon(const QString& iconId, const QString& fallback = {}) const;
-    QIcon getSystrayIcon() const;
-    QIcon getFlagIcon(const QString& countryIsoCode) const;
-    QPixmap getScaledPixmap(const QString& iconId, int height) const;
+    [[nodiscard]] QIcon getIcon(const QString& iconId, const QString& fallback = {}) const;
+    [[nodiscard]] QIcon getSystrayIcon() const;
+    [[nodiscard]] QIcon getFlagIcon(const QString& countryIsoCode) const;
+    [[nodiscard]] QPixmap getScaledPixmap(const QString& iconId, const int height) const;
 
-    QColor getColor(const QString& id) const;
+    [[nodiscard]] QColor getColor(const QString& id) const;
 
 #ifdef Q_OS_WIN
     void updateSystemColorMode();
@@ -83,7 +84,7 @@ signals:
     void themeChanged();
 
 private:
-    UIThemeManager(); // singleton class
+    explicit UIThemeManager(); // singleton class
 
     void applyPalette() const;
     void applyStyleSheet() const;
@@ -93,7 +94,7 @@ private:
     void applyColorScheme() const;
 #endif
 
-    QIcon getIcon(const QString& iconId, const QString& fallback, ColorMode colorMode) const;
+    [[nodiscard]] QIcon getIcon(const QString& iconId, const QString& fallback, const ColorMode colorMode) const;
 
     static UIThemeManager* m_instance;
     const bool m_useCustomTheme;

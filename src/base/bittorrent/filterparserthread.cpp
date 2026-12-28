@@ -36,15 +36,18 @@
 #include <libtorrent/error_code.hpp>
 #include <libtorrent/version.hpp>
 
+#include <array>
 #include <cctype>
+#include <cstdlib>
 #include <cstring>
+#include <utility>
 
 namespace
 {
     class IPv4Parser
     {
     public:
-        bool tryParse(const char* str)
+        [[nodiscard]] bool tryParse(const char* str)
         {
             unsigned char octetIndex = 0U;
 
@@ -54,7 +57,7 @@ namespace
             {
                 if (*str == '.')
                 {
-                    const long int extractedNum = strtol(octetStart, &endptr, 10);
+                    const long int extractedNum = std::strtol(octetStart, &endptr, 10);
                     if ((extractedNum >= 0L) && (extractedNum <= 255L))
                     {
                         m_buf[octetIndex++] = static_cast<unsigned char>(extractedNum);
@@ -79,7 +82,7 @@ namespace
 
             if (str != octetStart)
             {
-                const long int extractedNum = strtol(octetStart, &endptr, 10);
+                const long int extractedNum = std::strtol(octetStart, &endptr, 10);
                 if ((extractedNum >= 0L) && (extractedNum <= 255L))
                 {
                     m_buf[octetIndex] = static_cast<unsigned char>(extractedNum);
@@ -107,7 +110,7 @@ namespace
         lt::address_v4::bytes_type m_buf{};
     };
 
-    bool parseIPAddress(const char* data, lt::address& address)
+    [[nodiscard]] bool parseIPAddress(const char* const data, lt::address& address)
     {
         IPv4Parser parser;
         lt::error_code ec;
@@ -128,8 +131,8 @@ namespace
     const int MAX_LOGGED_ERRORS = 5;
 }
 
-FilterParserThread::FilterParserThread(QObject* parent)
-    : QThread(parent)
+FilterParserThread::FilterParserThread(QObject* const parent)
+    : QThread{ parent }
 {
 }
 
@@ -230,14 +233,14 @@ int FilterParserThread::parseDATFilterFile()
             const int firstComma = findAndNullDelimiter(buffer.data(), ',', start, endOfLine);
             if (firstComma != -1)
             {
-                findAndNullDelimiter(buffer.data(), ',', firstComma + 1, endOfLine);
+                std::ignore = findAndNullDelimiter(buffer.data(), ',', firstComma + 1, endOfLine);
             }
 
             // Check if there is an access value (apparently not mandatory)
             if (firstComma != -1)
             {
                 // There is possibly one
-                const long int nbAccess = strtol(buffer.data() + firstComma + 1, nullptr, 10);
+                const long int nbAccess = std::strtol(buffer.data() + firstComma + 1, nullptr, 10);
                 // Ignoring this rule because access value is too high
                 if (nbAccess > 127L)
                 {
@@ -578,11 +581,11 @@ int FilterParserThread::parseP2BFilterFile()
         return ruleCount;
     }
 
-    QDataStream stream(&file);
+    QDataStream stream{ &file };
     // Read header
-    char buf[7];
+    std::array<char, 7U> buf{};
     unsigned char version;
-    if (!stream.readRawData(buf, sizeof(buf)) || (std::memcmp(buf, "\xFF\xFF\xFF\xFF" "P2B", 7) != 0) || !stream.readRawData(reinterpret_cast<char*>(&version), sizeof(version)))
+    if (!stream.readRawData(buf.data(), static_cast<int>(buf.size())) || (std::memcmp(buf.data(), "\xFF\xFF\xFF\xFF" "P2B", buf.size()) != 0) || !stream.readRawData(reinterpret_cast<char*>(&version), sizeof(version)))
     {
         LogMsg(tr("Parsing Error: The filter file is not a valid PeerGuardian P2B file."), Log::CRITICAL);
         return ruleCount;
@@ -605,8 +608,8 @@ int FilterParserThread::parseP2BFilterFile()
             // Network byte order to Host byte order
             // asio address_v4 constructor expects it
             // that way
-            const lt::address_v4 first(ntohl(start));
-            const lt::address_v4 last(ntohl(end));
+            const lt::address_v4 first{ ntohl(start) };
+            const lt::address_v4 last{ ntohl(end) };
             // Apply to bittorrent session
             try
             {
@@ -666,8 +669,8 @@ int FilterParserThread::parseP2BFilterFile()
             // Network byte order to Host byte order
             // asio address_v4 constructor expects it
             // that way
-            const lt::address_v4 first(ntohl(start));
-            const lt::address_v4 last(ntohl(end));
+            const lt::address_v4 first{ ntohl(start) };
+            const lt::address_v4 last{ ntohl(end) };
             // Apply to bittorrent session
             try
             {
@@ -793,7 +796,7 @@ int FilterParserThread::trim(char* const data, const int start, const int end)
 
     for (int i = start; i <= end; ++i)
     {
-        if (isspace(data[i]) != 0)
+        if (std::isspace(static_cast<unsigned char>(data[i])) != 0)
         {
             data[i] = '\0';
         }
@@ -806,7 +809,7 @@ int FilterParserThread::trim(char* const data, const int start, const int end)
 
     for (int i = end; i >= start; --i)
     {
-        if (isspace(data[i]) != 0)
+        if (std::isspace(static_cast<unsigned char>(data[i])) != 0)
         {
             data[i] = '\0';
         }

@@ -69,6 +69,8 @@
 
 #include "localpeer.h"
 
+#include <QtSystemDetection>
+
 #include "base/3rdparty/expected.hpp"
 #include "base/path.h"
 #include "base/utils/bytearray.h"
@@ -83,7 +85,6 @@
 #include <QLocalSocket>
 #include <QSysInfo>
 #include <QThread>
-#include <QtSystemDetection>
 
 #include <memory>
 
@@ -100,7 +101,7 @@ namespace
         DataInvalid
     };
 
-    nonstd::expected<QString, ParseMessageErrorType> parseMessage(const QByteArray& data)
+    [[nodiscard]] nonstd::expected<QString, ParseMessageErrorType> parseMessage(const QByteArray& data)
     {
         // Deserialize data from `QDataStream::writeBytes()`
 
@@ -116,7 +117,7 @@ namespace
 
         if (remaining == 0)
         {
-            return QString();
+            return QString{};
         }
 
         if (remaining > MAX_MESSAGE_SIZE)
@@ -133,8 +134,8 @@ namespace
     }
 }
 
-LocalPeer::LocalPeer(const QString& path, QObject* parent)
-    : QObject(parent), m_socketName{ path + u"/ipc-socket" }, m_server{ new QLocalServer(this) }, m_lockFile{ path + u"/lockfile" }
+LocalPeer::LocalPeer(const QString& path, QObject* const parent)
+    : QObject{ parent }, m_socketName{ path + u"/ipc-socket" }, m_server{ new QLocalServer{ this } }, m_lockFile{ path + u"/lockfile" }
 {
     m_server->setSocketOptions(QLocalServer::UserAccessOption);
     m_lockFile.setStaleLockTime(0);
@@ -261,7 +262,7 @@ bool LocalPeer::sendMessage(const QString& message, const std::chrono::milliseco
 
 void LocalPeer::receivedConnection()
 {
-    QLocalSocket* socket = m_server->nextPendingConnection();
+    QLocalSocket* const socket = m_server->nextPendingConnection();
     if (!socket)
     {
         [[unlikely]] return;
@@ -302,7 +303,7 @@ void LocalPeer::receivedConnection()
 
 std::optional<LocalPeer::LockInfo> LocalPeer::getLockInfo() const
 {
-    const auto readResult = Utils::IO::readFile(Path(m_lockFile.fileName()), 1024);
+    const auto readResult = Utils::IO::readFile(Path{ m_lockFile.fileName() }, 1024);
     if (!readResult)
     {
         return std::nullopt;

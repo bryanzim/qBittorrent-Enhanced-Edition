@@ -9,9 +9,9 @@
 #include <QDir>
 
 // filter factory function
-std::unique_ptr<peer_filter> create_peer_filter(const QString& filename)
+[[nodiscard]] std::unique_ptr<peer_filter> create_peer_filter(const QString& filename)
 {
-    const Path qbt_data_dir = specialFolderLocation(SpecialFolder::Data) / Path(filename);
+    const Path qbt_data_dir = specialFolderLocation(SpecialFolder::Data) / Path{ filename };
 
     const QString filter_file = qbt_data_dir.toString();
     // do not create plugin if filter file doesn't exists
@@ -47,12 +47,12 @@ void drop_peer_connection(lt::peer_connection_handle ph)
 class peer_filter_session_plugin final : public lt::plugin
 {
 public:
-    peer_filter_session_plugin()
-        : m_blacklist(create_peer_filter(QStringLiteral("peer_blacklist.txt"))), m_whitelist(create_peer_filter(QStringLiteral("peer_whitelist.txt")))
+    explicit peer_filter_session_plugin()
+        : m_blacklist{ create_peer_filter(QStringLiteral("peer_blacklist.txt")) }, m_whitelist{ create_peer_filter(QStringLiteral("peer_whitelist.txt")) }
     {
     }
 
-    std::shared_ptr<lt::torrent_plugin> new_torrent(const lt::torrent_handle& th, client_data) override
+    [[nodiscard]] std::shared_ptr<lt::torrent_plugin> new_torrent(const lt::torrent_handle& th, [[maybe_unused]] const client_data clientData) override
     {
         // do not waste CPU and memory for useless objects when no filters are enabled
         if (!m_blacklist && !m_whitelist)
@@ -70,7 +70,7 @@ public:
     }
 
 protected:
-    bool filter(const lt::peer_info& info, bool handshake, bool* stop_filtering) const
+    [[nodiscard]] bool filter(const lt::peer_info& info, const bool handshake, bool* const stop_filtering) const
     {
         if (m_blacklist)
         {

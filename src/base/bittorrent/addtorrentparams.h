@@ -52,9 +52,9 @@ namespace BitTorrent
         QString name;
         QString category;
         TagSet tags;
-        Path savePath;
+        Path savePath{};
         std::optional<bool> useDownloadPath;
-        Path downloadPath;
+        Path downloadPath{};
         bool sequential = false;
         bool firstLastPiecePriority = false;
         bool addForced = false;
@@ -74,8 +74,8 @@ namespace BitTorrent
         friend bool operator==(const AddTorrentParams& lhs, const AddTorrentParams& rhs) = default;
     };
 
-    AddTorrentParams parseAddTorrentParams(const QJsonObject& jsonObj);
-    QJsonObject serializeAddTorrentParams(const AddTorrentParams& params);
+    [[nodiscard]] AddTorrentParams parseAddTorrentParams(const QJsonObject& jsonObj);
+    [[nodiscard]] QJsonObject serializeAddTorrentParams(const AddTorrentParams& params);
 }
 
 Q_DECLARE_METATYPE(BitTorrent::AddTorrentParams)

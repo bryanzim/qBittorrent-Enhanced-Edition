@@ -41,7 +41,7 @@ class SearchPluginSourceDialog final : public QDialog
     Q_DISABLE_COPY_MOVE(SearchPluginSourceDialog)
 
 public:
-    explicit SearchPluginSourceDialog(QWidget* parent = nullptr);
+    explicit SearchPluginSourceDialog(QWidget* const parent = nullptr);
     ~SearchPluginSourceDialog() override;
 
 signals:

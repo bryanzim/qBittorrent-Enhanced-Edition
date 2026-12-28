@@ -71,6 +71,7 @@
 #include <chrono>
 #include <cmath>
 #include <concepts>
+#include <utility>
 
 // Tracker keys
 const QString KEY_TRACKER_URL = u"url"_s;
@@ -173,7 +174,7 @@ namespace
     const QSet<QString> SUPPORTED_WEB_SEED_SCHEMES{ u"http"_s, u"https"_s, u"ftp"_s };
 
     template <typename Func>
-    void applyToTorrents(const QStringList& idList, Func func)
+    void applyToTorrents(const QStringList& idList, const Func func)
         requires std::invocable<Func, BitTorrent::Torrent*>
     {
         if ((idList.size() == 1) && (idList[0] == u"all"))
@@ -197,12 +198,12 @@ namespace
         }
     }
 
-    std::optional<Tag> getOptionalTag(const StringMap& params, const QString& name)
+    [[nodiscard]] std::optional<Tag> getOptionalTag(const StringMap& params, const QString& name)
     {
         const std::optional<QString> optionalValue = Utils::Dict::get(params, name);
         if (optionalValue)
         {
-            return Tag(*optionalValue);
+            return Tag{ *optionalValue };
         }
 
         return std::nullopt;
@@ -221,7 +222,7 @@ namespace
             const std::optional<double> ratioLimit = parseDouble(*value);
             if (!ratioLimit || !std::isfinite(*ratioLimit) || ((*ratioLimit < 0) && (*ratioLimit != BitTorrent::DEFAULT_RATIO_LIMIT) && (*ratioLimit != BitTorrent::NO_RATIO_LIMIT)))
             {
-                throw APIError(APIErrorType::BadParams, TorrentsController::tr("'%1' parameter has invalid value").arg(PARAM_RATIO_LIMIT));
+                throw APIError{ APIErrorType::BadParams, TorrentsController::tr("'%1' parameter has invalid value").arg(PARAM_RATIO_LIMIT) };
             }
 
             shareLimits.ratioLimit = *ratioLimit;
@@ -232,7 +233,7 @@ namespace
             const std::optional<int> seedingTimeLimit = parseInt(*value);
             if (!seedingTimeLimit || (*seedingTimeLimit < BitTorrent::DEFAULT_SEEDING_TIME_LIMIT))
             {
-                throw APIError(APIErrorType::BadParams, TorrentsController::tr("'%1' parameter has invalid value").arg(PARAM_SEEDING_TIME_LIMIT));
+                throw APIError{ APIErrorType::BadParams, TorrentsController::tr("'%1' parameter has invalid value").arg(PARAM_SEEDING_TIME_LIMIT) };
             }
 
             shareLimits.seedingTimeLimit = *seedingTimeLimit;
@@ -243,7 +244,7 @@ namespace
             const std::optional<int> inactiveSeedingTimeLimit = parseInt(*value);
             if (!inactiveSeedingTimeLimit || (*inactiveSeedingTimeLimit < BitTorrent::DEFAULT_SEEDING_TIME_LIMIT))
             {
-                throw APIError(APIErrorType::BadParams, TorrentsController::tr("'%1' parameter has invalid value").arg(PARAM_INACTIVE_SEEDING_TIME_LIMIT));
+                throw APIError{ APIErrorType::BadParams, TorrentsController::tr("'%1' parameter has invalid value").arg(PARAM_INACTIVE_SEEDING_TIME_LIMIT) };
             }
 
             shareLimits.inactiveSeedingTimeLimit = *inactiveSeedingTimeLimit;
@@ -256,7 +257,7 @@ namespace
             const auto mode = Utils::String::toEnum(*value, BitTorrent::ShareLimitsMode::Default);
             if (Utils::String::fromEnum(mode) != *value)
             {
-                throw APIError(APIErrorType::BadParams, TorrentsController::tr("'%1' parameter has invalid value").arg(PARAM_SHARE_LIMITS_MODE));
+                throw APIError{ APIErrorType::BadParams, TorrentsController::tr("'%1' parameter has invalid value").arg(PARAM_SHARE_LIMITS_MODE) };
             }
 
             shareLimits.mode = mode;
@@ -267,14 +268,14 @@ namespace
             const auto action = Utils::String::toEnum(*value, BitTorrent::ShareLimitAction::Default);
             if (Utils::String::fromEnum(action) != *value)
             {
-                throw APIError(APIErrorType::BadParams, TorrentsController::tr("'%1' parameter has invalid value").arg(PARAM_SHARE_LIMIT_ACTION));
+                throw APIError{ APIErrorType::BadParams, TorrentsController::tr("'%1' parameter has invalid value").arg(PARAM_SHARE_LIMIT_ACTION) };
             }
 
             shareLimits.action = action;
         }
     }
 
-    QJsonArray getStickyTrackers(const BitTorrent::Torrent* const torrent)
+    [[nodiscard]] QJsonArray getStickyTrackers(const BitTorrent::Torrent* const torrent)
     {
         int seedsDHT = 0, seedsPeX = 0, seedsLSD = 0, leechesDHT = 0, leechesPeX = 0, leechesLSD = 0;
         const QList<BitTorrent::PeerInfo> peersList = torrent->fetchPeerInfo().takeResult();
@@ -359,7 +360,7 @@ namespace
         return { dht, pex, lsd };
     }
 
-    QJsonArray getTrackers(const BitTorrent::Torrent* const torrent)
+    [[nodiscard]] QJsonArray getTrackers(const BitTorrent::Torrent* const torrent)
     {
         const auto now = std::chrono::system_clock::now();
         const auto timepointNow = BitTorrent::AnnounceTimePoint::clock::now();
@@ -410,7 +411,7 @@ namespace
         return trackerList;
     }
 
-    QJsonArray getFiles(const BitTorrent::Torrent* const torrent, QList<int> fileIndexes = {})
+    [[nodiscard]] QJsonArray getFiles(const BitTorrent::Torrent* const torrent, QList<int> fileIndexes = {})
     {
         Q_ASSERT(torrent->hasMetadata());
         if (!torrent->hasMetadata())
@@ -454,7 +455,7 @@ namespace
         return fileList;
     }
 
-    QList<BitTorrent::TorrentID> toTorrentIDs(const QStringList& idStrings)
+    [[nodiscard]] QList<BitTorrent::TorrentID> toTorrentIDs(const QStringList& idStrings)
     {
         QList<BitTorrent::TorrentID> idList;
         idList.reserve(idStrings.size());
@@ -465,7 +466,7 @@ namespace
         return idList;
     }
 
-    nonstd::expected<QUrl, QString> validateWebSeedUrl(const QString& urlStr)
+    [[nodiscard]] nonstd::expected<QUrl, QString> validateWebSeedUrl(const QString& urlStr)
     {
         const QString normalizedUrlStr = QUrl::fromPercentEncoding(urlStr.toLatin1());
 
@@ -483,7 +484,7 @@ namespace
         return url;
     }
 
-    QJsonObject serializeInfoHash(const BitTorrent::InfoHash& infoHash)
+    [[nodiscard]] QJsonObject serializeInfoHash(const BitTorrent::InfoHash& infoHash)
     {
         return {
             { KEY_TORRENT_INFOHASHV1,          infoHash.v1().toString() },
@@ -492,7 +493,7 @@ namespace
         };
     }
 
-    QJsonObject serializeTorrentInfo(const BitTorrent::TorrentInfo& info)
+    [[nodiscard]] QJsonObject serializeTorrentInfo(const BitTorrent::TorrentInfo& info)
     {
         qlonglong torrentSize = 0;
         QJsonArray files;
@@ -535,7 +536,7 @@ namespace
         };
     }
 
-    QJsonObject serializeTorrentInfo(const BitTorrent::TorrentDescriptor& torrentDescr)
+    [[nodiscard]] QJsonObject serializeTorrentInfo(const BitTorrent::TorrentDescriptor& torrentDescr)
     {
         QJsonObject info = serializeTorrentInfo(torrentDescr.info().value());
 
@@ -563,7 +564,7 @@ namespace
         return info;
     }
 
-    QJsonObject serializeTorrentInfo(const BitTorrent::Torrent& torrent)
+    [[nodiscard]] QJsonObject serializeTorrentInfo(const BitTorrent::Torrent& torrent)
     {
         QJsonObject info = serializeTorrentInfo(torrent.info());
 
@@ -591,7 +592,7 @@ namespace
         return info;
     }
 
-    nonstd::expected<BitTorrent::DownloadPriority, QString> parseDownloadPriority(const QString& priorityStr)
+    [[nodiscard]] nonstd::expected<BitTorrent::DownloadPriority, QString> parseDownloadPriority(const QString& priorityStr)
     {
         bool ok = false;
         const auto priority = static_cast<BitTorrent::DownloadPriority>(priorityStr.toInt(&ok));
@@ -606,7 +607,7 @@ namespace
         return priority;
     }
 
-    TorrentFilter::Status parseTorrentStatus(const QString& statusStr)
+    [[nodiscard]] TorrentFilter::Status parseTorrentStatus(const QString& statusStr)
     {
         if (statusStr == u"downloading")
         {
@@ -677,8 +678,8 @@ namespace
     }
 }
 
-TorrentsController::TorrentsController(IApplication* app, QObject* parent)
-    : APIController(app, parent)
+TorrentsController::TorrentsController(IApplication* const app, QObject* const parent)
+    : APIController{ app, parent }
 {
     connect(BitTorrent::Session::instance(), &BitTorrent::Session::metadataDownloaded, this, &TorrentsController::onMetadataDownloaded);
 }
@@ -738,7 +739,7 @@ void TorrentsController::infoAction()
     std::optional<TorrentIDSet> idSet;
     if (!hashes.isEmpty())
     {
-        idSet = TorrentIDSet();
+        idSet = TorrentIDSet{};
         for (const QString& hash : hashes)
         {
             idSet->insert(BitTorrent::TorrentID::fromString(hash));
@@ -747,7 +748,7 @@ void TorrentsController::infoAction()
 
     const TorrentFilter torrentFilter{ parseTorrentStatus(filter), idSet, category, tag, isPrivate };
     QVariantList torrentList;
-    for (const BitTorrent::Torrent* torrent : asConst(BitTorrent::Session::instance()->torrents()))
+    for (const BitTorrent::Torrent* const torrent : asConst(BitTorrent::Session::instance()->torrents()))
     {
         if (!torrentFilter.match(torrent))
         {
@@ -778,7 +779,7 @@ void TorrentsController::infoAction()
     {
         if (!torrentList[0].toMap().contains(sortedColumn))
         {
-            throw APIError(APIErrorType::BadParams, tr("'sort' parameter is invalid"));
+            throw APIError{ APIErrorType::BadParams, tr("'sort' parameter is invalid") };
         }
 
         const auto lessThan = [](const QVariant& left, const QVariant& right) -> bool {
@@ -873,7 +874,7 @@ void TorrentsController::infoAction()
 //   - "comment": Torrent comment
 //   - "infohash_v1": Torrent v1 infohash (or empty string for v2 torrents)
 //   - "infohash_v2": Torrent v2 infohash (or empty string for v1 torrents)
-//   - "hash": Torrent TorrentID (infohashv1 for v1 torrents, truncated infohashv2 for v2/hybrid torrents)
+//   - "hash": Torrent TorrentID{ infohashv1 for v1 torrents, truncated infohashv2 for v2/hybrid torrents }
 //   - "name": Torrent name
 void TorrentsController::propertiesAction()
 {
@@ -883,7 +884,7 @@ void TorrentsController::propertiesAction()
     const BitTorrent::Torrent* const torrent = BitTorrent::Session::instance()->getTorrent(id);
     if (!torrent)
     {
-        throw APIError(APIErrorType::NotFound);
+        throw APIError{ APIErrorType::NotFound };
     }
 
     const BitTorrent::InfoHash infoHash = torrent->infoHash();
@@ -933,7 +934,7 @@ void TorrentsController::propertiesAction()
         {         KEY_PROP_PIECES_HAVE,                                              torrent->piecesHave() },
         {          KEY_PROP_CREATED_BY,                                                 torrent->creator() },
         {          KEY_PROP_IS_PRIVATE,                                               torrent->isPrivate() }, // used for maintaining backward compatibility
-        {             KEY_PROP_PRIVATE,                           (hasMetadata ? isPrivate : QJsonValue()) },
+        {             KEY_PROP_PRIVATE,                           (hasMetadata ? isPrivate : QJsonValue{}) },
         {       KEY_PROP_ADDITION_DATE,            Utils::DateTime::toSecsSinceEpoch(torrent->addedTime()) },
         {           KEY_PROP_LAST_SEEN,     Utils::DateTime::toSecsSinceEpoch(torrent->lastSeenComplete()) },
         {     KEY_PROP_COMPLETION_DATE,        Utils::DateTime::toSecsSinceEpoch(torrent->completedTime()) },
@@ -967,7 +968,7 @@ void TorrentsController::trackersAction()
     const BitTorrent::Torrent* const torrent = BitTorrent::Session::instance()->getTorrent(id);
     if (!torrent)
     {
-        throw APIError(APIErrorType::NotFound);
+        throw APIError{ APIErrorType::NotFound };
     }
 
     QJsonArray trackersList = getStickyTrackers(torrent);
@@ -993,7 +994,7 @@ void TorrentsController::webseedsAction()
     BitTorrent::Torrent* const torrent = BitTorrent::Session::instance()->getTorrent(id);
     if (!torrent)
     {
-        throw APIError(APIErrorType::NotFound);
+        throw APIError{ APIErrorType::NotFound };
     }
 
     QJsonArray webSeedList;
@@ -1016,7 +1017,7 @@ void TorrentsController::addWebSeedsAction()
     BitTorrent::Torrent* const torrent = BitTorrent::Session::instance()->getTorrent(id);
     if (!torrent)
     {
-        throw APIError(APIErrorType::NotFound);
+        throw APIError{ APIErrorType::NotFound };
     }
 
     QList<QUrl> urls;
@@ -1026,14 +1027,14 @@ void TorrentsController::addWebSeedsAction()
         const auto result = validateWebSeedUrl(urlStr);
         if (!result)
         {
-            throw APIError(APIErrorType::BadParams, result.error());
+            throw APIError{ APIErrorType::BadParams, result.error() };
         }
         urls << result.value();
     }
 
     torrent->addUrlSeeds(urls);
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void TorrentsController::editWebSeedAction()
@@ -1047,20 +1048,20 @@ void TorrentsController::editWebSeedAction()
     BitTorrent::Torrent* const torrent = BitTorrent::Session::instance()->getTorrent(id);
     if (!torrent)
     {
-        throw APIError(APIErrorType::NotFound);
+        throw APIError{ APIErrorType::NotFound };
     }
 
     const auto origUrlResult = validateWebSeedUrl(origUrlStr);
     if (!origUrlResult)
     {
-        throw APIError(APIErrorType::BadParams, origUrlResult.error());
+        throw APIError{ APIErrorType::BadParams, origUrlResult.error() };
     }
     const QUrl origUrl = origUrlResult.value();
 
     const auto newUrlResult = validateWebSeedUrl(newUrlStr);
     if (!newUrlResult)
     {
-        throw APIError(APIErrorType::BadParams, newUrlResult.error());
+        throw APIError{ APIErrorType::BadParams, newUrlResult.error() };
     }
     const QUrl newUrl = newUrlResult.value();
 
@@ -1068,14 +1069,14 @@ void TorrentsController::editWebSeedAction()
     {
         if (!torrent->urlSeeds().contains(origUrl))
         {
-            throw APIError(APIErrorType::Conflict, tr("\"%1\" is not an existing URL").arg(origUrl.toString()));
+            throw APIError{ APIErrorType::Conflict, tr("\"%1\" is not an existing URL").arg(origUrl.toString()) };
         }
 
         torrent->removeUrlSeeds({ origUrl });
         torrent->addUrlSeeds({ newUrl });
     }
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void TorrentsController::removeWebSeedsAction()
@@ -1087,7 +1088,7 @@ void TorrentsController::removeWebSeedsAction()
     BitTorrent::Torrent* const torrent = BitTorrent::Session::instance()->getTorrent(id);
     if (!torrent)
     {
-        throw APIError(APIErrorType::NotFound);
+        throw APIError{ APIErrorType::NotFound };
     }
 
     QList<QUrl> urls;
@@ -1097,14 +1098,14 @@ void TorrentsController::removeWebSeedsAction()
         const auto result = validateWebSeedUrl(urlStr);
         if (!result)
         {
-            throw APIError(APIErrorType::BadParams, result.error());
+            throw APIError{ APIErrorType::BadParams, result.error() };
         }
         urls << result.value();
     }
 
     torrent->removeUrlSeeds(urls);
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 // Returns the files in a torrent in JSON format.
@@ -1126,7 +1127,7 @@ void TorrentsController::filesAction()
     const BitTorrent::Torrent* const torrent = BitTorrent::Session::instance()->getTorrent(id);
     if (!torrent)
     {
-        throw APIError(APIErrorType::NotFound);
+        throw APIError{ APIErrorType::NotFound };
     }
     if (!torrent->hasMetadata())
     {
@@ -1146,11 +1147,11 @@ void TorrentsController::filesAction()
             const int index = indexString.toInt(&ok);
             if (!ok || (index < 0))
             {
-                throw APIError(APIErrorType::Conflict, tr("\"%1\" is not a valid file index.").arg(indexString));
+                throw APIError{ APIErrorType::Conflict, tr("\"%1\" is not a valid file index.").arg(indexString) };
             }
             if (index >= filesCount)
             {
-                throw APIError(APIErrorType::Conflict, tr("Index %1 is out of bounds.").arg(indexString));
+                throw APIError{ APIErrorType::Conflict, tr("Index %1 is out of bounds.").arg(indexString) };
             }
             fileIndexes.push_back(index);
         }
@@ -1177,7 +1178,7 @@ void TorrentsController::pieceHashesAction()
     BitTorrent::Torrent* const torrent = BitTorrent::Session::instance()->getTorrent(id);
     if (!torrent)
     {
-        throw APIError(APIErrorType::NotFound);
+        throw APIError{ APIErrorType::NotFound };
     }
 
     QJsonArray pieceHashes;
@@ -1206,7 +1207,7 @@ void TorrentsController::pieceStatesAction()
     BitTorrent::Torrent* const torrent = BitTorrent::Session::instance()->getTorrent(id);
     if (!torrent)
     {
-        throw APIError(APIErrorType::NotFound);
+        throw APIError{ APIErrorType::NotFound };
     }
 
     QJsonArray pieceStates;
@@ -1235,10 +1236,10 @@ void TorrentsController::pieceAvailabilityAction()
     requireParams({ u"hash"_s });
 
     const auto id = BitTorrent::TorrentID::fromString(params()[u"hash"_s]);
-    const BitTorrent::Torrent* torrent = BitTorrent::Session::instance()->getTorrent(id);
+    const BitTorrent::Torrent* const torrent = BitTorrent::Session::instance()->getTorrent(id);
     if (!torrent)
     {
-        throw APIError(APIErrorType::NotFound);
+        throw APIError{ APIErrorType::NotFound };
     }
 
     const QList<int> avail = torrent->fetchPieceAvailability().takeResult();
@@ -1294,11 +1295,11 @@ void TorrentsController::addAction()
     {
         if (urls.size() > 1)
         {
-            throw APIError(APIErrorType::BadParams, tr("Cannot specify filePriorities when adding multiple torrents"));
+            throw APIError{ APIErrorType::BadParams, tr("Cannot specify filePriorities when adding multiple torrents") };
         }
         if (!torrents.isEmpty())
         {
-            throw APIError(APIErrorType::BadParams, tr("Cannot specify filePriorities when uploading torrent files"));
+            throw APIError{ APIErrorType::BadParams, tr("Cannot specify filePriorities when uploading torrent files") };
         }
 
         filePriorities.reserve(filePrioritiesParam.size());
@@ -1307,7 +1308,7 @@ void TorrentsController::addAction()
             const nonstd::expected<BitTorrent::DownloadPriority, QString> result = parseDownloadPriority(priorityStr);
             if (!result)
             {
-                throw APIError(APIErrorType::BadParams, result.error());
+                throw APIError{ APIErrorType::BadParams, result.error() };
             }
             filePriorities << result.value();
         }
@@ -1316,16 +1317,16 @@ void TorrentsController::addAction()
     const QString downloaderParam = params()[u"downloader"_s];
     if (!downloaderParam.isEmpty() && !SearchPluginManager::instance()->allPlugins().contains(downloaderParam))
     {
-        throw APIError(APIErrorType::BadParams, tr("`downloader` must be a valid search plugin"));
+        throw APIError{ APIErrorType::BadParams, tr("`downloader` must be a valid search plugin") };
     }
 
     BitTorrent::AddTorrentParams addTorrentParams{
         .name = torrentName,
         .category = category,
         .tags = { tags.cbegin(), tags.cend() },
-        .savePath = Path(savepath),
+        .savePath = Path{ savepath },
         .useDownloadPath = useDownloadPath,
-        .downloadPath = Path(downloadPath),
+        .downloadPath = Path{ downloadPath },
         .sequential = seqDownload,
         .firstLastPiecePriority = firstLastPiece,
         .addForced = addForced,
@@ -1345,7 +1346,7 @@ void TorrentsController::addAction()
                  .inactiveSeedingTimeLimit = inactiveSeedingTimeLimit,
                  .mode = shareLimitsMode,
                  .action = shareLimitAction },
-        .sslParameters = { .certificate = QSslCertificate(params()[KEY_PROP_SSL_CERTIFICATE].toLatin1()), .privateKey = Utils::SSLKey::load(params()[KEY_PROP_SSL_PRIVATEKEY].toLatin1()), .dhParams = params()[KEY_PROP_SSL_DHPARAMS].toLatin1() }
+        .sslParameters = { .certificate = QSslCertificate{ params()[KEY_PROP_SSL_CERTIFICATE].toLatin1() }, .privateKey = Utils::SSLKey::load(params()[KEY_PROP_SSL_PRIVATEKEY].toLatin1()), .dhParams = params()[KEY_PROP_SSL_DHPARAMS].toLatin1() }
     };
 
 
@@ -1379,7 +1380,7 @@ void TorrentsController::addAction()
                 const BitTorrent::TorrentInfo& info = torrentDescr.info().value();
                 if (filePriorities.size() != info.filesCount())
                 {
-                    throw APIError(APIErrorType::BadParams, tr("Length of filePriorities must equal number of files in torrent"));
+                    throw APIError{ APIErrorType::BadParams, tr("Length of filePriorities must equal number of files in torrent") };
                 }
 
                 addTorrentParams.filePriorities = filePriorities;
@@ -1398,12 +1399,12 @@ void TorrentsController::addAction()
         {
             if (!filePriorities.isEmpty())
             {
-                throw APIError(APIErrorType::BadParams, tr("`filePriorities` may only be specified when metadata has already been fetched"));
+                throw APIError{ APIErrorType::BadParams, tr("`filePriorities` may only be specified when metadata has already been fetched") };
             }
 
-            SearchDownloadHandler* downloadHandler = SearchPluginManager::instance()->downloadTorrent(downloaderParam, url);
+            SearchDownloadHandler* const downloadHandler = SearchPluginManager::instance()->downloadTorrent(downloaderParam, url);
             connect(downloadHandler, &SearchDownloadHandler::downloadFinished, this, [this, addTorrentParams](const QString& torrentFilePath) {
-                app()->addTorrentManager()->addTorrent(torrentFilePath, addTorrentParams);
+                std::ignore = app()->addTorrentManager()->addTorrent(torrentFilePath, addTorrentParams);
             });
             connect(downloadHandler, &SearchDownloadHandler::downloadFinished, downloadHandler, &SearchDownloadHandler::deleteLater);
 
@@ -1413,7 +1414,7 @@ void TorrentsController::addAction()
         {
             if (!filePriorities.isEmpty())
             {
-                throw APIError(APIErrorType::BadParams, tr("`filePriorities` may only be specified when metadata has already been fetched"));
+                throw APIError{ APIErrorType::BadParams, tr("`filePriorities` may only be specified when metadata has already been fetched") };
             }
 
             if (app()->addTorrentManager()->addTorrent(url, addTorrentParams))
@@ -1453,7 +1454,7 @@ void TorrentsController::addAction()
         }
         else
         {
-            throw APIError(APIErrorType::BadData, tr("Error: '%1' is not a valid torrent file.").arg(it.key()));
+            throw APIError{ APIErrorType::BadData, tr("Error: '%1' is not a valid torrent file.").arg(it.key()) };
         }
     }
 
@@ -1478,7 +1479,7 @@ void TorrentsController::addAction()
     }
     else
     {
-        throw APIError(APIErrorType::Conflict);
+        throw APIError{ APIErrorType::Conflict };
     }
 }
 
@@ -1503,11 +1504,11 @@ void TorrentsController::editTrackerAction()
     BitTorrent::Torrent* const torrent = BitTorrent::Session::instance()->getTorrent(id);
     if (!torrent)
     {
-        throw APIError(APIErrorType::NotFound);
+        throw APIError{ APIErrorType::NotFound };
     }
     if (!newUrlParam && !newTierParam)
     {
-        throw APIError(APIErrorType::BadParams, tr("Must specify at least one of [newUrl, tier]"));
+        throw APIError{ APIErrorType::BadParams, tr("Must specify at least one of [newUrl, tier]") };
     }
 
     std::optional<int> newTier;
@@ -1517,11 +1518,11 @@ void TorrentsController::editTrackerAction()
         const auto number = newTierParam.value().toInt(&ok);
         if (!ok)
         {
-            throw APIError(APIErrorType::BadParams, tr("tier must be an integer"));
+            throw APIError{ APIErrorType::BadParams, tr("tier must be an integer") };
         }
         if ((number < 0) || (number > 255))
         {
-            throw APIError(APIErrorType::BadParams, tr("tier must be between 0 and 255"));
+            throw APIError{ APIErrorType::BadParams, tr("tier must be between 0 and 255") };
         }
         newTier = number;
     }
@@ -1533,7 +1534,7 @@ void TorrentsController::editTrackerAction()
         const QUrl url = newUrlParam.value();
         if (!url.isValid())
         {
-            throw APIError(APIErrorType::BadParams, tr("New tracker URL is invalid"));
+            throw APIError{ APIErrorType::BadParams, tr("New tracker URL is invalid") };
         }
         if (url != origTrackerUrl)
         {
@@ -1557,7 +1558,7 @@ void TorrentsController::editTrackerAction()
 
         if (newTrackerUrl && (trackerUrl == newTrackerUrl))
         {
-            throw APIError(APIErrorType::Conflict, tr("New tracker URL already exists"));
+            throw APIError{ APIErrorType::Conflict, tr("New tracker URL already exists") };
         }
 
         BitTorrent::TrackerEntry entry{
@@ -1587,7 +1588,7 @@ void TorrentsController::editTrackerAction()
     }
     if (!match)
     {
-        throw APIError(APIErrorType::Conflict, tr("Tracker not found"));
+        throw APIError{ APIErrorType::Conflict, tr("Tracker not found") };
     }
 
     torrent->replaceTrackers(entries);
@@ -1636,7 +1637,7 @@ void TorrentsController::addPeersAction()
 
     if (peerList.isEmpty())
     {
-        throw APIError(APIErrorType::BadParams, tr("No valid peers were specified"));
+        throw APIError{ APIErrorType::BadParams, tr("No valid peers were specified") };
     }
 
     QJsonObject results;
@@ -1662,7 +1663,7 @@ void TorrentsController::stopAction()
     const QStringList hashes = params()[u"hashes"_s].split(u'|');
     applyToTorrents(hashes, [](BitTorrent::Torrent* const torrent) { torrent->stop(); });
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void TorrentsController::startAction()
@@ -1672,7 +1673,7 @@ void TorrentsController::startAction()
     const QStringList idStrings = params()[u"hashes"_s].split(u'|');
     applyToTorrents(idStrings, [](BitTorrent::Torrent* const torrent) { torrent->start(); });
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void TorrentsController::filePrioAction()
@@ -1683,7 +1684,7 @@ void TorrentsController::filePrioAction()
     const nonstd::expected<BitTorrent::DownloadPriority, QString> result = parseDownloadPriority(params()[u"priority"_s]);
     if (!result)
     {
-        throw APIError(APIErrorType::BadParams, result.error());
+        throw APIError{ APIErrorType::BadParams, result.error() };
     }
 
     const BitTorrent::DownloadPriority priority = result.value();
@@ -1691,11 +1692,11 @@ void TorrentsController::filePrioAction()
     BitTorrent::Torrent* const torrent = BitTorrent::Session::instance()->getTorrent(id);
     if (!torrent)
     {
-        throw APIError(APIErrorType::NotFound);
+        throw APIError{ APIErrorType::NotFound };
     }
     if (!torrent->hasMetadata())
     {
-        throw APIError(APIErrorType::Conflict, tr("Torrent's metadata has not yet downloaded"));
+        throw APIError{ APIErrorType::Conflict, tr("Torrent's metadata has not yet downloaded") };
     }
 
     const int filesCount = torrent->filesCount();
@@ -1707,11 +1708,11 @@ void TorrentsController::filePrioAction()
         const int fileId = fileID.toInt(&ok);
         if (!ok)
         {
-            throw APIError(APIErrorType::BadParams, tr("File IDs must be integers"));
+            throw APIError{ APIErrorType::BadParams, tr("File IDs must be integers") };
         }
         if ((fileId < 0) || (fileId >= filesCount))
         {
-            throw APIError(APIErrorType::Conflict, tr("File ID is not valid"));
+            throw APIError{ APIErrorType::Conflict, tr("File ID is not valid") };
         }
 
         if (priorities[fileId] != priority)
@@ -1726,7 +1727,7 @@ void TorrentsController::filePrioAction()
         torrent->prioritizeFiles(priorities);
     }
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void TorrentsController::uploadLimitAction()
@@ -1782,7 +1783,7 @@ void TorrentsController::setUploadLimitAction()
     const QStringList hashes{ params()[u"hashes"_s].split(u'|') };
     applyToTorrents(hashes, [limit](BitTorrent::Torrent* const torrent) { torrent->setUploadLimit(limit); });
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void TorrentsController::setDownloadLimitAction()
@@ -1798,7 +1799,7 @@ void TorrentsController::setDownloadLimitAction()
     const QStringList hashes{ params()[u"hashes"_s].split(u'|') };
     applyToTorrents(hashes, [limit](BitTorrent::Torrent* const torrent) { torrent->setDownloadLimit(limit); });
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void TorrentsController::setShareLimitsAction()
@@ -1819,7 +1820,7 @@ void TorrentsController::setShareLimitsAction()
         torrent->setShareLimits(shareLimits);
     });
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void TorrentsController::toggleSequentialDownloadAction()
@@ -1829,7 +1830,7 @@ void TorrentsController::toggleSequentialDownloadAction()
     const QStringList hashes{ params()[u"hashes"_s].split(u'|') };
     applyToTorrents(hashes, [](BitTorrent::Torrent* const torrent) { torrent->toggleSequentialDownload(); });
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void TorrentsController::toggleFirstLastPiecePrioAction()
@@ -1839,7 +1840,7 @@ void TorrentsController::toggleFirstLastPiecePrioAction()
     const QStringList hashes{ params()[u"hashes"_s].split(u'|') };
     applyToTorrents(hashes, [](BitTorrent::Torrent* const torrent) { torrent->toggleFirstLastPiecePriority(); });
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void TorrentsController::setSuperSeedingAction()
@@ -1850,7 +1851,7 @@ void TorrentsController::setSuperSeedingAction()
     const QStringList hashes{ params()[u"hashes"_s].split(u'|') };
     applyToTorrents(hashes, [value](BitTorrent::Torrent* const torrent) { torrent->setSuperSeeding(value); });
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void TorrentsController::setForceStartAction()
@@ -1863,7 +1864,7 @@ void TorrentsController::setForceStartAction()
         torrent->start(value ? BitTorrent::TorrentOperatingMode::Forced : BitTorrent::TorrentOperatingMode::AutoManaged);
     });
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void TorrentsController::deleteAction()
@@ -1874,11 +1875,11 @@ void TorrentsController::deleteAction()
     const BitTorrent::TorrentRemoveOption deleteOption = parseBool(params()[u"deleteFiles"_s]).value_or(false)
                                                              ? BitTorrent::TorrentRemoveOption::RemoveContent
                                                              : BitTorrent::TorrentRemoveOption::KeepContent;
-    applyToTorrents(hashes, [deleteOption](const BitTorrent::Torrent* torrent) {
-        BitTorrent::Session::instance()->removeTorrent(torrent->id(), deleteOption);
+    applyToTorrents(hashes, [deleteOption](const BitTorrent::Torrent* const torrent) {
+        std::ignore = BitTorrent::Session::instance()->removeTorrent(torrent->id(), deleteOption);
     });
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void TorrentsController::increasePrioAction()
@@ -1887,13 +1888,13 @@ void TorrentsController::increasePrioAction()
 
     if (!BitTorrent::Session::instance()->isQueueingSystemEnabled())
     {
-        throw APIError(APIErrorType::Conflict, tr("Torrent queueing must be enabled"));
+        throw APIError{ APIErrorType::Conflict, tr("Torrent queueing must be enabled") };
     }
 
     const QStringList hashes{ params()[u"hashes"_s].split(u'|') };
     BitTorrent::Session::instance()->increaseTorrentsQueuePos(toTorrentIDs(hashes));
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void TorrentsController::decreasePrioAction()
@@ -1902,13 +1903,13 @@ void TorrentsController::decreasePrioAction()
 
     if (!BitTorrent::Session::instance()->isQueueingSystemEnabled())
     {
-        throw APIError(APIErrorType::Conflict, tr("Torrent queueing must be enabled"));
+        throw APIError{ APIErrorType::Conflict, tr("Torrent queueing must be enabled") };
     }
 
     const QStringList hashes{ params()[u"hashes"_s].split(u'|') };
     BitTorrent::Session::instance()->decreaseTorrentsQueuePos(toTorrentIDs(hashes));
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void TorrentsController::topPrioAction()
@@ -1917,13 +1918,13 @@ void TorrentsController::topPrioAction()
 
     if (!BitTorrent::Session::instance()->isQueueingSystemEnabled())
     {
-        throw APIError(APIErrorType::Conflict, tr("Torrent queueing must be enabled"));
+        throw APIError{ APIErrorType::Conflict, tr("Torrent queueing must be enabled") };
     }
 
     const QStringList hashes{ params()[u"hashes"_s].split(u'|') };
     BitTorrent::Session::instance()->topTorrentsQueuePos(toTorrentIDs(hashes));
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void TorrentsController::bottomPrioAction()
@@ -1932,13 +1933,13 @@ void TorrentsController::bottomPrioAction()
 
     if (!BitTorrent::Session::instance()->isQueueingSystemEnabled())
     {
-        throw APIError(APIErrorType::Conflict, tr("Torrent queueing must be enabled"));
+        throw APIError{ APIErrorType::Conflict, tr("Torrent queueing must be enabled") };
     }
 
     const QStringList hashes{ params()[u"hashes"_s].split(u'|') };
     BitTorrent::Session::instance()->bottomTorrentsQueuePos(toTorrentIDs(hashes));
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void TorrentsController::setLocationAction()
@@ -1950,13 +1951,13 @@ void TorrentsController::setLocationAction()
 
     if (newLocation.isEmpty())
     {
-        throw APIError(APIErrorType::BadParams, tr("Save path cannot be empty"));
+        throw APIError{ APIErrorType::BadParams, tr("Save path cannot be empty") };
     }
 
     // try to create the location if it does not exist
     if (!Utils::Fs::mkpath(newLocation))
     {
-        throw APIError(APIErrorType::Conflict, tr("Cannot make save path"));
+        throw APIError{ APIErrorType::Conflict, tr("Cannot make save path") };
     }
 
     applyToTorrents(hashes, [newLocation](BitTorrent::Torrent* const torrent) {
@@ -1966,7 +1967,7 @@ void TorrentsController::setLocationAction()
         torrent->setSavePath(newLocation);
     });
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void TorrentsController::setSavePathAction()
@@ -1978,19 +1979,19 @@ void TorrentsController::setSavePathAction()
 
     if (newPath.isEmpty())
     {
-        throw APIError(APIErrorType::BadParams, tr("Save path cannot be empty"));
+        throw APIError{ APIErrorType::BadParams, tr("Save path cannot be empty") };
     }
 
     // try to create the directory if it does not exist
     if (!Utils::Fs::mkpath(newPath))
     {
-        throw APIError(APIErrorType::Conflict, tr("Cannot create target directory"));
+        throw APIError{ APIErrorType::Conflict, tr("Cannot create target directory") };
     }
 
     // check permissions
     if (!Utils::Fs::isWritable(newPath))
     {
-        throw APIError(APIErrorType::AccessDenied, tr("Cannot write to directory"));
+        throw APIError{ APIErrorType::AccessDenied, tr("Cannot write to directory") };
     }
 
     applyToTorrents(ids, [&newPath](BitTorrent::Torrent* const torrent) {
@@ -2000,7 +2001,7 @@ void TorrentsController::setSavePathAction()
         }
     });
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void TorrentsController::setDownloadPathAction()
@@ -2015,13 +2016,13 @@ void TorrentsController::setDownloadPathAction()
         // try to create the directory if it does not exist
         if (!Utils::Fs::mkpath(newPath))
         {
-            throw APIError(APIErrorType::Conflict, tr("Cannot create target directory"));
+            throw APIError{ APIErrorType::Conflict, tr("Cannot create target directory") };
         }
 
         // check permissions
         if (!Utils::Fs::isWritable(newPath))
         {
-            throw APIError(APIErrorType::AccessDenied, tr("Cannot write to directory"));
+            throw APIError{ APIErrorType::AccessDenied, tr("Cannot write to directory") };
         }
     }
 
@@ -2032,7 +2033,7 @@ void TorrentsController::setDownloadPathAction()
         }
     });
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void TorrentsController::renameAction()
@@ -2044,19 +2045,19 @@ void TorrentsController::renameAction()
 
     if (name.isEmpty())
     {
-        throw APIError(APIErrorType::Conflict, tr("Incorrect torrent name"));
+        throw APIError{ APIErrorType::Conflict, tr("Incorrect torrent name") };
     }
 
     BitTorrent::Torrent* const torrent = BitTorrent::Session::instance()->getTorrent(id);
     if (!torrent)
     {
-        throw APIError(APIErrorType::NotFound);
+        throw APIError{ APIErrorType::NotFound };
     }
 
-    name.replace(QRegularExpression(u"\r?\n|\r"_s), u" "_s);
+    name.replace(QRegularExpression{ u"\r?\n|\r"_s }, u" "_s);
     torrent->setName(name);
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void TorrentsController::setCommentAction()
@@ -2082,7 +2083,7 @@ void TorrentsController::setAutoManagementAction()
         torrent->setAutoTMMEnabled(isEnabled);
     });
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void TorrentsController::recheckAction()
@@ -2092,7 +2093,7 @@ void TorrentsController::recheckAction()
     const QStringList hashes{ params()[u"hashes"_s].split(u'|') };
     applyToTorrents(hashes, [](BitTorrent::Torrent* const torrent) { torrent->forceRecheck(); });
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void TorrentsController::reannounceAction()
@@ -2129,7 +2130,7 @@ void TorrentsController::reannounceAction()
         }
     });
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void TorrentsController::setCategoryAction()
@@ -2142,11 +2143,11 @@ void TorrentsController::setCategoryAction()
     applyToTorrents(hashes, [category](BitTorrent::Torrent* const torrent) {
         if (!torrent->setCategory(category))
         {
-            throw APIError(APIErrorType::Conflict, tr("Incorrect category name"));
+            throw APIError{ APIErrorType::Conflict, tr("Incorrect category name") };
         }
     });
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void TorrentsController::createCategoryAction()
@@ -2156,12 +2157,12 @@ void TorrentsController::createCategoryAction()
     const QString category = params()[PARAM_CATEGORY];
     if (category.isEmpty())
     {
-        throw APIError(APIErrorType::BadParams, tr("Category cannot be empty"));
+        throw APIError{ APIErrorType::BadParams, tr("Category cannot be empty") };
     }
 
     if (!BitTorrent::Session::isValidCategoryName(category))
     {
-        throw APIError(APIErrorType::Conflict, tr("Incorrect category name"));
+        throw APIError{ APIErrorType::Conflict, tr("Incorrect category name") };
     }
 
     BitTorrent::CategoryOptions categoryOptions;
@@ -2179,7 +2180,7 @@ void TorrentsController::createCategoryAction()
         }
         else
         {
-            throw APIError(APIErrorType::BadParams, tr("'%1' parameter has invalid value").arg(PARAM_DOWNLOAD_PATH_ENABLED));
+            throw APIError{ APIErrorType::BadParams, tr("'%1' parameter has invalid value").arg(PARAM_DOWNLOAD_PATH_ENABLED) };
         }
     }
 
@@ -2187,10 +2188,10 @@ void TorrentsController::createCategoryAction()
 
     if (!BitTorrent::Session::instance()->addCategory(category, categoryOptions))
     {
-        throw APIError(APIErrorType::Conflict, tr("Unable to create category"));
+        throw APIError{ APIErrorType::Conflict, tr("Unable to create category") };
     }
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void TorrentsController::editCategoryAction()
@@ -2200,14 +2201,14 @@ void TorrentsController::editCategoryAction()
     const QString category = params()[PARAM_CATEGORY];
     if (category.isEmpty())
     {
-        throw APIError(APIErrorType::BadParams, tr("Category cannot be empty"));
+        throw APIError{ APIErrorType::BadParams, tr("Category cannot be empty") };
     }
 
     BitTorrent::CategoryOptions categoryOptions = BitTorrent::Session::instance()->categoryOptions(category);
 
     if (const std::optional<QString> savePathParam = Utils::Dict::get(params(), PARAM_SAVE_PATH))
     {
-        categoryOptions.savePath = Path(*savePathParam);
+        categoryOptions.savePath = Path{ *savePathParam };
     }
 
     const std::optional<QString> useDownloadPathParam = Utils::Dict::get(params(), PARAM_DOWNLOAD_PATH_ENABLED);
@@ -2224,7 +2225,7 @@ void TorrentsController::editCategoryAction()
         }
         else
         {
-            throw APIError(APIErrorType::BadParams, tr("'%1' parameter has invalid value").arg(PARAM_DOWNLOAD_PATH_ENABLED));
+            throw APIError{ APIErrorType::BadParams, tr("'%1' parameter has invalid value").arg(PARAM_DOWNLOAD_PATH_ENABLED) };
         }
     }
 
@@ -2232,10 +2233,10 @@ void TorrentsController::editCategoryAction()
 
     if (!BitTorrent::Session::instance()->setCategoryOptions(category, categoryOptions))
     {
-        throw APIError(APIErrorType::NotFound, tr("Category does not exist"));
+        throw APIError{ APIErrorType::NotFound, tr("Category does not exist") };
     }
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void TorrentsController::removeCategoriesAction()
@@ -2245,15 +2246,15 @@ void TorrentsController::removeCategoriesAction()
     const QStringList categories{ params()[u"categories"_s].split(u'\n') };
     for (const QString& category : categories)
     {
-        BitTorrent::Session::instance()->removeCategory(category);
+        std::ignore = BitTorrent::Session::instance()->removeCategory(category);
     }
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void TorrentsController::categoriesAction()
 {
-    const auto* session = BitTorrent::Session::instance();
+    const auto* const session = BitTorrent::Session::instance();
 
     QJsonObject categories;
     const QStringList categoriesList = session->categories();
@@ -2280,11 +2281,11 @@ void TorrentsController::addTagsAction()
     for (const QString& tagStr : tags)
     {
         applyToTorrents(hashes, [&tagStr](BitTorrent::Torrent* const torrent) {
-            torrent->addTag(Tag(tagStr));
+            std::ignore = torrent->addTag(Tag{ tagStr });
         });
     }
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void TorrentsController::setTagsAction()
@@ -2301,12 +2302,12 @@ void TorrentsController::setTagsAction()
         {
             if (tmpTags.erase(tag) == 0)
             {
-                torrent->removeTag(tag);
+                std::ignore = torrent->removeTag(tag);
             }
         }
         for (const Tag& tag : tmpTags)
         {
-            torrent->addTag(tag);
+            std::ignore = torrent->addTag(tag);
         }
     });
 }
@@ -2321,7 +2322,7 @@ void TorrentsController::removeTagsAction()
     for (const QString& tagStr : tags)
     {
         applyToTorrents(hashes, [&tagStr](BitTorrent::Torrent* const torrent) {
-            torrent->removeTag(Tag(tagStr));
+            std::ignore = torrent->removeTag(Tag{ tagStr });
         });
     }
 
@@ -2332,7 +2333,7 @@ void TorrentsController::removeTagsAction()
         });
     }
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void TorrentsController::createTagsAction()
@@ -2343,10 +2344,10 @@ void TorrentsController::createTagsAction()
 
     for (const QString& tagStr : tags)
     {
-        BitTorrent::Session::instance()->addTag(Tag(tagStr));
+        std::ignore = BitTorrent::Session::instance()->addTag(Tag{ tagStr });
     }
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void TorrentsController::deleteTagsAction()
@@ -2356,10 +2357,10 @@ void TorrentsController::deleteTagsAction()
     const QStringList tags{ params()[u"tags"_s].split(u',', Qt::SkipEmptyParts) };
     for (const QString& tagStr : tags)
     {
-        BitTorrent::Session::instance()->removeTag(Tag(tagStr));
+        std::ignore = BitTorrent::Session::instance()->removeTag(Tag{ tagStr });
     }
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void TorrentsController::tagsAction()
@@ -2376,17 +2377,17 @@ void TorrentsController::renameFileAction()
 {
     requireParams({ u"hash"_s, u"oldPath"_s, u"newPath"_s });
 
-    const QString newFileName = QFileInfo(params()[u"newPath"_s]).fileName();
+    const QString newFileName = QFileInfo{ params()[u"newPath"_s] }.fileName();
     if (!Utils::Fs::isValidFileName(newFileName))
     {
-        throw APIError(APIErrorType::Conflict, tr("File name has invalid characters"));
+        throw APIError{ APIErrorType::Conflict, tr("File name has invalid characters") };
     }
 
     const auto id = BitTorrent::TorrentID::fromString(params()[u"hash"_s]);
     BitTorrent::Torrent* const torrent = BitTorrent::Session::instance()->getTorrent(id);
     if (!torrent)
     {
-        throw APIError(APIErrorType::NotFound);
+        throw APIError{ APIErrorType::NotFound };
     }
 
     const Path oldPath{ params()[u"oldPath"_s] };
@@ -2398,27 +2399,27 @@ void TorrentsController::renameFileAction()
     }
     catch (const RuntimeError& error)
     {
-        throw APIError(APIErrorType::Conflict, error.message());
+        throw APIError{ APIErrorType::Conflict, error.message() };
     }
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void TorrentsController::renameFolderAction()
 {
     requireParams({ u"hash"_s, u"oldPath"_s, u"newPath"_s });
 
-    const QString newFolderName = QFileInfo(params()[u"newPath"_s]).fileName();
+    const QString newFolderName = QFileInfo{ params()[u"newPath"_s] }.fileName();
     if (!Utils::Fs::isValidFileName(newFolderName))
     {
-        throw APIError(APIErrorType::Conflict, tr("Folder name has invalid characters"));
+        throw APIError{ APIErrorType::Conflict, tr("Folder name has invalid characters") };
     }
 
     const auto id = BitTorrent::TorrentID::fromString(params()[u"hash"_s]);
     BitTorrent::Torrent* const torrent = BitTorrent::Session::instance()->getTorrent(id);
     if (!torrent)
     {
-        throw APIError(APIErrorType::NotFound);
+        throw APIError{ APIErrorType::NotFound };
     }
 
     const Path oldPath{ params()[u"oldPath"_s] };
@@ -2430,10 +2431,10 @@ void TorrentsController::renameFolderAction()
     }
     catch (const RuntimeError& error)
     {
-        throw APIError(APIErrorType::Conflict, error.message());
+        throw APIError{ APIErrorType::Conflict, error.message() };
     }
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void TorrentsController::exportAction()
@@ -2444,13 +2445,13 @@ void TorrentsController::exportAction()
     const BitTorrent::Torrent* const torrent = BitTorrent::Session::instance()->getTorrent(id);
     if (!torrent)
     {
-        throw APIError(APIErrorType::NotFound);
+        throw APIError{ APIErrorType::NotFound };
     }
 
     const nonstd::expected<QByteArray, QString> result = torrent->exportToBuffer();
     if (!result)
     {
-        throw APIError(APIErrorType::Conflict, tr("Unable to export torrent file. Error: %1").arg(result.error()));
+        throw APIError{ APIErrorType::Conflict, tr("Unable to export torrent file. Error: %1").arg(result.error()) };
     }
 
     QString filename = Utils::Fs::toValidFileName(torrent->name(), {});
@@ -2468,10 +2469,10 @@ void TorrentsController::SSLParametersAction()
     requireParams({ u"hash"_s });
 
     const auto id = BitTorrent::TorrentID::fromString(params()[u"hash"_s]);
-    const BitTorrent::Torrent* torrent = BitTorrent::Session::instance()->getTorrent(id);
+    const BitTorrent::Torrent* const torrent = BitTorrent::Session::instance()->getTorrent(id);
     if (!torrent)
     {
-        throw APIError(APIErrorType::NotFound);
+        throw APIError{ APIErrorType::NotFound };
     }
 
     const BitTorrent::SSLParameters sslParams = torrent->getSSLParameters();
@@ -2491,22 +2492,22 @@ void TorrentsController::setSSLParametersAction()
     BitTorrent::Torrent* const torrent = BitTorrent::Session::instance()->getTorrent(id);
     if (!torrent)
     {
-        throw APIError(APIErrorType::NotFound);
+        throw APIError{ APIErrorType::NotFound };
     }
 
     const BitTorrent::SSLParameters sslParams{
-        .certificate = QSslCertificate(params()[KEY_PROP_SSL_CERTIFICATE].toLatin1()),
+        .certificate = QSslCertificate{ params()[KEY_PROP_SSL_CERTIFICATE].toLatin1() },
         .privateKey = Utils::SSLKey::load(params()[KEY_PROP_SSL_PRIVATEKEY].toLatin1()),
         .dhParams = params()[KEY_PROP_SSL_DHPARAMS].toLatin1()
     };
     if (!sslParams.isValid())
     {
-        throw APIError(APIErrorType::BadData);
+        throw APIError{ APIErrorType::BadData };
     }
 
     torrent->setSSLParameters(sslParams);
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void TorrentsController::fetchMetadataAction()
@@ -2517,13 +2518,13 @@ void TorrentsController::fetchMetadataAction()
     // must provide some value to parse
     if (sourceParam.isEmpty())
     {
-        throw APIError(APIErrorType::BadParams, tr("Must specify URI or hash"));
+        throw APIError{ APIErrorType::BadParams, tr("Must specify URI or hash") };
     }
 
     const QString downloaderParam = params()[u"downloader"_s];
     if (!downloaderParam.isEmpty() && !SearchPluginManager::instance()->allPlugins().contains(downloaderParam))
     {
-        throw APIError(APIErrorType::BadParams, tr("downloader must be a valid search plugin"));
+        throw APIError{ APIErrorType::BadParams, tr("downloader must be a valid search plugin") };
     }
 
     const QString source = sourceParam;
@@ -2556,7 +2557,7 @@ void TorrentsController::fetchMetadataAction()
         {
             if (!BitTorrent::Session::instance()->downloadMetadata(sourceTorrentDescr.value()))
             {
-                [[unlikely]] throw APIError(APIErrorType::BadParams, tr("Unable to download metadata for '%1'").arg(torrentID.toString()));
+                [[unlikely]] throw APIError{ APIErrorType::BadParams, tr("Unable to download metadata for '%1'").arg(torrentID.toString()) };
             }
 
             m_torrentMetadataCache.insert(torrentID, sourceTorrentDescr.value());
@@ -2570,14 +2571,14 @@ void TorrentsController::fetchMetadataAction()
     {
         if (m_invalidTorrentSource.contains(source))
         {
-            throw APIError(APIErrorType::BadData, tr("'%1' is not a valid torrent file.").arg(source));
+            throw APIError{ APIErrorType::BadData, tr("'%1' is not a valid torrent file.").arg(source) };
         }
 
         if (!m_requestedTorrentSource.contains(source))
         {
             if (!downloaderParam.isEmpty())
             {
-                SearchDownloadHandler* downloadHandler = SearchPluginManager::instance()->downloadTorrent(downloaderParam, source);
+                SearchDownloadHandler* const downloadHandler = SearchPluginManager::instance()->downloadTorrent(downloaderParam, source);
                 connect(downloadHandler, &SearchDownloadHandler::downloadFinished, this, [this, source](const QString& data) {
                     onSearchPluginTorrentDownloaded(source, data);
                 });
@@ -2585,8 +2586,8 @@ void TorrentsController::fetchMetadataAction()
             }
             else
             {
-                const auto* pref = Preferences::instance();
-                Net::DownloadManager::instance()->download(Net::DownloadRequest(source).limit(pref->getTorrentFileSizeLimit()), pref->useProxyForGeneralPurposes(), this, &TorrentsController::onDownloadFinished);
+                const auto* const pref = Preferences::instance();
+                Net::DownloadManager::instance()->download(Net::DownloadRequest{ source }.limit(pref->getTorrentFileSizeLimit()), pref->useProxyForGeneralPurposes(), this, &TorrentsController::onDownloadFinished);
             }
             m_requestedTorrentSource.insert(source);
         }
@@ -2596,7 +2597,7 @@ void TorrentsController::fetchMetadataAction()
     }
     else
     {
-        throw APIError(APIErrorType::BadParams, tr("Unable to parse '%1'").arg(source));
+        throw APIError{ APIErrorType::BadParams, tr("Unable to parse '%1'").arg(source) };
     }
 }
 
@@ -2606,7 +2607,7 @@ void TorrentsController::parseMetadataAction()
     // must provide some value to parse
     if (uploadedTorrents.isEmpty())
     {
-        throw APIError(APIErrorType::BadParams, tr("Must specify torrent file(s)"));
+        throw APIError{ APIErrorType::BadParams, tr("Must specify torrent file(s)") };
     }
 
     QJsonArray result;
@@ -2620,7 +2621,7 @@ void TorrentsController::parseMetadataAction()
         }
         else
         {
-            throw APIError(APIErrorType::BadData, tr("'%1' is not a valid torrent file.").arg(it.key()));
+            throw APIError{ APIErrorType::BadData, tr("'%1' is not a valid torrent file.").arg(it.key()) };
         }
     }
 
@@ -2634,7 +2635,7 @@ void TorrentsController::saveMetadataAction()
     const QString sourceParam = params()[u"source"_s].trimmed();
     if (sourceParam.isEmpty())
     {
-        throw APIError(APIErrorType::BadParams, tr("Must specify URI or hash"));
+        throw APIError{ APIErrorType::BadParams, tr("Must specify URI or hash") };
     }
 
     const QString source = sourceParam;
@@ -2651,20 +2652,20 @@ void TorrentsController::saveMetadataAction()
 
     if (!infoHash.isValid())
     {
-        throw APIError(APIErrorType::NotFound);
+        throw APIError{ APIErrorType::NotFound };
     }
 
     const BitTorrent::TorrentID torrentID = infoHash.toTorrentID();
     const BitTorrent::TorrentDescriptor& torrentDescr = m_torrentMetadataCache.value(torrentID);
     if (!torrentDescr.info().has_value())
     {
-        throw APIError(APIErrorType::Conflict, tr("Metadata is not yet available"));
+        throw APIError{ APIErrorType::Conflict, tr("Metadata is not yet available") };
     }
 
     const nonstd::expected<QByteArray, QString> result = torrentDescr.saveToBuffer();
     if (!result)
     {
-        throw APIError(APIErrorType::Conflict, tr("Unable to export torrent metadata. Error: %1").arg(result.error()));
+        throw APIError{ APIErrorType::Conflict, tr("Unable to export torrent metadata. Error: %1").arg(result.error()) };
     }
 
     setResult(result.value(), u"application/x-bittorrent"_s, (torrentID.toString() + u".torrent"));
@@ -2675,15 +2676,15 @@ void TorrentsController::downloadFileAction()
     requireParams({ u"hash"_s, u"file"_s });
 
     const auto id = BitTorrent::TorrentID::fromString(params()[u"hash"_s]);
-    const BitTorrent::Torrent* torrent = BitTorrent::Session::instance()->getTorrent(id);
+    const BitTorrent::Torrent* const torrent = BitTorrent::Session::instance()->getTorrent(id);
     if (!torrent)
     {
-        throw APIError(APIErrorType::NotFound, tr("Torrent not found"));
+        throw APIError{ APIErrorType::NotFound, tr("Torrent not found") };
     }
 
     if (!torrent->hasMetadata())
     {
-        throw APIError(APIErrorType::Conflict, tr("Torrent metadata not available"));
+        throw APIError{ APIErrorType::Conflict, tr("Torrent metadata not available") };
     }
 
     const int filesCount = torrent->filesCount();
@@ -2694,12 +2695,12 @@ void TorrentsController::downloadFileAction()
     {
         if (fileIndex < 0)
         {
-            throw APIError(APIErrorType::Conflict, tr("\"%1\" is not a valid file index").arg(fileParam));
+            throw APIError{ APIErrorType::Conflict, tr("\"%1\" is not a valid file index").arg(fileParam) };
         }
 
         if (fileIndex >= filesCount)
         {
-            throw APIError(APIErrorType::Conflict, tr("File index %1 is out of bounds").arg(fileIndex));
+            throw APIError{ APIErrorType::Conflict, tr("File index %1 is out of bounds").arg(fileIndex) };
         }
     }
     else
@@ -2717,13 +2718,13 @@ void TorrentsController::downloadFileAction()
 
         if (fileIndex < 0)
         {
-            throw APIError(APIErrorType::Conflict, tr("\"%1\" is not a valid file path").arg(fileParam));
+            throw APIError{ APIErrorType::Conflict, tr("\"%1\" is not a valid file path").arg(fileParam) };
         }
     }
 
     if (const QList<qreal> progress = torrent->filesProgress(); progress[fileIndex] < 1)
     {
-        throw APIError(APIErrorType::Conflict, tr("File not fully downloaded"));
+        throw APIError{ APIErrorType::Conflict, tr("File not fully downloaded") };
     }
 
     const Path filePath = torrent->actualStorageLocation() / torrent->actualFilePath(fileIndex);
@@ -2793,7 +2794,7 @@ void TorrentsController::onSearchPluginTorrentDownloaded(const QString& source, 
         cacheMagnetURI(source, parseResult.value());
     }
     // path to .torrent file
-    else if (const auto readResult = Utils::IO::readFile(Path(data), Preferences::instance()->getTorrentFileSizeLimit()))
+    else if (const auto readResult = Utils::IO::readFile(Path{ data }, Preferences::instance()->getTorrentFileSizeLimit()))
     {
         cacheTorrentFile(source, readResult.value());
     }

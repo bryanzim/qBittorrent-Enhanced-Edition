@@ -44,16 +44,17 @@
 
 #include <algorithm>
 #include <optional>
+#include <utility>
 #include <variant>
 
 using namespace Qt::StringLiterals;
 
-const qint64 CHUNK_SIZE = 256 * 1024;
-const qint64 MAX_BUFFER_SIZE = 1024 * 1024;
+constexpr qint64 CHUNK_SIZE = 256 * 1024;
+constexpr qint64 MAX_BUFFER_SIZE = 1024 * 1024;
 
 namespace
 {
-    qint64 adjustDataSize(const qint64 dataSize)
+    [[nodiscard]] constexpr qint64 adjustDataSize(const qint64 dataSize)
     {
         return CHUNK_SIZE * (dataSize / CHUNK_SIZE);
     }
@@ -65,8 +66,8 @@ class Http::AsyncFileSender::DataPipe final : public QObject
     Q_DISABLE_COPY_MOVE(DataPipe)
 
 public:
-    explicit DataPipe(QObject* parent = nullptr)
-        : QObject(parent), m_bufferSemaphore{ MAX_BUFFER_SIZE }
+    explicit DataPipe(QObject* const parent = nullptr)
+        : QObject{ parent }, m_bufferSemaphore{ MAX_BUFFER_SIZE }
     {
         m_buffer.reserve(MAX_BUFFER_SIZE);
     }
@@ -101,7 +102,7 @@ public:
         }
     }
 
-    ReadResult read(const qint64 maxSize)
+    [[nodiscard]] ReadResult read(const qint64 maxSize)
     {
         const QMutexLocker locker{ &m_bufferMutex };
         const auto sizeToFetch = std::min<qint64>(maxSize, m_buffer.size());
@@ -139,7 +140,7 @@ signals:
     void failed();
 
 private:
-    bool initializeRangeRequest(const RangeRequest& rangeRequest, QFile& file, qint64& size, qint64& offset)
+    [[nodiscard]] bool initializeRangeRequest(const RangeRequest& rangeRequest, QFile& file, qint64& size, qint64& offset)
     {
         const qint64 fileSize = file.size();
 
@@ -249,7 +250,7 @@ private:
 
         m_responseHeaders.insert(HEADER_CONTENT_LENGTH, QString::number(remainingSize));
         m_responseHeaders.insert(HEADER_ACCEPT_RANGES, u"bytes"_s);
-        m_responseHeaders.insert(HEADER_CONTENT_TYPE, QMimeDatabase().mimeTypeForFile(m_filePath.data()).name());
+        m_responseHeaders.insert(HEADER_CONTENT_TYPE, QMimeDatabase{}.mimeTypeForFile(m_filePath.data()).name());
         m_responseHeaders.insert(HEADER_CONTENT_DISPOSITION, u"attachment; filename=\"%1\""_s.arg(m_filePath.filename()));
 
         const QByteArray headData = serializeResponseHead(responseStatus, m_responseHeaders);
@@ -281,8 +282,8 @@ private:
     std::shared_ptr<DataPipe> m_dataPipe;
 };
 
-Http::AsyncFileSender::AsyncFileSender(const Request& request, const Path& filePath, const HeaderMap& headers, QAbstractSocket* socket, QObject* parent)
-    : QObject(parent), m_request{ request }, m_filePath{ filePath }, m_headers{ headers }, m_socket{ socket }
+Http::AsyncFileSender::AsyncFileSender(const Request& request, const Path& filePath, const HeaderMap& headers, QAbstractSocket* const socket, QObject* const parent)
+    : QObject{ parent }, m_request{ request }, m_filePath{ filePath }, m_headers{ headers }, m_socket{ socket }
 {
     Q_ASSERT(socket);
 }
@@ -295,7 +296,7 @@ Http::AsyncFileSender::~AsyncFileSender()
         if (m_dataPipe)
         {
             // Need to release the data pipe in case the working thread is waiting for write.
-            m_dataPipe->read(MAX_BUFFER_SIZE);
+            std::ignore = m_dataPipe->read(MAX_BUFFER_SIZE);
         }
     }
 }
@@ -314,7 +315,7 @@ void Http::AsyncFileSender::run()
     }
 
     m_dataPipe = std::make_shared<DataPipe>();
-    m_worker = new Worker(m_filePath, m_request, m_headers, m_dataPipe);
+    m_worker = new Worker{ m_filePath, m_request, m_headers, m_dataPipe };
     connect(m_worker, &QThread::finished, m_worker, &QObject::deleteLater);
     // `Worker` (aka `QThread`) instance lives in the main thread that instantiated it,
     // not in the new thread that calls `run()`. So there is no problem having `std::shared_ptr<DataPipe>`
@@ -352,7 +353,7 @@ void Http::AsyncFileSender::processNextData()
         {
             m_worker->requestInterruption();
             // Need to release the data pipe in case the working thread is waiting for write.
-            m_dataPipe->read(MAX_BUFFER_SIZE);
+            std::ignore = m_dataPipe->read(MAX_BUFFER_SIZE);
             fail();
             return;
         }

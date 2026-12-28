@@ -54,7 +54,7 @@ class TorrentsController : public APIController
     Q_DISABLE_COPY_MOVE(TorrentsController)
 
 public:
-    explicit TorrentsController(IApplication* app, QObject* parent = nullptr);
+    explicit TorrentsController(IApplication* const app, QObject* const parent = nullptr);
 
 private slots:
     void countAction();

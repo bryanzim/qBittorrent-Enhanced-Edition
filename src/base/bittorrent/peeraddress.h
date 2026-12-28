@@ -39,14 +39,15 @@ namespace BitTorrent
     struct PeerAddress
     {
         QHostAddress ip;
-        ushort port = 0;
+        ushort port = 0U;
 
-        static PeerAddress parse(QStringView address);
+        [[nodiscard]] static PeerAddress parse(const QStringView address);
         [[nodiscard]] QString toString() const;
 
         friend bool operator<(const PeerAddress& left, const PeerAddress& right);
         friend bool operator==(const PeerAddress& left, const PeerAddress& right) = default;
     };
 
-    std::size_t qHash(const PeerAddress& addr, std::size_t seed = 0U);
+    [[nodiscard]] bool operator<(const PeerAddress& left, const PeerAddress& right);
+    [[nodiscard]] std::size_t qHash(const PeerAddress& addr, const std::size_t seed = 0U);
 }

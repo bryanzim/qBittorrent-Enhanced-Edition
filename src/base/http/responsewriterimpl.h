@@ -56,7 +56,7 @@ namespace Http
             Failed
         };
 
-        explicit ResponseWriterImpl(QAbstractSocket* socket, QObject* parent = nullptr);
+        explicit ResponseWriterImpl(QAbstractSocket* const socket, QObject* const parent = nullptr);
         ~ResponseWriterImpl() override;
 
         void prepare(const Request& request);

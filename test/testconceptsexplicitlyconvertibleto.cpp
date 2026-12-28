@@ -40,7 +40,7 @@ class TestExplicitlyConvertibleTo final : public QObject
     Q_DISABLE_COPY_MOVE(TestExplicitlyConvertibleTo)
 
 public:
-    TestExplicitlyConvertibleTo() = default;
+    explicit TestExplicitlyConvertibleTo() = default;
 
 private slots:
     void testExplicitlyConvertibleTo() const

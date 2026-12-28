@@ -45,12 +45,13 @@
 #include <QString>
 
 #include <algorithm>
+#include <utility>
 
 #define SETTINGS_KEY(name) u"TorrentOptionsDialog/" name
 
 namespace
 {
-    void updateSliderValue(QSlider* slider, const int value)
+    void updateSliderValue(QSlider* const slider, const int value)
     {
         if (value > slider->maximum())
         {
@@ -60,7 +61,7 @@ namespace
     }
 }
 
-TorrentOptionsDialog::TorrentOptionsDialog(QWidget* parent, const QList<BitTorrent::Torrent*>& torrents)
+TorrentOptionsDialog::TorrentOptionsDialog(QWidget* const parent, const QList<BitTorrent::Torrent*>& torrents)
     : QDialog{ parent }, m_ui{ new Ui::TorrentOptionsDialog }, m_currentCategoriesString{ u"--%1--"_s.arg(tr("Currently used categories")) }
 {
     Q_ASSERT(!torrents.empty());
@@ -75,7 +76,7 @@ TorrentOptionsDialog::TorrentOptionsDialog(QWidget* parent, const QList<BitTorre
     m_ui->downloadPath->setMode(FileSystemPathEdit::Mode::DirectorySave);
     m_ui->downloadPath->setDialogCaption(tr("Choose save path"));
 
-    const auto* session = BitTorrent::Session::instance();
+    const auto* const session = BitTorrent::Session::instance();
     bool allSameUpLimit = true;
     bool allSameDownLimit = true;
     bool allSameRatio = true;
@@ -110,7 +111,7 @@ TorrentOptionsDialog::TorrentOptionsDialog(QWidget* parent, const QList<BitTorre
     const bool isFirstTorrentFirstLastPiecesEnabled = torrents[0]->hasFirstLastPiecePriority();
 
     m_torrentIDs.reserve(torrents.size());
-    for (const BitTorrent::Torrent* torrent : torrents)
+    for (const BitTorrent::Torrent* const torrent : torrents)
     {
         m_torrentIDs << torrent->id();
 
@@ -272,7 +273,7 @@ TorrentOptionsDialog::TorrentOptionsDialog(QWidget* parent, const QList<BitTorre
         m_ui->comboCategory->setCurrentText(firstTorrentCategory);
         m_ui->comboCategory->addItem(firstTorrentCategory);
     }
-    m_ui->comboCategory->addItem(QString());
+    m_ui->comboCategory->addItem(QString{});
 
     m_categories = session->categories();
     std::ranges::sort(m_categories, Utils::Compare::NaturalLessThan<Qt::CaseInsensitive>());
@@ -479,15 +480,15 @@ QSize TorrentOptionsDialog::sizeHint() const
     const QSize widgetHint = m_ui->scrollArea->widget()->sizeHint();
     const int fw = m_ui->scrollArea->frameWidth();
 
-    return dialogHint + (widgetHint - scrollHint) + QSize((2 * fw), (2 * fw));
+    return dialogHint + (widgetHint - scrollHint) + QSize{ (2 * fw), (2 * fw) };
 }
 
 void TorrentOptionsDialog::accept()
 {
-    auto* session = BitTorrent::Session::instance();
+    auto* const session = BitTorrent::Session::instance();
     for (const BitTorrent::TorrentID& id : asConst(m_torrentIDs))
     {
-        BitTorrent::Torrent* torrent = session->getTorrent(id);
+        BitTorrent::Torrent* const torrent = session->getTorrent(id);
         if (!torrent)
         {
             continue;
@@ -527,10 +528,10 @@ void TorrentOptionsDialog::accept()
         {
             if (!m_categories.contains(category))
             {
-                session->addCategory(category);
+                std::ignore = session->addCategory(category);
             }
 
-            torrent->setCategory(category);
+            std::ignore = torrent->setCategory(category);
         }
 
         if (m_initialValues.upSpeedLimit != m_ui->spinUploadLimit->value())
@@ -607,7 +608,7 @@ void TorrentOptionsDialog::accept()
 
 void TorrentOptionsDialog::handleCategoryChanged([[maybe_unused]] const int index)
 {
-    const auto* btSession = BitTorrent::Session::instance();
+    const auto* const btSession = BitTorrent::Session::instance();
 
     if (!m_allSameCategory && (m_ui->comboCategory->currentIndex() == 0))
     {
@@ -640,7 +641,7 @@ void TorrentOptionsDialog::handleCategoryChanged([[maybe_unused]] const int inde
             m_ui->checkUseDownloadPath->setChecked(!downloadPath.isEmpty());
         }
 
-        m_ui->comboCategory->lineEdit()->setPlaceholderText(QString());
+        m_ui->comboCategory->lineEdit()->setPlaceholderText(QString{});
         m_ui->torrentShareLimitsWidget->setDefaults((categoryName.isEmpty() ? TorrentShareLimitsWidget::UsedDefaults::Global : TorrentShareLimitsWidget::UsedDefaults::Category), btSession->categoryShareLimits(categoryName));
     }
 }

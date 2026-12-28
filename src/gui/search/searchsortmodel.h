@@ -58,9 +58,9 @@ public:
         UnderlyingDataRole = Qt::UserRole
     };
 
-    explicit SearchSortModel(QObject* parent = nullptr);
+    explicit SearchSortModel(QObject* const parent = nullptr);
 
-    void enableNameFilter(bool enabled);
+    void enableNameFilter(const bool enabled);
     void setNameFilter(const QString& searchTerm = {});
 
     //! \brief Sets parameters for filtering by size
@@ -78,19 +78,19 @@ public:
     //! \param maxLeeches maximal number of leechers, negative value to disable filtering
     void setLeechesFilter(int minLeeches, int maxLeeches);
 
-    bool isNameFilterEnabled() const;
+    [[nodiscard]] bool isNameFilterEnabled() const;
 
-    QString searchTerm() const;
+    [[nodiscard]] QString searchTerm() const;
 
-    int minSeeds() const;
-    int maxSeeds() const;
+    [[nodiscard]] int minSeeds() const;
+    [[nodiscard]] int maxSeeds() const;
 
-    qint64 minSize() const;
-    qint64 maxSize() const;
+    [[nodiscard]] qint64 minSize() const;
+    [[nodiscard]] qint64 maxSize() const;
 
 protected:
-    bool lessThan(const QModelIndex& left, const QModelIndex& right) const override;
-    bool filterAcceptsRow(int sourceRow, const QModelIndex& sourceParent) const override;
+    [[nodiscard]] bool lessThan(const QModelIndex& left, const QModelIndex& right) const override;
+    [[nodiscard]] bool filterAcceptsRow(const int sourceRow, const QModelIndex& sourceParent) const override;
 
 private:
     bool m_isNameFilterEnabled = false;

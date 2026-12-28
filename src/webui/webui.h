@@ -52,7 +52,7 @@ class WebUI final : public ApplicationComponent<QObject>
     Q_DISABLE_COPY_MOVE(WebUI)
 
 public:
-    explicit WebUI(IApplication* app, const QByteArray& tempPasswordHash = {});
+    explicit WebUI(IApplication* const app, const QByteArray& tempPasswordHash = {});
 
     [[nodiscard]] bool isEnabled() const;
     [[nodiscard]] bool isErrored() const;

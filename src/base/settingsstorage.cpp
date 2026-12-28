@@ -42,6 +42,7 @@
 
 #include <chrono>
 #include <memory>
+#include <utility>
 
 using namespace std::chrono_literals;
 
@@ -59,7 +60,7 @@ SettingsStorage::SettingsStorage()
 
 SettingsStorage::~SettingsStorage()
 {
-    save();
+    std::ignore = save();
 }
 
 void SettingsStorage::initInstance()
@@ -85,7 +86,7 @@ bool SettingsStorage::save()
 {
     // return `true` only when settings is different AND is saved successfully
 
-    const QWriteLocker locker(&m_lock); // guard for `m_dirty` too
+    const QWriteLocker locker{ &m_lock }; // guard for `m_dirty` too
     if (!m_dirty)
     {
         return false;
@@ -103,13 +104,13 @@ bool SettingsStorage::save()
 
 QVariant SettingsStorage::loadValueImpl(const QString& key, const QVariant& defaultValue) const
 {
-    const QReadLocker locker(&m_lock);
+    const QReadLocker locker{ &m_lock };
     return m_data.value(key, defaultValue);
 }
 
 void SettingsStorage::storeValueImpl(const QString& key, const QVariant& value)
 {
-    const QWriteLocker locker(&m_lock);
+    const QWriteLocker locker{ &m_lock };
     QVariant& currentValue = m_data[key];
     if (currentValue != value)
     {
@@ -128,7 +129,7 @@ void SettingsStorage::readNativeSettings()
         const std::unique_ptr<QSettings> nativeSettings = Profile::instance()->applicationSettings(nativeSettingsName);
         if (nativeSettings->allKeys().isEmpty())
         {
-            return {};
+            return Path{};
         }
 
         // Copy everything into memory. This means even keys inserted in the file manually
@@ -143,7 +144,7 @@ void SettingsStorage::readNativeSettings()
             }
         }
 
-        return Path(nativeSettings->fileName());
+        return Path{ nativeSettings->fileName() };
     };
 
     const Path newPath = deserialize(m_data, (m_nativeSettingsName + u"_new"));
@@ -165,7 +166,7 @@ void SettingsStorage::readNativeSettings()
         const Path finalPath{ finalPathStr };
         if (Utils::Fs::removeFile(finalPath))
         {
-            Utils::Fs::renameFile(newPath, finalPath);
+            std::ignore = Utils::Fs::renameFile(newPath, finalPath);
         }
     }
     else
@@ -176,10 +177,10 @@ void SettingsStorage::readNativeSettings()
 
 bool SettingsStorage::writeNativeSettings() const
 {
-    const auto* profile = Profile::instance();
+    const auto* const profile = Profile::instance();
 
     // No-op when it has no write permission
-    if (const auto confPath = Path(profile->applicationSettings(m_nativeSettingsName)->fileName());
+    if (const auto confPath = Path{ profile->applicationSettings(m_nativeSettingsName)->fileName() };
         confPath.exists() && !Utils::Fs::isWritable(confPath))
     {
         return true; // no need to retry saving
@@ -235,7 +236,7 @@ bool SettingsStorage::writeNativeSettings() const
 
 void SettingsStorage::removeValue(const QString& key)
 {
-    const QWriteLocker locker(&m_lock);
+    const QWriteLocker locker{ &m_lock };
     if (m_data.remove(key))
     {
         m_dirty = true;

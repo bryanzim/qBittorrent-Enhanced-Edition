@@ -39,11 +39,11 @@ class RaisedMessageBox final : public QMessageBox
 public:
     using QMessageBox::QMessageBox;
 
-    static void critical(QWidget* parent, const QString& title, const QString& text);
-    static void information(QWidget* parent, const QString& title, const QString& text);
-    static void warning(QWidget* parent, const QString& title, const QString& text);
-    static QMessageBox::StandardButton question(QWidget* parent, const QString& title, const QString& text, QMessageBox::StandardButtons buttons = QMessageBox::Ok, QMessageBox::StandardButton defaultButton = QMessageBox::NoButton);
+    static void critical(QWidget* const parent, const QString& title, const QString& text);
+    static void information(QWidget* const parent, const QString& title, const QString& text);
+    static void warning(QWidget* const parent, const QString& title, const QString& text);
+    [[nodiscard]] static QMessageBox::StandardButton question(QWidget* const parent, const QString& title, const QString& text, const QMessageBox::StandardButtons buttons = QMessageBox::Ok, const QMessageBox::StandardButton defaultButton = QMessageBox::NoButton);
 
 protected:
-    void showEvent(QShowEvent* event) override;
+    void showEvent(QShowEvent* const event) override;
 };

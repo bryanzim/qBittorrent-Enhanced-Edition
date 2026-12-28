@@ -38,7 +38,7 @@ class TestUtilsNumber final : public QObject
     Q_DISABLE_COPY_MOVE(TestUtilsNumber)
 
 public:
-    TestUtilsNumber() = default;
+    explicit TestUtilsNumber() = default;
 
 private slots:
     void testClampingAdd() const

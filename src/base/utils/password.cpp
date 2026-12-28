@@ -93,11 +93,11 @@ QByteArray Utils::Password::PBKDF2::generate(const QString& password)
 
 QByteArray Utils::Password::PBKDF2::generate(const QByteArray& password)
 {
-    const std::array<std::uint32_t, 4> salt{
+    const std::array<std::uint32_t, 4U> salt{
         { Random::rand(), Random::rand(), Random::rand(), Random::rand() }
     };
 
-    std::array<unsigned char, 64> outBuf{};
+    std::array<unsigned char, 64U> outBuf{};
     const int hmacResult = PKCS5_PBKDF2_HMAC(password.constData(), password.size(), reinterpret_cast<const unsigned char*>(salt.data()), static_cast<int>(sizeof(salt[0]) * salt.size()), hashIterations, hashMethod, static_cast<int>(outBuf.size()), outBuf.data());
     if (hmacResult != 1)
     {
@@ -128,7 +128,7 @@ bool Utils::Password::PBKDF2::verify(const QByteArray& secret, const QByteArray&
     const QByteArray salt = QByteArray::fromBase64(Utils::ByteArray::asQByteArray(list[0]));
     const QByteArray key = QByteArray::fromBase64(Utils::ByteArray::asQByteArray(list[1]));
 
-    std::array<unsigned char, 64> outBuf{};
+    std::array<unsigned char, 64U> outBuf{};
     const int hmacResult = PKCS5_PBKDF2_HMAC(password.constData(), password.size(), reinterpret_cast<const unsigned char*>(salt.constData()), salt.size(), hashIterations, hashMethod, static_cast<int>(outBuf.size()), outBuf.data());
     if (hmacResult != 1)
     {

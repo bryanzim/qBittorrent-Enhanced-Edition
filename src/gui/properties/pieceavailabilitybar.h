@@ -39,7 +39,7 @@ class PieceAvailabilityBar final : public PiecesBar
     using base = PiecesBar;
 
 public:
-    explicit PieceAvailabilityBar(QWidget* parent);
+    explicit PieceAvailabilityBar(QWidget* const parent);
 
     void setAvailability(const QList<int>& avail);
 
@@ -47,7 +47,7 @@ public:
     void clear() override;
 
 private:
-    QImage renderImage() override;
+    [[nodiscard]] QImage renderImage() override;
     [[nodiscard]] QString simpleToolTipText() const override;
 
     // last used int vector, uses to better resize redraw
@@ -55,5 +55,5 @@ private:
     QList<int> m_pieces;
 
     // scale int vector to float vector
-    QList<float> intToFloatVector(const QList<int>& vecin, int reqSize);
+    [[nodiscard]] QList<float> intToFloatVector(const QList<int>& vecin, const int reqSize);
 };

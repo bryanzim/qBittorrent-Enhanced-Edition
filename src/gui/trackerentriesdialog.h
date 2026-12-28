@@ -49,7 +49,7 @@ class TrackerEntriesDialog : public QDialog
     Q_DISABLE_COPY_MOVE(TrackerEntriesDialog)
 
 public:
-    explicit TrackerEntriesDialog(QWidget* parent);
+    explicit TrackerEntriesDialog(QWidget* const parent);
     ~TrackerEntriesDialog() override;
 
     void setTrackers(const QList<BitTorrent::TrackerEntry>& trackers);

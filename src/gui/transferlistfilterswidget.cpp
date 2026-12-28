@@ -49,23 +49,23 @@
 #include <QUrl>
 #include <QVBoxLayout>
 
-TransferListFiltersWidget::TransferListFiltersWidget(QWidget* parent, TransferListWidget* transferList, const bool downloadFavicon)
-    : QWidget(parent), m_transferList{ transferList }
+TransferListFiltersWidget::TransferListFiltersWidget(QWidget* const parent, TransferListWidget* const transferList, const bool downloadFavicon)
+    : QWidget{ parent }, m_transferList{ transferList }
 {
     setBackgroundRole(QPalette::Base);
 
     Preferences* const pref = Preferences::instance();
 
     // Construct lists
-    auto* mainWidget = new QWidget;
-    auto* mainWidgetLayout = new QVBoxLayout(mainWidget);
+    auto* const mainWidget = new QWidget;
+    auto* const mainWidgetLayout = new QVBoxLayout{ mainWidget };
     mainWidgetLayout->setContentsMargins(0, 2, 0, 0);
     mainWidgetLayout->setSpacing(2);
     mainWidgetLayout->setAlignment(Qt::AlignLeft | Qt::AlignTop);
 
     {
-        auto* statusFilterWidget = new StatusFilterWidget(this, transferList);
-        auto* item = new TransferListFiltersWidgetItem(tr("Status"), statusFilterWidget, this);
+        auto* const statusFilterWidget = new StatusFilterWidget{ this, transferList };
+        auto* const item = new TransferListFiltersWidgetItem{ tr("Status"), statusFilterWidget, this };
         item->setChecked(pref->getStatusFilterState());
         connect(item, &TransferListFiltersWidgetItem::toggled, statusFilterWidget, &StatusFilterWidget::toggleFilter);
         connect(item, &TransferListFiltersWidgetItem::toggled, pref, &Preferences::setStatusFilterState);
@@ -74,31 +74,31 @@ TransferListFiltersWidget::TransferListFiltersWidget(QWidget* parent, TransferLi
     }
 
     {
-        auto* categoryFilterWidget = new CategoryFilterWidget(this);
+        auto* const categoryFilterWidget = new CategoryFilterWidget{ this };
         connect(categoryFilterWidget, &CategoryFilterWidget::actionDeleteTorrentsTriggered, transferList, &TransferListWidget::deleteVisibleTorrents);
         connect(categoryFilterWidget, &CategoryFilterWidget::actionStopTorrentsTriggered, transferList, &TransferListWidget::stopVisibleTorrents);
         connect(categoryFilterWidget, &CategoryFilterWidget::actionStartTorrentsTriggered, transferList, &TransferListWidget::startVisibleTorrents);
         connect(categoryFilterWidget, &CategoryFilterWidget::actionForceStartTorrentsTriggered, transferList, &TransferListWidget::forceStartVisibleTorrents);
         connect(categoryFilterWidget, &CategoryFilterWidget::categoryChanged, transferList, &TransferListWidget::applyCategoryFilter);
 
-        auto* item = new TransferListFiltersWidgetItem(tr("Categories"), categoryFilterWidget, this);
+        auto* const item = new TransferListFiltersWidgetItem{ tr("Categories"), categoryFilterWidget, this };
         item->setChecked(pref->getCategoryFilterState());
         connect(item, &TransferListFiltersWidgetItem::toggled, this, [this, categoryFilterWidget](const bool enabled) {
-            m_transferList->applyCategoryFilter(enabled ? categoryFilterWidget->currentCategory() : QString());
+            m_transferList->applyCategoryFilter(enabled ? categoryFilterWidget->currentCategory() : QString{});
         });
         connect(item, &TransferListFiltersWidgetItem::toggled, pref, &Preferences::setCategoryFilterState);
         mainWidgetLayout->addWidget(item);
     }
 
     {
-        auto* tagFilterWidget = new TagFilterWidget(this);
+        auto* const tagFilterWidget = new TagFilterWidget{ this };
         connect(tagFilterWidget, &TagFilterWidget::actionDeleteTorrentsTriggered, transferList, &TransferListWidget::deleteVisibleTorrents);
         connect(tagFilterWidget, &TagFilterWidget::actionStopTorrentsTriggered, transferList, &TransferListWidget::stopVisibleTorrents);
         connect(tagFilterWidget, &TagFilterWidget::actionStartTorrentsTriggered, transferList, &TransferListWidget::startVisibleTorrents);
         connect(tagFilterWidget, &TagFilterWidget::actionForceStartTorrentsTriggered, transferList, &TransferListWidget::forceStartVisibleTorrents);
         connect(tagFilterWidget, &TagFilterWidget::tagChanged, transferList, &TransferListWidget::applyTagFilter);
 
-        auto* item = new TransferListFiltersWidgetItem(tr("Tags"), tagFilterWidget, this);
+        auto* const item = new TransferListFiltersWidgetItem{ tr("Tags"), tagFilterWidget, this };
         item->setChecked(pref->getTagFilterState());
         connect(item, &TransferListFiltersWidgetItem::toggled, this, [this, tagFilterWidget](const bool enabled) {
             m_transferList->applyTagFilter(enabled ? tagFilterWidget->currentTag() : std::nullopt);
@@ -110,9 +110,9 @@ TransferListFiltersWidget::TransferListFiltersWidget(QWidget* parent, TransferLi
     const int trackerStatusItemPos = mainWidgetLayout->count();
 
     {
-        m_trackersFilterWidget = new TrackersFilterWidget(this, transferList, downloadFavicon);
+        m_trackersFilterWidget = new TrackersFilterWidget{ this, transferList, downloadFavicon };
 
-        auto* item = new TransferListFiltersWidgetItem(tr("Trackers"), m_trackersFilterWidget, this);
+        auto* const item = new TransferListFiltersWidgetItem{ tr("Trackers"), m_trackersFilterWidget, this };
         item->setChecked(pref->getTrackerFilterState());
         connect(item, &TransferListFiltersWidgetItem::toggled, m_trackersFilterWidget, &TrackersFilterWidget::toggleFilter);
         connect(item, &TransferListFiltersWidgetItem::toggled, pref, &Preferences::setTrackerFilterState);
@@ -120,19 +120,19 @@ TransferListFiltersWidget::TransferListFiltersWidget(QWidget* parent, TransferLi
         mainWidgetLayout->addWidget(item);
     }
 
-    auto* scroll = new QScrollArea(this);
+    auto* const scroll = new QScrollArea{ this };
     scroll->setWidgetResizable(true);
     scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     scroll->setFrameShape(QFrame::NoFrame);
     scroll->setWidget(mainWidget);
 
-    auto* vLayout = new QVBoxLayout(this);
+    auto* const vLayout = new QVBoxLayout{ this };
     vLayout->setContentsMargins(0, 0, 0, 0);
     vLayout->addWidget(scroll);
 
     const auto createTrackerStatusItem = [this, mainWidgetLayout, trackerStatusItemPos, pref] {
-        auto* trackerStatusFilterWidget = new TrackerStatusFilterWidget(this, m_transferList);
-        auto* item = new TransferListFiltersWidgetItem(tr("Tracker status"), trackerStatusFilterWidget, this);
+        auto* const trackerStatusFilterWidget = new TrackerStatusFilterWidget{ this, m_transferList };
+        auto* const item = new TransferListFiltersWidgetItem{ tr("Tracker status"), trackerStatusFilterWidget, this };
         item->setChecked(pref->getTrackerStatusFilterState());
         connect(item, &TransferListFiltersWidgetItem::toggled, trackerStatusFilterWidget, &TrackerStatusFilterWidget::toggleFilter);
         connect(item, &TransferListFiltersWidgetItem::toggled, pref, &Preferences::setTrackerStatusFilterState);
@@ -141,7 +141,7 @@ TransferListFiltersWidget::TransferListFiltersWidget(QWidget* parent, TransferLi
     };
 
     const auto removeTrackerStatusItem = [mainWidgetLayout, trackerStatusItemPos] {
-        QLayoutItem* layoutItem = mainWidgetLayout->takeAt(trackerStatusItemPos);
+        QLayoutItem* const layoutItem = mainWidgetLayout->takeAt(trackerStatusItemPos);
         delete layoutItem->widget();
         delete layoutItem;
     };
@@ -170,7 +170,7 @@ TransferListFiltersWidget::TransferListFiltersWidget(QWidget* parent, TransferLi
     });
 }
 
-void TransferListFiltersWidget::setDownloadTrackerFavicon(bool value)
+void TransferListFiltersWidget::setDownloadTrackerFavicon(const bool value)
 {
     m_trackersFilterWidget->setDownloadTrackerFavicon(value);
 }

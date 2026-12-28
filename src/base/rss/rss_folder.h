@@ -59,15 +59,15 @@ namespace RSS
 
         [[nodiscard]] QList<Item*> items() const;
 
-        [[nodiscard]] QJsonValue toJsonValue(bool withData = false) const override;
+        [[nodiscard]] QJsonValue toJsonValue(const bool withData = false) const override;
 
     private slots:
         void handleItemUnreadCountChanged();
 
     private:
         void cleanup() override;
-        void addItem(Item* item);
-        void removeItem(Item* item);
+        void addItem(Item* const item);
+        void removeItem(Item* const item);
 
         QList<Item*> m_items;
     };

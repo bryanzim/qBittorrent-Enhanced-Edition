@@ -38,8 +38,8 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 
-ClientDataController::ClientDataController(ClientDataStorage* clientDataStorage, IApplication* app, QObject* parent)
-    : APIController(app, parent), m_clientDataStorage{ clientDataStorage }
+ClientDataController::ClientDataController(ClientDataStorage* const clientDataStorage, IApplication* const app, QObject* const parent)
+    : APIController{ app, parent }, m_clientDataStorage{ clientDataStorage }
 {
 }
 
@@ -56,11 +56,11 @@ void ClientDataController::loadAction()
     const auto keysJsonDocument = QJsonDocument::fromJson(keysParam.toUtf8(), &jsonError);
     if (jsonError.error != QJsonParseError::NoError)
     {
-        throw APIError(APIErrorType::BadParams, jsonError.errorString());
+        throw APIError{ APIErrorType::BadParams, jsonError.errorString() };
     }
     if (!keysJsonDocument.isArray())
     {
-        throw APIError(APIErrorType::BadParams, tr("`keys` must be an array"));
+        throw APIError{ APIErrorType::BadParams, tr("`keys` must be an array") };
     }
 
     QStringList keys;
@@ -68,7 +68,7 @@ void ClientDataController::loadAction()
     {
         if (!keysJsonVal.isString())
         {
-            throw APIError(APIErrorType::BadParams, tr("Items of `keys` must be strings"));
+            throw APIError{ APIErrorType::BadParams, tr("Items of `keys` must be strings") };
         }
 
         keys << keysJsonVal.toString();
@@ -84,16 +84,16 @@ void ClientDataController::storeAction()
     const auto dataJsonDocument = QJsonDocument::fromJson(params()[u"data"_s].toUtf8(), &jsonError);
     if (jsonError.error != QJsonParseError::NoError)
     {
-        throw APIError(APIErrorType::BadParams, jsonError.errorString());
+        throw APIError{ APIErrorType::BadParams, jsonError.errorString() };
     }
     if (!dataJsonDocument.isObject())
     {
-        throw APIError(APIErrorType::BadParams, tr("`data` must be an object"));
+        throw APIError{ APIErrorType::BadParams, tr("`data` must be an object") };
     }
 
     const nonstd::expected<void, QString> result = m_clientDataStorage->storeData(dataJsonDocument.object());
     if (!result)
     {
-        throw APIError(APIErrorType::Conflict, result.error());
+        throw APIError{ APIErrorType::Conflict, result.error() };
     }
 }

@@ -45,17 +45,17 @@ public:
     Digest32(const Digest32& other) = default;
     Digest32(Digest32&& other) noexcept = default;
 
-    Digest32(const UnderlyingType& nativeDigest)
-        : m_dataPtr{ new Data(nativeDigest) }
+    explicit Digest32(const UnderlyingType& nativeDigest)
+        : m_dataPtr{ new Data{ nativeDigest } }
     {
     }
 
-    static constexpr int length()
+    [[nodiscard]] static constexpr int length()
     {
         return UnderlyingType::size();
     }
 
-    bool isValid() const
+    [[nodiscard]] constexpr bool isValid() const
     {
         return m_dataPtr->isValid();
     }
@@ -63,19 +63,19 @@ public:
     Digest32& operator=(const Digest32& other) = default;
     Digest32& operator=(Digest32&& other) noexcept = default;
 
-    operator UnderlyingType() const
+    [[nodiscard]] operator UnderlyingType() const
     {
         return m_dataPtr->nativeDigest();
     }
 
-    QString toString() const
+    [[nodiscard]] QString toString() const
     {
         return m_dataPtr->hashString();
     }
 
-    static Digest32 fromString(const QString& digestString)
+    [[nodiscard]] static Digest32 fromString(const QString& digestString)
     {
-        return Digest32(QSharedDataPointer<Data>(new Data(digestString)));
+        return Digest32{ QSharedDataPointer<Data>{ new Data{ digestString } } };
     }
 
 private:
@@ -86,16 +86,16 @@ private:
     {
     }
 
-    QSharedDataPointer<Data> m_dataPtr{ new Data };
+    QSharedDataPointer<Data> m_dataPtr{ new Data{} };
 };
 
 template <int N>
 class Digest32<N>::Data : public QSharedData
 {
 public:
-    Data() = default;
+    explicit Data() = default;
 
-    explicit Data(UnderlyingType nativeDigest)
+    explicit Data(const UnderlyingType nativeDigest)
         : m_isValid{ true }, m_nativeDigest{ nativeDigest }
     {
     }
@@ -118,10 +118,10 @@ public:
         m_nativeDigest.assign(raw.constData());
     }
 
-    constexpr bool isValid() const { return m_isValid; }
-    UnderlyingType nativeDigest() const { return m_nativeDigest; }
+    [[nodiscard]] constexpr bool isValid() const { return m_isValid; }
+    [[nodiscard]] UnderlyingType nativeDigest() const { return m_nativeDigest; }
 
-    QString hashString() const
+    [[nodiscard]] QString hashString() const
     {
         if (m_hashString.isEmpty() && isValid())
         {
@@ -139,19 +139,19 @@ private:
 };
 
 template <int N>
-bool operator==(const Digest32<N>& left, const Digest32<N>& right)
+[[nodiscard]] bool operator==(const Digest32<N>& left, const Digest32<N>& right)
 {
     return (static_cast<typename Digest32<N>::UnderlyingType>(left) == static_cast<typename Digest32<N>::UnderlyingType>(right));
 }
 
 template <int N>
-bool operator<(const Digest32<N>& left, const Digest32<N>& right)
+[[nodiscard]] bool operator<(const Digest32<N>& left, const Digest32<N>& right)
 {
     return static_cast<typename Digest32<N>::UnderlyingType>(left) < static_cast<typename Digest32<N>::UnderlyingType>(right);
 }
 
 template <int N>
-std::size_t qHash(const Digest32<N>& key, const std::size_t seed = 0U)
+[[nodiscard]] std::size_t qHash(const Digest32<N>& key, const std::size_t seed = 0U)
 {
     return ::qHash(static_cast<typename Digest32<N>::UnderlyingType>(key), seed);
 }

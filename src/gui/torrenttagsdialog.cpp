@@ -41,21 +41,22 @@
 #include <QPushButton>
 #include <QSet>
 
+#include <utility>
 
 #define SETTINGS_KEY(name) u"GUI/TorrentTagsDialog/" name
 
-TorrentTagsDialog::TorrentTagsDialog(const TagSet& initialTags, QWidget* parent)
-    : QDialog(parent), m_ui{ new Ui::TorrentTagsDialog }
+TorrentTagsDialog::TorrentTagsDialog(const TagSet& initialTags, QWidget* const parent)
+    : QDialog{ parent }, m_ui{ new Ui::TorrentTagsDialog }
 {
     m_ui->setupUi(this);
 
     connect(m_ui->buttonBox, &QDialogButtonBox::accepted, this, &QDialog::accept);
     connect(m_ui->buttonBox, &QDialogButtonBox::rejected, this, &QDialog::reject);
 
-    auto* tagsLayout = new FlowLayout(m_ui->scrollArea->widget());
+    auto* const tagsLayout = new FlowLayout{ m_ui->scrollArea->widget() };
     for (const Tag& tag : asConst(initialTags.united(BitTorrent::Session::instance()->tags())))
     {
-        auto* tagWidget = new QCheckBox(Utils::Gui::tagToWidgetText(tag));
+        auto* const tagWidget = new QCheckBox{ Utils::Gui::tagToWidgetText(tag) };
         if (initialTags.contains(tag))
         {
             tagWidget->setChecked(true);
@@ -63,11 +64,11 @@ TorrentTagsDialog::TorrentTagsDialog(const TagSet& initialTags, QWidget* parent)
         tagsLayout->addWidget(tagWidget);
     }
 
-    auto* addTagButton = new QPushButton(u"+"_s);
+    auto* const addTagButton = new QPushButton{ u"+"_s };
     connect(addTagButton, &QPushButton::clicked, this, &TorrentTagsDialog::addNewTag);
     tagsLayout->addWidget(addTagButton);
 
-    DialogGeometry::restore(this, SETTINGS_KEY(u"Geometry"_s), SETTINGS_KEY(u"Size"_s));
+    std::ignore = DialogGeometry::restore(this, SETTINGS_KEY(u"Geometry"_s), SETTINGS_KEY(u"Size"_s));
 }
 
 TorrentTagsDialog::~TorrentTagsDialog()
@@ -79,10 +80,10 @@ TorrentTagsDialog::~TorrentTagsDialog()
 TagSet TorrentTagsDialog::tags() const
 {
     TagSet tags;
-    auto* layout = m_ui->scrollArea->widget()->layout();
+    auto* const layout = m_ui->scrollArea->widget()->layout();
     for (int i = 0; i < (layout->count() - 1); ++i)
     {
-        const auto* tagWidget = static_cast<QCheckBox*>(layout->itemAt(i)->widget());
+        const auto* const tagWidget = static_cast<QCheckBox*>(layout->itemAt(i)->widget());
         if (tagWidget->isChecked())
         {
             tags.insert(Utils::Gui::widgetTextToTag(tagWidget->text()));
@@ -99,7 +100,7 @@ void TorrentTagsDialog::addNewTag()
     while (!done)
     {
         bool ok = false;
-        tag = Tag(AutoExpandableDialog::getText(this, tr("Add tag"), tr("Tag:"), QLineEdit::Normal, tag.toString(), &ok));
+        tag = Tag{ AutoExpandableDialog::getText(this, tr("Add tag"), tr("Tag:"), QLineEdit::Normal, tag.toString(), &ok) };
         if (!ok || tag.isEmpty())
         {
             break;
@@ -115,9 +116,9 @@ void TorrentTagsDialog::addNewTag()
         }
         else
         {
-            auto* layout = m_ui->scrollArea->widget()->layout();
-            auto* btn = layout->takeAt(layout->count() - 1);
-            auto* tagWidget = new QCheckBox(Utils::Gui::tagToWidgetText(tag));
+            auto* const layout = m_ui->scrollArea->widget()->layout();
+            auto* const btn = layout->takeAt(layout->count() - 1);
+            auto* const tagWidget = new QCheckBox{ Utils::Gui::tagToWidgetText(tag) };
             tagWidget->setChecked(true);
             layout->addWidget(tagWidget);
             layout->addItem(btn);

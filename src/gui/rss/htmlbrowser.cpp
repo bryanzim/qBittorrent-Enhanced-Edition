@@ -43,12 +43,12 @@
 
 using namespace Qt::Literals::StringLiterals;
 
-HtmlBrowser::HtmlBrowser(QWidget* parent)
-    : QTextBrowser(parent)
+HtmlBrowser::HtmlBrowser(QWidget* const parent)
+    : QTextBrowser{ parent }
 {
-    m_netManager = new QNetworkAccessManager(this);
-    m_diskCache = new QNetworkDiskCache(this);
-    m_diskCache->setCacheDirectory((specialFolderLocation(SpecialFolder::Cache) / Path(u"rss"_s)).data());
+    m_netManager = new QNetworkAccessManager{ this };
+    m_diskCache = new QNetworkDiskCache{ this };
+    m_diskCache->setCacheDirectory((specialFolderLocation(SpecialFolder::Cache) / Path{ u"rss"_s }).data());
     m_diskCache->setMaximumCacheSize(50 * 1024 * 1024);
     qDebug() << "HtmlBrowser cache path:" << m_diskCache->cacheDirectory() << " max size:" << m_diskCache->maximumCacheSize() / 1024 / 1024 << "MB";
     m_netManager->setCache(m_diskCache);
@@ -56,7 +56,7 @@ HtmlBrowser::HtmlBrowser(QWidget* parent)
     connect(m_netManager, &QNetworkAccessManager::finished, this, &HtmlBrowser::resourceLoaded);
 }
 
-QVariant HtmlBrowser::loadResource(int type, const QUrl& name)
+QVariant HtmlBrowser::loadResource(const int type, const QUrl& name)
 {
     if (type == QTextDocument::ImageResource)
     {
@@ -66,11 +66,11 @@ QVariant HtmlBrowser::loadResource(int type, const QUrl& name)
             url.setScheme(u"http"_s);
         }
 
-        QIODevice* dev = m_diskCache->data(url);
+        QIODevice* const dev = m_diskCache->data(url);
         if (dev)
         {
             qDebug() << "HtmlBrowser::loadResource() cache " << url.toString();
-            QByteArray res = dev->readAll();
+            const QByteArray res = dev->readAll();
             delete dev;
             return res;
         }
@@ -90,7 +90,7 @@ QVariant HtmlBrowser::loadResource(int type, const QUrl& name)
     return QTextBrowser::loadResource(type, name);
 }
 
-void HtmlBrowser::resourceLoaded(QNetworkReply* reply)
+void HtmlBrowser::resourceLoaded(QNetworkReply* const reply)
 {
     m_activeRequests.remove(reply->request().url());
 
@@ -113,7 +113,7 @@ void HtmlBrowser::resourceLoaded(QNetworkReply* reply)
         const auto currentDateTime = QDateTime::currentDateTime();
         metaData.setLastModified(currentDateTime);
         metaData.setExpirationDate(currentDateTime.addDays(1));
-        QIODevice* dev = m_diskCache->prepare(metaData);
+        QIODevice* const dev = m_diskCache->prepare(metaData);
         if (!dev)
         {
             return;

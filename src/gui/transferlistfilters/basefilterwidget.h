@@ -42,7 +42,7 @@ class BaseFilterWidget : public QListWidget
     Q_DISABLE_COPY_MOVE(BaseFilterWidget)
 
 public:
-    BaseFilterWidget(QWidget* parent, TransferListWidget* transferList);
+    BaseFilterWidget(QWidget* const parent, TransferListWidget* const transferList);
 
     [[nodiscard]] QSize sizeHint() const override;
     [[nodiscard]] QSize minimumSizeHint() const override;
@@ -50,13 +50,13 @@ public:
     [[nodiscard]] TransferListWidget* transferList() const;
 
 public slots:
-    void toggleFilter(bool checked);
+    void toggleFilter(const bool checked);
 
 private slots:
     virtual void showMenu() = 0;
-    virtual void applyFilter(int row) = 0;
+    virtual void applyFilter(const int row) = 0;
     virtual void handleTorrentsLoaded(const QList<BitTorrent::Torrent*>& torrents) = 0;
-    virtual void torrentAboutToBeDeleted(BitTorrent::Torrent*) = 0;
+    virtual void torrentAboutToBeDeleted([[maybe_unused]] BitTorrent::Torrent* const torrent) = 0;
 
 private:
     TransferListWidget* m_transferList = nullptr;

@@ -36,18 +36,18 @@ namespace LuaFunctions
     void debug(const QString& message);
     void log(const QString& message);
 
-    bool exec(const QString& command);
+    [[nodiscard]] bool exec(const QString& command);
 
-    void sendMail(const QString& subject, const QString& body, QObject* context);
+    void sendMail(const QString& subject, const QString& body, QObject* const context);
 
-    QString friendlySizeUnit1(qint64 bytes);
-    QString friendlySizeUnit2(qint64 bytes, int precision);
+    [[nodiscard]] QString friendlySizeUnit1(const qint64 bytes);
+    [[nodiscard]] QString friendlySizeUnit2(const qint64 bytes, const int precision);
 
-    QString friendlySpeedUnit1(qint64 bytes);
-    QString friendlySpeedUnit2(qint64 bytes, int precision);
+    [[nodiscard]] QString friendlySpeedUnit1(const qint64 bytes);
+    [[nodiscard]] QString friendlySpeedUnit2(const qint64 bytes, const int precision);
 
-    QString friendlyDuration(qint64 seconds);
+    [[nodiscard]] QString friendlyDuration(const qint64 seconds);
 
-    QString formatDateTime1(const QString& format, qint64 luaTime);
-    QString formatDateTime2(qint64 luaTime);
+    [[nodiscard]] QString formatDateTime1(const QString& format, const qint64 luaTime);
+    [[nodiscard]] QString formatDateTime2(const qint64 luaTime);
 }

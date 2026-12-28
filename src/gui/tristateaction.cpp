@@ -33,7 +33,7 @@
 #include <QString>
 #include <QWidget>
 
-TriStateAction::TriStateAction(const QString& text, QWidget* parent)
+TriStateAction::TriStateAction(const QString& text, QWidget* const parent)
     : QWidgetAction{
           parent
 },

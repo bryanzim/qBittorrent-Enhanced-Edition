@@ -34,8 +34,10 @@
 #include <QHash>
 #include <QWidget>
 
-FlowLayout::FlowLayout(QWidget* parent, const int margin, const int hSpacing, const int vSpacing)
-    : QLayout(parent), m_hSpace{ hSpacing }, m_vSpace{ vSpacing }
+#include <utility>
+
+FlowLayout::FlowLayout(QWidget* const parent, const int margin, const int hSpacing, const int vSpacing)
+    : QLayout{ parent }, m_hSpace{ hSpacing }, m_vSpace{ vSpacing }
 {
     setContentsMargins(margin, margin, margin, margin);
 }
@@ -55,7 +57,7 @@ FlowLayout::~FlowLayout()
     }
 }
 
-void FlowLayout::addItem(QLayoutItem* item)
+void FlowLayout::addItem(QLayoutItem* const item)
 {
     m_itemList.append(item);
 }
@@ -112,14 +114,14 @@ bool FlowLayout::hasHeightForWidth() const
 
 int FlowLayout::heightForWidth(const int width) const
 {
-    const int height = doLayout(QRect(0, 0, width, 0), true);
+    const int height = doLayout(QRect{ 0, 0, width, 0 }, true);
     return height;
 }
 
 void FlowLayout::setGeometry(const QRect& rect)
 {
     QLayout::setGeometry(rect);
-    doLayout(rect, false);
+    std::ignore = doLayout(rect, false);
 }
 
 QSize FlowLayout::sizeHint() const
@@ -130,13 +132,13 @@ QSize FlowLayout::sizeHint() const
 QSize FlowLayout::minimumSize() const
 {
     QSize size;
-    for (const QLayoutItem* item : asConst(m_itemList))
+    for (const QLayoutItem* const item : asConst(m_itemList))
     {
         size = size.expandedTo(item->minimumSize());
     }
 
     const QMargins margins = contentsMargins();
-    size += QSize(margins.left() + margins.right(), margins.top() + margins.bottom());
+    size += QSize{ margins.left() + margins.right(), margins.top() + margins.bottom() };
     return size;
 }
 
@@ -151,9 +153,9 @@ int FlowLayout::doLayout(const QRect& rect, const bool testOnly) const
     int lineHeight = 0;
 
     QHash<QLayoutItem*, QPoint> lineItems;
-    for (QLayoutItem* item : asConst(m_itemList))
+    for (QLayoutItem* const item : asConst(m_itemList))
     {
-        const QWidget* wid = item->widget();
+        const QWidget* const wid = item->widget();
 
         int spaceX = horizontalSpacing();
         if (spaceX == -1)
@@ -186,7 +188,7 @@ int FlowLayout::doLayout(const QRect& rect, const bool testOnly) const
 
         if (!testOnly)
         {
-            lineItems[item] = QPoint(x, y);
+            lineItems[item] = QPoint{ x, y };
         }
 
         x = nextX;
@@ -203,7 +205,7 @@ int FlowLayout::doLayout(const QRect& rect, const bool testOnly) const
 
 int FlowLayout::smartSpacing(const QStyle::PixelMetric pm) const
 {
-    QObject* parent = this->parent();
+    QObject* const parent = this->parent();
     if (!parent)
     {
         return -1;
@@ -211,7 +213,7 @@ int FlowLayout::smartSpacing(const QStyle::PixelMetric pm) const
 
     if (parent->isWidgetType())
     {
-        auto* pw = static_cast<QWidget*>(parent);
+        auto* const pw = static_cast<QWidget*>(parent);
         return pw->style()->pixelMetric(pm, nullptr, pw);
     }
 
@@ -222,7 +224,7 @@ void FlowLayout::applyItemsGeometry(const QHash<QLayoutItem*, QPoint>& items, co
 {
     for (auto it = items.cbegin(); it != items.cend(); ++it)
     {
-        QLayoutItem* item = it.key();
+        QLayoutItem* const item = it.key();
         QPoint point = it.value();
 
         const auto alignment = item->alignment();
@@ -235,6 +237,6 @@ void FlowLayout::applyItemsGeometry(const QHash<QLayoutItem*, QPoint>& items, co
         {
             point.ry() += vSpace;
         }
-        item->setGeometry(QRect(point, item->sizeHint()));
+        item->setGeometry(QRect{ point, item->sizeHint() });
     }
 }

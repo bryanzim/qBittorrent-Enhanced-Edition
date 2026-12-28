@@ -36,14 +36,14 @@
 #include <QPushButton>
 #include <QSpacerItem>
 
-PropTabBar::PropTabBar(QWidget* parent)
-    : QHBoxLayout(parent)
+PropTabBar::PropTabBar(QWidget* const parent)
+    : QHBoxLayout{ parent }
 {
     setAlignment(Qt::AlignLeft | Qt::AlignCenter);
     setSpacing(3);
-    m_btnGroup = new QButtonGroup(this);
+    m_btnGroup = new QButtonGroup{ this };
     // General tab
-    QPushButton* mainInfosButton = new QPushButton(
+    QPushButton* const mainInfosButton = new QPushButton(
 #ifndef Q_OS_MACOS
         UIThemeManager::instance()->getIcon(u"help-about"_s, u"document-properties"_s),
 #endif
@@ -52,7 +52,7 @@ PropTabBar::PropTabBar(QWidget* parent)
     addWidget(mainInfosButton);
     m_btnGroup->addButton(mainInfosButton, MainTab);
     // Trackers tab
-    QPushButton* trackersButton = new QPushButton(
+    QPushButton* const trackersButton = new QPushButton(
 #ifndef Q_OS_MACOS
         UIThemeManager::instance()->getIcon(u"trackers"_s, u"network-server"_s),
 #endif
@@ -61,7 +61,7 @@ PropTabBar::PropTabBar(QWidget* parent)
     addWidget(trackersButton);
     m_btnGroup->addButton(trackersButton, TrackersTab);
     // Peers tab
-    QPushButton* peersButton = new QPushButton(
+    QPushButton* const peersButton = new QPushButton(
 #ifndef Q_OS_MACOS
         UIThemeManager::instance()->getIcon(u"peers"_s),
 #endif
@@ -70,7 +70,7 @@ PropTabBar::PropTabBar(QWidget* parent)
     addWidget(peersButton);
     m_btnGroup->addButton(peersButton, PeersTab);
     // URL seeds tab
-    QPushButton* URLSeedsButton = new QPushButton(
+    QPushButton* const URLSeedsButton = new QPushButton(
 #ifndef Q_OS_MACOS
         UIThemeManager::instance()->getIcon(u"network-server"_s),
 #endif
@@ -79,7 +79,7 @@ PropTabBar::PropTabBar(QWidget* parent)
     addWidget(URLSeedsButton);
     m_btnGroup->addButton(URLSeedsButton, URLSeedsTab);
     // Files tab
-    QPushButton* filesButton = new QPushButton(
+    QPushButton* const filesButton = new QPushButton(
 #ifndef Q_OS_MACOS
         UIThemeManager::instance()->getIcon(u"directory"_s),
 #endif
@@ -88,9 +88,9 @@ PropTabBar::PropTabBar(QWidget* parent)
     addWidget(filesButton);
     m_btnGroup->addButton(filesButton, FilesTab);
     // Spacer
-    addItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Fixed));
+    addItem(new QSpacerItem{ 0, 0, QSizePolicy::Expanding, QSizePolicy::Fixed });
     // Speed tab
-    QPushButton* speedButton = new QPushButton(
+    QPushButton* const speedButton = new QPushButton(
 #ifndef Q_OS_MACOS
         UIThemeManager::instance()->getIcon(u"chart-line"_s),
 #endif

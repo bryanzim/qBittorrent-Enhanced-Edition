@@ -30,17 +30,7 @@
 
 #pragma once
 
-#include <QCoreApplication>
-#include <QPointer>
-#include <QStringList>
-#include <QTranslator>
 #include <QtSystemDetection>
-
-#include <atomic>
-
-#ifndef DISABLE_GUI
-#include <QApplication>
-#endif
 
 #include "base/interfaces/iapplication.h"
 #include "base/path.h"
@@ -51,6 +41,17 @@
 #ifndef DISABLE_GUI
 #include "gui/interfaces/iguiapplication.h"
 #endif
+
+#include <QCoreApplication>
+#include <QPointer>
+#include <QStringList>
+#include <QTranslator>
+
+#ifndef DISABLE_GUI
+#include <QApplication>
+#endif
+
+#include <atomic>
 
 class ApplicationInstanceManager;
 class FileLogger;
@@ -96,63 +97,63 @@ class Application final : public BaseApplication, public BaseIApplication
     Q_DISABLE_COPY_MOVE(Application)
 
 public:
-    Application(int& argc, char** argv);
+    Application(int& argc, char** const argv);
     ~Application() override;
 
-    int exec();
+    [[nodiscard]] int exec();
 
-    bool hasAnotherInstance() const;
-    bool callMainInstance();
-    const QBtCommandLineParameters& commandLineArgs() const;
+    [[nodiscard]] bool hasAnotherInstance() const;
+    [[nodiscard]] bool callMainInstance();
+    [[nodiscard]] const QBtCommandLineParameters& commandLineArgs() const;
 
-    QString instanceName() const override;
+    [[nodiscard]] QString instanceName() const override;
     void setInstanceName(const QString& name) override;
 
-    bool loadTranslation(const QString& locale) override;
+    [[nodiscard]] bool loadTranslation(const QString& locale) override;
 
-    qint64 launchTimeSecsSinceEpoch() const override;
+    [[nodiscard]] qint64 launchTimeSecsSinceEpoch() const override;
 
     // FileLogger properties
-    bool isFileLoggerEnabled() const override;
-    void setFileLoggerEnabled(bool value) override;
-    Path fileLoggerPath() const override;
+    [[nodiscard]] bool isFileLoggerEnabled() const override;
+    void setFileLoggerEnabled(const bool value) override;
+    [[nodiscard]] Path fileLoggerPath() const override;
     void setFileLoggerPath(const Path& path) override;
-    bool isFileLoggerBackup() const override;
-    void setFileLoggerBackup(bool value) override;
-    bool isFileLoggerDeleteOld() const override;
-    void setFileLoggerDeleteOld(bool value) override;
-    int fileLoggerMaxSize() const override;
-    void setFileLoggerMaxSize(int bytes) override;
-    int fileLoggerAge() const override;
-    void setFileLoggerAge(int value) override;
-    int fileLoggerAgeType() const override;
-    void setFileLoggerAgeType(int value) override;
+    [[nodiscard]] bool isFileLoggerBackup() const override;
+    void setFileLoggerBackup(const bool value) override;
+    [[nodiscard]] bool isFileLoggerDeleteOld() const override;
+    void setFileLoggerDeleteOld(const bool value) override;
+    [[nodiscard]] int fileLoggerMaxSize() const override;
+    void setFileLoggerMaxSize(const int bytes) override;
+    [[nodiscard]] int fileLoggerAge() const override;
+    void setFileLoggerAge(const int value) override;
+    [[nodiscard]] int fileLoggerAgeType() const override;
+    void setFileLoggerAgeType(const int value) override;
 
-    int memoryWorkingSetLimit() const override;
-    void setMemoryWorkingSetLimit(int size) override;
+    [[nodiscard]] int memoryWorkingSetLimit() const override;
+    void setMemoryWorkingSetLimit(const int size) override;
 
     void sendTestEmail() override;
 
 #ifdef Q_OS_WIN
-    MemoryPriority processMemoryPriority() const override;
-    void setProcessMemoryPriority(MemoryPriority priority) override;
+    [[nodiscard]] MemoryPriority processMemoryPriority() const override;
+    void setProcessMemoryPriority(const MemoryPriority priority) override;
 #endif
 
 #ifndef DISABLE_GUI
-    DesktopIntegration* desktopIntegration() override;
-    MainWindow* mainWindow() override;
+    [[nodiscard]] DesktopIntegration* desktopIntegration() override;
+    [[nodiscard]] MainWindow* mainWindow() override;
 
-    WindowState startUpWindowState() const override;
-    void setStartUpWindowState(WindowState windowState) override;
+    [[nodiscard]] WindowState startUpWindowState() const override;
+    void setStartUpWindowState(const WindowState windowState) override;
 
-    bool isTorrentAddedNotificationsEnabled() const override;
-    void setTorrentAddedNotificationsEnabled(bool value) override;
+    [[nodiscard]] bool isTorrentAddedNotificationsEnabled() const override;
+    void setTorrentAddedNotificationsEnabled(const bool value) override;
 #endif
 
 private slots:
     void processMessage(const QString& message);
-    void torrentAdded(const BitTorrent::Torrent* torrent) const;
-    void torrentFinished(const BitTorrent::Torrent* torrent);
+    void torrentAdded(const BitTorrent::Torrent* const torrent) const;
+    void torrentFinished(const BitTorrent::Torrent* const torrent);
     void allTorrentsFinished();
     void cleanup();
 
@@ -164,15 +165,15 @@ private slots:
 #endif
 
 private:
-    AddTorrentManagerImpl* addTorrentManager() const override;
+    [[nodiscard]] AddTorrentManagerImpl* addTorrentManager() const override;
 #ifndef DISABLE_WEBUI
-    WebUI* webUI() const override;
+    [[nodiscard]] WebUI* webUI() const override;
 #endif
 
     void initializeTranslation();
     void processParams(const QBtCommandLineParameters& params);
-    void runExternalProgram(const QString& programTemplate, const BitTorrent::Torrent* torrent) const;
-    void sendNotificationEmail(const BitTorrent::Torrent* torrent);
+    void runExternalProgram(const QString& programTemplate, const BitTorrent::Torrent* const torrent) const;
+    void sendNotificationEmail(const BitTorrent::Torrent* const torrent);
 
 #if defined(QBT_USES_LIBTORRENT2) && !defined(Q_OS_MACOS)
     void applyMemoryWorkingSetLimit() const;
@@ -186,9 +187,9 @@ private:
 #ifndef DISABLE_GUI
     void createStartupProgressDialog();
 #ifdef Q_OS_MACOS
-    bool event(QEvent*) override;
+    [[nodiscard]] bool event(QEvent* const event) override;
 #endif
-    void askRecursiveTorrentDownloadConfirmation(const BitTorrent::Torrent* torrent);
+    void askRecursiveTorrentDownloadConfirmation(const BitTorrent::Torrent* const torrent);
     void recursiveTorrentDownload(const BitTorrent::TorrentID& torrentID);
 #endif
 

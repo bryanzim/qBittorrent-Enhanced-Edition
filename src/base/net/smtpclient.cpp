@@ -47,7 +47,7 @@
 
 namespace
 {
-    QByteArray hmacMD5(QByteArray key, const QByteArray& msg)
+    [[nodiscard]] QByteArray hmacMD5(QByteArray key, const QByteArray& msg)
     {
         const int blockSize = 64; // HMAC-MD5 block size
         if (key.length() > blockSize)
@@ -74,7 +74,7 @@ namespace
         return QCryptographicHash::hash(total, QCryptographicHash::Md5);
     }
 
-    QByteArray determineFQDN()
+    [[nodiscard]] QByteArray determineFQDN()
     {
         QString hostname = QHostInfo::localHostName();
         if (hostname.isEmpty())
@@ -85,14 +85,14 @@ namespace
         return hostname.toLocal8Bit();
     }
 
-    bool canEncodeAsASCII(const QStringView string)
+    [[nodiscard]] bool canEncodeAsASCII(const QStringView string)
     {
         return std::ranges::none_of(string, [](const QChar& ch) {
-            return ch > QChar(0x7f);
+            return ch > QChar{ 0x7f };
         });
     }
 
-    QString getCurrentDateTime()
+    [[nodiscard]] QString getCurrentDateTime()
     {
         // [rfc2822] 3.3. Date and Time Specification
         const auto now = QDateTime::currentDateTime();
@@ -101,14 +101,14 @@ namespace
         return (weekday + u", " + now.toString(Qt::RFC2822Date));
     }
 
-    QString toValidHeaderValue(QString value)
+    [[nodiscard]] QString toValidHeaderValue(QString value)
     {
         // Header field values must not contain control characters. [rfc5322] 2.2. Header Fields
         // Control characters are replaced rather than removed, so that removal cannot bring
         // together characters that form a new syntactic element (an encoded-word "=?", etc.).
         for (QChar& ch : value)
         {
-            if ((ch < QChar(0x20)) || (ch == QChar(0x7f)))
+            if ((ch < QChar{ 0x20 }) || (ch == QChar{ 0x7f }))
             {
                 ch = u' ';
             }
@@ -117,11 +117,11 @@ namespace
         return value;
     }
 
-    QByteArray encodeMimeHeader(const QString& key, const QString& rawValue, const QByteArray& prefix = {})
+    [[nodiscard]] QByteArray encodeMimeHeader(const QString& key, const QString& rawValue, const QByteArray& prefix = {})
     {
         const QString value = toValidHeaderValue(rawValue);
 
-        QByteArray rv = "";
+        QByteArray rv{};
         QByteArray line = key.toLatin1() + ": ";
         if (!prefix.isEmpty())
         {
@@ -171,7 +171,7 @@ namespace
         return rv + line + "\r\n";
     }
 
-    QByteArray encodeMessageData(QByteArray message)
+    [[nodiscard]] QByteArray encodeMessageData(QByteArray message)
     {
         // Any line of the mail data that begins with a dot must have an extra dot
         // prepended, so that the mail data cannot end the DATA phase on its own.
@@ -188,20 +188,20 @@ namespace
 
 const int SOCKETERROR_TYPEID = qRegisterMetaType<QAbstractSocket::SocketError>();
 
-void Net::SMTPClient::sendMail(const QString& from, const QString& to, const QString& subject, const QString& body, QObject* context)
+void Net::SMTPClient::sendMail(const QString& from, const QString& to, const QString& subject, const QString& body, QObject* const context)
 {
     QString normalizedTo = to;
     const QStringList groupList = normalizedTo.remove(u' ').split(u';', Qt::SkipEmptyParts);
     for (const QString& group : groupList)
     {
-        [[maybe_unused]] auto* obj = new SMTPClient(from, group.split(u',', Qt::SkipEmptyParts), subject, body, context);
+        [[maybe_unused]] auto* const obj = new SMTPClient{ from, group.split(u',', Qt::SkipEmptyParts), subject, body, context };
     }
 }
 
-Net::SMTPClient::SMTPClient(const QString& sender, const QStringList& recipients, const QString& subject, const QString& body, QObject* parent)
-    : QObject(parent), m_sender{ sender }, m_recipients{ recipients }, m_recipientsIterator{ m_recipients }
+Net::SMTPClient::SMTPClient(const QString& sender, const QStringList& recipients, const QString& subject, const QString& body, QObject* const parent)
+    : QObject{ parent }, m_sender{ sender }, m_recipients{ recipients }, m_recipientsIterator{ m_recipients }
 {
-    m_socket = new QSslSocket(this);
+    m_socket = new QSslSocket{ this };
 
     connect(m_socket, &QIODevice::readyRead, this, &SMTPClient::readyRead);
     connect(m_socket, &QAbstractSocket::disconnected, this, &QObject::deleteLater);
@@ -647,7 +647,7 @@ void Net::SMTPClient::logError(const QString& msg)
     LogMsg(tr("Email Notification Error: %1").arg(msg), Log::WARNING);
 }
 
-void Net::SMTPClient::error(QAbstractSocket::SocketError socketError)
+void Net::SMTPClient::error(const QAbstractSocket::SocketError socketError)
 {
     const Preferences* const pref = Preferences::instance();
     // Getting a remote host closed error is apparently normal, even when successfully sending

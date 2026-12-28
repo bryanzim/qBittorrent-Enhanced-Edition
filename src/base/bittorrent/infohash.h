@@ -28,13 +28,12 @@
 
 #pragma once
 
-#ifdef QBT_USES_LIBTORRENT2
-#include <libtorrent/info_hash.hpp>
-#endif
-
 #include "base/digest32.h"
 
 #include <QMetaType>
+#ifdef QBT_USES_LIBTORRENT2
+#include <libtorrent/info_hash.hpp>
+#endif
 
 class QString;
 
@@ -54,10 +53,10 @@ namespace BitTorrent
         using BaseType = Digest32<160>;
         using BaseType::BaseType;
 
-        static TorrentID fromString(const QString& hashString);
-        static TorrentID fromInfoHash(const InfoHash& infoHash);
-        static TorrentID fromSHA1Hash(const SHA1Hash& hash);
-        static TorrentID fromSHA256Hash(const SHA256Hash& hash);
+        [[nodiscard]] static TorrentID fromString(const QString& hashString);
+        [[nodiscard]] static TorrentID fromInfoHash(const InfoHash& infoHash);
+        [[nodiscard]] static TorrentID fromSHA1Hash(const SHA1Hash& hash);
+        [[nodiscard]] static TorrentID fromSHA256Hash(const SHA256Hash& hash);
     };
 
     class InfoHash
@@ -83,17 +82,17 @@ namespace BitTorrent
 
         [[nodiscard]] QString toString() const;
 
-        operator WrappedType() const;
+        [[nodiscard]] operator WrappedType() const;
 
     private:
         bool m_valid = false;
         WrappedType m_nativeHash;
     };
 
-    std::size_t qHash(const TorrentID& key, std::size_t seed = 0U);
-    std::size_t qHash(const InfoHash& key, std::size_t seed = 0U);
+    [[nodiscard]] std::size_t qHash(const TorrentID& key, const std::size_t seed = 0U);
+    [[nodiscard]] std::size_t qHash(const InfoHash& key, const std::size_t seed = 0U);
 
-    bool operator==(const InfoHash& left, const InfoHash& right);
+    [[nodiscard]] bool operator==(const InfoHash& left, const InfoHash& right);
 }
 
 Q_DECLARE_METATYPE(BitTorrent::TorrentID)

@@ -58,23 +58,23 @@ namespace RSS
         [[nodiscard]] QString path() const;
         [[nodiscard]] QString name() const;
 
-        [[nodiscard]] virtual QJsonValue toJsonValue(bool withData = false) const = 0;
+        [[nodiscard]] virtual QJsonValue toJsonValue(const bool withData = false) const = 0;
 
         static const QChar PathSeparator;
 
-        static bool isValidPath(const QString& path);
-        static QString joinPath(const QString& path1, const QString& path2);
-        static QStringList expandPath(const QString& path);
-        static QString parentPath(const QString& path);
-        static QString relativeName(const QString& path);
+        [[nodiscard]] static bool isValidPath(const QString& path);
+        [[nodiscard]] static QString joinPath(const QString& path1, const QString& path2);
+        [[nodiscard]] static QStringList expandPath(const QString& path);
+        [[nodiscard]] static QString parentPath(const QString& path);
+        [[nodiscard]] static QString relativeName(const QString& path);
 
     signals:
-        void pathChanged(Item* item = nullptr);
-        void unreadCountChanged(Item* item = nullptr);
-        void aboutToBeDestroyed(Item* item = nullptr);
-        void newArticle(Article* article);
-        void articleRead(Article* article);
-        void articleAboutToBeRemoved(Article* article);
+        void pathChanged(Item* const item = nullptr);
+        void unreadCountChanged(Item* const item = nullptr);
+        void aboutToBeDestroyed(Item* const item = nullptr);
+        void newArticle(Article* const article);
+        void articleRead(Article* const article);
+        void articleAboutToBeRemoved(Article* const article);
 
     protected:
         explicit Item(const QString& path);

@@ -37,8 +37,8 @@
 
 const int TORRENTIDLIST_TYPEID = qRegisterMetaType<QList<BitTorrent::TorrentID>>();
 
-BitTorrent::ResumeDataStorage::ResumeDataStorage(const Path& path, QObject* parent)
-    : QObject(parent), m_path{ path }
+BitTorrent::ResumeDataStorage::ResumeDataStorage(const Path& path, QObject* const parent)
+    : QObject{ parent }, m_path{ path }
 {
 }
 
@@ -55,7 +55,7 @@ void BitTorrent::ResumeDataStorage::loadAll() const
 {
     m_loadedResumeData.reserve(1024);
 
-    auto* loadingThread = QThread::create([this]() {
+    auto* const loadingThread = QThread::create([this]() {
         doLoadAll();
     });
     loadingThread->setObjectName("ResumeDataStorage::loadAll loadingThread");

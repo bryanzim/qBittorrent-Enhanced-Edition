@@ -44,32 +44,32 @@ class QStringView;
 
 namespace Utils::Fs
 {
-    qint64 computePathSize(const Path& path);
-    qint64 freeDiskSpaceOnPath(const Path& path);
+    [[nodiscard]] qint64 computePathSize(const Path& path);
+    [[nodiscard]] qint64 freeDiskSpaceOnPath(const Path& path);
 
-    bool isValidFileName(QStringView name);
-    bool isRegularFile(const Path& path);
-    bool isDir(const Path& path);
-    bool isReadable(const Path& path);
-    bool isWritable(const Path& path);
-    bool isNetworkFileSystem(const Path& path);
-    QDateTime lastModified(const Path& path);
-    bool isSameFile(const Path& path1, const Path& path2);
+    [[nodiscard]] bool isValidFileName(const QStringView name);
+    [[nodiscard]] bool isRegularFile(const Path& path);
+    [[nodiscard]] bool isDir(const Path& path);
+    [[nodiscard]] bool isReadable(const Path& path);
+    [[nodiscard]] bool isWritable(const Path& path);
+    [[nodiscard]] bool isNetworkFileSystem(const Path& path);
+    [[nodiscard]] QDateTime lastModified(const Path& path);
+    [[nodiscard]] bool isSameFile(const Path& path1, const Path& path2);
 
-    QString toValidFileName(QStringView name, const QString& pad = u"_"_s);
-    Path toAbsolutePath(const Path& path);
-    Path toCanonicalPath(const Path& path);
+    [[nodiscard]] QString toValidFileName(QStringView name, const QString& pad = u"_"_s);
+    [[nodiscard]] Path toAbsolutePath(const Path& path);
+    [[nodiscard]] Path toCanonicalPath(const Path& path);
 
-    bool copyFile(const Path& from, const Path& to);
-    bool renameFile(const Path& from, const Path& to);
-    nonstd::expected<void, QString> removeFile(const Path& path);
-    nonstd::expected<void, QString> moveFileToTrash(const Path& path);
-    bool mkdir(const Path& dirPath);
-    bool mkpath(const Path& dirPath);
-    bool rmdir(const Path& dirPath);
+    [[nodiscard]] bool copyFile(const Path& from, const Path& to);
+    [[nodiscard]] bool renameFile(const Path& from, const Path& to);
+    [[nodiscard]] nonstd::expected<void, QString> removeFile(const Path& path);
+    [[nodiscard]] nonstd::expected<void, QString> moveFileToTrash(const Path& path);
+    [[nodiscard]] bool mkdir(const Path& dirPath);
+    [[nodiscard]] bool mkpath(const Path& dirPath);
+    [[nodiscard]] bool rmdir(const Path& dirPath);
     void removeDirRecursively(const Path& path);
-    bool smartRemoveEmptyFolderTree(const Path& path);
+    [[nodiscard]] bool smartRemoveEmptyFolderTree(const Path& path);
 
-    Path homePath();
-    Path tempPath();
+    [[nodiscard]] Path homePath();
+    [[nodiscard]] Path tempPath();
 }

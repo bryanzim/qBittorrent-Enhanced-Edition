@@ -30,8 +30,8 @@
 
 #include "tagfiltermodel.h"
 
-TagFilterProxyModel::TagFilterProxyModel(QObject* parent)
-    : QSortFilterProxyModel(parent)
+TagFilterProxyModel::TagFilterProxyModel(QObject* const parent)
+    : QSortFilterProxyModel{ parent }
 {
 }
 

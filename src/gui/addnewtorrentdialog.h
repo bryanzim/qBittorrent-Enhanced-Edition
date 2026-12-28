@@ -57,7 +57,7 @@ class AddNewTorrentDialog final : public QDialog
     Q_DISABLE_COPY_MOVE(AddNewTorrentDialog)
 
 public:
-    explicit AddNewTorrentDialog(const BitTorrent::TorrentDescriptor& torrentDescr, const BitTorrent::AddTorrentParams& inParams, QWidget* parent);
+    explicit AddNewTorrentDialog(const BitTorrent::TorrentDescriptor& torrentDescr, const BitTorrent::AddTorrentParams& inParams, QWidget* const parent);
     ~AddNewTorrentDialog() override;
 
     [[nodiscard]] bool isDoNotDeleteTorrentChecked() const;
@@ -65,7 +65,7 @@ public:
 
     // Returns true if a previously saved window geometry was restored, so that
     // the caller knows not to re-center the dialog.
-    bool hasRestoredGeometry() const;
+    [[nodiscard]] bool hasRestoredGeometry() const;
 
 signals:
     void torrentAccepted(const BitTorrent::TorrentDescriptor& torrentDescriptor, const BitTorrent::AddTorrentParams& addTorrentParams);
@@ -74,29 +74,29 @@ signals:
 public slots:
     void accept() override;
     void reject() override;
-    void done(int result) override;
+    void done(const int result) override;
 
 private slots:
     void updateDiskSpaceLabel();
     void onSavePathChanged(const Path& newPath);
     void onDownloadPathChanged(const Path& newPath);
-    void onUseDownloadPathChanged(bool checked);
-    void TMMChanged(int index);
-    void categoryChanged(int index);
+    void onUseDownloadPathChanged(const bool checked);
+    void TMMChanged(const int index);
+    void categoryChanged(const int index);
     void contentLayoutChanged();
 
 private:
     class TorrentContentAdaptor;
     struct Context;
 
-    void showEvent(QShowEvent* event) override;
+    void showEvent(QShowEvent* const event) override;
 
-    void setCurrentContext(std::shared_ptr<Context> context);
+    void setCurrentContext(const std::shared_ptr<Context> context);
     void updateCurrentContext();
     void populateSavePaths();
     void loadState();
     void saveState();
-    void setMetadataProgressIndicator(bool visibleIndicator, const QString& labelText = {});
+    void setMetadataProgressIndicator(const bool visibleIndicator, const QString& labelText = {});
     void setupTreeview();
     void saveTorrentFile();
     void showContentFilterContextMenu();

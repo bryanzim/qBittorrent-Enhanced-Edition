@@ -39,10 +39,12 @@
 #include <QSortFilterProxyModel>
 #include <QStringListModel>
 
+#include <utility>
+
 #define SETTINGS_KEY(name) u"IPSubnetWhitelistOptionsDialog/" name
 
-IPSubnetWhitelistOptionsDialog::IPSubnetWhitelistOptionsDialog(QWidget* parent)
-    : QDialog(parent), m_ui(new Ui::IPSubnetWhitelistOptionsDialog)
+IPSubnetWhitelistOptionsDialog::IPSubnetWhitelistOptionsDialog(QWidget* const parent)
+    : QDialog{ parent }, m_ui{ new Ui::IPSubnetWhitelistOptionsDialog }
 {
     m_ui->setupUi(this);
 
@@ -53,9 +55,9 @@ IPSubnetWhitelistOptionsDialog::IPSubnetWhitelistOptionsDialog(QWidget* parent)
     {
         authSubnetWhitelistStringList << Utils::Net::subnetToString(subnet);
     }
-    m_model = new QStringListModel(authSubnetWhitelistStringList, this);
+    m_model = new QStringListModel{ authSubnetWhitelistStringList, this };
 
-    m_sortFilter = new QSortFilterProxyModel(this);
+    m_sortFilter = new QSortFilterProxyModel{ this };
     m_sortFilter->setDynamicSortFilter(true);
     m_sortFilter->setSourceModel(m_model);
 
@@ -63,7 +65,7 @@ IPSubnetWhitelistOptionsDialog::IPSubnetWhitelistOptionsDialog(QWidget* parent)
     m_ui->whitelistedIPSubnetList->sortByColumn(0, Qt::AscendingOrder);
     m_ui->buttonWhitelistIPSubnet->setEnabled(false);
 
-    DialogGeometry::restore(this, SETTINGS_KEY(u"Geometry"_s), SETTINGS_KEY(u"Size"_s));
+    std::ignore = DialogGeometry::restore(this, SETTINGS_KEY(u"Geometry"_s), SETTINGS_KEY(u"Size"_s));
 }
 
 IPSubnetWhitelistOptionsDialog::~IPSubnetWhitelistOptionsDialog()

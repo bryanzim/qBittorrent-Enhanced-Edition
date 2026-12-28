@@ -44,7 +44,7 @@ class BanListOptionsDialog final : public QDialog
     Q_DISABLE_COPY_MOVE(BanListOptionsDialog)
 
 public:
-    explicit BanListOptionsDialog(QWidget* parent = nullptr);
+    explicit BanListOptionsDialog(QWidget* const parent = nullptr);
     ~BanListOptionsDialog() override;
 
 private slots:

@@ -76,19 +76,19 @@ class Logger final : public QObject
 public:
     static void initInstance();
     static void freeInstance();
-    static Logger* instance();
+    [[nodiscard]] static Logger* instance();
 
     void addMessage(const QString& message, const Log::MsgType& type = Log::NORMAL);
-    void addPeer(const QString& ip, bool blocked, const QString& reason = {});
-    QList<Log::Msg> getMessages(int lastKnownId = -1) const;
-    QList<Log::Peer> getPeers(int lastKnownId = -1) const;
+    void addPeer(const QString& ip, const bool blocked, const QString& reason = {});
+    [[nodiscard]] QList<Log::Msg> getMessages(const int lastKnownId = -1) const;
+    [[nodiscard]] QList<Log::Peer> getPeers(const int lastKnownId = -1) const;
 
 signals:
     void newLogMessage(const Log::Msg& message);
     void newLogPeer(const Log::Peer& peer);
 
 private:
-    Logger();
+    explicit Logger();
     ~Logger() = default;
 
     static Logger* m_instance;

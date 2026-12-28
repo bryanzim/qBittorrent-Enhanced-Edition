@@ -67,7 +67,7 @@ void Profile::initInstance(const Path& rootProfilePath, const QString& configura
     {
         return;
     }
-    m_instance = new Profile(rootProfilePath, configurationName, convertPathsToProfileRelative);
+    m_instance = new Profile{ rootProfilePath, configurationName, convertPathsToProfileRelative };
 }
 
 void Profile::freeInstance()
@@ -99,7 +99,7 @@ Path Profile::location(const SpecialFolder folder) const
     }
 
     Q_ASSERT_X(false, Q_FUNC_INFO, "Unknown SpecialFolder value.");
-    return {};
+    return Path{};
 }
 
 Path Profile::rootPath() const
@@ -141,7 +141,7 @@ Path Profile::fromPortablePath(const Path& portablePath) const
     return m_pathConverterImpl->fromPortablePath(portablePath);
 }
 
-Path specialFolderLocation(const SpecialFolder folder)
+[[nodiscard]] Path specialFolderLocation(const SpecialFolder folder)
 {
     return Profile::instance()->location(folder);
 }

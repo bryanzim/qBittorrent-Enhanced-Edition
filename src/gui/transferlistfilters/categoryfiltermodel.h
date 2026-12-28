@@ -43,16 +43,16 @@ class CategoryFilterModel final : public QAbstractItemModel
     Q_DISABLE_COPY_MOVE(CategoryFilterModel)
 
 public:
-    explicit CategoryFilterModel(QObject* parent = nullptr);
+    explicit CategoryFilterModel(QObject* const parent = nullptr);
     ~CategoryFilterModel();
 
-    static bool isSpecialItem(const QModelIndex& index);
+    [[nodiscard]] static bool isSpecialItem(const QModelIndex& index);
 
     [[nodiscard]] int columnCount(const QModelIndex& parent = {}) const override;
-    [[nodiscard]] QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
+    [[nodiscard]] QVariant data(const QModelIndex& index, const int role = Qt::DisplayRole) const override;
     [[nodiscard]] Qt::ItemFlags flags(const QModelIndex& index) const override;
-    [[nodiscard]] QVariant headerData(int section, Qt::Orientation orientation, int role) const override;
-    [[nodiscard]] QModelIndex index(int row, int column, const QModelIndex& parent = {}) const override;
+    [[nodiscard]] QVariant headerData(const int section, const Qt::Orientation orientation, const int role) const override;
+    [[nodiscard]] QModelIndex index(const int row, const int column, const QModelIndex& parent = {}) const override;
     [[nodiscard]] QModelIndex parent(const QModelIndex& index) const override;
     [[nodiscard]] int rowCount(const QModelIndex& parent = {}) const override;
 
@@ -63,13 +63,13 @@ private slots:
     void categoryAdded(const QString& categoryName);
     void categoryRemoved(const QString& categoryName);
     void torrentsLoaded(const QList<BitTorrent::Torrent*>& torrents);
-    void torrentAboutToBeRemoved(BitTorrent::Torrent* torrent);
-    void torrentCategoryChanged(BitTorrent::Torrent* torrent, const QString& oldCategory);
+    void torrentAboutToBeRemoved(BitTorrent::Torrent* const torrent);
+    void torrentCategoryChanged(BitTorrent::Torrent* const torrent, const QString& oldCategory);
     void subcategoriesSupportChanged();
 
 private:
     void populate();
-    QModelIndex index(CategoryModelItem* item) const;
+    [[nodiscard]] QModelIndex index(CategoryModelItem* const item) const;
     [[nodiscard]] CategoryModelItem* findItem(const QString& fullName) const;
 
     CategoryModelItem* m_rootItem = nullptr;

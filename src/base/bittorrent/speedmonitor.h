@@ -29,16 +29,15 @@
 
 #pragma once
 
+#include <QtTypes>
 #ifndef Q_MOC_RUN
 #include <boost/circular_buffer.hpp>
 #endif
 
-#include <QtTypes>
-
 template <typename T>
 struct Sample
 {
-    constexpr Sample() = default;
+    explicit constexpr Sample() = default;
 
     constexpr Sample(const T dl, const T ul)
         : download{ dl }, upload{ ul }
@@ -69,7 +68,7 @@ using SpeedSampleAvg = Sample<qreal>;
 class SpeedMonitor
 {
 public:
-    SpeedMonitor();
+    explicit SpeedMonitor();
 
     void addSample(const SpeedSample& sample);
     [[nodiscard]] SpeedSampleAvg average() const;

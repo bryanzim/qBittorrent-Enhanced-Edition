@@ -72,14 +72,14 @@ struct PeerEndpoint
     friend bool operator==(const PeerEndpoint& left, const PeerEndpoint& right) = default;
 };
 
-std::size_t qHash(const PeerEndpoint& peerEndpoint, const std::size_t seed = 0U)
+[[nodiscard]] std::size_t qHash(const PeerEndpoint& peerEndpoint, const std::size_t seed = 0U)
 {
     return qHashMulti(seed, peerEndpoint.address, peerEndpoint.connectionType);
 }
 
 namespace
 {
-    void setModelData(QStandardItemModel* model, const int row, const int column, const QString& displayData, const QVariant& underlyingData, const Qt::Alignment textAlignmentData = {}, const QString& toolTip = {})
+    void setModelData(QStandardItemModel* const model, const int row, const int column, const QString& displayData, const QVariant& underlyingData, const Qt::Alignment textAlignmentData = {}, const QString& toolTip = {})
     {
         const QMap<int, QVariant> data = {
             {                       Qt::DisplayRole,                   displayData },
@@ -92,8 +92,8 @@ namespace
     }
 }
 
-PeerListWidget::PeerListWidget(PropertiesWidget* parent)
-    : QTreeView(parent), m_properties(parent)
+PeerListWidget::PeerListWidget(PropertiesWidget* const parent)
+    : QTreeView{ parent }, m_properties{ parent }
 {
     // Load settings
     const bool columnLoaded = loadSettings();
@@ -109,7 +109,7 @@ PeerListWidget::PeerListWidget(PropertiesWidget* parent)
     header()->setTextElideMode(Qt::ElideRight);
 
     // List Model
-    m_listModel = new QStandardItemModel(0, PeerListColumns::COL_COUNT, this);
+    m_listModel = new QStandardItemModel{ 0, PeerListColumns::COL_COUNT, this };
     m_listModel->setHeaderData(PeerListColumns::COUNTRY, Qt::Horizontal, tr("Country/Region")); // Country flag column
     m_listModel->setHeaderData(PeerListColumns::IP, Qt::Horizontal, tr("IP/Address"));
     m_listModel->setHeaderData(PeerListColumns::PORT, Qt::Horizontal, tr("Port"));
@@ -127,17 +127,17 @@ PeerListWidget::PeerListWidget(PropertiesWidget* parent)
     m_listModel->setHeaderData(PeerListColumns::CONTRIBUTION, Qt::Horizontal, tr("Contribution", "i.e: How much of this peer's current progress was provided by us"));
     m_listModel->setHeaderData(PeerListColumns::DOWNLOADING_PIECE, Qt::Horizontal, tr("Files", "i.e. files that are being downloaded right now"));
     // Set header text alignment
-    m_listModel->setHeaderData(PeerListColumns::PORT, Qt::Horizontal, QVariant(Qt::AlignRight | Qt::AlignVCenter), Qt::TextAlignmentRole);
-    m_listModel->setHeaderData(PeerListColumns::PROGRESS, Qt::Horizontal, QVariant(Qt::AlignRight | Qt::AlignVCenter), Qt::TextAlignmentRole);
-    m_listModel->setHeaderData(PeerListColumns::DOWN_SPEED, Qt::Horizontal, QVariant(Qt::AlignRight | Qt::AlignVCenter), Qt::TextAlignmentRole);
-    m_listModel->setHeaderData(PeerListColumns::UP_SPEED, Qt::Horizontal, QVariant(Qt::AlignRight | Qt::AlignVCenter), Qt::TextAlignmentRole);
-    m_listModel->setHeaderData(PeerListColumns::TOT_DOWN, Qt::Horizontal, QVariant(Qt::AlignRight | Qt::AlignVCenter), Qt::TextAlignmentRole);
-    m_listModel->setHeaderData(PeerListColumns::TOT_UP, Qt::Horizontal, QVariant(Qt::AlignRight | Qt::AlignVCenter), Qt::TextAlignmentRole);
-    m_listModel->setHeaderData(PeerListColumns::RELEVANCE, Qt::Horizontal, QVariant(Qt::AlignRight | Qt::AlignVCenter), Qt::TextAlignmentRole);
-    m_listModel->setHeaderData(PeerListColumns::SHADOWBANNED, Qt::Horizontal, QVariant(Qt::AlignRight | Qt::AlignVCenter), Qt::TextAlignmentRole);
-    m_listModel->setHeaderData(PeerListColumns::CONTRIBUTION, Qt::Horizontal, QVariant(Qt::AlignRight | Qt::AlignVCenter), Qt::TextAlignmentRole);
+    m_listModel->setHeaderData(PeerListColumns::PORT, Qt::Horizontal, QVariant{ Qt::AlignRight | Qt::AlignVCenter }, Qt::TextAlignmentRole);
+    m_listModel->setHeaderData(PeerListColumns::PROGRESS, Qt::Horizontal, QVariant{ Qt::AlignRight | Qt::AlignVCenter }, Qt::TextAlignmentRole);
+    m_listModel->setHeaderData(PeerListColumns::DOWN_SPEED, Qt::Horizontal, QVariant{ Qt::AlignRight | Qt::AlignVCenter }, Qt::TextAlignmentRole);
+    m_listModel->setHeaderData(PeerListColumns::UP_SPEED, Qt::Horizontal, QVariant{ Qt::AlignRight | Qt::AlignVCenter }, Qt::TextAlignmentRole);
+    m_listModel->setHeaderData(PeerListColumns::TOT_DOWN, Qt::Horizontal, QVariant{ Qt::AlignRight | Qt::AlignVCenter }, Qt::TextAlignmentRole);
+    m_listModel->setHeaderData(PeerListColumns::TOT_UP, Qt::Horizontal, QVariant{ Qt::AlignRight | Qt::AlignVCenter }, Qt::TextAlignmentRole);
+    m_listModel->setHeaderData(PeerListColumns::RELEVANCE, Qt::Horizontal, QVariant{ Qt::AlignRight | Qt::AlignVCenter }, Qt::TextAlignmentRole);
+    m_listModel->setHeaderData(PeerListColumns::SHADOWBANNED, Qt::Horizontal, QVariant{ Qt::AlignRight | Qt::AlignVCenter }, Qt::TextAlignmentRole);
+    m_listModel->setHeaderData(PeerListColumns::CONTRIBUTION, Qt::Horizontal, QVariant{ Qt::AlignRight | Qt::AlignVCenter }, Qt::TextAlignmentRole);
     // Proxy model to support sorting without actually altering the underlying model
-    m_proxyModel = new PeerListSortModel(this);
+    m_proxyModel = new PeerListSortModel{ this };
     m_proxyModel->setDynamicSortFilter(true);
     m_proxyModel->setSourceModel(m_listModel);
     m_proxyModel->setSortCaseSensitivity(Qt::CaseInsensitive);
@@ -196,9 +196,9 @@ PeerListWidget::PeerListWidget(PropertiesWidget* parent)
     connect(header(), &QHeaderView::sectionResized, this, &PeerListWidget::saveSettings);
     connect(header(), &QHeaderView::sortIndicatorChanged, this, &PeerListWidget::saveSettings);
     handleSortColumnChanged(header()->sortIndicatorSection());
-    const auto* copyHotkey = new QShortcut(QKeySequence::Copy, this, nullptr, nullptr, Qt::WidgetShortcut);
+    const auto* const copyHotkey = new QShortcut{ QKeySequence::Copy, this, nullptr, nullptr, Qt::WidgetShortcut };
     connect(copyHotkey, &QShortcut::activated, this, &PeerListWidget::copySelectedPeers);
-    const auto* deleteHotkey = new QShortcut(Utils::KeySequence::deleteItem(), this, nullptr, nullptr, Qt::WidgetShortcut);
+    const auto* const deleteHotkey = new QShortcut{ Utils::KeySequence::deleteItem(), this, nullptr, nullptr, Qt::WidgetShortcut };
     connect(deleteHotkey, &QShortcut::activated, this, &PeerListWidget::banSelectedPeers);
 }
 
@@ -209,7 +209,7 @@ PeerListWidget::~PeerListWidget()
 
 void PeerListWidget::displayColumnHeaderMenu()
 {
-    QMenu* menu = new QMenu(this);
+    QMenu* const menu = new QMenu{ this };
     menu->setAttribute(Qt::WA_DeleteOnClose);
     menu->setTitle(tr("Column visibility"));
     menu->setToolTipsVisible(true);
@@ -222,7 +222,7 @@ void PeerListWidget::displayColumnHeaderMenu()
         }
 
         const auto columnName = m_listModel->headerData(i, Qt::Horizontal, Qt::DisplayRole).toString();
-        QAction* action = menu->addAction(columnName, this, [this, i](const bool checked) {
+        QAction* const action = menu->addAction(columnName, this, [this, i](const bool checked) {
             if (!checked && (visibleColumnsCount() <= 1))
             {
                 return;
@@ -242,7 +242,7 @@ void PeerListWidget::displayColumnHeaderMenu()
     }
 
     menu->addSeparator();
-    QAction* resizeAction = menu->addAction(tr("Resize columns"), this, [this]() {
+    QAction* const resizeAction = menu->addAction(tr("Resize columns"), this, [this]() {
         for (int i = 0, count = header()->count(); i < count; ++i)
         {
             if (!isColumnHidden(i))
@@ -303,17 +303,17 @@ void PeerListWidget::updatePeerCountryResolutionState()
 
 void PeerListWidget::showPeerListMenu()
 {
-    BitTorrent::Torrent* torrent = m_properties->getCurrentTorrent();
+    BitTorrent::Torrent* const torrent = m_properties->getCurrentTorrent();
     if (!torrent)
     {
         return;
     }
 
-    auto* menu = new QMenu(this);
+    auto* const menu = new QMenu{ this };
     menu->setAttribute(Qt::WA_DeleteOnClose);
     menu->setToolTipsVisible(true);
 
-    QAction* addNewPeer = menu->addAction(UIThemeManager::instance()->getIcon(u"peers-add"_s), tr("Add peers..."), this, [this, torrent]() {
+    QAction* const addNewPeer = menu->addAction(UIThemeManager::instance()->getIcon(u"peers-add"_s), tr("Add peers..."), this, [this, torrent]() {
         const QList<BitTorrent::PeerAddress> peersList = PeersAdditionDialog::askForPeers(this);
         const int peerCount = std::ranges::count_if(peersList, [torrent](const BitTorrent::PeerAddress& peer) {
             return torrent->connectPeer(peer);
@@ -327,13 +327,13 @@ void PeerListWidget::showPeerListMenu()
             QMessageBox::information(this, tr("Adding peers"), tr("Peers are added to this torrent."));
         }
     });
-    QAction* copyPeers = menu->addAction(UIThemeManager::instance()->getIcon(u"edit-copy"_s), tr("Copy IP:port"), this, &PeerListWidget::copySelectedPeers);
+    QAction* const copyPeers = menu->addAction(UIThemeManager::instance()->getIcon(u"edit-copy"_s), tr("Copy IP:port"), this, &PeerListWidget::copySelectedPeers);
     menu->addSeparator();
-    QAction* banPeers = menu->addAction(UIThemeManager::instance()->getIcon(u"peers-remove"_s), tr("Ban peer permanently"), this, &PeerListWidget::banSelectedPeers);
-    QAction* shadowbanPeers = menu->addAction(UIThemeManager::instance()->getIcon(u"peers-remove"_s), tr("Shadowban peer"), this, &PeerListWidget::shadowbanSelectedPeers);
+    QAction* const banPeers = menu->addAction(UIThemeManager::instance()->getIcon(u"peers-remove"_s), tr("Ban peer permanently"), this, &PeerListWidget::banSelectedPeers);
+    QAction* const shadowbanPeers = menu->addAction(UIThemeManager::instance()->getIcon(u"peers-remove"_s), tr("Shadowban peer"), this, &PeerListWidget::shadowbanSelectedPeers);
 
     // disable actions
-    const auto disableAction = [](QAction* action, const QString& tooltip) {
+    const auto disableAction = [](QAction* const action, const QString& tooltip) {
         action->setEnabled(false);
         action->setToolTip(tooltip);
     };
@@ -385,9 +385,9 @@ void PeerListWidget::banSelectedPeers()
         const QString client = m_listModel->item(row, PeerListColumns::CLIENT)->text();
         const QString peerId = m_listModel->item(row, PeerListColumns::PEERID_CLIENT)->text();
 
-        const QHostAddress host(ip);
+        const QHostAddress host{ ip };
         const Net::GeoIPManager* const geoIPManager = Net::GeoIPManager::instance();
-        const QString country = geoIPManager ? Net::GeoIPManager::CountryName(geoIPManager->lookup(host)) : QString();
+        const QString country = geoIPManager ? Net::GeoIPManager::CountryName(geoIPManager->lookup(host)) : QString{};
 
         const peerData tmp{ ip, client, peerId, country };
         selectedPeers += tmp;
@@ -435,9 +435,9 @@ void PeerListWidget::shadowbanSelectedPeers()
         const QString client = m_listModel->item(row, PeerListColumns::CLIENT)->text();
         const QString peerId = m_listModel->item(row, PeerListColumns::PEERID_CLIENT)->text();
 
-        const QHostAddress host(ip);
+        const QHostAddress host{ ip };
         const Net::GeoIPManager* const geoIPManager = Net::GeoIPManager::instance();
-        const QString country = geoIPManager ? Net::GeoIPManager::CountryName(geoIPManager->lookup(host)) : QString();
+        const QString country = geoIPManager ? Net::GeoIPManager::CountryName(geoIPManager->lookup(host)) : QString{};
 
         const peerData tmp{ ip, client, peerId, country };
         selectedPeers += tmp;
@@ -508,22 +508,22 @@ void PeerListWidget::saveSettings() const
     Preferences::instance()->setPeerListState(header()->saveState());
 }
 
-void PeerListWidget::loadPeers(const BitTorrent::Torrent* torrent)
+void PeerListWidget::loadPeers(const BitTorrent::Torrent* const torrent)
 {
     if (!torrent)
     {
         return;
     }
 
-    torrent->fetchPeerInfo().then(this, [this, requestedTorrent = QPointer(torrent)](const QList<BitTorrent::PeerInfo>& peers) {
-        if (const BitTorrent::Torrent* currentTorrent = m_properties->getCurrentTorrent();
+    torrent->fetchPeerInfo().then(this, [this, requestedTorrent = QPointer{ torrent }](const QList<BitTorrent::PeerInfo>& peers) {
+        if (const BitTorrent::Torrent* const currentTorrent = m_properties->getCurrentTorrent();
             !currentTorrent || (currentTorrent != requestedTorrent))
         {
             return;
         }
 
         // Remove I2P peers since they will be completely reloaded.
-        for (const QStandardItem* item : asConst(m_I2PPeerItems))
+        for (const QStandardItem* const item : asConst(m_I2PPeerItems))
         {
             m_listModel->removeRow(item->row());
         }
@@ -536,7 +536,7 @@ void PeerListWidget::loadPeers(const BitTorrent::Torrent* torrent)
             existingPeers.insert(i.key());
         }
 
-        const Preferences* pref = Preferences::instance();
+        const Preferences* const pref = Preferences::instance();
         const bool hideZeroValues = (pref->getHideZeroValues() && (pref->getHideZeroComboValues() == 0));
         for (const BitTorrent::PeerInfo& peer : peers)
         {
@@ -552,10 +552,10 @@ void PeerListWidget::loadPeers(const BitTorrent::Torrent* torrent)
                 const bool useI2PSocket = peer.useI2PSocket();
 
                 const QString peerIPString = useI2PSocket ? peer.I2PAddress() : peerEndpoint.address.ip.toString();
-                const QVariant peerIPSortData = useI2PSocket ? QVariant(peerIPString) : QVariant::fromValue(peerEndpoint.address);
+                const QVariant peerIPSortData = useI2PSocket ? QVariant{ peerIPString } : QVariant::fromValue(peerEndpoint.address);
                 setModelData(m_listModel, row, PeerListColumns::IP, peerIPString, peerIPSortData, {}, peerIPString);
 
-                const QString peerIPHiddenString = useI2PSocket ? QString() : peerEndpoint.address.ip.toString();
+                const QString peerIPHiddenString = useI2PSocket ? QString{} : peerEndpoint.address.ip.toString();
                 setModelData(m_listModel, row, PeerListColumns::IP_HIDDEN, peerIPHiddenString, peerIPHiddenString);
 
                 const QString peerPortString = useI2PSocket ? tr("N/A") : QString::number(peer.address().port);
@@ -582,7 +582,7 @@ void PeerListWidget::loadPeers(const BitTorrent::Torrent* torrent)
         // Remove peers that are gone
         for (const PeerEndpoint& peerEndpoint : asConst(existingPeers))
         {
-            QStandardItem* item = m_peerItems.take(peerEndpoint);
+            QStandardItem* const item = m_peerItems.take(peerEndpoint);
 
             const auto items = m_itemsByIP.find(peerEndpoint.address.ip);
             Q_ASSERT(items != m_itemsByIP.end());
@@ -602,7 +602,7 @@ void PeerListWidget::loadPeers(const BitTorrent::Torrent* torrent)
     });
 }
 
-void PeerListWidget::updatePeer(const int row, const BitTorrent::Torrent* torrent, const BitTorrent::PeerInfo& peer, const bool hideZeroValues)
+void PeerListWidget::updatePeer(const int row, const BitTorrent::Torrent* const torrent, const BitTorrent::PeerInfo& peer, const bool hideZeroValues)
 {
     const Qt::Alignment intDataTextAlignment = Qt::AlignRight | Qt::AlignVCenter;
 
@@ -613,22 +613,22 @@ void PeerListWidget::updatePeer(const int row, const BitTorrent::Torrent* torren
     setModelData(m_listModel, row, PeerListColumns::PEERID_CLIENT, peerIdClient, peerIdClient);
 
     const QString downSpeed = (hideZeroValues && (peer.payloadDownSpeed() <= 0))
-                                  ? QString()
+                                  ? QString{}
                                   : Utils::Misc::friendlyUnit(peer.payloadDownSpeed(), true);
     setModelData(m_listModel, row, PeerListColumns::DOWN_SPEED, downSpeed, peer.payloadDownSpeed(), intDataTextAlignment);
 
     const QString upSpeed = (hideZeroValues && (peer.payloadUpSpeed() <= 0))
-                                ? QString()
+                                ? QString{}
                                 : Utils::Misc::friendlyUnit(peer.payloadUpSpeed(), true);
     setModelData(m_listModel, row, PeerListColumns::UP_SPEED, upSpeed, peer.payloadUpSpeed(), intDataTextAlignment);
 
     const QString totalDown = (hideZeroValues && (peer.totalDownload() <= 0))
-                                  ? QString()
+                                  ? QString{}
                                   : Utils::Misc::friendlyUnit(peer.totalDownload());
     setModelData(m_listModel, row, PeerListColumns::TOT_DOWN, totalDown, peer.totalDownload(), intDataTextAlignment);
 
     const QString totalUp = (hideZeroValues && (peer.totalUpload() <= 0))
-                                ? QString()
+                                ? QString{}
                                 : Utils::Misc::friendlyUnit(peer.totalUpload());
     setModelData(m_listModel, row, PeerListColumns::TOT_UP, totalUp, peer.totalUpload(), intDataTextAlignment);
 
@@ -704,7 +704,7 @@ void PeerListWidget::handleResolved(const QHostAddress& ip, const QString& hostn
     }
 
     const QSet<QStandardItem*> items = m_itemsByIP.value(ip);
-    for (QStandardItem* item : items)
+    for (QStandardItem* const item : items)
     {
         item->setData(hostname, Qt::DisplayRole);
     }
@@ -722,7 +722,7 @@ void PeerListWidget::handleSortColumnChanged(const int col)
     }
 }
 
-void PeerListWidget::wheelEvent(QWheelEvent* event)
+void PeerListWidget::wheelEvent(QWheelEvent* const event)
 {
     if (event->modifiers() & Qt::ShiftModifier)
     {

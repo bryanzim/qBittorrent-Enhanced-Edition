@@ -28,7 +28,7 @@
 
 #include "portforwarder.h"
 
-Net::PortForwarder::PortForwarder(QObject* parent)
+Net::PortForwarder::PortForwarder(QObject* const parent)
     : QObject{ parent }
 {
     Q_ASSERT(!m_instance);

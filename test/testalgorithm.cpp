@@ -43,7 +43,7 @@ class TestAlgorithm final : public QObject
     Q_DISABLE_COPY_MOVE(TestAlgorithm)
 
 public:
-    TestAlgorithm() = default;
+    explicit TestAlgorithm() = default;
 
 private slots:
     void testHasMappedType() const

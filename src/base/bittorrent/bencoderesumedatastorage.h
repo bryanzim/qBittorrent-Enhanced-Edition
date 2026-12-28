@@ -44,11 +44,11 @@ namespace BitTorrent
         Q_DISABLE_COPY_MOVE(BencodeResumeDataStorage)
 
     public:
-        explicit BencodeResumeDataStorage(const Path& path, QObject* parent = nullptr);
+        explicit BencodeResumeDataStorage(const Path& path, QObject* const parent = nullptr);
         ~BencodeResumeDataStorage() override;
 
-        QList<TorrentID> registeredTorrents() const override;
-        LoadResumeDataResult load(const TorrentID& id) const override;
+        [[nodiscard]] QList<TorrentID> registeredTorrents() const override;
+        [[nodiscard]] LoadResumeDataResult load(const TorrentID& id) const override;
         void store(const TorrentID& id, LoadTorrentParams resumeData) const override;
         void remove(const TorrentID& id) const override;
         void storeQueue(const QList<TorrentID>& queue) const override;
@@ -57,7 +57,7 @@ namespace BitTorrent
     private:
         void doLoadAll() const override;
         void loadQueue(const Path& queueFilename);
-        LoadResumeDataResult loadTorrentResumeData(const QByteArray& data, const QByteArray& metadata) const;
+        [[nodiscard]] LoadResumeDataResult loadTorrentResumeData(const QByteArray& data, const QByteArray& metadata) const;
 
         QList<TorrentID> m_registeredTorrents;
 

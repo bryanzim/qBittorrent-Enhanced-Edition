@@ -41,6 +41,8 @@
 #include <QHeaderView>
 #include <QTreeWidgetItem>
 
+#include <utility>
+
 namespace
 {
     enum class ItemTag
@@ -87,7 +89,7 @@ namespace
         }
     };
 
-    QIcon loadIcon(const Path& path, const QString& fallbackId)
+    [[nodiscard]] QIcon loadIcon(const Path& path, const QString& fallbackId)
     {
         const QPixmap pixmap{ path.data() };
         if (!pixmap.isNull())
@@ -98,7 +100,7 @@ namespace
         return UIThemeManager::instance()->getIcon(fallbackId);
     }
 
-    QIcon rssFeedIcon(const RSS::Feed* feed)
+    [[nodiscard]] QIcon rssFeedIcon(const RSS::Feed* const feed)
     {
         if (feed->isLoading())
         {
@@ -113,8 +115,8 @@ namespace
     }
 }
 
-FeedListWidget::FeedListWidget(QWidget* parent)
-    : QTreeWidget(parent)
+FeedListWidget::FeedListWidget(QWidget* const parent)
+    : QTreeWidget{ parent }
 {
     setContextMenuPolicy(Qt::CustomContextMenu);
     setDragDropMode(QAbstractItemView::InternalMove);
@@ -130,13 +132,13 @@ FeedListWidget::FeedListWidget(QWidget* parent)
 
     m_rssToTreeItemMapping[RSS::Session::instance()->rootFolder()] = invisibleRootItem();
 
-    m_stickyItemAllArticles = new FeedListItem(this);
+    m_stickyItemAllArticles = new FeedListItem{ this };
     m_stickyItemAllArticles->setData(0, Qt::UserRole, QVariant::fromValue(reinterpret_cast<std::intptr_t>(RSS::Session::instance()->rootFolder())));
     m_stickyItemAllArticles->setText(0, tr("All"));
     m_stickyItemAllArticles->setData(0, Qt::DecorationRole, UIThemeManager::instance()->getIcon(u"mail-inbox"_s));
     m_stickyItemAllArticles->setData(0, ItemTagRole, QVariant::fromValue(ItemTag::AllArticlesItem));
 
-    m_stickyItemUnreadArticles = new FeedListItem(this);
+    m_stickyItemUnreadArticles = new FeedListItem{ this };
     m_stickyItemUnreadArticles->setData(0, Qt::UserRole, QVariant::fromValue(reinterpret_cast<std::intptr_t>(RSS::Session::instance()->rootFolder())));
     m_stickyItemUnreadArticles->setText(0, tr("Unread  (%1)").arg(RSS::Session::instance()->rootFolder()->unreadCount()));
     m_stickyItemUnreadArticles->setData(0, Qt::DecorationRole, UIThemeManager::instance()->getIcon(u"mail-inbox"_s));
@@ -161,38 +163,38 @@ QTreeWidgetItem* FeedListWidget::stickyItemUnreadArticles() const
     return m_stickyItemUnreadArticles;
 }
 
-bool FeedListWidget::isStickyItem(QTreeWidgetItem* item) const
+bool FeedListWidget::isStickyItem(QTreeWidgetItem* const item) const
 {
     return item && (item->data(0, ItemTagRole).value<ItemTag>() != ItemTag::RegularItem);
 }
 
-void FeedListWidget::handleItemAdded(RSS::Item* rssItem)
+void FeedListWidget::handleItemAdded(RSS::Item* const rssItem)
 {
-    auto* parentItem = m_rssToTreeItemMapping.value(
+    auto* const parentItem = m_rssToTreeItemMapping.value(
         RSS::Session::instance()->itemByPath(RSS::Item::parentPath(rssItem->path())));
-    createItem(rssItem, parentItem);
+    std::ignore = createItem(rssItem, parentItem);
 }
 
-void FeedListWidget::handleFeedStateChanged(RSS::Feed* feed)
+void FeedListWidget::handleFeedStateChanged(RSS::Feed* const feed)
 {
-    QTreeWidgetItem* item = m_rssToTreeItemMapping.value(feed);
+    QTreeWidgetItem* const item = m_rssToTreeItemMapping.value(feed);
     Q_ASSERT(item);
 
     item->setData(0, Qt::DecorationRole, rssFeedIcon(feed));
 }
 
-void FeedListWidget::handleFeedIconLoaded(RSS::Feed* feed)
+void FeedListWidget::handleFeedIconLoaded(RSS::Feed* const feed)
 {
     if (!feed->isLoading() && !feed->hasError())
     {
-        QTreeWidgetItem* item = m_rssToTreeItemMapping.value(feed);
+        QTreeWidgetItem* const item = m_rssToTreeItemMapping.value(feed);
         Q_ASSERT(item);
 
         item->setData(0, Qt::DecorationRole, rssFeedIcon(feed));
     }
 }
 
-void FeedListWidget::handleItemUnreadCountChanged(RSS::Item* rssItem)
+void FeedListWidget::handleItemUnreadCountChanged(RSS::Item* const rssItem)
 {
     if (rssItem == RSS::Session::instance()->rootFolder())
     {
@@ -200,27 +202,27 @@ void FeedListWidget::handleItemUnreadCountChanged(RSS::Item* rssItem)
     }
     else
     {
-        QTreeWidgetItem* item = mapRSSItem(rssItem);
+        QTreeWidgetItem* const item = mapRSSItem(rssItem);
         Q_ASSERT(item);
         item->setData(0, Qt::DisplayRole, u"%1  (%2)"_s.arg(rssItem->name(), QString::number(rssItem->unreadCount())));
     }
 }
 
-void FeedListWidget::handleItemPathChanged(RSS::Item* rssItem)
+void FeedListWidget::handleItemPathChanged(RSS::Item* const rssItem)
 {
-    QTreeWidgetItem* item = mapRSSItem(rssItem);
+    QTreeWidgetItem* const item = mapRSSItem(rssItem);
     Q_ASSERT(item);
 
     item->setData(0, Qt::DisplayRole, u"%1  (%2)"_s.arg(rssItem->name(), QString::number(rssItem->unreadCount())));
 
-    RSS::Item* parentRssItem = RSS::Session::instance()->itemByPath(RSS::Item::parentPath(rssItem->path()));
-    QTreeWidgetItem* parentItem = mapRSSItem(parentRssItem);
+    RSS::Item* const parentRssItem = RSS::Session::instance()->itemByPath(RSS::Item::parentPath(rssItem->path()));
+    QTreeWidgetItem* const parentItem = mapRSSItem(parentRssItem);
     Q_ASSERT(parentItem);
 
     parentItem->addChild(item);
 }
 
-void FeedListWidget::handleItemAboutToBeRemoved(RSS::Item* rssItem)
+void FeedListWidget::handleItemAboutToBeRemoved(RSS::Item* const rssItem)
 {
     rssItem->disconnect(this);
     delete m_rssToTreeItemMapping.take(rssItem);
@@ -233,13 +235,13 @@ void FeedListWidget::handleItemAboutToBeRemoved(RSS::Item* rssItem)
     }
 }
 
-QList<QTreeWidgetItem*> FeedListWidget::getAllOpenedFolders(QTreeWidgetItem* parent) const
+QList<QTreeWidgetItem*> FeedListWidget::getAllOpenedFolders(QTreeWidgetItem* const parent) const
 {
     QList<QTreeWidgetItem*> openedFolders;
     const int nbChildren = (parent ? parent->childCount() : topLevelItemCount());
     for (int i = 0; i < nbChildren; ++i)
     {
-        QTreeWidgetItem* item(parent ? parent->child(i) : topLevelItem(i));
+        QTreeWidgetItem* const item{ parent ? parent->child(i) : topLevelItem(i) };
         if (isFolder(item) && item->isExpanded())
         {
             const QList<QTreeWidgetItem*> openedSubfolders = getAllOpenedFolders(item);
@@ -256,7 +258,7 @@ QList<QTreeWidgetItem*> FeedListWidget::getAllOpenedFolders(QTreeWidgetItem* par
     return openedFolders;
 }
 
-RSS::Item* FeedListWidget::getRSSItem(QTreeWidgetItem* item) const
+RSS::Item* FeedListWidget::getRSSItem(QTreeWidgetItem* const item) const
 {
     if (!item)
     {
@@ -266,31 +268,31 @@ RSS::Item* FeedListWidget::getRSSItem(QTreeWidgetItem* item) const
     return reinterpret_cast<RSS::Item*>(item->data(0, Qt::UserRole).value<std::intptr_t>());
 }
 
-QTreeWidgetItem* FeedListWidget::mapRSSItem(RSS::Item* rssItem) const
+QTreeWidgetItem* FeedListWidget::mapRSSItem(RSS::Item* const rssItem) const
 {
     return m_rssToTreeItemMapping.value(rssItem);
 }
 
-QString FeedListWidget::itemPath(QTreeWidgetItem* item) const
+QString FeedListWidget::itemPath(QTreeWidgetItem* const item) const
 {
     return getRSSItem(item)->path();
 }
 
-bool FeedListWidget::isFeed(QTreeWidgetItem* item) const
+bool FeedListWidget::isFeed(QTreeWidgetItem* const item) const
 {
     return qobject_cast<RSS::Feed*>(getRSSItem(item));
 }
 
-bool FeedListWidget::isFolder(QTreeWidgetItem* item) const
+bool FeedListWidget::isFolder(QTreeWidgetItem* const item) const
 {
     return qobject_cast<RSS::Folder*>(getRSSItem(item));
 }
 
-void FeedListWidget::dragMoveEvent(QDragMoveEvent* event)
+void FeedListWidget::dragMoveEvent(QDragMoveEvent* const event)
 {
     QTreeWidget::dragMoveEvent(event);
 
-    QTreeWidgetItem* item = itemAt(event->position().toPoint());
+    QTreeWidgetItem* const item = itemAt(event->position().toPoint());
     if ((item == m_stickyItemAllArticles)                       // Prohibit dropping onto global counter
         || (item == m_stickyItemUnreadArticles)                 // Prohibit dropping onto global unread counter
         || selectedItems().contains(m_stickyItemAllArticles)    // Prohibit dragging of global counter
@@ -301,17 +303,17 @@ void FeedListWidget::dragMoveEvent(QDragMoveEvent* event)
     }
 }
 
-void FeedListWidget::dropEvent(QDropEvent* event)
+void FeedListWidget::dropEvent(QDropEvent* const event)
 {
-    QTreeWidgetItem* destFolderItem = itemAt(event->position().toPoint());
-    RSS::Folder* destFolder = (destFolderItem
+    QTreeWidgetItem* const destFolderItem = itemAt(event->position().toPoint());
+    RSS::Folder* const destFolder = (destFolderItem
                                    ? static_cast<RSS::Folder*>(getRSSItem(destFolderItem))
                                    : RSS::Session::instance()->rootFolder());
 
     // move as much items as possible
-    for (QTreeWidgetItem* srcItem : asConst(selectedItems()))
+    for (QTreeWidgetItem* const srcItem : asConst(selectedItems()))
     {
-        auto* rssItem = getRSSItem(srcItem);
+        auto* const rssItem = getRSSItem(srcItem);
         std::ignore = RSS::Session::instance()->moveItem(rssItem, RSS::Item::joinPath(destFolder->path(), rssItem->name()));
     }
 
@@ -322,15 +324,15 @@ void FeedListWidget::dropEvent(QDropEvent* event)
     }
 }
 
-QTreeWidgetItem* FeedListWidget::createItem(RSS::Item* rssItem, QTreeWidgetItem* parentItem)
+QTreeWidgetItem* FeedListWidget::createItem(RSS::Item* const rssItem, QTreeWidgetItem* const parentItem)
 {
-    auto* item = new FeedListItem;
+    auto* const item = new FeedListItem;
     item->setData(0, Qt::DisplayRole, u"%1  (%2)"_s.arg(rssItem->name(), QString::number(rssItem->unreadCount())));
     item->setData(0, Qt::UserRole, QVariant::fromValue(reinterpret_cast<std::intptr_t>(rssItem)));
     m_rssToTreeItemMapping[rssItem] = item;
 
     QIcon icon;
-    if (auto* feed = qobject_cast<RSS::Feed*>(rssItem))
+    if (auto* const feed = qobject_cast<RSS::Feed*>(rssItem))
     {
         icon = rssFeedIcon(feed);
     }
@@ -354,13 +356,13 @@ QTreeWidgetItem* FeedListWidget::createItem(RSS::Item* rssItem, QTreeWidgetItem*
     return item;
 }
 
-void FeedListWidget::fill(QTreeWidgetItem* parent, RSS::Folder* rssParent)
+void FeedListWidget::fill(QTreeWidgetItem* const parent, RSS::Folder* const rssParent)
 {
-    for (auto* rssItem : asConst(rssParent->items()))
+    for (auto* const rssItem : asConst(rssParent->items()))
     {
-        QTreeWidgetItem* item = createItem(rssItem, parent);
+        QTreeWidgetItem* const item = createItem(rssItem, parent);
         // Recursive call if this is a folder.
-        if (auto* folder = qobject_cast<RSS::Folder*>(rssItem))
+        if (auto* const folder = qobject_cast<RSS::Folder*>(rssItem))
         {
             fill(item, folder);
         }

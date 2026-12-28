@@ -28,21 +28,6 @@
 
 #include "dbresumedatastorage.h"
 
-#include <libtorrent/bdecode.hpp>
-#include <libtorrent/bencode.hpp>
-#include <libtorrent/entry.hpp>
-#include <libtorrent/read_resume_data.hpp>
-#include <libtorrent/torrent_info.hpp>
-#include <libtorrent/version.hpp>
-#include <libtorrent/write_resume_data.hpp>
-
-#include <memory>
-#include <queue>
-#include <utility>
-#if LIBTORRENT_VERSION_NUM >= 20100
-#include <libtorrent/load_torrent.hpp>
-#endif
-
 #include "base/exceptions.h"
 #include "base/logger.h"
 #include "base/path.h"
@@ -65,6 +50,21 @@
 #include <QSqlRecord>
 #include <QThread>
 #include <QWaitCondition>
+
+#include <libtorrent/bdecode.hpp>
+#include <libtorrent/bencode.hpp>
+#include <libtorrent/entry.hpp>
+#include <libtorrent/read_resume_data.hpp>
+#include <libtorrent/torrent_info.hpp>
+#include <libtorrent/version.hpp>
+#include <libtorrent/write_resume_data.hpp>
+#if LIBTORRENT_VERSION_NUM >= 20100
+#include <libtorrent/load_torrent.hpp>
+#endif
+
+#include <memory>
+#include <queue>
+#include <utility>
 
 using namespace Qt::Literals::StringLiterals;
 
@@ -125,7 +125,7 @@ namespace
         QString placeholder;
     };
 
-    Column makeColumn(const QString& columnName)
+    [[nodiscard]] Column makeColumn(const QString& columnName)
     {
         return { .name = columnName, .placeholder = (u':' + columnName) };
     }
@@ -158,23 +158,23 @@ namespace
     const Column DB_COLUMN_VALUE = makeColumn(u"value"_s);
 
     template <typename LTStr>
-    QString fromLTString(const LTStr& str)
+    [[nodiscard]] QString fromLTString(const LTStr& str)
     {
         return QString::fromUtf8(str.data(), static_cast<qsizetype>(str.size()));
     }
 
-    QString quoted(const QString& name)
+    [[nodiscard]] QString quoted(const QString& name)
     {
         const QChar quote = u'`';
         return (quote + name + quote);
     }
 
-    QString makeCreateTableStatement(const QString& tableName, const QStringList& items)
+    [[nodiscard]] QString makeCreateTableStatement(const QString& tableName, const QStringList& items)
     {
         return u"CREATE TABLE %1 (%2)"_s.arg(quoted(tableName), items.join(u','));
     }
 
-    std::pair<QString, QString> joinColumns(const QList<Column>& columns)
+    [[nodiscard]] std::pair<QString, QString> joinColumns(const QList<Column>& columns)
     {
         qsizetype namesSize = columns.size();
         qsizetype valuesSize = columns.size();
@@ -199,28 +199,28 @@ namespace
         return std::make_pair(names, values);
     }
 
-    QString makeInsertStatement(const QString& tableName, const QList<Column>& columns)
+    [[nodiscard]] QString makeInsertStatement(const QString& tableName, const QList<Column>& columns)
     {
         const auto [names, values] = joinColumns(columns);
         return u"INSERT INTO %1 (%2) VALUES (%3)"_s
             .arg(quoted(tableName), names, values);
     }
 
-    QString makeUpdateStatement(const QString& tableName, const QList<Column>& columns)
+    [[nodiscard]] QString makeUpdateStatement(const QString& tableName, const QList<Column>& columns)
     {
         const auto [names, values] = joinColumns(columns);
         return u"UPDATE %1 SET (%2) = (%3)"_s
             .arg(quoted(tableName), names, values);
     }
 
-    QString makeOnConflictUpdateStatement(const Column& constraint, const QList<Column>& columns)
+    [[nodiscard]] QString makeOnConflictUpdateStatement(const Column& constraint, const QList<Column>& columns)
     {
         const auto [names, values] = joinColumns(columns);
         return u" ON CONFLICT (%1) DO UPDATE SET (%2) = (%3)"_s
             .arg(quoted(constraint.name), names, values);
     }
 
-    QString makeColumnDefinition(const Column& column, const QString& definition)
+    [[nodiscard]] QString makeColumnDefinition(const Column& column, const QString& definition)
     {
         return u"%1 %2"_s.arg(quoted(column.name), definition);
     }
@@ -233,7 +233,7 @@ namespace BitTorrent
         Q_DISABLE_COPY_MOVE(Worker)
 
     public:
-        Worker(const Path& dbPath, QReadWriteLock& dbLock, QObject* parent = nullptr);
+        Worker(const Path& dbPath, QReadWriteLock& dbLock, QObject* const parent = nullptr);
 
         void run() override;
         void requestInterruption();
@@ -255,8 +255,8 @@ namespace BitTorrent
     };
 }
 
-BitTorrent::DBResumeDataStorage::DBResumeDataStorage(const Path& dbPath, QObject* parent)
-    : ResumeDataStorage(dbPath, parent)
+BitTorrent::DBResumeDataStorage::DBResumeDataStorage(const Path& dbPath, QObject* const parent)
+    : ResumeDataStorage{ dbPath, parent }
 {
     const bool needCreateDB = !dbPath.exists();
 
@@ -264,7 +264,7 @@ BitTorrent::DBResumeDataStorage::DBResumeDataStorage(const Path& dbPath, QObject
     db.setDatabaseName(dbPath.data());
     if (!db.open())
     {
-        throw RuntimeError(db.lastError().text());
+        throw RuntimeError{ db.lastError().text() };
     }
 
     if (needCreateDB)
@@ -280,7 +280,7 @@ BitTorrent::DBResumeDataStorage::DBResumeDataStorage(const Path& dbPath, QObject
         }
     }
 
-    m_asyncWorker = new Worker(dbPath, m_dbLock, this);
+    m_asyncWorker = new Worker{ dbPath, m_dbLock, this };
     m_asyncWorker->start();
 }
 
@@ -301,7 +301,7 @@ QList<BitTorrent::TorrentID> BitTorrent::DBResumeDataStorage::registeredTorrents
 
     if (!query.exec(selectTorrentIDStatement))
     {
-        throw RuntimeError(query.lastError().text());
+        throw RuntimeError{ query.lastError().text() };
     }
 
     QList<TorrentID> registeredTorrents;
@@ -325,18 +325,18 @@ BitTorrent::LoadResumeDataResult BitTorrent::DBResumeDataStorage::load(const Tor
     {
         if (!query.prepare(selectTorrentStatement))
         {
-            throw RuntimeError(query.lastError().text());
+            throw RuntimeError{ query.lastError().text() };
         }
 
         query.bindValue(DB_COLUMN_TORRENT_ID.placeholder, id.toString());
         if (!query.exec())
         {
-            throw RuntimeError(query.lastError().text());
+            throw RuntimeError{ query.lastError().text() };
         }
 
         if (!query.next())
         {
-            throw RuntimeError(tr("Not found."));
+            throw RuntimeError{ tr("Not found.") };
         }
     }
     catch (const RuntimeError& err)
@@ -372,7 +372,7 @@ void BitTorrent::DBResumeDataStorage::doLoadAll() const
         db.setDatabaseName(path().data());
         if (!db.open())
         {
-            throw RuntimeError(db.lastError().text());
+            throw RuntimeError{ db.lastError().text() };
         }
 
         QSqlQuery query{ db };
@@ -384,7 +384,7 @@ void BitTorrent::DBResumeDataStorage::doLoadAll() const
 
         if (!query.exec(selectTorrentIDStatement))
         {
-            throw RuntimeError(query.lastError().text());
+            throw RuntimeError{ query.lastError().text() };
         }
 
         QList<TorrentID> registeredTorrents;
@@ -399,7 +399,7 @@ void BitTorrent::DBResumeDataStorage::doLoadAll() const
         const auto selectStatement = u"SELECT * FROM %1 ORDER BY %2;"_s.arg(quoted(DB_TABLE_TORRENTS), quoted(DB_COLUMN_QUEUE_POSITION.name));
         if (!query.exec(selectStatement))
         {
-            throw RuntimeError(query.lastError().text());
+            throw RuntimeError{ query.lastError().text() };
         }
 
         while (query.next())
@@ -424,7 +424,7 @@ int BitTorrent::DBResumeDataStorage::currentDBVersion() const
 
     if (!query.prepare(selectDBVersionStatement))
     {
-        throw RuntimeError(query.lastError().text());
+        throw RuntimeError{ query.lastError().text() };
     }
 
     query.bindValue(DB_COLUMN_NAME.placeholder, META_VERSION);
@@ -433,19 +433,19 @@ int BitTorrent::DBResumeDataStorage::currentDBVersion() const
 
     if (!query.exec())
     {
-        throw RuntimeError(query.lastError().text());
+        throw RuntimeError{ query.lastError().text() };
     }
 
     if (!query.next())
     {
-        throw RuntimeError(tr("Database is corrupted."));
+        throw RuntimeError{ tr("Database is corrupted.") };
     }
 
     bool ok;
     const int dbVersion = query.value(0).toInt(&ok);
     if (!ok)
     {
-        throw RuntimeError(tr("Database is corrupted."));
+        throw RuntimeError{ tr("Database is corrupted.") };
     }
 
     return dbVersion;
@@ -468,7 +468,7 @@ void BitTorrent::DBResumeDataStorage::createDB() const
 
     if (!db.transaction())
     {
-        throw RuntimeError(db.lastError().text());
+        throw RuntimeError{ db.lastError().text() };
     }
 
     QSqlQuery query{ db };
@@ -483,13 +483,13 @@ void BitTorrent::DBResumeDataStorage::createDB() const
         const QString createTableMetaQuery = makeCreateTableStatement(DB_TABLE_META, tableMetaItems);
         if (!query.exec(createTableMetaQuery))
         {
-            throw RuntimeError(query.lastError().text());
+            throw RuntimeError{ query.lastError().text() };
         }
 
         const QString insertMetaVersionQuery = makeInsertStatement(DB_TABLE_META, { DB_COLUMN_NAME, DB_COLUMN_VALUE });
         if (!query.prepare(insertMetaVersionQuery))
         {
-            throw RuntimeError(query.lastError().text());
+            throw RuntimeError{ query.lastError().text() };
         }
 
         query.bindValue(DB_COLUMN_NAME.placeholder, META_VERSION);
@@ -497,7 +497,7 @@ void BitTorrent::DBResumeDataStorage::createDB() const
 
         if (!query.exec())
         {
-            throw RuntimeError(query.lastError().text());
+            throw RuntimeError{ query.lastError().text() };
         }
 
         const QStringList tableTorrentsItems = {
@@ -530,7 +530,7 @@ void BitTorrent::DBResumeDataStorage::createDB() const
         const QString createTableTorrentsQuery = makeCreateTableStatement(DB_TABLE_TORRENTS, tableTorrentsItems);
         if (!query.exec(createTableTorrentsQuery))
         {
-            throw RuntimeError(query.lastError().text());
+            throw RuntimeError{ query.lastError().text() };
         }
 
         const QString torrentsQueuePositionIndexName = u"%1_%2_INDEX"_s.arg(DB_TABLE_TORRENTS, DB_COLUMN_QUEUE_POSITION.name);
@@ -538,12 +538,12 @@ void BitTorrent::DBResumeDataStorage::createDB() const
                                                                   .arg(quoted(torrentsQueuePositionIndexName), quoted(DB_TABLE_TORRENTS), quoted(DB_COLUMN_QUEUE_POSITION.name));
         if (!query.exec(createTorrentsQueuePositionIndexQuery))
         {
-            throw RuntimeError(query.lastError().text());
+            throw RuntimeError{ query.lastError().text() };
         }
 
         if (!db.commit())
         {
-            throw RuntimeError(db.lastError().text());
+            throw RuntimeError{ db.lastError().text() };
         }
     }
     catch (const RuntimeError&)
@@ -564,7 +564,7 @@ void BitTorrent::DBResumeDataStorage::updateDB(const int fromVersion) const
 
     if (!db.transaction())
     {
-        throw RuntimeError(db.lastError().text());
+        throw RuntimeError{ db.lastError().text() };
     }
 
     QSqlQuery query{ db };
@@ -581,7 +581,7 @@ void BitTorrent::DBResumeDataStorage::updateDB(const int fromVersion) const
             const auto alterTableQuery = u"ALTER TABLE %1 ADD %2"_s.arg(quoted(table), makeColumnDefinition(column, definition));
             if (!query.exec(alterTableQuery))
             {
-                throw RuntimeError(query.lastError().text());
+                throw RuntimeError{ query.lastError().text() };
             }
         };
 
@@ -602,7 +602,7 @@ void BitTorrent::DBResumeDataStorage::updateDB(const int fromVersion) const
                                                                       .arg(quoted(torrentsQueuePositionIndexName), quoted(DB_TABLE_TORRENTS), quoted(DB_COLUMN_QUEUE_POSITION.name));
             if (!query.exec(createTorrentsQueuePositionIndexQuery))
             {
-                throw RuntimeError(query.lastError().text());
+                throw RuntimeError{ query.lastError().text() };
             }
         }
 
@@ -631,27 +631,27 @@ void BitTorrent::DBResumeDataStorage::updateDB(const int fromVersion) const
                                 .arg(quoted(DB_TABLE_TORRENTS), TEMP_COLUMN_NAME, u"TEXT NOT NULL DEFAULT `Default`");
             if (!query.exec(queryStr))
             {
-                throw RuntimeError(query.lastError().text());
+                throw RuntimeError{ query.lastError().text() };
             }
 
             queryStr = u"UPDATE %1 SET %2 = %3"_s
                            .arg(quoted(DB_TABLE_TORRENTS), quoted(TEMP_COLUMN_NAME), quoted(DB_COLUMN_SHARE_LIMIT_ACTION.name));
             if (!query.exec(queryStr))
             {
-                throw RuntimeError(query.lastError().text());
+                throw RuntimeError{ query.lastError().text() };
             }
 
             queryStr = u"ALTER TABLE %1 DROP %2"_s.arg(quoted(DB_TABLE_TORRENTS), quoted(DB_COLUMN_SHARE_LIMIT_ACTION.name));
             if (!query.exec(queryStr))
             {
-                throw RuntimeError(query.lastError().text());
+                throw RuntimeError{ query.lastError().text() };
             }
 
             queryStr = u"ALTER TABLE %1 RENAME %2 TO %3"_s
                            .arg(quoted(DB_TABLE_TORRENTS), quoted(TEMP_COLUMN_NAME), quoted(DB_COLUMN_SHARE_LIMIT_ACTION.name));
             if (!query.exec(queryStr))
             {
-                throw RuntimeError(query.lastError().text());
+                throw RuntimeError{ query.lastError().text() };
             }
         }
 
@@ -668,7 +668,7 @@ void BitTorrent::DBResumeDataStorage::updateDB(const int fromVersion) const
         const QString updateMetaVersionQuery = makeUpdateStatement(DB_TABLE_META, { DB_COLUMN_NAME, DB_COLUMN_VALUE });
         if (!query.prepare(updateMetaVersionQuery))
         {
-            throw RuntimeError(query.lastError().text());
+            throw RuntimeError{ query.lastError().text() };
         }
 
         query.bindValue(DB_COLUMN_NAME.placeholder, META_VERSION);
@@ -676,12 +676,12 @@ void BitTorrent::DBResumeDataStorage::updateDB(const int fromVersion) const
 
         if (!query.exec())
         {
-            throw RuntimeError(query.lastError().text());
+            throw RuntimeError{ query.lastError().text() };
         }
 
         if (!db.commit())
         {
-            throw RuntimeError(db.lastError().text());
+            throw RuntimeError{ db.lastError().text() };
         }
     }
     catch (const RuntimeError&)
@@ -698,18 +698,18 @@ void BitTorrent::DBResumeDataStorage::enableWALMode() const
 
     if (!query.exec(u"PRAGMA journal_mode = WAL;"_s))
     {
-        throw RuntimeError(query.lastError().text());
+        throw RuntimeError{ query.lastError().text() };
     }
 
     if (!query.next())
     {
-        throw RuntimeError(tr("Couldn't obtain query result."));
+        throw RuntimeError{ tr("Couldn't obtain query result.") };
     }
 
     const QString result = query.value(0).toString();
     if (result.compare(u"WAL"_s, Qt::CaseInsensitive) != 0)
     {
-        throw RuntimeError(tr("WAL mode is probably unsupported due to filesystem limitations."));
+        throw RuntimeError{ tr("WAL mode is probably unsupported due to filesystem limitations.") };
     }
 }
 
@@ -742,22 +742,22 @@ LoadResumeDataResult DBResumeDataStorage::parseQueryResultRow(const QSqlQuery& q
     resumeData.stopCondition = Utils::String::toEnum(
         query.value(DB_COLUMN_STOP_CONDITION.name).toString(), Torrent::StopCondition::None);
     resumeData.sslParameters = {
-        .certificate = QSslCertificate(query.value(DB_COLUMN_SSL_CERTIFICATE.name).toByteArray()),
+        .certificate = QSslCertificate{ query.value(DB_COLUMN_SSL_CERTIFICATE.name).toByteArray() },
         .privateKey = Utils::SSLKey::load(query.value(DB_COLUMN_SSL_PRIVATE_KEY.name).toByteArray()),
         .dhParams = query.value(DB_COLUMN_SSL_DH_PARAMS.name).toByteArray()
     };
 
     resumeData.savePath = Profile::instance()->fromPortablePath(
-        Path(query.value(DB_COLUMN_TARGET_SAVE_PATH.name).toString()));
+        Path{ query.value(DB_COLUMN_TARGET_SAVE_PATH.name).toString() });
     resumeData.useAutoTMM = resumeData.savePath.isEmpty();
     if (!resumeData.useAutoTMM)
     {
         resumeData.downloadPath = Profile::instance()->fromPortablePath(
-            Path(query.value(DB_COLUMN_DOWNLOAD_PATH.name).toString()));
+            Path{ query.value(DB_COLUMN_DOWNLOAD_PATH.name).toString() });
     }
 
     const QByteArray bencodedResumeData = query.value(DB_COLUMN_RESUMEDATA.name).toByteArray();
-    const auto* pref = Preferences::instance();
+    const auto* const pref = Preferences::instance();
     const int bdecodeDepthLimit = pref->getBdecodeDepthLimit();
     const int bdecodeTokenLimit = pref->getBdecodeTokenLimit();
 
@@ -809,7 +809,7 @@ LoadResumeDataResult DBResumeDataStorage::parseQueryResultRow(const QSqlQuery& q
 #endif
     }
 
-    p.save_path = Profile::instance()->fromPortablePath(Path(fromLTString(p.save_path))).toString().toStdString();
+    p.save_path = Profile::instance()->fromPortablePath(Path{ fromLTString(p.save_path) }).toString().toStdString();
     if (p.save_path.empty())
     {
         return nonstd::make_unexpected(tr("Corrupted resume data: %1").arg(tr("save_path is invalid")));
@@ -824,8 +824,8 @@ LoadResumeDataResult DBResumeDataStorage::parseQueryResultRow(const QSqlQuery& q
     return resumeData;
 }
 
-BitTorrent::DBResumeDataStorage::Worker::Worker(const Path& dbPath, QReadWriteLock& dbLock, QObject* parent)
-    : QThread(parent), m_path{ dbPath }, m_dbLock{ dbLock }
+BitTorrent::DBResumeDataStorage::Worker::Worker(const Path& dbPath, QReadWriteLock& dbLock, QObject* const parent)
+    : QThread{ parent }, m_path{ dbPath }, m_dbLock{ dbLock }
 {
 }
 
@@ -836,7 +836,7 @@ void BitTorrent::DBResumeDataStorage::Worker::run()
         db.setDatabaseName(m_path.data());
         if (!db.open())
         {
-            throw RuntimeError(db.lastError().text());
+            throw RuntimeError{ db.lastError().text() };
         }
 
         std::int64_t transactedJobsCount = 0;
@@ -936,7 +936,7 @@ namespace
     {
         // We need to adjust native libtorrent resume data
         lt::add_torrent_params p = m_resumeData.ltAddTorrentParams;
-        p.save_path = Profile::instance()->toPortablePath(Path(p.save_path)).toString().toStdString();
+        p.save_path = Profile::instance()->toPortablePath(Path{ p.save_path }).toString().toStdString();
         if (m_resumeData.stopped)
         {
             p.flags |= lt::torrent_flags::paused;
@@ -1028,14 +1028,14 @@ namespace
         {
             if (!query.prepare(insertTorrentStatement))
             {
-                throw RuntimeError(query.lastError().text());
+                throw RuntimeError{ query.lastError().text() };
             }
 
             query.bindValue(DB_COLUMN_TORRENT_ID.placeholder, m_torrentID.toString());
             query.bindValue(DB_COLUMN_NAME.placeholder, m_resumeData.name);
             query.bindValue(DB_COLUMN_CATEGORY.placeholder, m_resumeData.category);
             query.bindValue(DB_COLUMN_TAGS.placeholder, (m_resumeData.tags.isEmpty()
-                                                             ? QString()
+                                                             ? QString{}
                                                              : Utils::String::joinIntoString(m_resumeData.tags, u","_s)));
             query.bindValue(DB_COLUMN_COMMENT.placeholder, m_resumeData.comment);
             query.bindValue(DB_COLUMN_CONTENT_LAYOUT.placeholder, Utils::String::fromEnum(m_resumeData.contentLayout));
@@ -1067,7 +1067,7 @@ namespace
 
             if (!query.exec())
             {
-                throw RuntimeError(query.lastError().text());
+                throw RuntimeError{ query.lastError().text() };
             }
         }
         catch (const RuntimeError& err)
@@ -1093,14 +1093,14 @@ namespace
         {
             if (!query.prepare(deleteTorrentStatement))
             {
-                throw RuntimeError(query.lastError().text());
+                throw RuntimeError{ query.lastError().text() };
             }
 
             query.bindValue(DB_COLUMN_TORRENT_ID.placeholder, m_torrentID.toString());
 
             if (!query.exec())
             {
-                throw RuntimeError(query.lastError().text());
+                throw RuntimeError{ query.lastError().text() };
             }
         }
         catch (const RuntimeError& err)
@@ -1127,7 +1127,7 @@ namespace
 
             if (!query.prepare(updateQueuePosStatement))
             {
-                throw RuntimeError(query.lastError().text());
+                throw RuntimeError{ query.lastError().text() };
             }
 
             int pos = 0;
@@ -1137,7 +1137,7 @@ namespace
                 query.bindValue(DB_COLUMN_QUEUE_POSITION.placeholder, pos++);
                 if (!query.exec())
                 {
-                    throw RuntimeError(query.lastError().text());
+                    throw RuntimeError{ query.lastError().text() };
                 }
             }
         }

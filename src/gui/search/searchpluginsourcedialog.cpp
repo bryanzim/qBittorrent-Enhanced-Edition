@@ -33,14 +33,16 @@
 #include "gui/utils.h"
 #include "ui_searchpluginsourcedialog.h"
 
+#include <utility>
+
 #define SETTINGS_KEY(name) u"SearchPluginSourceDialog/" name
 
-SearchPluginSourceDialog::SearchPluginSourceDialog(QWidget* parent)
-    : QDialog(parent), m_ui{ new Ui::SearchPluginSourceDialog }
+SearchPluginSourceDialog::SearchPluginSourceDialog(QWidget* const parent)
+    : QDialog{ parent }, m_ui{ new Ui::SearchPluginSourceDialog }
 {
     m_ui->setupUi(this);
 
-    DialogGeometry::restore(this, SETTINGS_KEY(u"Geometry"_s), SETTINGS_KEY(u"Size"_s));
+    std::ignore = DialogGeometry::restore(this, SETTINGS_KEY(u"Geometry"_s), SETTINGS_KEY(u"Size"_s));
 }
 
 SearchPluginSourceDialog::~SearchPluginSourceDialog()

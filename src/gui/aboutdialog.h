@@ -41,7 +41,7 @@ class AboutDialog final : public QDialog
     Q_DISABLE_COPY_MOVE(AboutDialog)
 
 public:
-    explicit AboutDialog(QWidget* parent);
+    explicit AboutDialog(QWidget* const parent);
     ~AboutDialog() override;
 
 private:

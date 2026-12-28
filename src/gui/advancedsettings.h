@@ -28,6 +28,8 @@
 
 #pragma once
 
+#include <QtSystemDetection>
+
 #include "fspathedit.h"
 #include "guiapplicationcomponent.h"
 
@@ -36,7 +38,6 @@
 #include <QLineEdit>
 #include <QSpinBox>
 #include <QTableWidget>
-#include <QtSystemDetection>
 #include <libtorrent/config.hpp>
 #include <libtorrent/version.hpp>
 
@@ -46,7 +47,7 @@ class AdvancedSettings final : public GUIApplicationComponent<QTableWidget>
     Q_DISABLE_COPY_MOVE(AdvancedSettings)
 
 public:
-    explicit AdvancedSettings(IGUIApplication* app, QWidget* parent = nullptr);
+    explicit AdvancedSettings(IGUIApplication* const app, QWidget* const parent = nullptr);
 
 public slots:
     void showSpeedWidgetSetting();
@@ -59,17 +60,17 @@ private slots:
     void updateInterfaceAddressCombo();
 
 #ifndef QBT_USES_LIBTORRENT2
-    void updateCacheSpinSuffix(int value);
+    void updateCacheSpinSuffix(const int value);
 #endif
 
 #ifdef QBT_USES_DBUS
-    void updateNotificationTimeoutSuffix(int value);
+    void updateNotificationTimeoutSuffix(const int value);
 #endif
 
 private:
     void loadAdvancedSettings();
     template <typename T>
-    void addRow(int row, const QString& text, T* widget);
+    void addRow(const int row, const QString& text, T* const widget);
 
     QSpinBox m_spinBoxSaveResumeDataInterval, m_spinBoxSaveStatisticsInterval, m_spinBoxTorrentFileSizeLimit, m_spinBoxBdecodeDepthLimit, m_spinBoxBdecodeTokenLimit,
         m_spinBoxAsyncIOThreads, m_spinBoxFilePoolSize, m_spinBoxCheckingMemUsage, m_spinBoxDiskQueueSize,

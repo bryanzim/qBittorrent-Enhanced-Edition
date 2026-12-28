@@ -34,6 +34,6 @@ enum class DefaultPreferencesMode
     Current
 };
 
-void handleChangedDefaults(DefaultPreferencesMode mode);
-bool upgrade();
+void handleChangedDefaults(const DefaultPreferencesMode mode);
+[[nodiscard]] bool upgrade();
 void setCurrentMigrationVersion();

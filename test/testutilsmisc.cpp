@@ -37,7 +37,7 @@ class TestUtilsMisc final : public QObject
     Q_DISABLE_COPY_MOVE(TestUtilsMisc)
 
 public:
-    TestUtilsMisc() = default;
+    explicit TestUtilsMisc() = default;
 
 private slots:
     void testfriendlyUnitCompact() const

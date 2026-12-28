@@ -45,9 +45,9 @@ namespace Http
         Q_DISABLE_COPY_MOVE(Server)
 
     public:
-        explicit Server(IRequestHandler* requestHandler, QObject* parent = nullptr);
+        explicit Server(IRequestHandler* const requestHandler, QObject* const parent = nullptr);
 
-        bool setupHttps(const QByteArray& certificates, const QByteArray& privateKey);
+        [[nodiscard]] bool setupHttps(const QByteArray& certificates, const QByteArray& privateKey);
         void disableHttps();
         [[nodiscard]] bool isHttps() const;
 
@@ -55,8 +55,8 @@ namespace Http
         void dropTimedOutConnection();
 
     private:
-        void incomingConnection(qintptr socketDescriptor) override;
-        void removeConnection(Connection* connection);
+        void incomingConnection(const qintptr socketDescriptor) override;
+        void removeConnection(Connection* const connection);
 
         IRequestHandler* m_requestHandler = nullptr;
         QSet<Connection*> m_connections; // for tracking persistent connections

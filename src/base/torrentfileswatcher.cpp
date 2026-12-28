@@ -56,6 +56,7 @@
 #include <QtAssert>
 
 #include <chrono>
+#include <utility>
 
 using namespace std::chrono_literals;
 
@@ -68,7 +69,7 @@ const QString OPTION_RECURSIVE = u"recursive"_s;
 
 namespace
 {
-    TorrentFilesWatcher::WatchedFolderOptions parseWatchedFolderOptions(const QJsonObject& jsonObj)
+    [[nodiscard]] TorrentFilesWatcher::WatchedFolderOptions parseWatchedFolderOptions(const QJsonObject& jsonObj)
     {
         TorrentFilesWatcher::WatchedFolderOptions options;
         options.addTorrentParams = BitTorrent::parseAddTorrentParams(jsonObj.value(OPTION_ADDTORRENTPARAMS).toObject());
@@ -77,7 +78,7 @@ namespace
         return options;
     }
 
-    QJsonObject serializeWatchedFolderOptions(const TorrentFilesWatcher::WatchedFolderOptions& options)
+    [[nodiscard]] QJsonObject serializeWatchedFolderOptions(const TorrentFilesWatcher::WatchedFolderOptions& options)
     {
         return {
             { OPTION_ADDTORRENTPARAMS, BitTorrent::serializeAddTorrentParams(options.addTorrentParams) },
@@ -92,7 +93,7 @@ class TorrentFilesWatcher::Worker final : public QObject
     Q_DISABLE_COPY_MOVE(Worker)
 
 public:
-    explicit Worker(QFileSystemWatcher* watcher);
+    explicit Worker(QFileSystemWatcher* const watcher);
 
 public slots:
     void setWatchedFolder(const Path& path, const TorrentFilesWatcher::WatchedFolderOptions& options);
@@ -141,8 +142,8 @@ TorrentFilesWatcher* TorrentFilesWatcher::instance()
     return m_instance;
 }
 
-TorrentFilesWatcher::TorrentFilesWatcher(QObject* parent)
-    : QObject(parent), m_ioThread{ new QThread }, m_asyncWorker{ new TorrentFilesWatcher::Worker(new QFileSystemWatcher(this)) }
+TorrentFilesWatcher::TorrentFilesWatcher(QObject* const parent)
+    : QObject{ parent }, m_ioThread{ new QThread }, m_asyncWorker{ new TorrentFilesWatcher::Worker{ new QFileSystemWatcher{ this } } }
 {
     connect(m_asyncWorker, &TorrentFilesWatcher::Worker::torrentFound, this, &TorrentFilesWatcher::onTorrentFound);
 
@@ -157,7 +158,7 @@ TorrentFilesWatcher::TorrentFilesWatcher(QObject* parent)
 void TorrentFilesWatcher::load()
 {
     const int fileMaxSize = 10 * 1024 * 1024;
-    const Path path = specialFolderLocation(SpecialFolder::Config) / Path(CONF_FILE_NAME);
+    const Path path = specialFolderLocation(SpecialFolder::Config) / Path{ CONF_FILE_NAME };
 
     const auto readResult = Utils::IO::readFile(path, fileMaxSize);
     if (!readResult)
@@ -253,8 +254,8 @@ void TorrentFilesWatcher::store() const
         jsonObj[watchedFolder.data()] = serializeWatchedFolderOptions(options);
     }
 
-    const Path path = specialFolderLocation(SpecialFolder::Config) / Path(CONF_FILE_NAME);
-    const QByteArray data = QJsonDocument(jsonObj).toJson();
+    const Path path = specialFolderLocation(SpecialFolder::Config) / Path{ CONF_FILE_NAME };
+    const QByteArray data = QJsonDocument{ jsonObj }.toJson();
     const nonstd::expected<void, QString> result = Utils::IO::saveToFile(path, data);
     if (!result)
     {
@@ -279,12 +280,12 @@ void TorrentFilesWatcher::doSetWatchedFolder(const Path& path, const WatchedFold
 {
     if (path.isEmpty())
     {
-        throw InvalidArgument(tr("Watched folder Path cannot be empty."));
+        throw InvalidArgument{ tr("Watched folder Path cannot be empty.") };
     }
 
     if (path.isRelative())
     {
-        throw InvalidArgument(tr("Watched folder Path cannot be relative."));
+        throw InvalidArgument{ tr("Watched folder Path cannot be relative.") };
     }
 
     m_watchedFolders[path] = options;
@@ -315,14 +316,14 @@ void TorrentFilesWatcher::removeWatchedFolder(const Path& path)
 
 void TorrentFilesWatcher::onTorrentFound(const BitTorrent::TorrentDescriptor& torrentDescr, const BitTorrent::AddTorrentParams& addTorrentParams)
 {
-    BitTorrent::Session::instance()->addTorrent(torrentDescr, addTorrentParams);
+    std::ignore = BitTorrent::Session::instance()->addTorrent(torrentDescr, addTorrentParams);
 }
 
-TorrentFilesWatcher::Worker::Worker(QFileSystemWatcher* watcher)
-    : m_watcher{ watcher }, m_watchTimer{ new QTimer(this) }, m_retryTorrentTimer{ new QTimer(this) }
+TorrentFilesWatcher::Worker::Worker(QFileSystemWatcher* const watcher)
+    : m_watcher{ watcher }, m_watchTimer{ new QTimer{ this } }, m_retryTorrentTimer{ new QTimer{ this } }
 {
     connect(m_watcher, &QFileSystemWatcher::directoryChanged, this, [this](const QString& path) {
-        scheduleWatchedFolderProcessing(Path(path));
+        scheduleWatchedFolderProcessing(Path{ path });
     });
     connect(m_watchTimer, &QTimer::timeout, this, &Worker::onTimeout);
 
@@ -517,7 +518,7 @@ void TorrentFilesWatcher::Worker::processFailedTorrents()
             if (value >= MAX_FAILED_RETRIES)
             {
                 LogMsg(tr("Rejecting failed torrent file: %1").arg(torrentPath.toString()));
-                Utils::Fs::renameFile(torrentPath, (torrentPath + u".qbt_rejected"));
+                std::ignore = Utils::Fs::renameFile(torrentPath, (torrentPath + u".qbt_rejected"));
                 return true;
             }
 

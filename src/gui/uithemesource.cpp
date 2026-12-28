@@ -43,7 +43,7 @@ namespace
 {
     const qint64 FILE_MAX_SIZE = 1024 * 1024;
 
-    QJsonObject parseThemeConfig(const QByteArray& data)
+    [[nodiscard]] QJsonObject parseThemeConfig(const QByteArray& data)
     {
         if (data.isEmpty())
         {
@@ -71,7 +71,7 @@ namespace
         return configJsonDoc.object();
     }
 
-    QHash<QString, QColor> colorsFromJSON(const QJsonObject& jsonObj)
+    [[nodiscard]] QHash<QString, QColor> colorsFromJSON(const QJsonObject& jsonObj)
     {
         QHash<QString, QColor> colors;
         for (auto colorNode = jsonObj.constBegin(); colorNode != jsonObj.constEnd(); ++colorNode)
@@ -91,26 +91,26 @@ namespace
         return colors;
     }
 
-    Path findIcon(const QString& iconId, const Path& dir)
+    [[nodiscard]] Path findIcon(const QString& iconId, const Path& dir)
     {
-        const Path pathSvg = dir / Path(iconId + u".svg");
+        const Path pathSvg = dir / Path{ iconId + u".svg" };
         if (pathSvg.exists())
         {
             return pathSvg;
         }
 
-        const Path pathPng = dir / Path(iconId + u".png");
+        const Path pathPng = dir / Path{ iconId + u".png" };
         if (pathPng.exists())
         {
             return pathPng;
         }
 
-        return {};
+        return Path{};
     }
 }
 
 DefaultThemeSource::DefaultThemeSource()
-    : m_defaultPath{ u":"_s }, m_userPath{ specialFolderLocation(SpecialFolder::Config) / Path(u"themes/default"_s) }, m_colors{ defaultUIThemeColors() }
+    : m_defaultPath{ u":"_s }, m_userPath{ specialFolderLocation(SpecialFolder::Config) / Path{ u"themes/default"_s } }, m_colors{ defaultUIThemeColors() }
 {
     loadColors();
     // Palette isn't customizable in default theme
@@ -139,8 +139,8 @@ QColor DefaultThemeSource::getColor(const QString& colorId, const ColorMode colo
 Path DefaultThemeSource::getIconPath(const QString& iconId, const ColorMode colorMode) const
 {
     const Path iconsPath{ u"icons"_s };
-    const Path lightModeIconsPath = iconsPath / Path(u"light"_s);
-    const Path darkModeIconsPath = iconsPath / Path(u"dark"_s);
+    const Path lightModeIconsPath = iconsPath / Path{ u"light"_s };
+    const Path darkModeIconsPath = iconsPath / Path{ u"dark"_s };
 
     if (colorMode == ColorMode::Dark)
     {
@@ -163,7 +163,7 @@ Path DefaultThemeSource::getIconPath(const QString& iconId, const ColorMode colo
 Path DefaultThemeSource::getDefaultIconPath(const QString& iconId, const ColorMode colorMode) const
 {
     const Path iconsPath{ u"icons"_s };
-    const Path darkModeIconsPath = iconsPath / Path(u"dark"_s);
+    const Path darkModeIconsPath = iconsPath / Path{ u"dark"_s };
 
     if (colorMode == ColorMode::Dark)
     {
@@ -178,7 +178,7 @@ Path DefaultThemeSource::getDefaultIconPath(const QString& iconId, const ColorMo
 
 void DefaultThemeSource::loadColors()
 {
-    const auto readResult = Utils::IO::readFile((m_userPath / Path(CONFIG_FILE_NAME)), FILE_MAX_SIZE, QIODevice::Text);
+    const auto readResult = Utils::IO::readFile((m_userPath / Path{ CONFIG_FILE_NAME }), FILE_MAX_SIZE, QIODevice::Text);
     if (!readResult)
     {
         if (readResult.error().status != Utils::IO::ReadError::NotExist)
@@ -245,7 +245,7 @@ QColor CustomThemeSource::getColor(const QString& colorId, const ColorMode color
 Path CustomThemeSource::getIconPath(const QString& iconId, const ColorMode colorMode) const
 {
     const Path iconsPath{ u"icons"_s };
-    const Path darkModeIconsPath = iconsPath / Path(u"dark"_s);
+    const Path darkModeIconsPath = iconsPath / Path{ u"dark"_s };
 
     if (colorMode == ColorMode::Dark)
     {
@@ -265,7 +265,7 @@ Path CustomThemeSource::getIconPath(const QString& iconId, const ColorMode color
 
 QByteArray CustomThemeSource::readStyleSheet()
 {
-    const auto readResult = Utils::IO::readFile((themeRootPath() / Path(STYLESHEET_FILE_NAME)), FILE_MAX_SIZE, QIODevice::Text);
+    const auto readResult = Utils::IO::readFile((themeRootPath() / Path{ STYLESHEET_FILE_NAME }), FILE_MAX_SIZE, QIODevice::Text);
     if (!readResult)
     {
         if (readResult.error().status != Utils::IO::ReadError::NotExist)
@@ -291,7 +291,7 @@ Path CustomThemeSource::themeRootPath() const
 
 void CustomThemeSource::loadColors()
 {
-    const auto readResult = Utils::IO::readFile((themeRootPath() / Path(CONFIG_FILE_NAME)), FILE_MAX_SIZE, QIODevice::Text);
+    const auto readResult = Utils::IO::readFile((themeRootPath() / Path{ CONFIG_FILE_NAME }), FILE_MAX_SIZE, QIODevice::Text);
     if (!readResult)
     {
         if (readResult.error().status != Utils::IO::ReadError::NotExist)
@@ -315,7 +315,7 @@ void CustomThemeSource::loadColors()
 }
 
 FolderThemeSource::FolderThemeSource(const Path& folderPath)
-    : CustomThemeSource(folderPath), m_folder{ folderPath }
+    : CustomThemeSource{ folderPath }, m_folder{ folderPath }
 {
 }
 
@@ -331,6 +331,6 @@ QByteArray FolderThemeSource::readStyleSheet()
 }
 
 QRCThemeSource::QRCThemeSource()
-    : CustomThemeSource(Path(u":/uitheme"_s))
+    : CustomThemeSource{ Path{ u":/uitheme"_s } }
 {
 }

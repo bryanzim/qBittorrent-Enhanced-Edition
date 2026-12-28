@@ -37,8 +37,8 @@ class GUIApplicationComponent : public Base, public ApplicationComponentBase
 {
 public:
     template <typename... Args>
-    explicit GUIApplicationComponent(IGUIApplication* app, Args&&... args)
-        : Base(std::forward<Args>(args)...), ApplicationComponentBase(reinterpret_cast<IApplication*>(app))
+    explicit GUIApplicationComponent(IGUIApplication* const app, Args&&... args)
+        : Base{ std::forward<Args>(args)... }, ApplicationComponentBase{ reinterpret_cast<IApplication*>(app) }
     {
     }
 
@@ -53,8 +53,8 @@ class GUIApplicationComponent<Base> : public Base
 {
 public:
     template <typename... Args>
-    explicit GUIApplicationComponent(IGUIApplication* app, Args&&... args)
-        : Base(reinterpret_cast<IApplication*>(app), std::forward<Args>(args)...)
+    explicit GUIApplicationComponent(IGUIApplication* const app, Args&&... args)
+        : Base{ reinterpret_cast<IApplication*>(app), std::forward<Args>(args)... }
     {
     }
 

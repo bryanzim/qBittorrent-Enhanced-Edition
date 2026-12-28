@@ -32,6 +32,8 @@
 
 #include <QtSystemDetection>
 
+#include "base/path.h"
+
 #ifdef Q_OS_WIN
 #include <QString>
 
@@ -40,8 +42,6 @@
 #include <string>
 #endif
 
-#include "base/path.h"
-
 enum class ShutdownDialogAction;
 
 namespace Utils::OS
@@ -49,17 +49,17 @@ namespace Utils::OS
     void shutdownComputer(const ShutdownDialogAction& action);
 
 #ifdef Q_OS_WIN
-    Path windowsSystemPath();
+    [[nodiscard]] Path windowsSystemPath();
 
     template <typename T>
-    T loadWinAPI(const QString& source, const char* funcName)
+    [[nodiscard]] T loadWinAPI(const QString& source, const char* const funcName)
     {
-        const std::wstring path = (windowsSystemPath() / Path(source)).toString().toStdWString();
+        const std::wstring path = (windowsSystemPath() / Path{ source }).toString().toStdWString();
         return reinterpret_cast<T>(::GetProcAddress(::LoadLibraryW(path.c_str()), funcName));
     }
 #endif // Q_OS_WIN
 
 #if defined(Q_OS_MACOS) || defined(Q_OS_WIN)
-    bool applyMarkOfTheWeb(const Path& file, const QString& url = {});
+    [[nodiscard]] bool applyMarkOfTheWeb(const Path& file, const QString& url = {});
 #endif // Q_OS_MACOS || Q_OS_WIN
 }

@@ -41,7 +41,7 @@ class TestUtilsHashValue final : public QObject
     Q_DISABLE_COPY_MOVE(TestUtilsHashValue)
 
 public:
-    TestUtilsHashValue() = default;
+    explicit TestUtilsHashValue() = default;
 
 private slots:
     void testHashValue() const
@@ -50,9 +50,9 @@ private slots:
 
         // test whether boost hash-based containers is able to store/hash Qt types
         boost::unordered_set<QString> set;
-        set.insert(QString());
+        set.insert(QString{});
         QCOMPARE(set.size(), 1);
-        QCOMPARE(*set.begin(), QString());
+        QCOMPARE(*set.begin(), QString{});
     }
 };
 

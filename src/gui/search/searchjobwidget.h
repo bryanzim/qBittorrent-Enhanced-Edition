@@ -78,8 +78,8 @@ public:
         NoResults
     };
 
-    SearchJobWidget(const QString& id, const QString& searchPattern, const QList<SearchResult>& searchResults, IGUIApplication* app, QWidget* parent = nullptr);
-    SearchJobWidget(const QString& id, SearchHandler* searchHandler, IGUIApplication* app, QWidget* parent = nullptr);
+    SearchJobWidget(const QString& id, const QString& searchPattern, const QList<SearchResult>& searchResults, IGUIApplication* const app, QWidget* const parent = nullptr);
+    SearchJobWidget(const QString& id, SearchHandler* const searchHandler, IGUIApplication* const app, QWidget* const parent = nullptr);
     ~SearchJobWidget() override;
 
     [[nodiscard]] QString id() const;
@@ -89,7 +89,7 @@ public:
     [[nodiscard]] int visibleResultsCount() const;
     [[nodiscard]] LineEdit* lineEditSearchResultsFilter() const;
 
-    void assignSearchHandler(SearchHandler* searchHandler);
+    void assignSearchHandler(SearchHandler* const searchHandler);
     void cancelSearch();
 
 signals:
@@ -97,13 +97,13 @@ signals:
     void statusChanged();
 
 protected:
-    void keyPressEvent(QKeyEvent* event) override;
+    void keyPressEvent(QKeyEvent* const event) override;
 
 private slots:
     void displayColumnHeaderMenu();
 
 private:
-    SearchJobWidget(const QString& id, IGUIApplication* app, QWidget* parent);
+    SearchJobWidget(const QString& id, IGUIApplication* const app, QWidget* const parent);
 
     void loadSettings();
     void saveSettings() const;
@@ -112,28 +112,28 @@ private:
     void updateSizeFilter();
     void filterSearchResults(const QString& name);
     void showFilterContextMenu();
-    void contextMenuEvent(QContextMenuEvent* event) override;
+    void contextMenuEvent(QContextMenuEvent* const event) override;
     void onItemDoubleClicked(const QModelIndex& index);
-    void searchFinished(bool cancelled);
+    void searchFinished(const bool cancelled);
     void searchFailed(const QString& errorMessage);
     void appendSearchResults(const QList<SearchResult>& results);
     void updateResultsCount();
-    void setStatus(Status value);
-    void downloadTorrent(const QModelIndex& rowIndex, AddTorrentOption option = AddTorrentOption::Default);
-    void addTorrentToSession(const QString& source, AddTorrentOption option = AddTorrentOption::Default);
+    void setStatus(const Status value);
+    void downloadTorrent(const QModelIndex& rowIndex, const AddTorrentOption option = AddTorrentOption::Default);
+    void addTorrentToSession(const QString& source, const AddTorrentOption option = AddTorrentOption::Default);
     void fillFilterComboBoxes();
     [[nodiscard]] QHeaderView* header() const;
     [[nodiscard]] int visibleColumnsCount() const;
-    void setRowColor(int row, const QColor& color);
-    void setRowVisited(int row);
+    void setRowColor(const int row, const QColor& color);
+    void setRowVisited(const int row);
     void onUIThemeChanged();
 
-    void downloadTorrents(AddTorrentOption option = AddTorrentOption::Default);
+    void downloadTorrents(const AddTorrentOption option = AddTorrentOption::Default);
     void openTorrentPages();
     void copyTorrentURLs() const;
     void copyTorrentDownloadLinks() const;
     void copyTorrentNames() const;
-    void copyField(int column) const;
+    void copyField(const int column) const;
 
     SettingValue<NameFilteringMode> m_nameFilteringMode;
 

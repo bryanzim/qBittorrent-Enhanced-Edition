@@ -31,8 +31,8 @@
 
 #include "base/global.h"
 
-SearchSortModel::SearchSortModel(QObject* parent)
-    : base(parent)
+SearchSortModel::SearchSortModel(QObject* const parent)
+    : base{ parent }
 {
     setSortRole(UnderlyingDataRole);
     setFilterRole(UnderlyingDataRole);
@@ -68,7 +68,7 @@ void SearchSortModel::setNameFilter(const QString& searchTerm)
     m_searchTerm = searchTerm;
     if ((searchTerm.length() > 2) && searchTerm.startsWith(u'"') && searchTerm.endsWith(u'"'))
     {
-        m_searchTermWords = QStringList(m_searchTerm.sliced(1, (m_searchTerm.length() - 2)));
+        m_searchTermWords = QStringList{ m_searchTerm.sliced(1, (m_searchTerm.length() - 2)) };
     }
     else
     {
@@ -80,7 +80,7 @@ void SearchSortModel::setNameFilter(const QString& searchTerm)
     m_searchTerm = searchTerm;
     if ((searchTerm.length() > 2) && searchTerm.startsWith(u'"') && searchTerm.endsWith(u'"'))
     {
-        m_searchTermWords = QStringList(m_searchTerm.sliced(1, (m_searchTerm.length() - 2)));
+        m_searchTermWords = QStringList{ m_searchTerm.sliced(1, (m_searchTerm.length() - 2)) };
     }
     else
     {

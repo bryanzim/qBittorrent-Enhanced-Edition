@@ -54,12 +54,12 @@ namespace BitTorrent
         Q_DISABLE_COPY_MOVE(ResumeDataStorage)
 
     public:
-        explicit ResumeDataStorage(const Path& path, QObject* parent = nullptr);
+        explicit ResumeDataStorage(const Path& path, QObject* const parent = nullptr);
 
-        Path path() const;
+        [[nodiscard]] Path path() const;
 
-        virtual QList<TorrentID> registeredTorrents() const = 0;
-        virtual LoadResumeDataResult load(const TorrentID& id) const = 0;
+        [[nodiscard]] virtual QList<TorrentID> registeredTorrents() const = 0;
+        [[nodiscard]] virtual LoadResumeDataResult load(const TorrentID& id) const = 0;
         virtual void store(const TorrentID& id, LoadTorrentParams resumeData) const = 0;
         virtual void remove(const TorrentID& id) const = 0;
         virtual void storeQueue(const QList<TorrentID>& queue) const = 0;
@@ -68,7 +68,7 @@ namespace BitTorrent
         virtual void prepareForShutdown();
 
         void loadAll() const;
-        QList<LoadedResumeData> fetchLoadedResumeData() const;
+        [[nodiscard]] QList<LoadedResumeData> fetchLoadedResumeData() const;
 
     signals:
         void loadStarted(const QList<BitTorrent::TorrentID>& torrents);

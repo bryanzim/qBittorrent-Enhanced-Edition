@@ -43,6 +43,8 @@
 #include <QJsonValue>
 #include <QList>
 
+#include <utility>
+
 using Utils::String::parseBool;
 
 void RSSController::addFolderAction()
@@ -53,10 +55,10 @@ void RSSController::addFolderAction()
     const nonstd::expected<RSS::Folder*, QString> result = RSS::Session::instance()->addFolder(path);
     if (!result)
     {
-        throw APIError(APIErrorType::Conflict, result.error());
+        throw APIError{ APIErrorType::Conflict, result.error() };
     }
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void RSSController::addFeedAction()
@@ -69,10 +71,10 @@ void RSSController::addFeedAction()
     const nonstd::expected<RSS::Feed*, QString> result = RSS::Session::instance()->addFeed(url, (path.isEmpty() ? url : path), std::chrono::seconds(refreshInterval));
     if (!result)
     {
-        throw APIError(APIErrorType::Conflict, result.error());
+        throw APIError{ APIErrorType::Conflict, result.error() };
     }
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void RSSController::setFeedURLAction()
@@ -84,10 +86,10 @@ void RSSController::setFeedURLAction()
     const nonstd::expected<void, QString> result = RSS::Session::instance()->setFeedURL(path, url);
     if (!result)
     {
-        throw APIError(APIErrorType::Conflict, result.error());
+        throw APIError{ APIErrorType::Conflict, result.error() };
     }
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void RSSController::setFeedRefreshIntervalAction()
@@ -98,14 +100,14 @@ void RSSController::setFeedRefreshIntervalAction()
     const auto refreshInterval = params()[u"refreshInterval"_s].toLongLong(&ok);
     if (!ok || (refreshInterval < 0))
     {
-        throw APIError(APIErrorType::BadParams, tr("Invalid 'refreshInterval' value"));
+        throw APIError{ APIErrorType::BadParams, tr("Invalid 'refreshInterval' value") };
     }
 
     const QString path = params()[u"path"_s];
-    auto* feed = qobject_cast<RSS::Feed*>(RSS::Session::instance()->itemByPath(path));
+    auto* const feed = qobject_cast<RSS::Feed*>(RSS::Session::instance()->itemByPath(path));
     if (!feed)
     {
-        throw APIError(APIErrorType::Conflict, tr("Feed doesn't exist: %1.").arg(path));
+        throw APIError{ APIErrorType::Conflict, tr("Feed doesn't exist: %1.").arg(path) };
     }
 
     feed->setRefreshInterval(std::chrono::seconds(refreshInterval));
@@ -119,10 +121,10 @@ void RSSController::removeItemAction()
     const nonstd::expected<void, QString> result = RSS::Session::instance()->removeItem(path);
     if (!result)
     {
-        throw APIError(APIErrorType::Conflict, result.error());
+        throw APIError{ APIErrorType::Conflict, result.error() };
     }
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void RSSController::moveItemAction()
@@ -134,10 +136,10 @@ void RSSController::moveItemAction()
     const nonstd::expected<void, QString> result = RSS::Session::instance()->moveItem(itemPath, destPath);
     if (!result)
     {
-        throw APIError(APIErrorType::Conflict, result.error());
+        throw APIError{ APIErrorType::Conflict, result.error() };
     }
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void RSSController::itemsAction()
@@ -155,7 +157,7 @@ void RSSController::markAsReadAction()
     const QString itemPath{ params()[u"itemPath"_s] };
     const QString articleId{ params()[u"articleId"_s] };
 
-    RSS::Item* item = RSS::Session::instance()->itemByPath(itemPath);
+    RSS::Item* const item = RSS::Session::instance()->itemByPath(itemPath);
     if (!item)
     {
         return;
@@ -163,10 +165,10 @@ void RSSController::markAsReadAction()
 
     if (!articleId.isNull())
     {
-        RSS::Feed* feed = qobject_cast<RSS::Feed*>(item);
+        RSS::Feed* const feed = qobject_cast<RSS::Feed*>(item);
         if (feed)
         {
-            RSS::Article* article = feed->articleByGUID(articleId);
+            RSS::Article* const article = feed->articleByGUID(articleId);
             if (article)
             {
                 article->markAsRead();
@@ -178,7 +180,7 @@ void RSSController::markAsReadAction()
         item->markAsRead();
     }
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void RSSController::refreshItemAction()
@@ -186,13 +188,13 @@ void RSSController::refreshItemAction()
     requireParams({ u"itemPath"_s });
 
     const QString itemPath{ params()[u"itemPath"_s] };
-    RSS::Item* item = RSS::Session::instance()->itemByPath(itemPath);
+    RSS::Item* const item = RSS::Session::instance()->itemByPath(itemPath);
     if (item)
     {
         item->refresh();
     }
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void RSSController::setRuleAction()
@@ -205,7 +207,7 @@ void RSSController::setRuleAction()
     const auto jsonObj = QJsonDocument::fromJson(ruleDef).object();
     RSS::AutoDownloader::instance()->setRule(RSS::AutoDownloadRule::fromJsonObject(jsonObj, ruleName));
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void RSSController::exportRulesAction()
@@ -219,7 +221,7 @@ void RSSController::importRulesAction()
 {
     if (data().size() != 1)
     {
-        throw APIError(APIErrorType::BadParams, tr("Exactly one rules file is required"));
+        throw APIError{ APIErrorType::BadParams, tr("Exactly one rules file is required") };
     }
 
     try
@@ -228,7 +230,7 @@ void RSSController::importRulesAction()
     }
     catch (const RSS::ParsingError& error)
     {
-        throw APIError(APIErrorType::BadParams, error.message());
+        throw APIError{ APIErrorType::BadParams, error.message() };
     }
 }
 
@@ -239,9 +241,9 @@ void RSSController::renameRuleAction()
     const QString ruleName{ params()[u"ruleName"_s] };
     const QString newRuleName{ params()[u"newRuleName"_s] };
 
-    RSS::AutoDownloader::instance()->renameRule(ruleName, newRuleName);
+    std::ignore = RSS::AutoDownloader::instance()->renameRule(ruleName, newRuleName);
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void RSSController::cloneRuleAction()
@@ -251,9 +253,9 @@ void RSSController::cloneRuleAction()
     const QString sourceName{ params()[u"sourceName"_s] };
     const QString cloneName{ params()[u"cloneName"_s] };
 
-    RSS::AutoDownloader::instance()->cloneRule(sourceName, cloneName);
+    std::ignore = RSS::AutoDownloader::instance()->cloneRule(sourceName, cloneName);
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void RSSController::removeRuleAction()
@@ -263,7 +265,7 @@ void RSSController::removeRuleAction()
     const QString ruleName{ params()[u"ruleName"_s] };
     RSS::AutoDownloader::instance()->removeRule(ruleName);
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void RSSController::rulesAction()
@@ -288,14 +290,14 @@ void RSSController::matchingArticlesAction()
     QJsonObject jsonObj;
     for (const QString& feedURL : rule.feedURLs())
     {
-        const RSS::Feed* feed = RSS::Session::instance()->feedByURL(feedURL);
+        const RSS::Feed* const feed = RSS::Session::instance()->feedByURL(feedURL);
         if (!feed)
         {
             continue; // feed doesn't exist
         }
 
         QJsonArray matchingArticles;
-        for (const RSS::Article* article : feed->articles())
+        for (const RSS::Article* const article : feed->articles())
         {
             if (rule.matches(article->data()))
             {

@@ -39,22 +39,22 @@
 #include <QMenu>
 #include <QPalette>
 
-ExecutionLogWidget::ExecutionLogWidget(const Log::MsgTypes types, QWidget* parent)
-    : QWidget(parent), m_ui(new Ui::ExecutionLogWidget), m_messageFilterModel(new LogFilterModel(types, this))
+ExecutionLogWidget::ExecutionLogWidget(const Log::MsgTypes types, QWidget* const parent)
+    : QWidget{ parent }, m_ui{ new Ui::ExecutionLogWidget }, m_messageFilterModel{ new LogFilterModel{ types, this } }
 {
     m_ui->setupUi(this);
 
-    LogMessageModel* messageModel = new LogMessageModel(this);
+    LogMessageModel* const messageModel = new LogMessageModel{ this };
     m_messageFilterModel->setSourceModel(messageModel);
-    LogListView* messageView = new LogListView(this);
+    LogListView* const messageView = new LogListView{ this };
     messageView->setModel(m_messageFilterModel);
     messageView->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(messageView, &LogListView::customContextMenuRequested, this, [this, messageView, messageModel]() {
         displayContextMenu(messageView, messageModel);
     });
 
-    LogPeerModel* peerModel = new LogPeerModel(this);
-    LogListView* peerView = new LogListView(this);
+    LogPeerModel* const peerModel = new LogPeerModel{ this };
+    LogListView* const peerView = new LogListView{ this };
     peerView->setModel(peerModel);
     peerView->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(peerView, &LogListView::customContextMenuRequested, this, [this, peerView, peerModel]() {
@@ -80,9 +80,9 @@ void ExecutionLogWidget::setMessageTypes(const Log::MsgTypes types)
     m_messageFilterModel->setMessageTypes(types);
 }
 
-void ExecutionLogWidget::displayContextMenu(const LogListView* view, const BaseLogModel* model) const
+void ExecutionLogWidget::displayContextMenu(const LogListView* const view, const BaseLogModel* const model) const
 {
-    QMenu* menu = new QMenu;
+    QMenu* const menu = new QMenu;
     menu->setAttribute(Qt::WA_DeleteOnClose);
 
     // only show copy action if any of the row is selected

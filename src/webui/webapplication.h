@@ -81,22 +81,22 @@ class WebApplication final : public ApplicationComponent<QObject>, public Http::
     Q_DISABLE_COPY_MOVE(WebApplication)
 
 public:
-    explicit WebApplication(IApplication* app, QObject* parent = nullptr);
+    explicit WebApplication(IApplication* const app, QObject* const parent = nullptr);
     ~WebApplication() override;
 
     void processRequest(const Http::Request& request, const Http::Environment& env, Http::ResponseWriter& responseWriter) override;
 
-    const Http::Request& request() const;
-    const Http::Environment& env() const;
+    [[nodiscard]] const Http::Request& request() const;
+    [[nodiscard]] const Http::Environment& env() const;
 
     void setUsername(const QString& username);
     void setPasswordHash(const QByteArray& passwordHash);
 
 private:
-    QString clientId() const;
-    ISession* session() override;
+    [[nodiscard]] QString clientId() const;
+    [[nodiscard]] ISession* session() override;
     void sessionStart() override;
-    void sessionStartImpl(const QString& sessionId, WebSessionType sessionType);
+    void sessionStartImpl(const QString& sessionId, const WebSessionType sessionType);
     void sessionEnd() override;
 
     void processAPIRequest(const QString& endpoint, const Http::HeaderMap& commonHeaders, Http::ResponseWriter& responseWriter);
@@ -110,25 +110,25 @@ private:
     void translateDocument(QString& data) const;
 
     // Session management
-    QString generateSid() const;
+    [[nodiscard]] QString generateSid() const;
     void setSessionCookie(Http::HeaderMap& headers);
     void cookieSessionInitialize(const QString& authScheme, const QString& authData);
     void apiKeySessionInitialize(const QString& apiKey);
-    bool isAuthNeeded();
-    bool isPublicAPI(const QString& scope, const QString& action) const;
+    [[nodiscard]] bool isAuthNeeded();
+    [[nodiscard]] bool isPublicAPI(const QString& scope, const QString& action) const;
 
-    bool isOriginTrustworthy() const;
-    bool isCrossSiteRequest(const Http::Request& request) const;
-    bool validateHostHeader() const;
+    [[nodiscard]] bool isOriginTrustworthy() const;
+    [[nodiscard]] bool isCrossSiteRequest(const Http::Request& request) const;
+    [[nodiscard]] bool validateHostHeader() const;
 
-    bool validateCredentials(QStringView username, QStringView password) const override;
-    bool validateBasicAuth(QStringView credentials) const;
-    bool isBanned() const;
-    int failedAttemptsCount() const;
+    [[nodiscard]] bool validateCredentials(const QStringView username, const QStringView password) const override;
+    [[nodiscard]] bool validateBasicAuth(const QStringView credentials) const;
+    [[nodiscard]] bool isBanned() const;
+    [[nodiscard]] int failedAttemptsCount() const;
     void increaseFailedAttempts() const;
 
     // reverse proxy
-    QHostAddress resolveClientAddress() const;
+    [[nodiscard]] QHostAddress resolveClientAddress() const;
 
     // Persistent data
     QHash<QString, WebSession*> m_sessions;

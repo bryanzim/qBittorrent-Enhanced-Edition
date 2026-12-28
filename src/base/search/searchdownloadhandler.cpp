@@ -38,8 +38,8 @@
 #include <QProcess>
 #include <QtLogging>
 
-SearchDownloadHandler::SearchDownloadHandler(const QString& pluginName, const QString& url, SearchPluginManager* manager)
-    : QObject(manager), m_pluginName{ pluginName }, m_url{ url }, m_manager{ manager }, m_downloadProcess{ new QProcess(this) }
+SearchDownloadHandler::SearchDownloadHandler(const QString& pluginName, const QString& url, SearchPluginManager* const manager)
+    : QObject{ manager }, m_pluginName{ pluginName }, m_url{ url }, m_manager{ manager }, m_downloadProcess{ new QProcess{ this } }
 {
     m_downloadProcess->setProcessEnvironment(m_manager->proxyEnvironment());
 #ifdef Q_OS_UNIX
@@ -49,7 +49,7 @@ SearchDownloadHandler::SearchDownloadHandler(const QString& pluginName, const QS
     const QStringList params{
         Utils::ForeignApps::PYTHON_ISOLATE_MODE_FLAG,
         Utils::ForeignApps::PYTHON_UTF8_MODE_FLAG,
-        (SearchPluginManager::engineLocation() / Path(u"nova2dl.py"_s)).toString(),
+        (SearchPluginManager::engineLocation() / Path{ u"nova2dl.py"_s }).toString(),
         pluginName,
         url
     };
@@ -72,7 +72,7 @@ void SearchDownloadHandler::downloadProcessFinished(const int exitcode)
     if ((exitcode == 0) && (m_downloadProcess->exitStatus() == QProcess::NormalExit))
     {
         const QString line = QString::fromUtf8(m_downloadProcess->readAllStandardOutput()).trimmed();
-        const QList<QStringView> parts = QStringView(line).split(u' ');
+        const QList<QStringView> parts = QStringView{ line }.split(u' ');
         if (parts.size() == 2)
         {
             path = parts[0].toString();

@@ -44,10 +44,10 @@ class PeersAdditionDialog : public QDialog
     Q_DISABLE_COPY_MOVE(PeersAdditionDialog)
 
 public:
-    explicit PeersAdditionDialog(QWidget* parent);
+    explicit PeersAdditionDialog(QWidget* const parent);
     ~PeersAdditionDialog();
 
-    static QList<BitTorrent::PeerAddress> askForPeers(QWidget* parent);
+    [[nodiscard]] static QList<BitTorrent::PeerAddress> askForPeers(QWidget* const parent);
 
 protected slots:
     void validateInput();

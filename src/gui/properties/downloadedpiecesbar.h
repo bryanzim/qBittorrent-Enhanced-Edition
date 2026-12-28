@@ -43,7 +43,7 @@ class DownloadedPiecesBar final : public PiecesBar
     Q_DISABLE_COPY_MOVE(DownloadedPiecesBar)
 
 public:
-    explicit DownloadedPiecesBar(QWidget* parent);
+    explicit DownloadedPiecesBar(QWidget* const parent);
 
     void setProgress(const QBitArray& pieces, const QBitArray& downloadedPieces);
 
@@ -52,8 +52,8 @@ public:
 
 private:
     // scale bitfield vector to float vector
-    QList<float> bitfieldToFloatVector(const QBitArray& vecin, int reqSize);
-    QImage renderImage() override;
+    [[nodiscard]] QList<float> bitfieldToFloatVector(const QBitArray& vecin, const int reqSize);
+    [[nodiscard]] QImage renderImage() override;
     [[nodiscard]] QString simpleToolTipText() const override;
     void updateColors() override;
     void updateColorsImpl();

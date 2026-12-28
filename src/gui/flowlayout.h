@@ -36,27 +36,27 @@
 class FlowLayout final : public QLayout
 {
 public:
-    explicit FlowLayout(QWidget* parent, int margin = -1, int hSpacing = -1, int vSpacing = -1);
-    explicit FlowLayout(int margin = -1, int hSpacing = -1, int vSpacing = -1);
+    explicit FlowLayout(QWidget* const parent, const int margin = -1, const int hSpacing = -1, const int vSpacing = -1);
+    explicit FlowLayout(const int margin = -1, const int hSpacing = -1, const int vSpacing = -1);
     ~FlowLayout() override;
 
-    void addItem(QLayoutItem* item) override;
+    void addItem(QLayoutItem* const item) override;
     [[nodiscard]] int horizontalSpacing() const;
     [[nodiscard]] int verticalSpacing() const;
     [[nodiscard]] Qt::Orientations expandingDirections() const override;
     [[nodiscard]] bool hasHeightForWidth() const override;
-    [[nodiscard]] int heightForWidth(int) const override;
+    [[nodiscard]] int heightForWidth(const int width) const override;
     [[nodiscard]] int count() const override;
-    [[nodiscard]] QLayoutItem* itemAt(int index) const override;
+    [[nodiscard]] QLayoutItem* itemAt(const int index) const override;
     [[nodiscard]] QSize minimumSize() const override;
     void setGeometry(const QRect& rect) override;
     [[nodiscard]] QSize sizeHint() const override;
-    QLayoutItem* takeAt(int index) override;
+    [[nodiscard]] QLayoutItem* takeAt(const int index) override;
 
 private:
-    int doLayout(const QRect& rect, bool testOnly) const;
-    [[nodiscard]] int smartSpacing(QStyle::PixelMetric pm) const;
-    void applyItemsGeometry(const QHash<QLayoutItem*, QPoint>& items, int lineHeight) const;
+    [[nodiscard]] int doLayout(const QRect& rect, const bool testOnly) const;
+    [[nodiscard]] int smartSpacing(const QStyle::PixelMetric pm) const;
+    void applyItemsGeometry(const QHash<QLayoutItem*, QPoint>& items, const int lineHeight) const;
 
     QList<QLayoutItem*> m_itemList;
     int m_hSpace;

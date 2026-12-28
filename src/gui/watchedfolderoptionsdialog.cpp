@@ -33,13 +33,15 @@
 #include "dialoggeometry.h"
 #include "ui_watchedfolderoptionsdialog.h"
 
+#include <utility>
+
 #define SETTINGS_KEY(name) u"WatchedFolderOptionsDialog/" name
 
 WatchedFolderOptionsDialog::WatchedFolderOptionsDialog(
-        const TorrentFilesWatcher::WatchedFolderOptions& watchedFolderOptions, QWidget* parent)
+        const TorrentFilesWatcher::WatchedFolderOptions& watchedFolderOptions, QWidget* const parent)
     : QDialog{ parent }
     , m_ui{ new Ui::WatchedFolderOptionsDialog }
-    , m_addTorrentParamsWidget{ new AddTorrentParamsWidget(watchedFolderOptions.addTorrentParams) }
+    , m_addTorrentParamsWidget{ new AddTorrentParamsWidget{ watchedFolderOptions.addTorrentParams } }
 {
     m_ui->setupUi(this);
     m_ui->groupBoxParameters->layout()->addWidget(m_addTorrentParamsWidget);
@@ -67,7 +69,7 @@ TorrentFilesWatcher::WatchedFolderOptions WatchedFolderOptionsDialog::watchedFol
 
 void WatchedFolderOptionsDialog::loadState()
 {
-    DialogGeometry::restore(this, SETTINGS_KEY(u"Geometry"_s), SETTINGS_KEY(u"DialogSize"_s));
+    std::ignore = DialogGeometry::restore(this, SETTINGS_KEY(u"Geometry"_s), SETTINGS_KEY(u"DialogSize"_s));
 }
 
 void WatchedFolderOptionsDialog::saveState()

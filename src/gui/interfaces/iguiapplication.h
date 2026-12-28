@@ -44,12 +44,12 @@ public:
 
     [[nodiscard]] GUIAddTorrentManager* addTorrentManager() const override = 0;
 
-    virtual DesktopIntegration* desktopIntegration() = 0;
-    virtual MainWindow* mainWindow() = 0;
+    [[nodiscard]] virtual DesktopIntegration* desktopIntegration() = 0;
+    [[nodiscard]] virtual MainWindow* mainWindow() = 0;
 
     [[nodiscard]] virtual WindowState startUpWindowState() const = 0;
-    virtual void setStartUpWindowState(WindowState windowState) = 0;
+    virtual void setStartUpWindowState(const WindowState windowState) = 0;
 
     [[nodiscard]] virtual bool isTorrentAddedNotificationsEnabled() const = 0;
-    virtual void setTorrentAddedNotificationsEnabled(bool value) = 0;
+    virtual void setTorrentAddedNotificationsEnabled(const bool value) = 0;
 };

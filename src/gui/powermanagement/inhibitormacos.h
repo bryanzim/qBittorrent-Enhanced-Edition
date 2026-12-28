@@ -38,8 +38,8 @@ class InhibitorMacOS final : public Inhibitor
     Q_DECLARE_TR_FUNCTIONS(InhibitorMacOS)
 
 public:
-    bool requestBusy() override;
-    bool requestIdle() override;
+    [[nodiscard]] bool requestBusy() override;
+    [[nodiscard]] bool requestIdle() override;
 
 private:
     IOPMAssertionID m_assertionID{};

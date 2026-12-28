@@ -32,14 +32,14 @@
 #include <QByteArray>
 #include <QtAssert>
 
-#include <vector>
-
 #ifndef ZLIB_CONST
 #define ZLIB_CONST // make z_stream.next_in const
 #endif
 #include <zlib.h>
 
-QByteArray Utils::Gzip::compress(const QByteArray& data, const int level, bool* ok)
+#include <vector>
+
+QByteArray Utils::Gzip::compress(const QByteArray& data, const int level, bool* const ok)
 {
     if (ok)
     {
@@ -67,7 +67,7 @@ QByteArray Utils::Gzip::compress(const QByteArray& data, const int level, bool* 
         return {};
     }
 
-    QByteArray ret{ static_cast<qsizetype>(deflateBound(&strm, data.size())), Qt::Uninitialized };
+    QByteArray ret(static_cast<qsizetype>(deflateBound(&strm, data.size())), Qt::Uninitialized);
     strm.next_out = reinterpret_cast<Bytef*>(ret.data());
     strm.avail_out = ret.size();
 
@@ -87,7 +87,7 @@ QByteArray Utils::Gzip::compress(const QByteArray& data, const int level, bool* 
     return ret;
 }
 
-QByteArray Utils::Gzip::decompress(const QByteArray& data, bool* ok)
+QByteArray Utils::Gzip::decompress(const QByteArray& data, bool* const ok)
 {
     if (ok)
     {

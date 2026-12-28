@@ -46,7 +46,7 @@ namespace RSS
 
         friend class Feed;
 
-        Article(Feed* feed, const QVariantHash& varHash);
+        Article(Feed* const feed, const QVariantHash& varHash);
 
     public:
         static const QString KeyId;
@@ -71,11 +71,11 @@ namespace RSS
 
         void markAsRead();
 
-        static bool articleDateRecentThan(const Article* article, const QDateTime& date);
-        static bool isSupportedTorrentURL(const QString& url);
+        [[nodiscard]] static bool articleDateRecentThan(const Article* const article, const QDateTime& date);
+        [[nodiscard]] static bool isSupportedTorrentURL(const QString& url);
 
     signals:
-        void read(Article* article = nullptr);
+        void read(Article* const article = nullptr);
 
     private:
         Feed* m_feed = nullptr;

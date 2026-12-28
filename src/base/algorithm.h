@@ -48,7 +48,7 @@ namespace Algorithm
     }
 
     template <typename List>
-    List sorted(List list)
+    [[nodiscard]] List sorted(List list)
     {
         list.sort();
         return list;

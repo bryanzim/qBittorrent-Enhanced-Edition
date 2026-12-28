@@ -55,19 +55,19 @@ namespace
     // CRLF is an inline QByteArray, so its dynamic initialization is unordered
     // relative to this one. clang-cl runs this initializer while CRLF is still
     // null, and EOH stays empty. A view of the literal does not depend on it.
-    const QByteArrayView EOH("\r\n\r\n", 4);
+    const QByteArrayView EOH{ "\r\n\r\n", 4 };
 
-    bool isDigit(const char c)
+    [[nodiscard]] bool isDigit(const char c)
     {
         return std::isdigit(c) != 0;
     }
 
-    bool isUpper(const char c)
+    [[nodiscard]] bool isUpper(const char c)
     {
         return std::isupper(c) != 0;
     }
 
-    const QByteArrayView viewWithoutEndingWith(const QByteArrayView in, const QByteArrayView str)
+    [[nodiscard]] const QByteArrayView viewWithoutEndingWith(const QByteArrayView in, const QByteArrayView str)
     {
         if (in.endsWith(str))
         {
@@ -76,7 +76,7 @@ namespace
         return in;
     }
 
-    std::optional<QStringPair> parseHeaderLine(const QByteArrayView line)
+    [[nodiscard]] std::optional<QStringPair> parseHeaderLine(const QByteArrayView line)
     {
         // [rfc7230] 3.2. Header Fields
         const qsizetype i = line.indexOf(u':');
@@ -97,7 +97,7 @@ namespace
 RequestParser::ParseResult RequestParser::parse(const QByteArray& data)
 {
     // Warning! Header names are converted to lowercase
-    return RequestParser().doParse(data);
+    return RequestParser{}.doParse(data);
 }
 
 RequestParser::ParseResult RequestParser::doParse(const QByteArrayView data)
@@ -107,14 +107,14 @@ RequestParser::ParseResult RequestParser::doParse(const QByteArrayView data)
     if (headerEnd < 0)
     {
         qDebug() << Q_FUNC_INFO << "incomplete request";
-        return { ParseStatus::Incomplete, Request(), 0 };
+        return { ParseStatus::Incomplete, Request{}, 0 };
     }
 
     const QByteArrayView httpHeaders = data.first(headerEnd);
     if (!parseStartLines(httpHeaders))
     {
         qWarning() << Q_FUNC_INFO << "header parsing error";
-        return { ParseStatus::BadRequest, Request(), 0 };
+        return { ParseStatus::BadRequest, Request{}, 0 };
     }
 
     const qsizetype headerLength = headerEnd + EOH.length();
@@ -142,12 +142,12 @@ RequestParser::ParseResult RequestParser::doParse(const QByteArrayView data)
         if (contentLength < 0)
         {
             qWarning() << Q_FUNC_INFO << "bad request: content-length invalid";
-            return { ParseStatus::BadRequest, Request(), 0 };
+            return { ParseStatus::BadRequest, Request{}, 0 };
         }
         if (contentLength > MAX_CONTENT_SIZE)
         {
             qWarning() << Q_FUNC_INFO << "bad request: message too long";
-            return { ParseStatus::BadRequest, Request(), 0 };
+            return { ParseStatus::BadRequest, Request{}, 0 };
         }
 
         if (contentLength > 0)
@@ -156,13 +156,13 @@ RequestParser::ParseResult RequestParser::doParse(const QByteArrayView data)
             if (httpBodyView.length() < contentLength)
             {
                 qDebug() << Q_FUNC_INFO << "incomplete request";
-                return { ParseStatus::Incomplete, Request(), 0 };
+                return { ParseStatus::Incomplete, Request{}, 0 };
             }
 
             if (!parsePostMessage(httpBodyView))
             {
                 qWarning() << Q_FUNC_INFO << "message body parsing error";
-                return { ParseStatus::BadRequest, Request(), 0 };
+                return { ParseStatus::BadRequest, Request{}, 0 };
             }
         }
 
@@ -293,7 +293,7 @@ bool RequestParser::parsePostMessage(const QByteArrayView data)
         // [URL Standard] 5.1 application/x-www-form-urlencoded parsing
         const QByteArray processedData = Utils::ByteArray::asQByteArray(data).replace('+', ' ');
 
-        const QList<QStringPair> pairs = QUrlQuery(QString::fromUtf8(processedData)).queryItems(QUrl::FullyDecoded);
+        const QList<QStringPair> pairs = QUrlQuery{ QString::fromUtf8(processedData) }.queryItems(QUrl::FullyDecoded);
         for (const QStringPair& pair : pairs)
         {
             m_request.posts[pair.first] = pair.second;
@@ -316,7 +316,7 @@ bool RequestParser::parsePostMessage(const QByteArrayView data)
             return false;
         }
 
-        const QByteArray delimiter = Utils::String::unquote(QStringView(contentType).sliced(idx + boundaryFieldName.size())).toLatin1();
+        const QByteArray delimiter = Utils::String::unquote(QStringView{ contentType }.sliced(idx + boundaryFieldName.size())).toLatin1();
         if (delimiter.isEmpty())
         {
             qWarning() << Q_FUNC_INFO << "boundary delimiter field empty!";
@@ -324,7 +324,7 @@ bool RequestParser::parsePostMessage(const QByteArrayView data)
         }
 
         // split data by "dash-boundary"
-        const QByteArray dashDelimiter = QByteArray("--") + delimiter + CRLF;
+        const QByteArray dashDelimiter = QByteArray{ "--" } + delimiter + CRLF;
         QList<QByteArrayView> multipart = splitToViews(data, dashDelimiter);
         if (multipart.isEmpty())
         {
@@ -333,7 +333,7 @@ bool RequestParser::parsePostMessage(const QByteArrayView data)
         }
 
         // remove the ending delimiter
-        const QByteArray endDelimiter = QByteArray("--") + delimiter + QByteArray("--") + CRLF;
+        const QByteArray endDelimiter = QByteArray{ "--" } + delimiter + QByteArray{ "--" } + CRLF;
         multipart.push_back(viewWithoutEndingWith(multipart.takeLast(), endDelimiter));
 
         return std::ranges::all_of(asConst(multipart), [this](const QByteArrayView& part) {

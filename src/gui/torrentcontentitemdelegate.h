@@ -43,15 +43,15 @@ class TorrentContentItemDelegate final : public QStyledItemDelegate
     Q_DISABLE_COPY_MOVE(TorrentContentItemDelegate)
 
 public:
-    explicit TorrentContentItemDelegate(QWidget* parent = nullptr);
+    explicit TorrentContentItemDelegate(QWidget* const parent = nullptr);
 
-    void setEditorData(QWidget* editor, const QModelIndex& index) const override;
-    QWidget* createEditor(QWidget* parent, const QStyleOptionViewItem& option, const QModelIndex& index) const override;
-    void paint(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const override;
+    void setEditorData(QWidget* const editor, const QModelIndex& index) const override;
+    [[nodiscard]] QWidget* createEditor(QWidget* const parent, const QStyleOptionViewItem& option, const QModelIndex& index) const override;
+    void paint(QPainter* const painter, const QStyleOptionViewItem& option, const QModelIndex& index) const override;
 
 public slots:
-    void setModelData(QWidget* editor, QAbstractItemModel* model, const QModelIndex& index) const override;
-    void updateEditorGeometry(QWidget* editor, const QStyleOptionViewItem& option, const QModelIndex& index) const override;
+    void setModelData(QWidget* const editor, QAbstractItemModel* const model, const QModelIndex& index) const override;
+    void updateEditorGeometry(QWidget* const editor, const QStyleOptionViewItem& option, const QModelIndex& index) const override;
 
 private:
     ProgressBarPainter m_progressBarPainter;

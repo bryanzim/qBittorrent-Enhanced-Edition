@@ -59,19 +59,19 @@ Log::MsgType BaseLogModel::Message::type() const
     return m_type;
 }
 
-BaseLogModel::BaseLogModel(QObject* parent)
-    : QAbstractListModel(parent), m_messages(MAX_VISIBLE_MESSAGES)
+BaseLogModel::BaseLogModel(QObject* const parent)
+    : QAbstractListModel{ parent }, m_messages{ MAX_VISIBLE_MESSAGES }
 {
     loadColors();
     connect(UIThemeManager::instance(), &UIThemeManager::themeChanged, this, &BaseLogModel::onUIThemeChanged);
 }
 
-int BaseLogModel::rowCount(const QModelIndex&) const
+int BaseLogModel::rowCount([[maybe_unused]] const QModelIndex& parent) const
 {
     return static_cast<int>(m_messages.size());
 }
 
-int BaseLogModel::columnCount(const QModelIndex&) const
+int BaseLogModel::columnCount([[maybe_unused]] const QModelIndex& parent) const
 {
     return 1;
 }
@@ -114,12 +114,12 @@ void BaseLogModel::addNewMessage(const BaseLogModel::Message& message)
     if (m_messages.size() == MAX_VISIBLE_MESSAGES)
     {
         const int lastMessage = static_cast<int>(m_messages.size()) - 1;
-        beginRemoveRows(QModelIndex(), lastMessage, lastMessage);
+        beginRemoveRows(QModelIndex{}, lastMessage, lastMessage);
         m_messages.pop_back();
         endRemoveRows();
     }
 
-    beginInsertRows(QModelIndex(), 0, 0);
+    beginInsertRows(QModelIndex{}, 0, 0);
     m_messages.push_front(message);
     endInsertRows();
 }
@@ -145,8 +145,8 @@ void BaseLogModel::reset()
     endResetModel();
 }
 
-LogMessageModel::LogMessageModel(QObject* parent)
-    : BaseLogModel(parent)
+LogMessageModel::LogMessageModel(QObject* const parent)
+    : BaseLogModel{ parent }
 {
     loadColors();
 
@@ -176,7 +176,7 @@ void LogMessageModel::onUIThemeChanged()
 
 void LogMessageModel::loadColors()
 {
-    const auto* themeManager = UIThemeManager::instance();
+    const auto* const themeManager = UIThemeManager::instance();
     const QColor normalColor = themeManager->getColor(u"Log.Normal"_s);
     m_foregroundForMessageTypes = {
         { Log::NORMAL, normalColor.isValid() ? normalColor : QApplication::palette().color(QPalette::Active, QPalette::WindowText) },
@@ -186,8 +186,8 @@ void LogMessageModel::loadColors()
     };
 }
 
-LogPeerModel::LogPeerModel(QObject* parent)
-    : BaseLogModel(parent)
+LogPeerModel::LogPeerModel(QObject* const parent)
+    : BaseLogModel{ parent }
 {
     loadColors();
 

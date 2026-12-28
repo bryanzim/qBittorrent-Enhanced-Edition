@@ -44,7 +44,7 @@ namespace Net
         Q_DISABLE_COPY_MOVE(DownloadHandlerImpl)
 
     public:
-        DownloadHandlerImpl(DownloadManager* manager, const DownloadRequest& downloadRequest, bool useProxy);
+        DownloadHandlerImpl(DownloadManager* const manager, const DownloadRequest& downloadRequest, const bool useProxy);
 
         void cancel() override;
 
@@ -52,17 +52,17 @@ namespace Net
         [[nodiscard]] DownloadRequest downloadRequest() const;
         [[nodiscard]] bool useProxy() const;
 
-        void assignNetworkReply(QNetworkReply* reply);
+        void assignNetworkReply(QNetworkReply* const reply);
         [[nodiscard]] QNetworkReply* assignedNetworkReply() const;
 
     private:
         void processFinishedDownload();
-        void checkDownloadSize(qint64 bytesReceived, qint64 bytesTotal);
+        void checkDownloadSize(const qint64 bytesReceived, const qint64 bytesTotal);
         void handleRedirection(const QUrl& newUrl);
         void setError(const QString& error);
         void finish();
 
-        static QString errorCodeToString(QNetworkReply::NetworkError status);
+        [[nodiscard]] static QString errorCodeToString(const QNetworkReply::NetworkError status);
 
         DownloadManager* m_manager = nullptr;
         QNetworkReply* m_reply = nullptr;

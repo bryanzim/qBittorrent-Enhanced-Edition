@@ -70,7 +70,7 @@ namespace RSS
 
         friend class Session;
 
-        Feed(Session* session, const QUuid& uid, const QString& url, const QString& path, std::chrono::seconds refreshInterval);
+        Feed(Session* const session, const QUuid& uid, const QString& url, const QString& path, const std::chrono::seconds refreshInterval);
         ~Feed() override;
 
     public:
@@ -90,38 +90,38 @@ namespace RSS
         [[nodiscard]] Path iconPath() const;
 
         [[nodiscard]] std::chrono::seconds refreshInterval() const;
-        void setRefreshInterval(std::chrono::seconds refreshInterval);
+        void setRefreshInterval(const std::chrono::seconds refreshInterval);
 
-        [[nodiscard]] QJsonValue toJsonValue(bool withData = false) const override;
+        [[nodiscard]] QJsonValue toJsonValue(const bool withData = false) const override;
 
     signals:
-        void iconLoaded(Feed* feed = nullptr);
-        void titleChanged(Feed* feed = nullptr);
-        void stateChanged(Feed* feed = nullptr);
+        void iconLoaded(Feed* const feed = nullptr);
+        void titleChanged(Feed* const feed = nullptr);
+        void stateChanged(Feed* const feed = nullptr);
         void urlChanged(const QString& oldURL);
-        void refreshIntervalChanged(std::chrono::seconds oldRefreshInterval);
+        void refreshIntervalChanged(const std::chrono::seconds oldRefreshInterval);
 
     private slots:
-        void handleSessionProcessingEnabledChanged(bool enabled);
-        void handleMaxArticlesPerFeedChanged(int n);
+        void handleSessionProcessingEnabledChanged(const bool enabled);
+        void handleMaxArticlesPerFeedChanged(const int n);
         void handleIconDownloadFinished(const Net::DownloadResult& result);
         void handleDownloadFinished(const Net::DownloadResult& result);
         void handleParsingFinished(const Private::ParsingResult& result);
-        void handleArticleRead(Article* article);
+        void handleArticleRead(Article* const article);
         void handleArticleLoadFinished(QList<QVariantHash> articles);
 
     private:
-        void timerEvent(QTimerEvent* event) override;
+        void timerEvent(QTimerEvent* const event) override;
         void cleanup() override;
         void load();
         void store();
         void storeDeferred();
-        bool addArticle(const QVariantHash& articleData);
+        [[nodiscard]] bool addArticle(const QVariantHash& articleData);
         void removeOldestArticle();
         void increaseUnreadCount();
         void decreaseUnreadCount();
         void downloadIcon();
-        int updateArticles(const QList<QVariantHash>& loadedArticles);
+        [[nodiscard]] int updateArticles(const QList<QVariantHash>& loadedArticles);
         void setURL(const QString& url);
 
         Session* m_session = nullptr;

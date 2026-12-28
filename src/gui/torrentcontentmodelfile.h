@@ -39,12 +39,12 @@ namespace BitTorrent
 class TorrentContentModelFile final : public TorrentContentModelItem
 {
 public:
-    TorrentContentModelFile(const QString& fileName, qulonglong fileSize, int fileIndex);
+    TorrentContentModelFile(const QString& fileName, const qulonglong fileSize, const int fileIndex);
 
     [[nodiscard]] int fileIndex() const;
-    void setPriority(BitTorrent::DownloadPriority newPriority, bool updateParent = true) override;
-    void setProgress(qreal progress);
-    void setAvailability(qreal availability);
+    void setPriority(const BitTorrent::DownloadPriority newPriority, const bool updateParent = true) override;
+    void setProgress(const qreal progress);
+    void setAvailability(const qreal availability);
     [[nodiscard]] ItemType itemType() const override;
 
 private:

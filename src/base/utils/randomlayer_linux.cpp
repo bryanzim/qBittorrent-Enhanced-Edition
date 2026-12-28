@@ -43,7 +43,7 @@ namespace
     public:
         using result_type = std::uint32_t;
 
-        RandomLayer()
+        explicit RandomLayer()
         {
             if (unsigned char buf = 0U; ::getrandom(&buf, sizeof(buf), 0) < 0)
             {
@@ -51,7 +51,7 @@ namespace
                 {
                     // underlying kernel does not implement this system call
                     // fallback to `urandom`
-                    m_randDev = fopen("/dev/urandom", "rb");
+                    m_randDev = std::fopen("/dev/urandom", "rb");
                     if (!m_randDev)
                     {
                         qFatal("Failed to open /dev/urandom. Reason: \"%s\". Error code: %d.", std::strerror(errno), errno);
@@ -68,16 +68,16 @@ namespace
         {
             if (m_randDev)
             {
-                fclose(m_randDev);
+                std::fclose(m_randDev);
             }
         }
 
-        static constexpr result_type min()
+        [[nodiscard]] static constexpr result_type min()
         {
             return std::numeric_limits<result_type>::min();
         }
 
-        static constexpr result_type max()
+        [[nodiscard]] static constexpr result_type max()
         {
             return std::numeric_limits<result_type>::max();
         }
@@ -92,13 +92,13 @@ namespace
         }
 
     private:
-        result_type getRandomViaAPI() const
+        [[nodiscard]] result_type getRandomViaAPI() const
         {
             const int RETRY_MAX = 3;
 
             for (int i = 0; i < RETRY_MAX; ++i)
             {
-                result_type buf = 0;
+                result_type buf{ 0U };
                 const ssize_t result = ::getrandom(&buf, sizeof(buf), 0);
                 if (result == sizeof(buf)) // success
                 {
@@ -114,10 +114,10 @@ namespace
             qFatal("getrandom() failed. Reason: too many retries.");
         }
 
-        result_type getRandomViaFile() const
+        [[nodiscard]] result_type getRandomViaFile() const
         {
-            result_type buf = 0;
-            if (fread(&buf, sizeof(buf), 1, m_randDev) == 1)
+            result_type buf{ 0U };
+            if (std::fread(&buf, sizeof(buf), 1U, m_randDev) == 1U)
             {
                 return buf;
             }

@@ -42,7 +42,7 @@
 using namespace BitTorrent;
 
 PeerInfo::PeerInfo(const lt::peer_info& nativeInfo, const QBitArray& allPieces)
-    : m_nativeInfo(nativeInfo), m_relevance(calcRelevance(allPieces))
+    : m_nativeInfo{ nativeInfo }, m_relevance{ calcRelevance(allPieces) }
 {
     determineFlags();
 }
@@ -139,7 +139,7 @@ bool PeerInfo::isShadowBanned() const
     }
     const QString peer_ip = address().ip.toString();
     const QStringList shadowbannedIPs =
-        CachedSettingValue<QStringList>(u"State/ShadowBannedIPs"_s, QStringList(), Algorithm::sorted<QStringList>).get();
+        CachedSettingValue<QStringList>(u"State/ShadowBannedIPs"_s, QStringList{}, Algorithm::sorted<QStringList>).get();
 
     return shadowbannedIPs.contains(peer_ip);
 }
@@ -207,9 +207,9 @@ PeerAddress PeerInfo::address() const
     const lt::tcp::endpoint& ip = m_nativeInfo.ip;
 #endif
     // fast path for platforms which boost.asio internal struct maps to `sockaddr`
-    return { QHostAddress(ip.data()), ip.port() };
+    return { QHostAddress{ ip.data() }, ip.port() };
     // slow path for the others
-    // return {QHostAddress(QString::fromStdString(m_nativeInfo.ip.address().to_string()))
+    // return {QHostAddress{ QString::fromStdString(m_nativeInfo.ip.address().to_string()) }
     //    , m_nativeInfo.ip.port()};
 }
 

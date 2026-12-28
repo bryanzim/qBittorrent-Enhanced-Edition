@@ -29,12 +29,17 @@
 
 #include "fs.h"
 
-#include <algorithm>
-#include <filesystem>
+#include "base/path.h"
 
-#if defined(Q_OS_WIN)
-#include <memory>
-#endif
+#include <QCoreApplication>
+#include <QDateTime>
+#include <QDebug>
+#include <QDir>
+#include <QDirIterator>
+#include <QFile>
+#include <QFileInfo>
+#include <QRegularExpression>
+#include <QStorageInfo>
 
 #include <sys/stat.h>
 #include <sys/types.h>
@@ -52,24 +57,20 @@
 #include <unistd.h>
 #endif
 
-#include "base/path.h"
-
-#include <QCoreApplication>
-#include <QDateTime>
-#include <QDebug>
-#include <QDir>
-#include <QDirIterator>
-#include <QFile>
-#include <QFileInfo>
-#include <QRegularExpression>
-#include <QStorageInfo>
+#include <algorithm>
 
 #include <cstring>
+#include <filesystem>
+#include <utility>
+
+#if defined(Q_OS_WIN)
+#include <memory>
+#endif
 
 namespace
 {
 #ifdef Q_OS_WIN
-    bool isReservedDeviceName(const QStringView name)
+    [[nodiscard]] bool isReservedDeviceName(const QStringView name)
     {
         // Set of Windows reserved device names
         const QSet<QString> reservedDeviceNames{
@@ -93,7 +94,7 @@ namespace
 #endif
 
     // Check if a character is reserved (Control, DEL, '/', or Windows/macOS specific)
-    bool isReservedCharacter(const QChar c)
+    [[nodiscard]] bool isReservedCharacter(const QChar c)
     {
         const ushort unicode = c.unicode();
         if ((unicode < 32) || (unicode == 127) || (c == u'/'))
@@ -141,7 +142,7 @@ bool Utils::Fs::smartRemoveEmptyFolderTree(const Path& path)
     };
 
     // travel from the deepest folder and remove anything unwanted on the way out.
-    QStringList dirList(path.data() + u'/'); // get all subdirectory paths
+    QStringList dirList{ path.data() + u'/' }; // get all subdirectory paths
     QDirIterator iter{ path.data(), (QDir::AllDirs | QDir::NoDotAndDotDot), QDirIterator::Subdirectories };
     while (iter.hasNext())
     {
@@ -174,7 +175,7 @@ bool Utils::Fs::smartRemoveEmptyFolderTree(const Path& path)
 
         for (const QString& f : tmpFileList)
         {
-            std::ignore = removeFile(Path(p + f));
+            std::ignore = removeFile(Path{ p + f });
         }
 
         // remove directory if empty
@@ -191,7 +192,7 @@ void Utils::Fs::removeDirRecursively(const Path& path)
 {
     if (!path.isEmpty())
     {
-        QDir(path.data()).removeRecursively();
+        QDir{ path.data() }.removeRecursively();
     }
 }
 
@@ -350,7 +351,7 @@ QString Utils::Fs::toValidFileName(QStringView name, const QString& pad)
     {
         const qsizetype lastDotIndex = validName.lastIndexOf(u'.');
         const QString baseName = (lastDotIndex == -1) ? validName : validName.left(lastDotIndex);
-        const QString suffix = (lastDotIndex == -1) ? QString() : validName.sliced(lastDotIndex);
+        const QString suffix = (lastDotIndex == -1) ? QString{} : validName.sliced(lastDotIndex);
 
         validName = baseName + pad + u"1" + suffix;
     }
@@ -367,7 +368,7 @@ qint64 Utils::Fs::freeDiskSpaceOnPath(const Path& path)
     // will return invalid value so instead query its parent/ancestor paths
     while ((freeSpace < 0) && !usedPath.isEmpty())
     {
-        freeSpace = QStorageInfo(usedPath.data()).bytesAvailable();
+        freeSpace = QStorageInfo{ usedPath.data() }.bytesAvailable();
         usedPath = usedPath.parentPath();
     }
 
@@ -376,8 +377,8 @@ qint64 Utils::Fs::freeDiskSpaceOnPath(const Path& path)
 
 Path Utils::Fs::tempPath()
 {
-    static const Path path = Path(QDir::tempPath()) / Path(u".qBittorrent"_s);
-    mkdir(path);
+    static const Path path = Path{ QDir::tempPath() } / Path{ u".qBittorrent"_s };
+    std::ignore = mkdir(path);
     return path;
 }
 
@@ -393,7 +394,7 @@ bool Utils::Fs::isNetworkFileSystem(const Path& path)
     return false;
 #elif defined(Q_OS_WIN)
     const std::wstring pathW = path.toString().toStdWString();
-    auto volumePath = std::make_unique<wchar_t[]>(pathW.length() + 1);
+    const auto volumePath = std::make_unique<wchar_t[]>(pathW.length() + 1);
     if (!::GetVolumePathNameW(pathW.c_str(), volumePath.get(), static_cast<DWORD>(pathW.length() + 1)))
     {
         return false;
@@ -536,50 +537,50 @@ nonstd::expected<void, QString> Utils::Fs::moveFileToTrash(const Path& path)
 
 bool Utils::Fs::isReadable(const Path& path)
 {
-    return QFileInfo(path.data()).isReadable();
+    return QFileInfo{ path.data() }.isReadable();
 }
 
 bool Utils::Fs::isWritable(const Path& path)
 {
-    return QFileInfo(path.data()).isWritable();
+    return QFileInfo{ path.data() }.isWritable();
 }
 
 QDateTime Utils::Fs::lastModified(const Path& path)
 {
-    return QFileInfo(path.data()).lastModified();
+    return QFileInfo{ path.data() }.lastModified();
 }
 
 bool Utils::Fs::isDir(const Path& path)
 {
-    return QFileInfo(path.data()).isDir();
+    return QFileInfo{ path.data() }.isDir();
 }
 
 Path Utils::Fs::toAbsolutePath(const Path& path)
 {
-    return Path(QFileInfo(path.data()).absoluteFilePath());
+    return Path{ QFileInfo{ path.data() }.absoluteFilePath() };
 }
 
 Path Utils::Fs::toCanonicalPath(const Path& path)
 {
-    return Path(QFileInfo(path.data()).canonicalFilePath());
+    return Path{ QFileInfo{ path.data() }.canonicalFilePath() };
 }
 
 Path Utils::Fs::homePath()
 {
-    return Path(QDir::homePath());
+    return Path{ QDir::homePath() };
 }
 
 bool Utils::Fs::mkdir(const Path& dirPath)
 {
-    return QDir().mkdir(dirPath.data());
+    return QDir{}.mkdir(dirPath.data());
 }
 
 bool Utils::Fs::mkpath(const Path& dirPath)
 {
-    return QDir().mkpath(dirPath.data());
+    return QDir{}.mkpath(dirPath.data());
 }
 
 bool Utils::Fs::rmdir(const Path& dirPath)
 {
-    return QDir().rmdir(dirPath.data());
+    return QDir{}.rmdir(dirPath.data());
 }

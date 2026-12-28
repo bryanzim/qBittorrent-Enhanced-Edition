@@ -35,8 +35,8 @@
 #include <QStyle>
 #endif
 
-HidableTabWidget::HidableTabWidget(QWidget* parent)
-    : QTabWidget(parent)
+HidableTabWidget::HidableTabWidget(QWidget* const parent)
+    : QTabWidget{ parent }
 {
     // Skip single tab in keyboard navigation (no point navigating to it)
     tabBar()->setFocusPolicy(Qt::NoFocus);
@@ -63,7 +63,7 @@ void HidableTabWidget::tabsCountChanged()
 }
 
 #ifdef Q_OS_MACOS
-void HidableTabWidget::paintEvent(QPaintEvent* event)
+void HidableTabWidget::paintEvent(QPaintEvent* const event)
 {
     // Hide the pane for macintosh style
     if (!style()->inherits("QMacStyle"))

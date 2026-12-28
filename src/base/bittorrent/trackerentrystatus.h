@@ -86,6 +86,6 @@ namespace BitTorrent
         void clear();
     };
 
-    bool operator==(const TrackerEntryStatus& left, const TrackerEntryStatus& right);
-    std::size_t qHash(const TrackerEntryStatus& key, std::size_t seed = 0U);
+    [[nodiscard]] bool operator==(const TrackerEntryStatus& left, const TrackerEntryStatus& right);
+    [[nodiscard]] std::size_t qHash(const TrackerEntryStatus& key, const std::size_t seed = 0U);
 }

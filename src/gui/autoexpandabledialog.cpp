@@ -32,8 +32,8 @@
 #include "ui_autoexpandabledialog.h"
 #include "utils.h"
 
-AutoExpandableDialog::AutoExpandableDialog(QWidget* parent)
-    : QDialog(parent), m_ui(new Ui::AutoExpandableDialog)
+AutoExpandableDialog::AutoExpandableDialog(QWidget* const parent)
+    : QDialog{ parent }, m_ui{ new Ui::AutoExpandableDialog }
 {
     m_ui->setupUi(this);
 
@@ -46,11 +46,11 @@ AutoExpandableDialog::~AutoExpandableDialog()
     delete m_ui;
 }
 
-QString AutoExpandableDialog::getText(QWidget* parent, const QString& title, const QString& label,
-                                      QLineEdit::EchoMode mode, const QString& text,
-                                      bool* ok, const bool excludeExtension, Qt::InputMethodHints inputMethodHints)
+QString AutoExpandableDialog::getText(QWidget* const parent, const QString& title, const QString& label,
+                                      const QLineEdit::EchoMode mode, const QString& text,
+                                      bool* ok, const bool excludeExtension, const Qt::InputMethodHints inputMethodHints)
 {
-    AutoExpandableDialog d(parent);
+    AutoExpandableDialog d{ parent };
     d.setWindowTitle(title);
     d.m_ui->textLabel->setText(label);
     d.m_ui->textEdit->setText(text);
@@ -60,7 +60,7 @@ QString AutoExpandableDialog::getText(QWidget* parent, const QString& title, con
     d.m_ui->textEdit->selectAll();
     if (excludeExtension)
     {
-        const QString extension = Path(text).extension();
+        const QString extension = Path{ text }.extension();
         if (!extension.isEmpty())
         {
             d.m_ui->textEdit->setSelection(0, (text.length() - extension.length()));
@@ -81,7 +81,7 @@ QString AutoExpandableDialog::getText(QWidget* parent, const QString& title, con
     return d.m_ui->textEdit->text();
 }
 
-void AutoExpandableDialog::showEvent(QShowEvent* e)
+void AutoExpandableDialog::showEvent(QShowEvent* const e)
 {
     // Overriding showEvent is required for consistent UI with fixed size under custom DPI
     QDialog::showEvent(e);

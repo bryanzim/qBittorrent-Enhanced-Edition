@@ -47,6 +47,8 @@
 #include <QJsonObject>
 #include <QList>
 
+#include <utility>
+
 namespace
 {
     /**
@@ -57,7 +59,7 @@ namespace
      *   - "id"
      *   - "name"
      */
-    QJsonArray getPluginCategories(QStringList categories)
+    [[nodiscard]] QJsonArray getPluginCategories(QStringList categories)
     {
         QJsonArray categoriesInfo{
             QJsonObject{
@@ -77,7 +79,7 @@ namespace
         return categoriesInfo;
     }
 
-    QJsonObject jobInfoToJSON(const SearchJobManager::JobInfo& jobInfo)
+    [[nodiscard]] QJsonObject jobInfoToJSON(const SearchJobManager::JobInfo& jobInfo)
     {
         return {
             {       u"id"_s,                                   jobInfo.id },
@@ -90,8 +92,8 @@ namespace
     }
 }
 
-SearchController::SearchController(SearchJobManager* searchJobManager, IApplication* app, QObject* parent)
-    : APIController(app, parent), m_searchJobManager{ searchJobManager }
+SearchController::SearchController(SearchJobManager* const searchJobManager, IApplication* const app, QObject* const parent)
+    : APIController{ app, parent }, m_searchJobManager{ searchJobManager }
 {
 }
 
@@ -101,7 +103,7 @@ void SearchController::startAction()
 
     if (!Utils::ForeignApps::pythonInfo().isValid())
     {
-        throw APIError(APIErrorType::Conflict, tr("Python must be installed to use the Search Engine."));
+        throw APIError{ APIErrorType::Conflict, tr("Python must be installed to use the Search Engine.") };
     }
 
     const QString pattern = params()[u"pattern"_s].trimmed();
@@ -133,7 +135,7 @@ void SearchController::startAction()
     const auto startSearchResult = m_searchJobManager->startSearch(pattern, category, pluginsToUse);
     if (!startSearchResult)
     {
-        throw APIError(APIErrorType::Conflict, startSearchResult.error());
+        throw APIError{ APIErrorType::Conflict, startSearchResult.error() };
     }
 
     const QJsonObject result = {
@@ -150,10 +152,10 @@ void SearchController::stopAction()
 
     if (!m_searchJobManager->stopSearch(id))
     {
-        throw APIError(APIErrorType::NotFound);
+        throw APIError{ APIErrorType::NotFound };
     }
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void SearchController::statusAction()
@@ -165,7 +167,7 @@ void SearchController::statusAction()
         const auto jobInfo = m_searchJobManager->getJobInfo(id);
         if (!jobInfo)
         {
-            throw APIError(APIErrorType::NotFound);
+            throw APIError{ APIErrorType::NotFound };
         }
 
         const QJsonArray statusArray{ jobInfoToJSON(*jobInfo) };
@@ -193,7 +195,7 @@ void SearchController::resultsAction()
     const auto jobInfo = m_searchJobManager->getJobInfo(id);
     if (!jobInfo)
     {
-        throw APIError(APIErrorType::NotFound);
+        throw APIError{ APIErrorType::NotFound };
     }
 
     const QList<SearchResult>& searchResults = jobInfo->results;
@@ -201,7 +203,7 @@ void SearchController::resultsAction()
 
     if (offset > size)
     {
-        throw APIError(APIErrorType::Conflict, tr("Offset is out of range"));
+        throw APIError{ APIErrorType::Conflict, tr("Offset is out of range") };
     }
 
     // normalize values
@@ -211,7 +213,7 @@ void SearchController::resultsAction()
     }
     if (offset < 0)
     { // check again
-        throw APIError(APIErrorType::Conflict, tr("Offset is out of range"));
+        throw APIError{ APIErrorType::Conflict, tr("Offset is out of range") };
     }
     if (limit <= 0)
     {
@@ -236,10 +238,10 @@ void SearchController::deleteAction()
 
     if (!m_searchJobManager->deleteSearch(id))
     {
-        throw APIError(APIErrorType::NotFound);
+        throw APIError{ APIErrorType::NotFound };
     }
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void SearchController::downloadTorrentAction()
@@ -251,18 +253,18 @@ void SearchController::downloadTorrentAction()
 
     if (torrentUrl.startsWith(u"magnet:", Qt::CaseInsensitive))
     {
-        app()->addTorrentManager()->addTorrent(torrentUrl);
+        std::ignore = app()->addTorrentManager()->addTorrent(torrentUrl);
     }
     else
     {
-        SearchDownloadHandler* downloadHandler = SearchPluginManager::instance()->downloadTorrent(pluginName, torrentUrl);
+        SearchDownloadHandler* const downloadHandler = SearchPluginManager::instance()->downloadTorrent(pluginName, torrentUrl);
         connect(downloadHandler, &SearchDownloadHandler::downloadFinished, this, [this, downloadHandler](const QString& source, [[maybe_unused]] const QString& errorMessage) {
-            app()->addTorrentManager()->addTorrent(source);
+            std::ignore = app()->addTorrentManager()->addTorrent(source);
             downloadHandler->deleteLater();
         });
     }
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void SearchController::pluginsAction()
@@ -281,7 +283,7 @@ void SearchController::installPluginAction()
         SearchPluginManager::instance()->installPlugin(source);
     }
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void SearchController::uninstallPluginAction()
@@ -291,10 +293,10 @@ void SearchController::uninstallPluginAction()
     const QStringList names = params()[u"names"_s].split(u'|');
     for (const QString& name : names)
     {
-        SearchPluginManager::instance()->uninstallPlugin(name.trimmed());
+        std::ignore = SearchPluginManager::instance()->uninstallPlugin(name.trimmed());
     }
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void SearchController::enablePluginAction()
@@ -309,7 +311,7 @@ void SearchController::enablePluginAction()
         SearchPluginManager::instance()->enablePlugin(name.trimmed(), enable);
     }
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void SearchController::updatePluginsAction()
@@ -320,7 +322,7 @@ void SearchController::updatePluginsAction()
     connect(pluginManager, &SearchPluginManager::checkForUpdatesFailed, this, &SearchController::checkForUpdatesFailed);
     pluginManager->checkForUpdates();
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void SearchController::checkForUpdatesFinished(const QHash<QString, SearchPluginVersion>& updateInfo)
@@ -340,7 +342,7 @@ void SearchController::checkForUpdatesFinished(const QHash<QString, SearchPlugin
         pluginManager->updatePlugin(pluginName);
     }
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void SearchController::checkForUpdatesFailed(const QString& reason)

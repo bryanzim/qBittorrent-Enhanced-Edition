@@ -61,7 +61,7 @@ class SearchHandler : public QObject
 
     friend class SearchPluginManager;
 
-    SearchHandler(const QString& pattern, const QString& category, const QStringList& usedPlugins, SearchPluginManager* manager);
+    SearchHandler(const QString& pattern, const QString& category, const QStringList& usedPlugins, SearchPluginManager* const manager);
 
 public:
     [[nodiscard]] bool isActive() const;
@@ -72,14 +72,14 @@ public:
     void cancelSearch();
 
 signals:
-    void searchFinished(bool cancelled = false);
+    void searchFinished(const bool cancelled = false);
     void searchFailed(const QString& errorMessage);
     void newSearchResults(const QList<SearchResult>& results);
 
 private:
     void readSearchOutput();
-    void processFinished(int exitcode);
-    bool parseSearchResult(QByteArrayView line, SearchResult& searchResult);
+    void processFinished(const int exitcode);
+    [[nodiscard]] bool parseSearchResult(const QByteArrayView line, SearchResult& searchResult);
 
     const QString m_pattern;
     const QString m_category;

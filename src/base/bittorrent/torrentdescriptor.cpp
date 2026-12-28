@@ -52,7 +52,7 @@ namespace
 {
     // BEP9 Extension for Peers to Send Metadata Files
 
-    bool isV1Hash(const QString& string)
+    [[nodiscard]] bool isV1Hash(const QString& string)
     {
         // There are 2 representations for BitTorrent v1 info hash:
         // 1. 40 chars hex-encoded string
@@ -63,22 +63,22 @@ namespace
         const int V1_BASE32_SIZE = SHA1Hash::length() * 1.6;
         const qsizetype strSize = string.size();
 
-        return (((strSize == V1_HEX_SIZE) && !string.contains(QRegularExpression(u"[^0-9A-Fa-f]"_s))) || ((strSize == V1_BASE32_SIZE) && !string.contains(QRegularExpression(u"[^2-7A-Za-z]"_s))));
+        return (((strSize == V1_HEX_SIZE) && !string.contains(QRegularExpression{ u"[^0-9A-Fa-f]"_s })) || ((strSize == V1_BASE32_SIZE) && !string.contains(QRegularExpression{ u"[^2-7A-Za-z]"_s })));
     }
 
-    bool isV2Hash(const QString& string)
+    [[nodiscard]] bool isV2Hash(const QString& string)
     {
         // There are 1 representation for BitTorrent v2 info hash:
         // 1. 64 chars hex-encoded string
         //      == 32 (SHA-2 256 length in bytes) * 2 (each byte maps to 2 hex characters)
         const int V2_HEX_SIZE = SHA256Hash::length() * 2;
 
-        return (string.size() == V2_HEX_SIZE) && !string.contains(QRegularExpression(u"[^0-9A-Fa-f]"_s));
+        return (string.size() == V2_HEX_SIZE) && !string.contains(QRegularExpression{ u"[^0-9A-Fa-f]"_s });
     }
 
-    lt::load_torrent_limits loadTorrentLimits()
+    [[nodiscard]] lt::load_torrent_limits loadTorrentLimits()
     {
-        const auto* pref = Preferences::instance();
+        const auto* const pref = Preferences::instance();
 
         lt::load_torrent_limits limits;
         limits.max_buffer_size = static_cast<int>(pref->getTorrentFileSizeLimit());
@@ -88,7 +88,7 @@ namespace
         return limits;
     }
 
-    bool isSupportedTrackerURL(const QString& url)
+    [[nodiscard]] bool isSupportedTrackerURL(const QString& url)
     {
         const QUrl trackerURL{ url };
         if (!trackerURL.isValid() || trackerURL.host().isEmpty())
@@ -139,7 +139,7 @@ nonstd::expected<BitTorrent::TorrentDescriptor, QString>
 BitTorrent::TorrentDescriptor::load(const QByteArray& data) noexcept
 try
 {
-    return TorrentDescriptor(lt::load_torrent_buffer(lt::span<const char>(data.data(), data.size()), loadTorrentLimits()));
+    return TorrentDescriptor{ lt::load_torrent_buffer(lt::span<const char>(data.data(), data.size()), loadTorrentLimits()) };
 }
 catch (const lt::system_error& err)
 {
@@ -264,9 +264,9 @@ BitTorrent::TorrentDescriptor::TorrentDescriptor(lt::add_torrent_params ltAddTor
 BitTorrent::InfoHash BitTorrent::TorrentDescriptor::infoHash() const
 {
 #ifdef QBT_USES_LIBTORRENT2
-    return InfoHash(m_ltAddTorrentParams.info_hashes);
+    return InfoHash{ m_ltAddTorrentParams.info_hashes };
 #else
-    return InfoHash(m_ltAddTorrentParams.info_hash);
+    return InfoHash{ m_ltAddTorrentParams.info_hash };
 #endif
 }
 
@@ -345,7 +345,7 @@ QList<QUrl> BitTorrent::TorrentDescriptor::urlSeeds() const
 
     for (const std::string& nativeURLSeed : m_ltAddTorrentParams.url_seeds)
     {
-        urlSeeds.append(QUrl(QString::fromStdString(nativeURLSeed)));
+        urlSeeds.append(QUrl{ QString::fromStdString(nativeURLSeed) });
     }
 
     return urlSeeds;

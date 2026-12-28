@@ -40,14 +40,14 @@
 
 #define SETTINGS_KEY(name) u"ShadowBanListOptionsDialog/" name
 
-ShadowBanListOptionsDialog::ShadowBanListOptionsDialog(QWidget* parent)
-    : QDialog(parent), m_ui(new Ui::ShadowBanListOptionsDialog), m_storeDialogSize(SETTINGS_KEY(u"Size"_s)), m_model(new QStringListModel(BitTorrent::Session::instance()->shadowBannedIPs(), this))
+ShadowBanListOptionsDialog::ShadowBanListOptionsDialog(QWidget* const parent)
+    : QDialog{ parent }, m_ui{ new Ui::ShadowBanListOptionsDialog }, m_storeDialogSize{ SETTINGS_KEY(u"Size"_s) }, m_model{ new QStringListModel{ BitTorrent::Session::instance()->shadowBannedIPs(), this } }
 {
     m_ui->setupUi(this);
 
     connect(m_ui->buttonBox, &QDialogButtonBox::rejected, this, &QDialog::reject);
 
-    m_sortFilter = new QSortFilterProxyModel(this);
+    m_sortFilter = new QSortFilterProxyModel{ this };
     m_sortFilter->setDynamicSortFilter(true);
     m_sortFilter->setSourceModel(m_model);
 
@@ -99,7 +99,7 @@ void ShadowBanListOptionsDialog::on_buttonBanIP_clicked()
     // the same IPv6 addresses could be written in different forms;
     // QHostAddress::toString() result format follows RFC5952;
     // thus we avoid duplicate entries pointing to the same address
-    ip = QHostAddress(ip).toString();
+    ip = QHostAddress{ ip }.toString();
     for (int i = 0; i < m_sortFilter->rowCount(); ++i)
     {
         const QModelIndex index = m_sortFilter->index(i, 0);

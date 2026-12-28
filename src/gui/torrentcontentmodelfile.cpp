@@ -43,7 +43,7 @@ int TorrentContentModelFile::fileIndex() const
     return m_fileIndex;
 }
 
-void TorrentContentModelFile::setPriority(BitTorrent::DownloadPriority newPriority, bool updateParent)
+void TorrentContentModelFile::setPriority(const BitTorrent::DownloadPriority newPriority, const bool updateParent)
 {
     Q_ASSERT(newPriority != BitTorrent::DownloadPriority::Mixed);
 
@@ -61,7 +61,7 @@ void TorrentContentModelFile::setPriority(BitTorrent::DownloadPriority newPriori
     }
 }
 
-void TorrentContentModelFile::setProgress(qreal progress)
+void TorrentContentModelFile::setProgress(const qreal progress)
 {
     m_progress = progress;
     m_remaining = static_cast<qulonglong>(m_size * (1.0 - m_progress));

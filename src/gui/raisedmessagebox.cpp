@@ -33,39 +33,39 @@
 
 namespace
 {
-    void openMessageBoxImpl(const QMessageBox::Icon& icon, QWidget* parent, const QString& title, const QString& text)
+    void openMessageBoxImpl(const QMessageBox::Icon& icon, QWidget* const parent, const QString& title, const QString& text)
     {
-        auto* dlg = new RaisedMessageBox(icon, title, text, QMessageBox::Ok, parent);
+        auto* const dlg = new RaisedMessageBox{ icon, title, text, QMessageBox::Ok, parent };
         dlg->setAttribute(Qt::WA_DeleteOnClose);
         dlg->open();
     }
 }
 
-void RaisedMessageBox::critical(QWidget* parent, const QString& title, const QString& text)
+void RaisedMessageBox::critical(QWidget* const parent, const QString& title, const QString& text)
 {
     openMessageBoxImpl(Critical, parent, title, text);
 }
 
-void RaisedMessageBox::information(QWidget* parent, const QString& title, const QString& text)
+void RaisedMessageBox::information(QWidget* const parent, const QString& title, const QString& text)
 {
     openMessageBoxImpl(Information, parent, title, text);
 }
 
-void RaisedMessageBox::warning(QWidget* parent, const QString& title, const QString& text)
+void RaisedMessageBox::warning(QWidget* const parent, const QString& title, const QString& text)
 {
     openMessageBoxImpl(Warning, parent, title, text);
 }
 
-QMessageBox::StandardButton RaisedMessageBox::question(QWidget* parent, const QString& title, const QString& text, QMessageBox::StandardButtons buttons, QMessageBox::StandardButton defaultButton)
+QMessageBox::StandardButton RaisedMessageBox::question(QWidget* const parent, const QString& title, const QString& text, const QMessageBox::StandardButtons buttons, const QMessageBox::StandardButton defaultButton)
 {
-    auto* dlg = new RaisedMessageBox(Question, title, text, buttons, parent);
+    auto* const dlg = new RaisedMessageBox{ Question, title, text, buttons, parent };
     dlg->setDefaultButton(defaultButton);
     dlg->setAttribute(Qt::WA_DeleteOnClose);
 
     return static_cast<QMessageBox::StandardButton>(dlg->exec());
 }
 
-void RaisedMessageBox::showEvent(QShowEvent* event)
+void RaisedMessageBox::showEvent(QShowEvent* const event)
 {
     QMessageBox::showEvent(event);
 

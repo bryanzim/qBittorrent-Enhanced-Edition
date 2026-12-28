@@ -41,7 +41,7 @@ class StatsDialog final : public QDialog
     Q_DISABLE_COPY_MOVE(StatsDialog)
 
 public:
-    explicit StatsDialog(QWidget* parent);
+    explicit StatsDialog(QWidget* const parent);
     ~StatsDialog() override;
 
 private slots:

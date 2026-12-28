@@ -42,8 +42,8 @@ namespace BitTorrent
         int tier = 0;
     };
 
-    QList<TrackerEntry> parseTrackerEntries(QStringView str);
+    [[nodiscard]] QList<TrackerEntry> parseTrackerEntries(const QStringView str);
 
-    bool operator==(const TrackerEntry& left, const TrackerEntry& right);
-    std::size_t qHash(const TrackerEntry& key, std::size_t seed = 0U);
+    [[nodiscard]] bool operator==(const TrackerEntry& left, const TrackerEntry& right);
+    [[nodiscard]] std::size_t qHash(const TrackerEntry& key, const std::size_t seed = 0U);
 }

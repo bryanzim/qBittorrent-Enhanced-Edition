@@ -48,18 +48,18 @@ namespace Net
     public:
         static void initInstance();
         static void freeInstance();
-        static GeoIPManager* instance();
+        [[nodiscard]] static GeoIPManager* instance();
 
         [[nodiscard]] QString lookup(const QHostAddress& hostAddr) const;
 
-        static QString CountryName(const QString& countryISOCode);
+        [[nodiscard]] static QString CountryName(const QString& countryISOCode);
 
     private slots:
         void configure();
         void downloadFinished(const DownloadResult& result);
 
     private:
-        GeoIPManager();
+        explicit GeoIPManager();
         ~GeoIPManager() override;
 
         void loadDatabase();

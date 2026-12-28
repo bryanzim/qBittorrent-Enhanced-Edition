@@ -38,8 +38,8 @@
 
 using namespace Qt::Literals::StringLiterals;
 
-DeletionConfirmationDialog::DeletionConfirmationDialog(QWidget* parent, const int torrentsCount, const QString& name, const bool defaultDeleteFiles)
-    : QDialog(parent), m_ui{ new Ui::DeletionConfirmationDialog }
+DeletionConfirmationDialog::DeletionConfirmationDialog(QWidget* const parent, const int torrentsCount, const QString& name, const bool defaultDeleteFiles)
+    : QDialog{ parent }, m_ui{ new Ui::DeletionConfirmationDialog }
 {
     m_ui->setupUi(this);
 

@@ -33,8 +33,8 @@
 #include "base/bittorrent/addtorrentparams.h"
 #include "base/interfaces/iapplication.h"
 
-BitTorrent::TorrentCreationTask::TorrentCreationTask(IApplication* app, const QString& id, TorrentCreator* torrentCreator, bool startSeeding, QObject* parent)
-    : ApplicationComponent(app, parent), m_id{ id }, m_params{ torrentCreator->params() }, m_timeAdded{ QDateTime::currentDateTime() }
+BitTorrent::TorrentCreationTask::TorrentCreationTask(IApplication* const app, const QString& id, TorrentCreator* const torrentCreator, const bool startSeeding, QObject* const parent)
+    : ApplicationComponent{ app, parent }, m_id{ id }, m_params{ torrentCreator->params() }, m_timeAdded{ QDateTime::currentDateTime() }
 {
     Q_ASSERT(torrentCreator);
 

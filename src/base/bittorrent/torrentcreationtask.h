@@ -51,7 +51,7 @@ namespace BitTorrent
             Finished
         };
 
-        TorrentCreationTask(IApplication* app, const QString& id, TorrentCreator* torrentCreator, bool startSeeding, QObject* parent = nullptr);
+        TorrentCreationTask(IApplication* const app, const QString& id, TorrentCreator* const torrentCreator, const bool startSeeding, QObject* const parent = nullptr);
 
         [[nodiscard]] QString id() const;
         [[nodiscard]] const TorrentCreatorParams& params() const;

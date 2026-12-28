@@ -41,25 +41,25 @@ class FilterParserThread final : public QThread
     Q_DISABLE_COPY_MOVE(FilterParserThread)
 
 public:
-    explicit FilterParserThread(QObject* parent = nullptr);
+    explicit FilterParserThread(QObject* const parent = nullptr);
     ~FilterParserThread();
     void processFilterFile(const Path& filePath);
-    lt::ip_filter IPfilter();
+    [[nodiscard]] lt::ip_filter IPfilter();
 
 signals:
-    void IPFilterParsed(int ruleCount);
+    void IPFilterParsed(const int ruleCount);
     void IPFilterError();
 
 protected:
     void run() override;
 
 private:
-    int findAndNullDelimiter(char* data, char delimiter, int start, int end, bool reverse = false);
-    int trim(char* data, int start, int end);
-    int parseDATFilterFile();
-    int parseP2PFilterFile();
-    int getlineInStream(QDataStream& stream, std::string& name, char delim);
-    int parseP2BFilterFile();
+    [[nodiscard]] int findAndNullDelimiter(char* const data, const char delimiter, const int start, const int end, const bool reverse = false);
+    [[nodiscard]] int trim(char* const data, const int start, const int end);
+    [[nodiscard]] int parseDATFilterFile();
+    [[nodiscard]] int parseP2PFilterFile();
+    [[nodiscard]] int getlineInStream(QDataStream& stream, std::string& name, const char delim);
+    [[nodiscard]] int parseP2BFilterFile();
 
     bool m_abort = false;
     Path m_filePath;

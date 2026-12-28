@@ -49,7 +49,7 @@ class SyncController : public APIController
     using APIController::APIController;
 
 public slots:
-    void updateFreeDiskSpace(qint64 freeDiskSpace);
+    void updateFreeDiskSpace(const qint64 freeDiskSpace);
 
 private slots:
     void maindataAction();
@@ -57,7 +57,7 @@ private slots:
 
 private:
     void makeMaindataSnapshot();
-    QJsonObject generateMaindataSyncData(int id, bool fullUpdate);
+    [[nodiscard]] QJsonObject generateMaindataSyncData(const int id, const bool fullUpdate);
 
     void onCategoryAdded(const QString& categoryName);
     void onCategoryRemoved(const QString& categoryName);
@@ -65,20 +65,20 @@ private:
     void onSubcategoriesSupportChanged();
     void onTagAdded(const Tag& tag);
     void onTagRemoved(const Tag& tag);
-    void onTorrentAdded(const BitTorrent::Torrent* torrent);
-    void onTorrentAboutToBeRemoved(const BitTorrent::Torrent* torrent);
-    void onTorrentCategoryChanged(const BitTorrent::Torrent* torrent, const QString& oldCategory);
-    void onTorrentMetadataReceived(const BitTorrent::Torrent* torrent);
-    void onTorrentStopped(const BitTorrent::Torrent* torrent);
-    void onTorrentStarted(const BitTorrent::Torrent* torrent);
-    void onTorrentSavePathChanged(const BitTorrent::Torrent* torrent);
-    void onTorrentSavingModeChanged(const BitTorrent::Torrent* torrent);
-    void onTorrentTagAdded(const BitTorrent::Torrent* torrent, const Tag& tag);
-    void onTorrentTagRemoved(const BitTorrent::Torrent* torrent, const Tag& tag);
-    void onTorrentInfoHashChanged(const BitTorrent::Torrent* torrent, const BitTorrent::InfoHash& prevInfoHash);
+    void onTorrentAdded(const BitTorrent::Torrent* const torrent);
+    void onTorrentAboutToBeRemoved(const BitTorrent::Torrent* const torrent);
+    void onTorrentCategoryChanged(const BitTorrent::Torrent* const torrent, const QString& oldCategory);
+    void onTorrentMetadataReceived(const BitTorrent::Torrent* const torrent);
+    void onTorrentStopped(const BitTorrent::Torrent* const torrent);
+    void onTorrentStarted(const BitTorrent::Torrent* const torrent);
+    void onTorrentSavePathChanged(const BitTorrent::Torrent* const torrent);
+    void onTorrentSavingModeChanged(const BitTorrent::Torrent* const torrent);
+    void onTorrentTagAdded(const BitTorrent::Torrent* const torrent, const Tag& tag);
+    void onTorrentTagRemoved(const BitTorrent::Torrent* const torrent, const Tag& tag);
+    void onTorrentInfoHashChanged(const BitTorrent::Torrent* const torrent, const BitTorrent::InfoHash& prevInfoHash);
     void onTorrentsUpdated(const QList<BitTorrent::Torrent*>& torrents);
-    void onTorrentTrackersChanged(BitTorrent::Torrent* torrent);
-    void onTorrentTrackerEntryStatusesUpdated(const BitTorrent::Torrent* torrent, const QHash<QString, BitTorrent::TrackerEntryStatus>& updatedTrackers);
+    void onTorrentTrackersChanged(BitTorrent::Torrent* const torrent);
+    void onTorrentTrackerEntryStatusesUpdated(const BitTorrent::Torrent* const torrent, const QHash<QString, BitTorrent::TrackerEntryStatus>& updatedTrackers);
 
     qint64 m_freeDiskSpace = 0;
 

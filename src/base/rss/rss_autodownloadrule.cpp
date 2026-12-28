@@ -52,7 +52,7 @@
 
 namespace
 {
-    std::optional<bool> toOptionalBool(const QJsonValue& jsonVal)
+    [[nodiscard]] std::optional<bool> toOptionalBool(const QJsonValue& jsonVal)
     {
         if (jsonVal.isBool())
         {
@@ -62,12 +62,12 @@ namespace
         return std::nullopt;
     }
 
-    QJsonValue toJsonValue(const std::optional<bool> boolValue)
+    [[nodiscard]] QJsonValue toJsonValue(const std::optional<bool> boolValue)
     {
         return boolValue.has_value() ? *boolValue : QJsonValue{};
     }
 
-    std::optional<bool> addPausedLegacyToOptionalBool(const int val)
+    [[nodiscard]] std::optional<bool> addPausedLegacyToOptionalBool(const int val)
     {
         switch (val)
         {
@@ -80,7 +80,7 @@ namespace
         }
     }
 
-    int toAddPausedLegacy(const std::optional<bool> boolValue)
+    [[nodiscard]] int toAddPausedLegacy(const std::optional<bool> boolValue)
     {
         if (!boolValue.has_value())
         {
@@ -90,7 +90,7 @@ namespace
         return (*boolValue ? 1 /* always */ : 2 /* never */);
     }
 
-    std::optional<BitTorrent::TorrentContentLayout> jsonValueToContentLayout(const QJsonValue& jsonVal)
+    [[nodiscard]] std::optional<BitTorrent::TorrentContentLayout> jsonValueToContentLayout(const QJsonValue& jsonVal)
     {
         const QString str = jsonVal.toString();
         if (str.isEmpty())
@@ -100,7 +100,7 @@ namespace
         return Utils::String::toEnum(str, BitTorrent::TorrentContentLayout::Original);
     }
 
-    QJsonValue contentLayoutToJsonValue(const std::optional<BitTorrent::TorrentContentLayout> contentLayout)
+    [[nodiscard]] QJsonValue contentLayoutToJsonValue(const std::optional<BitTorrent::TorrentContentLayout> contentLayout)
     {
         if (!contentLayout)
         {
@@ -169,7 +169,7 @@ namespace RSS
 
 using namespace RSS;
 
-QString computeEpisodeName(const QString& article)
+[[nodiscard]] QString computeEpisodeName(const QString& article)
 {
     const QRegularExpression episodeRegex = AutoDownloader::instance()->smartEpisodeRegex();
     const QRegularExpressionMatch match = episodeRegex.match(article);
@@ -199,7 +199,7 @@ QString computeEpisodeName(const QString& article)
 }
 
 AutoDownloadRule::AutoDownloadRule(const QString& name)
-    : m_dataPtr(new AutoDownloadRuleData)
+    : m_dataPtr{ new AutoDownloadRuleData }
 {
     setName(name);
 }
@@ -237,7 +237,7 @@ bool AutoDownloadRule::matchesExpression(const QString& articleTitle, const QStr
 
     if (m_dataPtr->useRegex)
     {
-        const QRegularExpression reg(cachedRegex(expression));
+        const QRegularExpression reg{ cachedRegex(expression) };
         return reg.match(articleTitle).hasMatch();
     }
 
@@ -346,7 +346,7 @@ bool AutoDownloadRule::matchesEpisodeFilterExpression(const QString& articleTitl
 
                 if (episode.endsWith(u'-'))
                 { // Infinite range
-                    const int episodeOurs{ QStringView(episode).chopped(1).toInt() };
+                    const int episodeOurs{ QStringView{ episode }.chopped(1).toInt() };
                     if (((seasonTheirs == seasonOurs) && (episodeTheirs >= episodeOurs)) || (seasonTheirs > seasonOurs))
                     {
                         return true;
@@ -507,7 +507,7 @@ QJsonObject AutoDownloadRule::toJsonObject() const
 
     if ((feedURLs().size() == 0) && addTorrentParams.savePath.isEmpty())
     {
-        const auto* session = BitTorrent::Session::instance();
+        const auto* const session = BitTorrent::Session::instance();
         addTorrentParams.savePath = session->savePath();
     }
 
@@ -591,7 +591,7 @@ AutoDownloadRule AutoDownloadRule::fromJsonObject(const QJsonObject& jsonObj, co
     }
     else
     {
-        addTorrentParams.savePath = Path(jsonObj.value(S_SAVE_PATH).toString());
+        addTorrentParams.savePath = Path{ jsonObj.value(S_SAVE_PATH).toString() };
         addTorrentParams.category = jsonObj.value(S_ASSIGNED_CATEGORY).toString();
         addTorrentParams.addStopped = toOptionalBool(jsonObj.value(S_ADD_PAUSED));
         if (!addTorrentParams.savePath.isEmpty())
@@ -649,7 +649,7 @@ QVariantHash AutoDownloadRule::toLegacyDict() const
 AutoDownloadRule AutoDownloadRule::fromLegacyDict(const QVariantHash& dict)
 {
     BitTorrent::AddTorrentParams addTorrentParams;
-    addTorrentParams.savePath = Path(dict.value(u"save_path"_s).toString());
+    addTorrentParams.savePath = Path{ dict.value(u"save_path"_s).toString() };
     addTorrentParams.category = dict.value(u"category_assigned"_s).toString();
     addTorrentParams.addStopped = addPausedLegacyToOptionalBool(dict.value(u"add_paused"_s).toInt());
     if (!addTorrentParams.savePath.isEmpty())
@@ -678,7 +678,7 @@ void AutoDownloadRule::setMustContain(const QString& tokens)
 
     if (m_dataPtr->useRegex)
     {
-        m_dataPtr->mustContain = QStringList() << tokens;
+        m_dataPtr->mustContain = QStringList{} << tokens;
     }
     else
     {
@@ -698,7 +698,7 @@ void AutoDownloadRule::setMustNotContain(const QString& tokens)
 
     if (m_dataPtr->useRegex)
     {
-        m_dataPtr->mustNotContain = QStringList() << tokens;
+        m_dataPtr->mustNotContain = QStringList{} << tokens;
     }
     else
     {

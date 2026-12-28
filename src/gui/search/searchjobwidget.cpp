@@ -52,6 +52,8 @@
 #include <QStandardItemModel>
 #include <QUrl>
 
+#include <utility>
+
 namespace
 {
     enum DataRole
@@ -59,12 +61,12 @@ namespace
         LinkVisitedRole = Qt::UserRole + 100
     };
 
-    QColor visitedRowColor()
+    [[nodiscard]] QColor visitedRowColor()
     {
         return QApplication::palette().color(QPalette::Disabled, QPalette::WindowText);
     }
 
-    QString statusText(const SearchJobWidget::Status st)
+    [[nodiscard]] QString statusText(const SearchJobWidget::Status st)
     {
         switch (st)
         {
@@ -87,8 +89,8 @@ namespace
 
 using Utils::Misc::SizeUnit;
 
-SearchJobWidget::SearchJobWidget(const QString& id, IGUIApplication* app, QWidget* parent)
-    : GUIApplicationComponent(app, parent), m_nameFilteringMode{ u"Search/FilteringMode"_s }, m_id{ id }, m_ui{ new Ui::SearchJobWidget }
+SearchJobWidget::SearchJobWidget(const QString& id, IGUIApplication* const app, QWidget* const parent)
+    : GUIApplicationComponent{ app, parent }, m_nameFilteringMode{ u"Search/FilteringMode"_s }, m_id{ id }, m_ui{ new Ui::SearchJobWidget }
 {
     m_ui->setupUi(this);
 
@@ -101,7 +103,7 @@ SearchJobWidget::SearchJobWidget(const QString& id, IGUIApplication* app, QWidge
     fillFilterComboBoxes();
 
     // Set Search results list model
-    m_searchListModel = new QStandardItemModel(0, SearchSortModel::NB_SEARCH_COLUMNS, this);
+    m_searchListModel = new QStandardItemModel{ 0, SearchSortModel::NB_SEARCH_COLUMNS, this };
     m_searchListModel->setHeaderData(SearchSortModel::NAME, Qt::Horizontal, tr("Name", "i.e: file name"));
     m_searchListModel->setHeaderData(SearchSortModel::SIZE, Qt::Horizontal, tr("Size", "i.e: file size"));
     m_searchListModel->setHeaderData(SearchSortModel::SEEDS, Qt::Horizontal, tr("Seeders", "i.e: Number of full sources"));
@@ -110,11 +112,11 @@ SearchJobWidget::SearchJobWidget(const QString& id, IGUIApplication* app, QWidge
     m_searchListModel->setHeaderData(SearchSortModel::ENGINE_URL, Qt::Horizontal, tr("Engine URL"));
     m_searchListModel->setHeaderData(SearchSortModel::PUB_DATE, Qt::Horizontal, tr("Published On"));
     // Set columns text alignment
-    m_searchListModel->setHeaderData(SearchSortModel::SIZE, Qt::Horizontal, QVariant(Qt::AlignRight | Qt::AlignVCenter), Qt::TextAlignmentRole);
-    m_searchListModel->setHeaderData(SearchSortModel::SEEDS, Qt::Horizontal, QVariant(Qt::AlignRight | Qt::AlignVCenter), Qt::TextAlignmentRole);
-    m_searchListModel->setHeaderData(SearchSortModel::LEECHES, Qt::Horizontal, QVariant(Qt::AlignRight | Qt::AlignVCenter), Qt::TextAlignmentRole);
+    m_searchListModel->setHeaderData(SearchSortModel::SIZE, Qt::Horizontal, QVariant{ Qt::AlignRight | Qt::AlignVCenter }, Qt::TextAlignmentRole);
+    m_searchListModel->setHeaderData(SearchSortModel::SEEDS, Qt::Horizontal, QVariant{ Qt::AlignRight | Qt::AlignVCenter }, Qt::TextAlignmentRole);
+    m_searchListModel->setHeaderData(SearchSortModel::LEECHES, Qt::Horizontal, QVariant{ Qt::AlignRight | Qt::AlignVCenter }, Qt::TextAlignmentRole);
 
-    m_proxyModel = new SearchSortModel(this);
+    m_proxyModel = new SearchSortModel{ this };
     m_proxyModel->setDynamicSortFilter(true);
     m_proxyModel->setSourceModel(m_searchListModel);
     m_proxyModel->enableNameFilter(m_nameFilteringMode.get(NameFilteringMode::OnlyNames) == NameFilteringMode::OnlyNames);
@@ -165,7 +167,7 @@ SearchJobWidget::SearchJobWidget(const QString& id, IGUIApplication* app, QWidge
     connect(header(), &QHeaderView::sectionMoved, this, &SearchJobWidget::saveSettings);
     connect(header(), &QHeaderView::sortIndicatorChanged, this, &SearchJobWidget::saveSettings);
 
-    m_lineEditSearchResultsFilter = new LineEdit(this);
+    m_lineEditSearchResultsFilter = new LineEdit{ this };
     m_lineEditSearchResultsFilter->setPlaceholderText(tr("Filter search results..."));
     m_lineEditSearchResultsFilter->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(m_lineEditSearchResultsFilter, &QWidget::customContextMenuRequested, this, &SearchJobWidget::showFilterContextMenu);
@@ -189,8 +191,8 @@ SearchJobWidget::SearchJobWidget(const QString& id, IGUIApplication* app, QWidge
     connect(UIThemeManager::instance(), &UIThemeManager::themeChanged, this, &SearchJobWidget::onUIThemeChanged);
 }
 
-SearchJobWidget::SearchJobWidget(const QString& id, const QString& searchPattern, const QList<SearchResult>& searchResults, IGUIApplication* app, QWidget* parent)
-    : SearchJobWidget(id, app, parent)
+SearchJobWidget::SearchJobWidget(const QString& id, const QString& searchPattern, const QList<SearchResult>& searchResults, IGUIApplication* const app, QWidget* const parent)
+    : SearchJobWidget{ id, app, parent }
 {
     m_searchPattern = searchPattern;
     m_proxyModel->setNameFilter(m_searchPattern);
@@ -198,8 +200,8 @@ SearchJobWidget::SearchJobWidget(const QString& id, const QString& searchPattern
     appendSearchResults(searchResults);
 }
 
-SearchJobWidget::SearchJobWidget(const QString& id, SearchHandler* searchHandler, IGUIApplication* app, QWidget* parent)
-    : SearchJobWidget(id, app, parent)
+SearchJobWidget::SearchJobWidget(const QString& id, SearchHandler* const searchHandler, IGUIApplication* const app, QWidget* const parent)
+    : SearchJobWidget{ id, app, parent }
 {
     assignSearchHandler(searchHandler);
 }
@@ -236,7 +238,7 @@ QHeaderView* SearchJobWidget::header() const
 }
 
 // Set the color of a row in data model
-void SearchJobWidget::setRowColor(int row, const QColor& color)
+void SearchJobWidget::setRowColor(const int row, const QColor& color)
 {
     for (int i = 0; i < m_proxyModel->columnCount(); ++i)
     {
@@ -286,7 +288,7 @@ LineEdit* SearchJobWidget::lineEditSearchResultsFilter() const
     return m_lineEditSearchResultsFilter;
 }
 
-void SearchJobWidget::assignSearchHandler(SearchHandler* searchHandler)
+void SearchJobWidget::assignSearchHandler(SearchHandler* const searchHandler)
 {
     Q_ASSERT(searchHandler);
     if (!searchHandler)
@@ -454,7 +456,7 @@ void SearchJobWidget::downloadTorrent(const QModelIndex& rowIndex, const AddTorr
     }
     else
     {
-        SearchDownloadHandler* downloadHandler = SearchPluginManager::instance()->downloadTorrent(engineName, torrentUrl);
+        SearchDownloadHandler* const downloadHandler = SearchPluginManager::instance()->downloadTorrent(engineName, torrentUrl);
         connect(downloadHandler, &SearchDownloadHandler::downloadFinished, this, [this, downloadHandler, option](const QString& source, [[maybe_unused]] const QString& errorMessage) {
             addTorrentToSession(source, option);
             downloadHandler->deleteLater();
@@ -466,7 +468,7 @@ void SearchJobWidget::downloadTorrent(const QModelIndex& rowIndex, const AddTorr
 
 void SearchJobWidget::addTorrentToSession(const QString& source, const AddTorrentOption option)
 {
-    app()->addTorrentManager()->addTorrent(source, {}, option);
+    std::ignore = app()->addTorrentManager()->addTorrent(source, {}, option);
 }
 
 void SearchJobWidget::updateResultsCount()
@@ -544,19 +546,19 @@ void SearchJobWidget::filterSearchResults(const QString& name)
     const QString pattern = (Preferences::instance()->getRegexAsFilteringPatternForSearchJob()
                                  ? name
                                  : Utils::String::wildcardToRegexPattern(name));
-    m_proxyModel->setFilterRegularExpression(QRegularExpression(pattern, QRegularExpression::CaseInsensitiveOption));
+    m_proxyModel->setFilterRegularExpression(QRegularExpression{ pattern, QRegularExpression::CaseInsensitiveOption });
     updateResultsCount();
 }
 
 void SearchJobWidget::showFilterContextMenu()
 {
-    const Preferences* pref = Preferences::instance();
+    const Preferences* const pref = Preferences::instance();
 
-    QMenu* menu = m_lineEditSearchResultsFilter->createStandardContextMenu();
+    QMenu* const menu = m_lineEditSearchResultsFilter->createStandardContextMenu();
     menu->setAttribute(Qt::WA_DeleteOnClose);
     menu->addSeparator();
 
-    QAction* useRegexAct = menu->addAction(tr("Use regular expressions"));
+    QAction* const useRegexAct = menu->addAction(tr("Use regular expressions"));
     useRegexAct->setCheckable(true);
     useRegexAct->setChecked(pref->getRegexAsFilteringPatternForSearchJob());
     connect(useRegexAct, &QAction::toggled, pref, &Preferences::setRegexAsFilteringPatternForSearchJob);
@@ -565,9 +567,9 @@ void SearchJobWidget::showFilterContextMenu()
     menu->popup(QCursor::pos());
 }
 
-void SearchJobWidget::contextMenuEvent(QContextMenuEvent* event)
+void SearchJobWidget::contextMenuEvent(QContextMenuEvent* const event)
 {
-    auto* menu = new QMenu(this);
+    auto* const menu = new QMenu{ this };
     menu->setAttribute(Qt::WA_DeleteOnClose);
 
     menu->addAction(UIThemeManager::instance()->getIcon(u"download"_s), tr("Open download window"), this, [this]() { downloadTorrents(AddTorrentOption::ShowDialog); });
@@ -575,7 +577,7 @@ void SearchJobWidget::contextMenuEvent(QContextMenuEvent* event)
     menu->addSeparator();
     menu->addAction(UIThemeManager::instance()->getIcon(u"application-url"_s), tr("Open description page"), this, &SearchJobWidget::openTorrentPages);
 
-    QMenu* copySubMenu = menu->addMenu(
+    QMenu* const copySubMenu = menu->addMenu(
         UIThemeManager::instance()->getIcon(u"edit-copy"_s), tr("Copy"));
 
     copySubMenu->addAction(UIThemeManager::instance()->getIcon(u"name"_s, u"edit-copy"_s), tr("Name"), this, &SearchJobWidget::copyTorrentNames);
@@ -611,7 +613,7 @@ int SearchJobWidget::visibleColumnsCount() const
 
 void SearchJobWidget::displayColumnHeaderMenu()
 {
-    auto* menu = new QMenu(this);
+    auto* const menu = new QMenu{ this };
     menu->setAttribute(Qt::WA_DeleteOnClose);
     menu->setTitle(tr("Column visibility"));
     menu->setToolTipsVisible(true);
@@ -619,7 +621,7 @@ void SearchJobWidget::displayColumnHeaderMenu()
     for (int i = 0; i < SearchSortModel::DL_LINK; ++i)
     {
         const auto columnName = m_searchListModel->headerData(i, Qt::Horizontal, Qt::DisplayRole).toString();
-        QAction* action = menu->addAction(columnName, this, [this, i](const bool checked) {
+        QAction* const action = menu->addAction(columnName, this, [this, i](const bool checked) {
             if (!checked && (visibleColumnsCount() <= 1))
             {
                 return;
@@ -639,7 +641,7 @@ void SearchJobWidget::displayColumnHeaderMenu()
     }
 
     menu->addSeparator();
-    QAction* resizeAction = menu->addAction(tr("Resize columns"), this, [this]() {
+    QAction* const resizeAction = menu->addAction(tr("Resize columns"), this, [this]() {
         for (int i = 0, count = m_ui->resultsBrowser->header()->count(); i < count; ++i)
         {
             if (!m_ui->resultsBrowser->isColumnHidden(i))
@@ -654,7 +656,7 @@ void SearchJobWidget::displayColumnHeaderMenu()
     menu->popup(QCursor::pos());
 }
 
-void SearchJobWidget::searchFinished(bool cancelled)
+void SearchJobWidget::searchFinished(const bool cancelled)
 {
     if (cancelled)
     {
@@ -700,14 +702,14 @@ void SearchJobWidget::appendSearchResults(const QList<SearchResult>& results)
         setModelData(SearchSortModel::SIZE, Utils::Misc::friendlyUnit(result.fileSize), result.fileSize, (Qt::AlignRight | Qt::AlignVCenter));
         setModelData(SearchSortModel::SEEDS, QString::number(result.nbSeeders), result.nbSeeders, (Qt::AlignRight | Qt::AlignVCenter));
         setModelData(SearchSortModel::LEECHES, QString::number(result.nbLeechers), result.nbLeechers, (Qt::AlignRight | Qt::AlignVCenter));
-        setModelData(SearchSortModel::PUB_DATE, QLocale().toString(result.pubDate.toLocalTime(), QLocale::ShortFormat), result.pubDate);
+        setModelData(SearchSortModel::PUB_DATE, QLocale{}.toString(result.pubDate.toLocalTime(), QLocale::ShortFormat), result.pubDate);
     }
 
     m_searchResults.append(results);
     updateResultsCount();
 }
 
-void SearchJobWidget::keyPressEvent(QKeyEvent* event)
+void SearchJobWidget::keyPressEvent(QKeyEvent* const event)
 {
     switch (event->key())
     {

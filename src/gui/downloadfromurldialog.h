@@ -41,7 +41,7 @@ class DownloadFromURLDialog final : public QDialog
     Q_DISABLE_COPY_MOVE(DownloadFromURLDialog)
 
 public:
-    explicit DownloadFromURLDialog(QWidget* parent);
+    explicit DownloadFromURLDialog(QWidget* const parent);
     ~DownloadFromURLDialog() override;
 
 signals:
@@ -51,7 +51,7 @@ private slots:
     void onSubmit();
 
 private:
-    void keyPressEvent(QKeyEvent* event) override;
+    void keyPressEvent(QKeyEvent* const event) override;
 
     Ui::DownloadFromURLDialog* m_ui = nullptr;
 };

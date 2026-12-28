@@ -32,9 +32,11 @@
 
 #include <QPromise>
 
+#include <utility>
+
 namespace
 {
-    bool findInDir(const Path& dirPath, PathList& fileNames, const bool forceAppendExt)
+    [[nodiscard]] bool findInDir(const Path& dirPath, PathList& fileNames, const bool forceAppendExt)
     {
         bool found = false;
         for (Path& fileName : fileNames)
@@ -70,7 +72,7 @@ void FileSearcher::search(const PathList& originalFileNames, const Path& savePat
     if (!found && !downloadPath.isEmpty())
     {
         usedPath = downloadPath;
-        findInDir(usedPath, adjustedFileNames, forceAppendExt);
+        std::ignore = findInDir(usedPath, adjustedFileNames, forceAppendExt);
     }
 
     promise.addResult(FileSearchResult{ .savePath = usedPath, .fileNames = adjustedFileNames });

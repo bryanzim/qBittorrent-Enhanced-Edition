@@ -38,14 +38,14 @@
 #include <QPainter>
 #include <QProgressBar>
 
-TorrentContentItemDelegate::TorrentContentItemDelegate(QWidget* parent)
-    : QStyledItemDelegate(parent)
+TorrentContentItemDelegate::TorrentContentItemDelegate(QWidget* const parent)
+    : QStyledItemDelegate{ parent }
 {
 }
 
-void TorrentContentItemDelegate::setEditorData(QWidget* editor, const QModelIndex& index) const
+void TorrentContentItemDelegate::setEditorData(QWidget* const editor, const QModelIndex& index) const
 {
-    auto* combobox = static_cast<QComboBox*>(editor);
+    auto* const combobox = static_cast<QComboBox*>(editor);
     // Set combobox index
     const int priority = index.data(TorrentContentModel::UnderlyingDataRole).toInt();
     switch (static_cast<BitTorrent::DownloadPriority>(priority))
@@ -68,14 +68,14 @@ void TorrentContentItemDelegate::setEditorData(QWidget* editor, const QModelInde
     }
 }
 
-QWidget* TorrentContentItemDelegate::createEditor(QWidget* parent, const QStyleOptionViewItem&, const QModelIndex& index) const
+QWidget* TorrentContentItemDelegate::createEditor(QWidget* const parent, [[maybe_unused]] const QStyleOptionViewItem& option, const QModelIndex& index) const
 {
     if (index.column() != TorrentContentModelItem::COL_PRIO)
     {
         return nullptr;
     }
 
-    auto* editor = new QComboBox(parent);
+    auto* const editor = new QComboBox{ parent };
     editor->setAutoFillBackground(true);
     editor->setFocusPolicy(Qt::StrongFocus);
     editor->addItem(tr("Do not download", "Do not download (priority)"));
@@ -97,9 +97,9 @@ QWidget* TorrentContentItemDelegate::createEditor(QWidget* parent, const QStyleO
     return editor;
 }
 
-void TorrentContentItemDelegate::setModelData(QWidget* editor, QAbstractItemModel* model, const QModelIndex& index) const
+void TorrentContentItemDelegate::setModelData(QWidget* const editor, QAbstractItemModel* const model, const QModelIndex& index) const
 {
-    const auto* combobox = static_cast<QComboBox*>(editor);
+    const auto* const combobox = static_cast<QComboBox*>(editor);
 
     BitTorrent::DownloadPriority prio = BitTorrent::DownloadPriority::Normal; // NORMAL
     switch (combobox->currentIndex())
@@ -127,12 +127,12 @@ void TorrentContentItemDelegate::setModelData(QWidget* editor, QAbstractItemMode
     }
 }
 
-void TorrentContentItemDelegate::updateEditorGeometry(QWidget* editor, const QStyleOptionViewItem& option, const QModelIndex&) const
+void TorrentContentItemDelegate::updateEditorGeometry(QWidget* const editor, const QStyleOptionViewItem& option, [[maybe_unused]] const QModelIndex& parent) const
 {
     editor->setGeometry(option.rect);
 }
 
-void TorrentContentItemDelegate::paint(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const
+void TorrentContentItemDelegate::paint(QPainter* const painter, const QStyleOptionViewItem& option, const QModelIndex& index) const
 {
     switch (index.column())
     {

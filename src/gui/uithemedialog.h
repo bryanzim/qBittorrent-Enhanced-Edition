@@ -49,7 +49,7 @@ class UIThemeDialog final : public QDialog
     Q_DISABLE_COPY_MOVE(UIThemeDialog)
 
 public:
-    explicit UIThemeDialog(QWidget* parent = nullptr);
+    explicit UIThemeDialog(QWidget* const parent = nullptr);
     ~UIThemeDialog() override;
 
     void accept() override;
@@ -57,8 +57,8 @@ public:
 private:
     void loadColors();
     void loadIcons();
-    bool storeColors();
-    bool storeIcons();
+    [[nodiscard]] bool storeColors();
+    [[nodiscard]] bool storeIcons();
 
     Ui::UIThemeDialog* m_ui = nullptr;
 

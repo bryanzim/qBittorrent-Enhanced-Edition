@@ -40,7 +40,7 @@
 
 namespace
 {
-    QColor dlPieceColor(const QColor& pieceColor)
+    [[nodiscard]] QColor dlPieceColor(const QColor& pieceColor)
     {
         const QColor color = UIThemeManager::instance()->getColor(u"PiecesBar.PartialPiece"_s);
         if (color.isValid())
@@ -53,13 +53,13 @@ namespace
     }
 }
 
-DownloadedPiecesBar::DownloadedPiecesBar(QWidget* parent)
-    : base(parent)
+DownloadedPiecesBar::DownloadedPiecesBar(QWidget* const parent)
+    : base{ parent }
 {
     updateColorsImpl();
 }
 
-QList<float> DownloadedPiecesBar::bitfieldToFloatVector(const QBitArray& vecin, int reqSize)
+QList<float> DownloadedPiecesBar::bitfieldToFloatVector(const QBitArray& vecin, const int reqSize)
 {
     QList<float> result(reqSize, 0.0);
     if (vecin.isEmpty())

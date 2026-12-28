@@ -45,10 +45,10 @@ const std::optional<Tag> TorrentFilter::AnyTag;
 const std::optional<QString> TorrentFilter::AnyTrackerHost;
 const std::optional<TorrentAnnounceStatus> TorrentFilter::AnyAnnounceStatus;
 
-QString getTrackerHost(const QString& url)
+[[nodiscard]] QString getTrackerHost(const QString& url)
 {
     // We want the hostname.
-    if (const QString host = QUrl(url).host(); !host.isEmpty())
+    if (const QString host = QUrl{ url }.host(); !host.isEmpty())
     {
         return host;
     }
@@ -235,7 +235,7 @@ bool TorrentFilter::matchPrivate(const Torrent* const torrent) const
     return m_private == torrent->isPrivate();
 }
 
-bool TorrentFilter::matchTracker(const Torrent* torrent) const
+bool TorrentFilter::matchTracker(const Torrent* const torrent) const
 {
     if (!m_trackerHost)
     {

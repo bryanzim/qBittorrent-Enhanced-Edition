@@ -57,7 +57,7 @@ struct QBtCommandLineParameters
     int webUIPort = -1;
     int torrentingPort = -1;
     std::optional<bool> skipDialog;
-    Path profileDir;
+    Path profileDir{};
     QString configurationName;
 
     QStringList torrentSources;
@@ -65,8 +65,8 @@ struct QBtCommandLineParameters
 
     QString unknownParameter;
 
-    QBtCommandLineParameters() = default;
-    explicit QBtCommandLineParameters(const QProcessEnvironment&);
+    explicit QBtCommandLineParameters() = default;
+    explicit QBtCommandLineParameters(const QProcessEnvironment& env);
 };
 
 class CommandLineParameterError : public RuntimeError
@@ -75,5 +75,5 @@ public:
     using RuntimeError::RuntimeError;
 };
 
-QBtCommandLineParameters parseCommandLine(const QStringList& args);
+[[nodiscard]] QBtCommandLineParameters parseCommandLine(const QStringList& args);
 void displayUsage(const QString& prgName);

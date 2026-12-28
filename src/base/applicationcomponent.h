@@ -45,7 +45,7 @@ public:
     [[nodiscard]] IApplication* app() const;
 
 protected:
-    explicit ApplicationComponentBase(IApplication* app);
+    explicit ApplicationComponentBase(IApplication* const app);
 
 private:
     IApplication* m_app = nullptr;
@@ -60,8 +60,8 @@ class ApplicationComponent : public Base, public ApplicationComponentBase
 {
 public:
     template <typename... Args>
-    explicit ApplicationComponent(IApplication* app, Args&&... args)
-        : Base(std::forward<Args>(args)...), ApplicationComponentBase(app)
+    explicit ApplicationComponent(IApplication* const app, Args&&... args)
+        : Base{ std::forward<Args>(args)... }, ApplicationComponentBase{ app }
     {
     }
 };

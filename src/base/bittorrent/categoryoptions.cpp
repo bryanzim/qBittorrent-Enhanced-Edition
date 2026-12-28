@@ -47,16 +47,16 @@ const QString OPTION_SHARELIMITSMODE = u"share_limits_mode"_s;
 BitTorrent::CategoryOptions BitTorrent::CategoryOptions::fromJSON(const QJsonObject& jsonObj)
 {
     CategoryOptions options;
-    options.savePath = Path(jsonObj.value(OPTION_SAVEPATH).toString());
+    options.savePath = Path{ jsonObj.value(OPTION_SAVEPATH).toString() };
 
     const QJsonValue downloadPathValue = jsonObj.value(OPTION_DOWNLOADPATH);
     if (downloadPathValue.isBool())
     {
-        options.downloadPath = { downloadPathValue.toBool(), {} };
+        options.downloadPath = { downloadPathValue.toBool(), Path{} };
     }
     else if (downloadPathValue.isString())
     {
-        options.downloadPath = { true, Path(downloadPathValue.toString()) };
+        options.downloadPath = { true, Path{ downloadPathValue.toString() } };
     }
 
     options.shareLimits.ratioLimit = jsonObj.value(OPTION_RATIOLIMIT).toDouble(DEFAULT_RATIO_LIMIT);

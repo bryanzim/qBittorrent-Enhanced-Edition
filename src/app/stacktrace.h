@@ -30,4 +30,4 @@
 
 #include <string>
 
-std::string getStacktrace();
+[[nodiscard]] std::string getStacktrace();

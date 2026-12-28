@@ -38,7 +38,7 @@ class AsyncFileStorage final : public QObject
     Q_DISABLE_COPY_MOVE(AsyncFileStorage)
 
 public:
-    explicit AsyncFileStorage(const Path& storageFolderPath, QObject* parent = nullptr);
+    explicit AsyncFileStorage(const Path& storageFolderPath, QObject* const parent = nullptr);
 
     void store(const Path& filePath, const QByteArray& data);
 

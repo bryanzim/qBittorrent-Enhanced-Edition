@@ -43,18 +43,18 @@ class WatchedFoldersModel final : public QAbstractListModel
     Q_DISABLE_COPY_MOVE(WatchedFoldersModel)
 
 public:
-    explicit WatchedFoldersModel(TorrentFilesWatcher* fsWatcher, QObject* parent = nullptr);
+    explicit WatchedFoldersModel(TorrentFilesWatcher* const fsWatcher, QObject* const parent = nullptr);
 
     [[nodiscard]] int rowCount(const QModelIndex& parent = {}) const override;
     [[nodiscard]] int columnCount(const QModelIndex& parent = {}) const override;
-    [[nodiscard]] QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
-    [[nodiscard]] QVariant headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const override;
-    bool removeRows(int row, int count, const QModelIndex& parent = QModelIndex()) override;
+    [[nodiscard]] QVariant data(const QModelIndex& index, const int role = Qt::DisplayRole) const override;
+    [[nodiscard]] QVariant headerData(const int section, const Qt::Orientation orientation, const int role = Qt::DisplayRole) const override;
+    [[nodiscard]] bool removeRows(const int row, const int count, const QModelIndex& parent = QModelIndex{}) override;
 
     void addFolder(const Path& path, const TorrentFilesWatcher::WatchedFolderOptions& options);
 
-    [[nodiscard]] TorrentFilesWatcher::WatchedFolderOptions folderOptions(int row) const;
-    void setFolderOptions(int row, const TorrentFilesWatcher::WatchedFolderOptions& options);
+    [[nodiscard]] TorrentFilesWatcher::WatchedFolderOptions folderOptions(const int row) const;
+    void setFolderOptions(const int row, const TorrentFilesWatcher::WatchedFolderOptions& options);
 
     void apply();
 

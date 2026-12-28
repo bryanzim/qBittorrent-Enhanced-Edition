@@ -39,10 +39,10 @@ class TransferListDelegate final : public QStyledItemDelegate
     Q_DISABLE_COPY_MOVE(TransferListDelegate)
 
 public:
-    explicit TransferListDelegate(QObject* parent);
+    explicit TransferListDelegate(QObject* const parent);
 
-    QSize sizeHint(const QStyleOptionViewItem& option, const QModelIndex& index) const override;
-    void paint(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const override;
+    [[nodiscard]] QSize sizeHint(const QStyleOptionViewItem& option, const QModelIndex& index) const override;
+    void paint(QPainter* const painter, const QStyleOptionViewItem& option, const QModelIndex& index) const override;
 
 private:
     ProgressBarPainter m_progressBarPainter;

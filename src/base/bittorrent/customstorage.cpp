@@ -41,6 +41,8 @@
 #endif
 #include <libtorrent/session.hpp>
 
+#include <utility>
+
 std::unique_ptr<lt::disk_interface> customDiskIOConstructor(
     lt::io_context& ioContext, const lt::settings_interface& settings, lt::counters& counters)
 {
@@ -76,7 +78,7 @@ lt::storage_holder CustomDiskIOThread::new_torrent(const lt::storage_params& sto
 {
     lt::storage_holder storageHolder = m_nativeDiskIO->new_torrent(storageParams, torrent);
     m_storageData[storageHolder] = {
-        .savePath = Path(storageParams.path),
+        .savePath = Path{ storageParams.path },
 #if LIBTORRENT_VERSION_NUM >= 20100
         .files = storageParams.files,
         .renamedFiles = storageParams.renamed_files,
@@ -88,32 +90,32 @@ lt::storage_holder CustomDiskIOThread::new_torrent(const lt::storage_params& sto
     return storageHolder;
 }
 
-void CustomDiskIOThread::remove_torrent(lt::storage_index_t storage)
+void CustomDiskIOThread::remove_torrent(const lt::storage_index_t storage)
 {
     m_nativeDiskIO->remove_torrent(storage);
 }
 
-void CustomDiskIOThread::async_read(lt::storage_index_t storage, const lt::peer_request& peerRequest, std::function<void(lt::disk_buffer_holder, const lt::storage_error&)> handler, lt::disk_job_flags_t flags)
+void CustomDiskIOThread::async_read(const lt::storage_index_t storage, const lt::peer_request& peerRequest, std::function<void(lt::disk_buffer_holder, const lt::storage_error&)> handler, const lt::disk_job_flags_t flags)
 {
     m_nativeDiskIO->async_read(storage, peerRequest, std::move(handler), flags);
 }
 
-bool CustomDiskIOThread::async_write(lt::storage_index_t storage, const lt::peer_request& peerRequest, const char* buf, std::shared_ptr<lt::disk_observer> diskObserver, std::function<void(const lt::storage_error&)> handler, lt::disk_job_flags_t flags)
+bool CustomDiskIOThread::async_write(const lt::storage_index_t storage, const lt::peer_request& peerRequest, const char* const buf, std::shared_ptr<lt::disk_observer> diskObserver, std::function<void(const lt::storage_error&)> handler, const lt::disk_job_flags_t flags)
 {
     return m_nativeDiskIO->async_write(storage, peerRequest, buf, std::move(diskObserver), std::move(handler), flags);
 }
 
-void CustomDiskIOThread::async_hash(lt::storage_index_t storage, lt::piece_index_t piece, lt::span<lt::sha256_hash> hash, lt::disk_job_flags_t flags, std::function<void(lt::piece_index_t, const lt::sha1_hash&, const lt::storage_error&)> handler)
+void CustomDiskIOThread::async_hash(const lt::storage_index_t storage, const lt::piece_index_t piece, const lt::span<lt::sha256_hash> hash, const lt::disk_job_flags_t flags, std::function<void(lt::piece_index_t, const lt::sha1_hash&, const lt::storage_error&)> handler)
 {
     m_nativeDiskIO->async_hash(storage, piece, hash, flags, std::move(handler));
 }
 
-void CustomDiskIOThread::async_hash2(lt::storage_index_t storage, lt::piece_index_t piece, int offset, lt::disk_job_flags_t flags, std::function<void(lt::piece_index_t, const lt::sha256_hash&, const lt::storage_error&)> handler)
+void CustomDiskIOThread::async_hash2(const lt::storage_index_t storage, const lt::piece_index_t piece, const int offset, const lt::disk_job_flags_t flags, std::function<void(lt::piece_index_t, const lt::sha256_hash&, const lt::storage_error&)> handler)
 {
     m_nativeDiskIO->async_hash2(storage, piece, offset, flags, std::move(handler));
 }
 
-void CustomDiskIOThread::async_move_storage(lt::storage_index_t storage, std::string path, lt::move_flags_t flags, std::function<void(lt::status_t, const std::string&, const lt::storage_error&)> handler)
+void CustomDiskIOThread::async_move_storage(const lt::storage_index_t storage, const std::string path, const lt::move_flags_t flags, std::function<void(lt::status_t, const std::string&, const lt::storage_error&)> handler)
 {
     const Path newSavePath{ path };
 
@@ -137,25 +139,25 @@ void CustomDiskIOThread::async_move_storage(lt::storage_index_t storage, std::st
     });
 }
 
-void CustomDiskIOThread::async_release_files(lt::storage_index_t storage, std::function<void()> handler)
+void CustomDiskIOThread::async_release_files(const lt::storage_index_t storage, std::function<void()> handler)
 {
     m_nativeDiskIO->async_release_files(storage, std::move(handler));
 }
 
-void CustomDiskIOThread::async_check_files(lt::storage_index_t storage, const lt::add_torrent_params* resume_data, lt::aux::vector<std::string, lt::file_index_t> links, std::function<void(lt::status_t, const lt::storage_error&)> handler)
+void CustomDiskIOThread::async_check_files(const lt::storage_index_t storage, const lt::add_torrent_params* const resume_data, lt::aux::vector<std::string, lt::file_index_t> links, std::function<void(lt::status_t, const lt::storage_error&)> handler)
 {
     handleCompleteFiles(storage, m_storageData[storage].savePath);
     m_nativeDiskIO->async_check_files(storage, resume_data, std::move(links), std::move(handler));
 }
 
-void CustomDiskIOThread::async_stop_torrent(lt::storage_index_t storage, std::function<void()> handler)
+void CustomDiskIOThread::async_stop_torrent(const lt::storage_index_t storage, std::function<void()> handler)
 {
     m_nativeDiskIO->async_stop_torrent(storage, std::move(handler));
 }
 
-void CustomDiskIOThread::async_rename_file(lt::storage_index_t storage, lt::file_index_t index, std::string name, std::function<void(const std::string&, lt::file_index_t, const lt::storage_error&)> handler)
+void CustomDiskIOThread::async_rename_file(const lt::storage_index_t storage, const lt::file_index_t index, const std::string name, std::function<void(const std::string&, lt::file_index_t, const lt::storage_error&)> handler)
 {
-    m_nativeDiskIO->async_rename_file(storage, index, name, [=, this, handler = std::move(handler)](const std::string& name, lt::file_index_t index, const lt::storage_error& error) {
+    m_nativeDiskIO->async_rename_file(storage, index, name, [=, this, handler = std::move(handler)](const std::string& name, const lt::file_index_t index, const lt::storage_error& error) {
         if (!error)
         {
 #if LIBTORRENT_VERSION_NUM >= 20100
@@ -168,12 +170,12 @@ void CustomDiskIOThread::async_rename_file(lt::storage_index_t storage, lt::file
     });
 }
 
-void CustomDiskIOThread::async_delete_files(lt::storage_index_t storage, lt::remove_flags_t options, std::function<void(const lt::storage_error&)> handler)
+void CustomDiskIOThread::async_delete_files(const lt::storage_index_t storage, const lt::remove_flags_t options, std::function<void(const lt::storage_error&)> handler)
 {
     m_nativeDiskIO->async_delete_files(storage, options, std::move(handler));
 }
 
-void CustomDiskIOThread::async_set_file_priority(lt::storage_index_t storage, lt::aux::vector<lt::download_priority_t, lt::file_index_t> priorities, std::function<void(const lt::storage_error&, lt::aux::vector<lt::download_priority_t, lt::file_index_t>)> handler)
+void CustomDiskIOThread::async_set_file_priority(const lt::storage_index_t storage, lt::aux::vector<lt::download_priority_t, lt::file_index_t> priorities, std::function<void(const lt::storage_error&, lt::aux::vector<lt::download_priority_t, lt::file_index_t>)> handler)
 {
     m_nativeDiskIO->async_set_file_priority(storage, std::move(priorities), [=, this, handler = std::move(handler)](const lt::storage_error& error, const lt::aux::vector<lt::download_priority_t, lt::file_index_t>& priorities) {
         m_storageData[storage].filePriorities = priorities;
@@ -181,7 +183,7 @@ void CustomDiskIOThread::async_set_file_priority(lt::storage_index_t storage, lt
     });
 }
 
-void CustomDiskIOThread::async_clear_piece(lt::storage_index_t storage, lt::piece_index_t index, std::function<void(lt::piece_index_t)> handler)
+void CustomDiskIOThread::async_clear_piece(const lt::storage_index_t storage, const lt::piece_index_t index, std::function<void(lt::piece_index_t)> handler)
 {
     m_nativeDiskIO->async_clear_piece(storage, index, std::move(handler));
 }
@@ -191,12 +193,12 @@ void CustomDiskIOThread::update_stats_counters(lt::counters& counters) const
     m_nativeDiskIO->update_stats_counters(counters);
 }
 
-std::vector<lt::open_file_state> CustomDiskIOThread::get_status(lt::storage_index_t index) const
+std::vector<lt::open_file_state> CustomDiskIOThread::get_status(const lt::storage_index_t index) const
 {
     return m_nativeDiskIO->get_status(index);
 }
 
-void CustomDiskIOThread::abort(bool wait)
+void CustomDiskIOThread::abort(const bool wait)
 {
     m_nativeDiskIO->abort(wait);
 }
@@ -211,7 +213,7 @@ void CustomDiskIOThread::settings_updated()
     m_nativeDiskIO->settings_updated();
 }
 
-void CustomDiskIOThread::handleCompleteFiles(lt::storage_index_t storage, const Path& savePath)
+void CustomDiskIOThread::handleCompleteFiles(const lt::storage_index_t storage, const Path& savePath)
 {
     const StorageData storageData = m_storageData[storage];
 #if LIBTORRENT_VERSION_NUM >= 20100
@@ -243,7 +245,7 @@ void CustomDiskIOThread::handleCompleteFiles(lt::storage_index_t storage, const 
             {
                 if (Utils::Fs::removeFile(incompleteFilePath))
                 {
-                    Utils::Fs::renameFile(completeFilePath, incompleteFilePath);
+                    std::ignore = Utils::Fs::renameFile(completeFilePath, incompleteFilePath);
                 }
             }
         }
@@ -252,9 +254,9 @@ void CustomDiskIOThread::handleCompleteFiles(lt::storage_index_t storage, const 
 
 #else
 
-lt::storage_interface* customStorageConstructor(const lt::storage_params& params, lt::file_pool& pool)
+[[nodiscard]] lt::storage_interface* customStorageConstructor(const lt::storage_params& params, lt::file_pool& pool)
 {
-    return new CustomStorage(params, pool);
+    return new CustomStorage{ params, pool };
 }
 
 CustomStorage::CustomStorage(const lt::storage_params& params, lt::file_pool& filePool)
@@ -274,7 +276,7 @@ void CustomStorage::set_file_priority(lt::aux::vector<lt::download_priority_t, l
     lt::default_storage::set_file_priority(priorities, ec);
 }
 
-lt::status_t CustomStorage::move_storage(const std::string& savePath, lt::move_flags_t flags, lt::storage_error& ec)
+lt::status_t CustomStorage::move_storage(const std::string& savePath, const lt::move_flags_t flags, lt::storage_error& ec)
 {
     const Path newSavePath{ savePath };
 

@@ -70,7 +70,7 @@ public:
     Q_ENUM(Mode)
 
     [[nodiscard]] Mode mode() const;
-    void setMode(Mode mode);
+    void setMode(const Mode mode);
 
     [[nodiscard]] Path selectedPath() const;
     void setSelectedPath(const Path& path);
@@ -86,7 +86,7 @@ public:
 
     /// The browse button caption is "..." if true, and "Browse" otherwise
     [[nodiscard]] bool briefBrowseButtonCaption() const;
-    void setBriefBrowseButtonCaption(bool brief);
+    void setBriefBrowseButtonCaption(const bool brief);
 
     [[nodiscard]] QString dialogCaption() const;
     void setDialogCaption(const QString& caption);
@@ -97,7 +97,7 @@ signals:
     void selectedPathChanged(const Path& path);
 
 protected:
-    explicit FileSystemPathEdit(Private::IFileEditorWithCompletion* editor, QWidget* parent);
+    explicit FileSystemPathEdit(Private::IFileEditorWithCompletion* const editor, QWidget* const parent);
 
     template <class Widget>
     [[nodiscard]] Widget* editWidget() const
@@ -130,7 +130,7 @@ class FileSystemPathLineEdit final : public FileSystemPathEdit
     using WidgetType = Private::FileLineEdit;
 
 public:
-    explicit FileSystemPathLineEdit(QWidget* parent = nullptr);
+    explicit FileSystemPathLineEdit(QWidget* const parent = nullptr);
 
     void clear() override;
 
@@ -146,20 +146,20 @@ class FileSystemPathComboEdit final : public FileSystemPathEdit
     using WidgetType = Private::FileComboEdit;
 
 public:
-    explicit FileSystemPathComboEdit(QWidget* parent = nullptr);
+    explicit FileSystemPathComboEdit(QWidget* const parent = nullptr);
 
     void clear() override;
 
     [[nodiscard]] int count() const;
-    [[nodiscard]] Path item(int index) const;
+    [[nodiscard]] Path item(const int index) const;
     void addItem(const Path& path);
-    void insertItem(int index, const Path& path);
+    void insertItem(const int index, const Path& path);
 
     [[nodiscard]] int currentIndex() const;
-    void setCurrentIndex(int index);
+    void setCurrentIndex(const int index);
 
     [[nodiscard]] int maxVisibleItems() const;
-    void setMaxVisibleItems(int maxItems);
+    void setMaxVisibleItems(const int maxItems);
 
 private:
     [[nodiscard]] QString editWidgetText() const override;

@@ -30,6 +30,8 @@
 
 #include "searchwidget.h"
 
+#include <QtSystemDetection>
+
 #include "base/global.h"
 #include "base/logger.h"
 #include "base/preferences.h"
@@ -68,7 +70,6 @@
 #include <QStringList>
 #include <QStringListModel>
 #include <QThread>
-#include <QtSystemDetection>
 
 #include <utility>
 
@@ -105,7 +106,7 @@ namespace
         using QSortFilterProxyModel::QSortFilterProxyModel;
 
     private:
-        bool lessThan(const QModelIndex& left, const QModelIndex& right) const override
+        [[nodiscard]] bool lessThan(const QModelIndex& left, const QModelIndex& right) const override
         {
             const int result = m_naturalCompare(left.data(sortRole()).toString(), right.data(sortRole()).toString());
             return result < 0;
@@ -126,7 +127,7 @@ namespace
         QString currentTabID;
     };
 
-    QString statusIconName(const SearchJobWidget::Status st)
+    [[nodiscard]] QString statusIconName(const SearchJobWidget::Status st)
     {
         switch (st)
         {
@@ -145,12 +146,12 @@ namespace
         }
     }
 
-    Path makeDataFilePath(const QString& fileName)
+    [[nodiscard]] Path makeDataFilePath(const QString& fileName)
     {
-        return specialFolderLocation(SpecialFolder::Data) / Path(DATA_FOLDER_NAME) / Path(fileName);
+        return specialFolderLocation(SpecialFolder::Data) / Path{ DATA_FOLDER_NAME } / Path{ fileName };
     }
 
-    QString makeTabName(SearchJobWidget* searchJobWdget)
+    [[nodiscard]] QString makeTabName(SearchJobWidget* const searchJobWdget)
     {
         Q_ASSERT(searchJobWdget);
         if (!searchJobWdget)
@@ -159,11 +160,11 @@ namespace
         }
 
         QString tabName = searchJobWdget->searchPattern();
-        tabName.replace(QRegularExpression(u"&{1}"_s), u"&&"_s);
+        tabName.replace(QRegularExpression{ u"&{1}"_s }, u"&&"_s);
         return tabName;
     }
 
-    nonstd::expected<QStringList, QString> loadHistory(const Path& filePath)
+    [[nodiscard]] nonstd::expected<QStringList, QString> loadHistory(const Path& filePath)
     {
         const auto readResult = Utils::IO::readFile(filePath, HISTORY_FILE_MAX_SIZE);
         if (!readResult)
@@ -187,7 +188,7 @@ namespace
         return history;
     }
 
-    nonstd::expected<SessionData, QString> loadSession(const Path& filePath)
+    [[nodiscard]] nonstd::expected<SessionData, QString> loadSession(const Path& filePath)
     {
         const auto readResult = Utils::IO::readFile(filePath, SESSION_FILE_MAX_SIZE);
         if (!readResult)
@@ -261,7 +262,7 @@ namespace
         return SessionData{ .tabs = tabs, .currentTabID = currentTabVal.toString() };
     }
 
-    nonstd::expected<QList<SearchResult>, QString> loadSearchResults(const Path& filePath)
+    [[nodiscard]] nonstd::expected<QList<SearchResult>, QString> loadSearchResults(const Path& filePath)
     {
         const auto readResult = Utils::IO::readFile(filePath, RESULTS_FILE_MAX_SIZE);
         if (!readResult)
@@ -393,7 +394,7 @@ class SearchWidget::DataStorage final : public QObject
 public:
     using QObject::QObject;
 
-    void loadSession(bool withSearchResults);
+    void loadSession(const bool withSearchResults);
     void storeSession(const SessionData& sessionData);
     void removeSession();
     void storeTab(const QString& tabID, const QList<SearchResult>& searchResults);
@@ -408,8 +409,8 @@ signals:
     void tabLoaded(const QString& tabID, const QString& searchPattern, const QList<SearchResult>& searchResults);
 };
 
-SearchWidget::SearchWidget(IGUIApplication* app, QWidget* parent)
-    : GUIApplicationComponent(app, parent), m_ui{ new Ui::SearchWidget() }, m_ioThread{ new QThread }, m_dataStorage{ new DataStorage }
+SearchWidget::SearchWidget(IGUIApplication* const app, QWidget* const parent)
+    : GUIApplicationComponent{ app, parent }, m_ui{ new Ui::SearchWidget{} }, m_ioThread{ new QThread }, m_dataStorage{ new DataStorage }
 {
     m_ui->setupUi(this);
 
@@ -445,7 +446,7 @@ SearchWidget::SearchWidget(IGUIApplication* app, QWidget* parent)
         }
 
         // Reset current search pattern
-        auto* searchJobWidget = static_cast<SearchJobWidget*>(m_ui->tabWidget->widget(tabIndex));
+        auto* const searchJobWidget = static_cast<SearchJobWidget*>(m_ui->tabWidget->widget(tabIndex));
         const QString pattern = searchJobWidget->searchPattern();
         if (pattern != m_ui->lineEditSearchPattern->text())
         {
@@ -455,7 +456,7 @@ SearchWidget::SearchWidget(IGUIApplication* app, QWidget* parent)
         }
     });
 
-    const auto* searchManager = SearchPluginManager::instance();
+    const auto* const searchManager = SearchPluginManager::instance();
     const auto onPluginChanged = [this]() {
         fillPluginComboBox();
         fillCatCombobox();
@@ -477,12 +478,12 @@ SearchWidget::SearchWidget(IGUIApplication* app, QWidget* parent)
     connect(m_ui->selectPlugin, qOverload<int>(&QComboBox::currentIndexChanged), this, &SearchWidget::selectMultipleBox);
     connect(m_ui->selectPlugin, qOverload<int>(&QComboBox::currentIndexChanged), this, &SearchWidget::fillCatCombobox);
 
-    const auto* focusSearchHotkey = new QShortcut(QKeySequence::Find, this);
+    const auto* const focusSearchHotkey = new QShortcut{ QKeySequence::Find, this };
     connect(focusSearchHotkey, &QShortcut::activated, this, &SearchWidget::toggleFocusBetweenLineEdits);
-    const auto* focusSearchHotkeyAlternative = new QShortcut((Qt::CTRL | Qt::Key_E), this);
+    const auto* const focusSearchHotkeyAlternative = new QShortcut{ (Qt::CTRL | Qt::Key_E), this };
     connect(focusSearchHotkeyAlternative, &QShortcut::activated, this, &SearchWidget::toggleFocusBetweenLineEdits);
 
-    const auto* closeTabHotkey = new QShortcut(QKeySequence::Close, this);
+    const auto* const closeTabHotkey = new QShortcut{ QKeySequence::Close, this };
     connect(closeTabHotkey, &QShortcut::activated, this, [this]() {
         const int currentIndex = m_ui->tabWidget->currentIndex();
         if (currentIndex >= 0)
@@ -505,7 +506,7 @@ SearchWidget::SearchWidget(IGUIApplication* app, QWidget* parent)
     restoreSession();
 }
 
-bool SearchWidget::eventFilter(QObject* object, QEvent* event)
+bool SearchWidget::eventFilter(QObject* const object, QEvent* const event)
 {
     if (object == m_ui->tabWidget->tabBar())
     {
@@ -515,7 +516,7 @@ bool SearchWidget::eventFilter(QObject* object, QEvent* event)
             return false;
         }
 
-        const auto* mouseEvent = static_cast<QMouseEvent*>(event);
+        const auto* const mouseEvent = static_cast<QMouseEvent*>(event);
         const int tabIndex = m_ui->tabWidget->tabBar()->tabAt(mouseEvent->pos());
         if (tabIndex >= 0)
         {
@@ -544,7 +545,7 @@ bool SearchWidget::eventFilter(QObject* object, QEvent* event)
 
 void SearchWidget::onPreferencesChanged()
 {
-    const auto* pref = Preferences::instance();
+    const auto* const pref = Preferences::instance();
 
     const bool storeOpenedTabs = pref->storeSearchJobs();
     const bool isStoreOpenedTabsChanged = storeOpenedTabs != m_storeOpenedTabs;
@@ -575,7 +576,7 @@ void SearchWidget::onPreferencesChanged()
         {
             for (int tabIndex = (m_ui->tabWidget->count() - 1); tabIndex >= 0; --tabIndex)
             {
-                const auto* tab = static_cast<SearchJobWidget*>(m_ui->tabWidget->widget(tabIndex));
+                const auto* const tab = static_cast<SearchJobWidget*>(m_ui->tabWidget->widget(tabIndex));
                 QMetaObject::invokeMethod(m_dataStorage, [this, tabID = tab->id(), searchResults = tab->searchResults()] {
                     m_dataStorage->storeTab(tabID, searchResults);
                 });
@@ -585,7 +586,7 @@ void SearchWidget::onPreferencesChanged()
         {
             for (int tabIndex = (m_ui->tabWidget->count() - 1); tabIndex >= 0; --tabIndex)
             {
-                const auto* tab = static_cast<SearchJobWidget*>(m_ui->tabWidget->widget(tabIndex));
+                const auto* const tab = static_cast<SearchJobWidget*>(m_ui->tabWidget->widget(tabIndex));
                 QMetaObject::invokeMethod(m_dataStorage, [this, tabID = tab->id()] { m_dataStorage->removeTab(tabID); });
             }
         }
@@ -707,7 +708,7 @@ QString SearchWidget::generateTabID() const
     }
 }
 
-int SearchWidget::addTab(const QString& tabID, SearchJobWidget* searchJobWdget)
+int SearchWidget::addTab(const QString& tabID, SearchJobWidget* const searchJobWdget)
 {
     Q_ASSERT(!m_tabWidgets.contains(tabID));
 
@@ -793,7 +794,7 @@ void SearchWidget::saveSession()
     SessionData sessionData;
     for (int tabIndex = 0; tabIndex < m_ui->tabWidget->count(); ++tabIndex)
     {
-        auto* searchJobWidget = static_cast<SearchJobWidget*>(m_ui->tabWidget->widget(tabIndex));
+        auto* const searchJobWidget = static_cast<SearchJobWidget*>(m_ui->tabWidget->widget(tabIndex));
         sessionData.tabs.emplaceBack(TabData{ searchJobWidget->id(), searchJobWidget->searchPattern() });
         if (currentIndex == tabIndex)
         {
@@ -808,11 +809,11 @@ void SearchWidget::createSearchPatternCompleter()
 {
     Q_ASSERT(!m_ui->lineEditSearchPattern->completer());
 
-    m_searchPatternCompleterModel = new QStringListModel(this);
-    auto* sortModel = new SearchHistorySortModel(this);
+    m_searchPatternCompleterModel = new QStringListModel{ this };
+    auto* const sortModel = new SearchHistorySortModel{ this };
     sortModel->setSourceModel(m_searchPatternCompleterModel);
     sortModel->sort(0);
-    auto* completer = new QCompleter(sortModel, this);
+    auto* const completer = new QCompleter{ sortModel, this };
     completer->setCaseSensitivity(Qt::CaseInsensitive);
     completer->setModelSorting(QCompleter::CaseInsensitivelySortedModel);
     m_ui->lineEditSearchPattern->setCompleter(completer);
@@ -827,8 +828,8 @@ void SearchWidget::restoreSession()
     }
 
     connect(m_dataStorage, &DataStorage::tabLoaded, this, [this](const QString& tabID, const QString& searchPattern, const QList<SearchResult>& searchResults) {
-        auto* restoredTab = new SearchJobWidget(tabID, searchPattern, searchResults, app(), this);
-        addTab(tabID, restoredTab);
+        auto* const restoredTab = new SearchJobWidget{ tabID, searchPattern, searchResults, app(), this };
+        std::ignore = addTab(tabID, restoredTab);
     });
 
     connect(m_dataStorage, &DataStorage::sessionLoaded, this, [this](const SessionData& sessionData) {
@@ -936,9 +937,9 @@ void SearchWidget::adjustSearchButton()
 
 void SearchWidget::showTabMenu(const int index)
 {
-    QMenu* menu = new QMenu(this);
+    QMenu* const menu = new QMenu{ this };
 
-    if (auto* searchJobWidget = static_cast<SearchJobWidget*>(m_ui->tabWidget->widget(index));
+    if (auto* const searchJobWidget = static_cast<SearchJobWidget*>(m_ui->tabWidget->widget(index));
         searchJobWidget->status() != SearchJobWidget::Status::Ongoing)
     {
         menu->addAction(tr("Refresh tab"), this, [this, searchJobWidget] { refreshTab(searchJobWidget); });
@@ -958,7 +959,7 @@ void SearchWidget::showTabMenu(const int index)
 
 void SearchWidget::pluginsButtonClicked()
 {
-    auto* dlg = new SearchPluginSelectDialog(SearchPluginManager::instance(), this);
+    auto* const dlg = new SearchPluginSelectDialog{ SearchPluginManager::instance(), this };
     dlg->setAttribute(Qt::WA_DeleteOnClose);
     dlg->show();
 }
@@ -999,11 +1000,11 @@ void SearchWidget::searchButtonClicked()
     qDebug("Search with category: %s", qUtf8Printable(selectedCategory()));
 
     // Launch search
-    auto* searchHandler = SearchPluginManager::instance()->startSearch(pattern, selectedCategory(), selectedPlugins());
+    auto* const searchHandler = SearchPluginManager::instance()->startSearch(pattern, selectedCategory(), selectedPlugins());
 
     // Tab Addition
     const QString newTabID = generateTabID();
-    auto* newTab = new SearchJobWidget(newTabID, searchHandler, app(), this);
+    auto* const newTab = new SearchJobWidget{ newTabID, searchHandler, app(), this };
     const int tabIndex = addTab(newTabID, newTab);
     m_ui->tabWidget->setTabToolTip(tabIndex, newTab->statusTip());
     m_ui->tabWidget->setTabIcon(tabIndex, UIThemeManager::instance()->getIcon(statusIconName(newTab->status())));
@@ -1018,7 +1019,7 @@ void SearchWidget::stopButtonClicked()
     m_currentSearchTab->cancelSearch();
 }
 
-void SearchWidget::tabStatusChanged(SearchJobWidget* tab)
+void SearchWidget::tabStatusChanged(SearchJobWidget* const tab)
 {
     const int tabIndex = m_ui->tabWidget->indexOf(tab);
     m_ui->tabWidget->setTabToolTip(tabIndex, tab->statusTip());
@@ -1045,7 +1046,7 @@ void SearchWidget::tabStatusChanged(SearchJobWidget* tab)
 
 void SearchWidget::closeTab(const int index)
 {
-    const auto* tab = static_cast<SearchJobWidget*>(m_ui->tabWidget->widget(index));
+    const auto* const tab = static_cast<SearchJobWidget*>(m_ui->tabWidget->widget(index));
     const QString tabID = tab->id();
     delete m_tabWidgets.take(tabID);
 
@@ -1057,7 +1058,7 @@ void SearchWidget::closeAllTabs()
 {
     for (int tabIndex = (m_ui->tabWidget->count() - 1); tabIndex >= 0; --tabIndex)
     {
-        const auto* tab = static_cast<SearchJobWidget*>(m_ui->tabWidget->widget(tabIndex));
+        const auto* const tab = static_cast<SearchJobWidget*>(m_ui->tabWidget->widget(tabIndex));
         const QString tabID = tab->id();
         delete m_tabWidgets.take(tabID);
         QMetaObject::invokeMethod(m_dataStorage, [this, tabID] { m_dataStorage->removeTab(tabID); });
@@ -1066,7 +1067,7 @@ void SearchWidget::closeAllTabs()
     saveSession();
 }
 
-void SearchWidget::refreshTab(SearchJobWidget* searchJobWidget)
+void SearchWidget::refreshTab(SearchJobWidget* const searchJobWidget)
 {
     if (!Utils::ForeignApps::pythonInfo().isValid())
     {
@@ -1075,7 +1076,7 @@ void SearchWidget::refreshTab(SearchJobWidget* searchJobWidget)
     }
 
     // Re-launch search
-    auto* searchHandler = SearchPluginManager::instance()->startSearch(searchJobWidget->searchPattern(), selectedCategory(), selectedPlugins());
+    auto* const searchHandler = SearchPluginManager::instance()->startSearch(searchJobWidget->searchPattern(), selectedCategory(), selectedPlugins());
     searchJobWidget->assignSearchHandler(searchHandler);
 }
 
@@ -1137,7 +1138,7 @@ void SearchWidget::DataStorage::storeSession(const SessionData& sessionData)
     };
 
     const Path sessionFilePath = makeDataFilePath(SESSION_FILE_NAME);
-    const auto saveResult = Utils::IO::saveToFile(sessionFilePath, QJsonDocument(sessionObj).toJson(QJsonDocument::Compact));
+    const auto saveResult = Utils::IO::saveToFile(sessionFilePath, QJsonDocument{ sessionObj }.toJson(QJsonDocument::Compact));
     if (!saveResult)
     {
         LogMsg(tr("Failed to save Search UI state. File: \"%1\". Error: \"%2\"")
@@ -1170,7 +1171,7 @@ void SearchWidget::DataStorage::storeTab(const QString& tabID, const QList<Searc
     }
 
     const Path filePath = makeDataFilePath(tabID + u".json");
-    const auto saveResult = Utils::IO::saveToFile(filePath, QJsonDocument(searchResultsArray).toJson(QJsonDocument::Compact));
+    const auto saveResult = Utils::IO::saveToFile(filePath, QJsonDocument{ searchResultsArray }.toJson(QJsonDocument::Compact));
     if (!saveResult)
     {
         LogMsg(tr("Failed to save search results. Tab: \"%1\". File: \"%2\". Error: \"%3\"")

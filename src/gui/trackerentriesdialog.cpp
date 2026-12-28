@@ -38,13 +38,12 @@
 #include <QList>
 
 #include <algorithm>
-
-
+#include <utility>
 
 #define SETTINGS_KEY(name) u"TrackerEntriesDialog/" name
 
-TrackerEntriesDialog::TrackerEntriesDialog(QWidget* parent)
-    : QDialog(parent), m_ui(new Ui::TrackerEntriesDialog)
+TrackerEntriesDialog::TrackerEntriesDialog(QWidget* const parent)
+    : QDialog{ parent }, m_ui{ new Ui::TrackerEntriesDialog }
 {
     m_ui->setupUi(this);
 
@@ -94,5 +93,5 @@ void TrackerEntriesDialog::saveSettings()
 
 void TrackerEntriesDialog::loadSettings()
 {
-    DialogGeometry::restore(this, SETTINGS_KEY(u"Geometry"_s), SETTINGS_KEY(u"Size"_s));
+    std::ignore = DialogGeometry::restore(this, SETTINGS_KEY(u"Geometry"_s), SETTINGS_KEY(u"Size"_s));
 }

@@ -28,4 +28,4 @@
 
 #pragma once
 
-void showLegalNotice(bool isInteractive);
+void showLegalNotice(const bool isInteractive);

@@ -56,12 +56,12 @@ namespace
         bool enabled = false;
     };
 
-    PluginEntryConfig parsePluginEntryConfig(const QJsonObject& jsonObj)
+    [[nodiscard]] PluginEntryConfig parsePluginEntryConfig(const QJsonObject& jsonObj)
     {
         return { .enabled = jsonObj.value(OPTION_ENABLED).toBool() };
     }
 
-    QJsonObject serializePluginEntryConfig(const PluginEntryConfig& config)
+    [[nodiscard]] QJsonObject serializePluginEntryConfig(const PluginEntryConfig& config)
     {
         return {
             { OPTION_ENABLED, config.enabled }
@@ -99,8 +99,8 @@ LuaBridgeVersion PluginsEngine::luaBridgeVersion()
     return LuaBridgeVersion{ 3, 0 };
 }
 
-PluginsEngine::PluginsEngine(QObject* parent)
-    : QObject(parent)
+PluginsEngine::PluginsEngine(QObject* const parent)
+    : QObject{ parent }
 {
     loadPlugins();
     connectEventHandlers();
@@ -117,7 +117,7 @@ PluginsEngine::~PluginsEngine()
 void PluginsEngine::loadConfig()
 {
     const int fileMaxSize = 10 * 1024 * 1024;
-    const Path path = specialFolderLocation(SpecialFolder::Config) / Path(CONF_FILE_NAME);
+    const Path path = specialFolderLocation(SpecialFolder::Config) / Path{ CONF_FILE_NAME };
 
     const auto readResult = Utils::IO::readFile(path, fileMaxSize);
     if (!readResult)
@@ -164,8 +164,8 @@ void PluginsEngine::storeConfig() const
         jsonObj[pluginID] = serializePluginEntryConfig({ .enabled = pluginEntry.enabled });
     }
 
-    const Path path = specialFolderLocation(SpecialFolder::Config) / Path(CONF_FILE_NAME);
-    const QByteArray data = QJsonDocument(jsonObj).toJson();
+    const Path path = specialFolderLocation(SpecialFolder::Config) / Path{ CONF_FILE_NAME };
+    const QByteArray data = QJsonDocument{ jsonObj }.toJson();
     const nonstd::expected<void, QString> result = Utils::IO::saveToFile(path, data);
     if (!result)
     {
@@ -190,7 +190,7 @@ PluginInfo PluginsEngine::getPluginInfo(const PluginEntry& pluginEntry) const
 
 Path PluginsEngine::pluginsPath()
 {
-    return specialFolderLocation(SpecialFolder::Data) / Path(u"plugins"_s);
+    return specialFolderLocation(SpecialFolder::Data) / Path{ u"plugins"_s };
 }
 
 QHash<QString, PluginInfo> PluginsEngine::allPlugins() const
@@ -277,13 +277,13 @@ void PluginsEngine::installPluginImpl()
         const auto iter = m_plugins.constFind(pluginID);
         if (iter == m_plugins.constEnd())
         {
-            return std::make_pair(false, PluginEntry());
+            return std::make_pair(false, PluginEntry{});
         }
 
         return std::make_pair(true, *iter);
     });
 
-    const Path targetPluginPath = pluginsPath() / Path(pluginPath.filename());
+    const Path targetPluginPath = pluginsPath() / Path{ pluginPath.filename() };
 
     if (isExistingPlugin)
     {
@@ -408,7 +408,7 @@ void PluginsEngine::uninstallPluginImpl()
     }
 
     const QString pluginID = m_pluginsToUninstall.dequeue();
-    if (auto result = Utils::Fs::removeFile(pluginsPath() / Path(pluginID + u".lua")))
+    if (auto result = Utils::Fs::removeFile(pluginsPath() / Path{ pluginID + u".lua" }))
     {
         const PluginEntry pluginEntry = m_plugins.take(pluginID);
         LogMsg(tr("Uninstalled plugin. ID: %1.").arg(pluginID));
@@ -430,7 +430,7 @@ void PluginsEngine::loadPlugins()
     const QDir pluginsDir{ pluginsPath().data() };
     for (const QString& file : pluginsDir.entryList({ u"*.lua"_s }))
     {
-        if (auto result = loadPlugin(Path(pluginsDir.absoluteFilePath(file))))
+        if (auto result = loadPlugin(Path{ pluginsDir.absoluteFilePath(file) }))
         {
             PluginEntry& pluginEntry = result.value();
             const QString pluginID = pluginEntry.id;
@@ -457,7 +457,7 @@ void PluginsEngine::connectEventHandlers()
     connectEventHandler(&BT::Session::duplicateTorrentDetected, "onDuplicateTorrentDetected");
     connectEventHandler(&BT::Session::torrentsUpdated, "onTorrentsUpdated");
 
-    connect(BT::Session::instance(), &BT::Session::torrentAdded, this, [this](BT::Torrent* torrent) {
+    connect(BT::Session::instance(), &BT::Session::torrentAdded, this, [this](BT::Torrent* const torrent) {
         callEventHandlers("onTorrentAdded", torrent);
 
         if (torrent->hasMetadata())
@@ -489,7 +489,7 @@ void PluginsEngine::connectEventHandlers()
 }
 
 template <typename Signal>
-void PluginsEngine::connectEventHandler(Signal&& signal, const char* eventHandlerName)
+void PluginsEngine::connectEventHandler(Signal&& signal, const char* const eventHandlerName)
 {
     connect(BitTorrent::Session::instance(), std::forward<Signal>(signal), this, [this, eventHandlerName](auto&&... args) {
         this->callEventHandlers(eventHandlerName, std::forward<decltype(args)>(args)...);
@@ -497,7 +497,7 @@ void PluginsEngine::connectEventHandler(Signal&& signal, const char* eventHandle
 }
 
 template <typename... Args>
-void PluginsEngine::callEventHandlers(const char* eventHandlerName, Args&&... args)
+void PluginsEngine::callEventHandlers(const char* const eventHandlerName, Args&&... args)
 {
     for (const PluginEntry& pluginEntry : asConst(m_plugins))
     {
@@ -565,7 +565,7 @@ void PluginsEngine::invokePlugin(const QString& pluginID)
 
 nonstd::expected<PluginsEngine::PluginEntry, QString> PluginsEngine::loadPlugin(const Path& path)
 {
-    auto loadResult = Plugin::load(path);
+    const auto loadResult = Plugin::load(path);
     if (!loadResult)
     {
         return nonstd::make_unexpected(loadResult.error());

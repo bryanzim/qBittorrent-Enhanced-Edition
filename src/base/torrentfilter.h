@@ -74,27 +74,27 @@ public:
     static const std::optional<QString> AnyTrackerHost;
     static const std::optional<BitTorrent::TorrentAnnounceStatus> AnyAnnounceStatus;
 
-    TorrentFilter() = default;
+    explicit TorrentFilter() = default;
     // category & tags: pass empty string for uncategorized / untagged torrents.
-    explicit TorrentFilter(Status status, const std::optional<TorrentIDSet>& idSet = AnyID, const std::optional<QString>& category = AnyCategory, const std::optional<Tag>& tag = AnyTag, const std::optional<bool>& isPrivate = {}, const std::optional<QString>& trackerHost = AnyTrackerHost, const std::optional<BitTorrent::TorrentAnnounceStatus>& announceStatus = AnyAnnounceStatus);
+    explicit TorrentFilter(const Status status, const std::optional<TorrentIDSet>& idSet = AnyID, const std::optional<QString>& category = AnyCategory, const std::optional<Tag>& tag = AnyTag, const std::optional<bool>& isPrivate = {}, const std::optional<QString>& trackerHost = AnyTrackerHost, const std::optional<BitTorrent::TorrentAnnounceStatus>& announceStatus = AnyAnnounceStatus);
 
-    bool setStatus(Status status);
-    bool setTorrentIDSet(const std::optional<TorrentIDSet>& idSet);
-    bool setCategory(const std::optional<QString>& category);
-    bool setTag(const std::optional<Tag>& tag);
-    bool setPrivate(std::optional<bool> isPrivate);
-    bool setTrackerHost(const std::optional<QString>& trackerHost);
-    bool setAnnounceStatus(const std::optional<BitTorrent::TorrentAnnounceStatus>& announceStatus);
+    [[nodiscard]] bool setStatus(const Status status);
+    [[nodiscard]] bool setTorrentIDSet(const std::optional<TorrentIDSet>& idSet);
+    [[nodiscard]] bool setCategory(const std::optional<QString>& category);
+    [[nodiscard]] bool setTag(const std::optional<Tag>& tag);
+    [[nodiscard]] bool setPrivate(const std::optional<bool> isPrivate);
+    [[nodiscard]] bool setTrackerHost(const std::optional<QString>& trackerHost);
+    [[nodiscard]] bool setAnnounceStatus(const std::optional<BitTorrent::TorrentAnnounceStatus>& announceStatus);
 
-    bool match(const BitTorrent::Torrent* torrent) const;
+    [[nodiscard]] bool match(const BitTorrent::Torrent* const torrent) const;
 
 private:
-    bool matchStatus(const BitTorrent::Torrent* torrent) const;
-    bool matchHash(const BitTorrent::Torrent* torrent) const;
-    bool matchCategory(const BitTorrent::Torrent* torrent) const;
-    bool matchTag(const BitTorrent::Torrent* torrent) const;
-    bool matchPrivate(const BitTorrent::Torrent* torrent) const;
-    bool matchTracker(const BitTorrent::Torrent* torrent) const;
+    [[nodiscard]] bool matchStatus(const BitTorrent::Torrent* const torrent) const;
+    [[nodiscard]] bool matchHash(const BitTorrent::Torrent* const torrent) const;
+    [[nodiscard]] bool matchCategory(const BitTorrent::Torrent* const torrent) const;
+    [[nodiscard]] bool matchTag(const BitTorrent::Torrent* const torrent) const;
+    [[nodiscard]] bool matchPrivate(const BitTorrent::Torrent* const torrent) const;
+    [[nodiscard]] bool matchTracker(const BitTorrent::Torrent* const torrent) const;
 
     Status m_status{ All };
     std::optional<QString> m_category;
@@ -105,4 +105,4 @@ private:
     std::optional<BitTorrent::TorrentAnnounceStatus> m_announceStatus;
 };
 
-QString getTrackerHost(const QString& url);
+[[nodiscard]] QString getTrackerHost(const QString& url);

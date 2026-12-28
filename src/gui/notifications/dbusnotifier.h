@@ -40,16 +40,16 @@ class DBusNotifier final : public QObject
     Q_DISABLE_COPY_MOVE(DBusNotifier)
 
 public:
-    explicit DBusNotifier(QObject* parent = nullptr);
+    explicit DBusNotifier(QObject* const parent = nullptr);
 
-    void showMessage(const QString& title, const QString& message, int timeout);
+    void showMessage(const QString& title, const QString& message, const int timeout);
 
 signals:
     void messageClicked();
 
 private:
-    void onActionInvoked(uint messageID, const QString& action);
-    void onNotificationClosed(uint messageID, uint reason);
+    void onActionInvoked(const uint messageID, const QString& action);
+    void onNotificationClosed(const uint messageID, const uint reason);
 
     DBusNotificationsInterface* m_notificationsInterface = nullptr;
     QSet<uint> m_activeMessages;

@@ -57,7 +57,7 @@ using namespace std::chrono_literals;
 namespace
 {
     // Disguise as browser to circumvent website blocking
-    QByteArray getBrowserUserAgent()
+    [[nodiscard]] QByteArray getBrowserUserAgent()
     {
         // Firefox release calendar
         // https://whattrainisitnow.com/calendar/
@@ -82,8 +82,8 @@ namespace
 class Net::DownloadManager::NetworkCookieJar final : public QNetworkCookieJar
 {
 public:
-    explicit NetworkCookieJar(QObject* parent = nullptr)
-        : QNetworkCookieJar(parent)
+    explicit NetworkCookieJar(QObject* const parent = nullptr)
+        : QNetworkCookieJar{ parent }
     {
         const QDateTime now = QDateTime::currentDateTime();
         QList<QNetworkCookie> cookies = Preferences::instance()->getNetworkCookies();
@@ -119,7 +119,7 @@ public:
         return cookies;
     }
 
-    bool setCookiesFromUrl(const QList<QNetworkCookie>& cookieList, const QUrl& url) override
+    [[nodiscard]] bool setCookiesFromUrl(const QList<QNetworkCookie>& cookieList, const QUrl& url) override
     {
         const QDateTime now = QDateTime::currentDateTime();
         QList<QNetworkCookie> cookies = cookieList;
@@ -133,11 +133,11 @@ public:
 
 Net::DownloadManager* Net::DownloadManager::m_instance = nullptr;
 
-Net::DownloadManager::DownloadManager(QObject* parent)
-    : QObject(parent), m_networkCookieJar{ new NetworkCookieJar(this) }, m_networkManager{ new QNetworkAccessManager(this) }
+Net::DownloadManager::DownloadManager(QObject* const parent)
+    : QObject{ parent }, m_networkCookieJar{ new NetworkCookieJar{ this } }, m_networkManager{ new QNetworkAccessManager{ this } }
 {
     m_networkManager->setCookieJar(m_networkCookieJar);
-    connect(m_networkManager, &QNetworkAccessManager::sslErrors, this, [](QNetworkReply* reply, const QList<QSslError>& errors) {
+    connect(m_networkManager, &QNetworkAccessManager::sslErrors, this, [](QNetworkReply* const reply, const QList<QSslError>& errors) {
         QStringList errorList;
         for (const QSslError& error : errors)
         {
@@ -189,7 +189,7 @@ Net::DownloadHandler* Net::DownloadManager::download(const DownloadRequest& down
     const auto serviceID = ServiceID::fromURL(downloadRequest.url());
     const bool isSequentialService = m_sequentialServices.contains(serviceID);
 
-    auto* downloadHandler = new DownloadHandlerImpl(this, downloadRequest, useProxy);
+    auto* const downloadHandler = new DownloadHandlerImpl{ this, downloadRequest, useProxy };
     connect(downloadHandler, &DownloadHandler::finished, this, [this, serviceID, downloadHandler] {
         if (!downloadHandler->assignedNetworkReply())
         {
@@ -250,7 +250,7 @@ bool Net::DownloadManager::deleteCookie(const QNetworkCookie& cookie)
 
 bool Net::DownloadManager::hasSupportedScheme(const QStringView url)
 {
-    static const QStringList schemes = QNetworkAccessManager().supportedSchemes();
+    static const QStringList schemes = QNetworkAccessManager{}.supportedSchemes();
     return std::ranges::any_of(schemes, [url](const QString& scheme) {
         return (url.size() > scheme.size()) && url.startsWith(scheme, Qt::CaseInsensitive) && (url.at(scheme.size()) == u':');
     });
@@ -258,27 +258,27 @@ bool Net::DownloadManager::hasSupportedScheme(const QStringView url)
 
 void Net::DownloadManager::applyProxySettings()
 {
-    const auto* proxyManager = ProxyConfigurationManager::instance();
+    const auto* const proxyManager = ProxyConfigurationManager::instance();
     const ProxyConfiguration proxyConfig = proxyManager->proxyConfiguration();
 
     switch (proxyConfig.type)
     {
     case Net::ProxyType::None:
     case Net::ProxyType::SOCKS4:
-        m_proxy = QNetworkProxy(QNetworkProxy::NoProxy);
+        m_proxy = QNetworkProxy{ QNetworkProxy::NoProxy };
         break;
 
     case Net::ProxyType::HTTP:
-        m_proxy = QNetworkProxy(
-            QNetworkProxy::HttpProxy, proxyConfig.ip, proxyConfig.port, (proxyConfig.authEnabled ? proxyConfig.username : QString()), (proxyConfig.authEnabled ? proxyConfig.password : QString()));
+        m_proxy = QNetworkProxy{
+            QNetworkProxy::HttpProxy, proxyConfig.ip, proxyConfig.port, (proxyConfig.authEnabled ? proxyConfig.username : QString{}), (proxyConfig.authEnabled ? proxyConfig.password : QString{}) };
         m_proxy.setCapabilities(proxyConfig.hostnameLookupEnabled
                                     ? (m_proxy.capabilities() | QNetworkProxy::HostNameLookupCapability)
                                     : (m_proxy.capabilities() & ~QNetworkProxy::HostNameLookupCapability));
         break;
 
     case Net::ProxyType::SOCKS5:
-        m_proxy = QNetworkProxy(
-            QNetworkProxy::Socks5Proxy, proxyConfig.ip, proxyConfig.port, (proxyConfig.authEnabled ? proxyConfig.username : QString()), (proxyConfig.authEnabled ? proxyConfig.password : QString()));
+        m_proxy = QNetworkProxy{
+            QNetworkProxy::Socks5Proxy, proxyConfig.ip, proxyConfig.port, (proxyConfig.authEnabled ? proxyConfig.username : QString{}), (proxyConfig.authEnabled ? proxyConfig.password : QString{}) };
         m_proxy.setCapabilities(proxyConfig.hostnameLookupEnabled
                                     ? (m_proxy.capabilities() | QNetworkProxy::HostNameLookupCapability)
                                     : (m_proxy.capabilities() & ~QNetworkProxy::HostNameLookupCapability));
@@ -296,14 +296,14 @@ void Net::DownloadManager::processWaitingJobs(const ServiceID& serviceID)
         return;
     }
 
-    auto* handler = waitingJobsIter.value().dequeue();
+    auto* const handler = waitingJobsIter.value().dequeue();
     qDebug("Downloading %s...", qUtf8Printable(handler->url()));
     processRequest(handler);
 }
 
-void Net::DownloadManager::processRequest(DownloadHandlerImpl* downloadHandler)
+void Net::DownloadManager::processRequest(DownloadHandlerImpl* const downloadHandler)
 {
-    m_networkManager->setProxy((downloadHandler->useProxy() == true) ? m_proxy : QNetworkProxy(QNetworkProxy::NoProxy));
+    m_networkManager->setProxy((downloadHandler->useProxy() == true) ? m_proxy : QNetworkProxy{ QNetworkProxy::NoProxy });
 
     const DownloadRequest downloadRequest = downloadHandler->downloadRequest();
     QNetworkRequest request{ downloadRequest.url() };
@@ -324,7 +324,7 @@ void Net::DownloadManager::processRequest(DownloadHandlerImpl* downloadHandler)
 
     request.setTransferTimeout();
 
-    QNetworkReply* reply = m_networkManager->get(request);
+    QNetworkReply* const reply = m_networkManager->get(request);
     connect(reply, &QNetworkReply::finished, this, [this, serviceID = ServiceID::fromURL(downloadHandler->url())] {
         QTimer::singleShot(m_sequentialServices.value(serviceID, 0s), this, [this, serviceID] { processWaitingJobs(serviceID); });
     });

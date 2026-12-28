@@ -32,7 +32,6 @@
 
 #include <QDialog>
 
-
 namespace Ui
 {
     class WatchedFolderOptionsDialog;
@@ -46,7 +45,7 @@ class WatchedFolderOptionsDialog final : public QDialog
     Q_DISABLE_COPY_MOVE(WatchedFolderOptionsDialog)
 
 public:
-    explicit WatchedFolderOptionsDialog(const TorrentFilesWatcher::WatchedFolderOptions& watchedFolderOptions, QWidget* parent);
+    explicit WatchedFolderOptionsDialog(const TorrentFilesWatcher::WatchedFolderOptions& watchedFolderOptions, QWidget* const parent);
     ~WatchedFolderOptionsDialog() override;
 
     [[nodiscard]] TorrentFilesWatcher::WatchedFolderOptions watchedFolderOptions() const;
@@ -55,8 +54,8 @@ private:
     void populateSavePaths();
     void loadState();
     void saveState();
-    void onTMMChanged(int index);
-    void onCategoryChanged(int index);
+    void onTMMChanged(const int index);
+    void onCategoryChanged(const int index);
 
     Ui::WatchedFolderOptionsDialog* m_ui = nullptr;
     AddTorrentParamsWidget* m_addTorrentParamsWidget = nullptr;

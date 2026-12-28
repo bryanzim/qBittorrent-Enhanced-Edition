@@ -29,16 +29,15 @@
 #include "luafunctions.h"
 
 #include <QtSystemDetection>
-#if defined(Q_OS_WIN)
-#include <Windows.h>
-
-#include <shellapi.h>
-#endif
 
 #include "base/logger.h"
 #include "base/net/smtpclient.h"
 #include "base/preferences.h"
 #include "base/utils/misc.h"
+
+#ifndef Q_OS_WIN
+#include "base/utils/string.h"
+#endif
 
 #include <QDateTime>
 #include <QDebug>
@@ -46,8 +45,10 @@
 #include <QProcess>
 #include <QStringList>
 
-#ifndef Q_OS_WIN
-#include "base/utils/string.h"
+#if defined(Q_OS_WIN)
+#include <Windows.h>
+
+#include <shellapi.h>
 #endif
 
 using namespace Qt::Literals::StringLiterals;
@@ -64,7 +65,7 @@ namespace LuaFunctions
         LogMsg(message);
     }
 
-    bool exec(const QString& command)
+    [[nodiscard]] bool exec(const QString& command)
     {
 // The processing sequence is different for Windows and other OS, this is intentional
 #ifdef Q_OS_WIN
@@ -90,7 +91,7 @@ namespace LuaFunctions
         QProcess proc;
         proc.setProgram(QString::fromWCharArray(args[0]));
         proc.setArguments(argList);
-        proc.setCreateProcessArgumentsModifier([](QProcess::CreateProcessArguments* args) {
+        proc.setCreateProcessArgumentsModifier([](QProcess::CreateProcessArguments* const args) {
             args->flags |= CREATE_NO_WINDOW;
             args->flags &= ~(CREATE_NEW_CONSOLE | DETACHED_PROCESS);
 
@@ -139,43 +140,43 @@ namespace LuaFunctions
         return false;
     }
 
-    void sendMail(const QString& subject, const QString& body, QObject* context)
+    void sendMail(const QString& subject, const QString& body, QObject* const context)
     {
-        const auto* pref = Preferences::instance();
+        const auto* const pref = Preferences::instance();
         Net::SMTPClient::sendMail(pref->getMailNotificationSender(), pref->getMailNotificationEmail(), subject, body, context);
     }
 
-    QString friendlySizeUnit1(const qint64 bytes)
+    [[nodiscard]] QString friendlySizeUnit1(const qint64 bytes)
     {
         return Utils::Misc::friendlyUnit(bytes, false, -1);
     }
 
-    QString friendlySizeUnit2(const qint64 bytes, const int precision)
+    [[nodiscard]] QString friendlySizeUnit2(const qint64 bytes, const int precision)
     {
         return Utils::Misc::friendlyUnit(bytes, false, precision);
     }
 
-    QString friendlySpeedUnit1(const qint64 bytes)
+    [[nodiscard]] QString friendlySpeedUnit1(const qint64 bytes)
     {
         return Utils::Misc::friendlyUnit(bytes, true, -1);
     }
 
-    QString friendlySpeedUnit2(const qint64 bytes, const int precision)
+    [[nodiscard]] QString friendlySpeedUnit2(const qint64 bytes, const int precision)
     {
         return Utils::Misc::friendlyUnit(bytes, true, precision);
     }
 
-    QString friendlyDuration(const qint64 seconds)
+    [[nodiscard]] QString friendlyDuration(const qint64 seconds)
     {
         return Utils::Misc::userFriendlyDuration(seconds);
     }
 
-    QString formatDateTime1(const QString& format, const qint64 luaTime)
+    [[nodiscard]] QString formatDateTime1(const QString& format, const qint64 luaTime)
     {
         return QLocale::system().toString(QDateTime::fromSecsSinceEpoch(luaTime), format);
     }
 
-    QString formatDateTime2(const qint64 luaTime)
+    [[nodiscard]] QString formatDateTime2(const qint64 luaTime)
     {
         return QLocale::system().toString(QDateTime::fromSecsSinceEpoch(luaTime), QLocale::ShortFormat);
     }

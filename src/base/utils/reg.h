@@ -37,7 +37,7 @@
 
 namespace Utils::Reg
 {
-    QStringList getSubkeys(const HKEY handle);
-    QString getStringValue(const HKEY handle, const QString& name = {});
-    ulong getULongValue(const HKEY handle, const QString& name = {});
+    [[nodiscard]] QStringList getSubkeys(const HKEY handle);
+    [[nodiscard]] QString getStringValue(const HKEY handle, const QString& name = {});
+    [[nodiscard]] ulong getULongValue(const HKEY handle, const QString& name = {});
 }

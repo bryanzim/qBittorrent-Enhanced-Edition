@@ -34,8 +34,8 @@
 #include <QString>
 #include <QVariant>
 
-DBusNotificationsInterface::DBusNotificationsInterface(const QString& service, const QString& path, const QDBusConnection& connection, QObject* parent)
-    : QDBusAbstractInterface(service, path, DBUS_INTERFACE_NAME, connection, parent)
+DBusNotificationsInterface::DBusNotificationsInterface(const QString& service, const QString& path, const QDBusConnection& connection, QObject* const parent)
+    : QDBusAbstractInterface{ service, path, DBUS_INTERFACE_NAME.data(), connection, parent }
 {
 }
 

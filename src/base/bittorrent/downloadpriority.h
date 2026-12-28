@@ -40,5 +40,18 @@ namespace BitTorrent
         Mixed = -1
     };
 
-    bool isValidDownloadPriority(DownloadPriority priority);
+    [[nodiscard]] constexpr bool isValidDownloadPriority(const DownloadPriority priority)
+    {
+        switch (priority)
+        {
+        case DownloadPriority::Ignored:
+        case DownloadPriority::Normal:
+        case DownloadPriority::High:
+        case DownloadPriority::Maximum:
+        case DownloadPriority::Mixed:
+            return true;
+        default:
+            return false;
+        }
+    }
 }

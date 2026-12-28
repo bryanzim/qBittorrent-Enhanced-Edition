@@ -40,6 +40,8 @@
 #include <QPushButton>
 #include <QStyledItemDelegate>
 
+#include <utility>
+
 #define SETTINGS_KEY(name) u"GUI/TorrentContentLayoutDialog/" name
 
 using namespace Qt::Literals::StringLiterals;
@@ -52,7 +54,7 @@ class TorrentContentLayoutItemDelegate final : public QStyledItemDelegate
 public:
     using QStyledItemDelegate::QStyledItemDelegate;
 
-    void initStyleOption(QStyleOptionViewItem* option, const QModelIndex& index) const override
+    void initStyleOption(QStyleOptionViewItem* const option, const QModelIndex& index) const override
     {
         QStyledItemDelegate::initStyleOption(option, index);
 
@@ -63,19 +65,19 @@ public:
     }
 };
 
-TorrentContentLayoutDialog::TorrentContentLayoutDialog(BitTorrent::TorrentContentHandler* contentHandler, QWidget* parent)
-    : TorrentContentLayoutDialog(contentHandler, {}, parent)
+TorrentContentLayoutDialog::TorrentContentLayoutDialog(BitTorrent::TorrentContentHandler* const contentHandler, QWidget* const parent)
+    : TorrentContentLayoutDialog{ contentHandler, {}, parent }
 {
 }
 
-TorrentContentLayoutDialog::TorrentContentLayoutDialog(BitTorrent::TorrentContentHandler* contentHandler, const QSet<int>& selectedIndexes, QWidget* parent)
-    : QDialog(parent), m_ui{ new Ui::TorrentContentLayoutDialog }, m_storeDialogSize{ SETTINGS_KEY(u"Size"_s) }, m_storeViewState{ SETTINGS_KEY(u"ViewState"_s) }
+TorrentContentLayoutDialog::TorrentContentLayoutDialog(BitTorrent::TorrentContentHandler* const contentHandler, const QSet<int>& selectedIndexes, QWidget* const parent)
+    : QDialog{ parent }, m_ui{ new Ui::TorrentContentLayoutDialog }, m_storeDialogSize{ SETTINGS_KEY(u"Size"_s) }, m_storeViewState{ SETTINGS_KEY(u"ViewState"_s) }
 {
     m_ui->setupUi(this);
 
     m_ui->buttonBox->button(QDialogButtonBox::Apply)->setEnabled(false);
 
-    connect(m_ui->buttonBox, &QDialogButtonBox::clicked, this, [this](const QAbstractButton* button) {
+    connect(m_ui->buttonBox, &QDialogButtonBox::clicked, this, [this](const QAbstractButton* const button) {
         (button == m_ui->buttonBox->button(QDialogButtonBox::Apply))
             ? apply()
             : reject();
@@ -83,7 +85,7 @@ TorrentContentLayoutDialog::TorrentContentLayoutDialog(BitTorrent::TorrentConten
 
     setWindowIcon(UIThemeManager::instance()->getIcon(u"edit-rename"_s));
 
-    m_model = new TorrentContentLayoutModel(contentHandler, this);
+    m_model = new TorrentContentLayoutModel{ contentHandler, this };
     m_ui->pathListView->setModel(m_model);
     if (m_model->rowCount() > 0)
     {
@@ -120,7 +122,7 @@ TorrentContentLayoutDialog::TorrentContentLayoutDialog(BitTorrent::TorrentConten
     m_ui->pathListView->header()->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(m_ui->pathListView->header(), &QWidget::customContextMenuRequested, this, &TorrentContentLayoutDialog::showColumnHeaderMenu);
 
-    m_ui->pathListView->setItemDelegate(new TorrentContentLayoutItemDelegate(this));
+    m_ui->pathListView->setItemDelegate(new TorrentContentLayoutItemDelegate{ this });
 
     connect(m_ui->pathListView->selectionModel(), &QItemSelectionModel::selectionChanged, this, &TorrentContentLayoutDialog::populateCommonPath);
     connect(m_ui->commonPathEdit, &QLineEdit::textEdited, this, &TorrentContentLayoutDialog::onCommonPathEdited);
@@ -142,11 +144,11 @@ TorrentContentLayoutDialog::~TorrentContentLayoutDialog()
 
 void TorrentContentLayoutDialog::showColumnHeaderMenu()
 {
-    auto* menu = new QMenu(this);
+    auto* const menu = new QMenu{ this };
     menu->setAttribute(Qt::WA_DeleteOnClose);
     menu->setToolTipsVisible(true);
 
-    QAction* resizeAction = menu->addAction(tr("Resize columns"), this, [this]() {
+    QAction* const resizeAction = menu->addAction(tr("Resize columns"), this, [this]() {
         for (int i = 0, count = m_ui->pathListView->header()->count(); i < count; ++i)
         {
             if (!m_ui->pathListView->isColumnHidden(i))
@@ -174,7 +176,7 @@ PathList TorrentContentLayoutDialog::selectedPaths() const
     selectedPaths.reserve(selectedRows.size());
     for (const QModelIndex& rowIndex : selectedRows)
     {
-        selectedPaths.append(Path(rowIndex.data().toString()));
+        selectedPaths.append(Path{ rowIndex.data().toString() });
     }
 
     return selectedPaths;
@@ -191,7 +193,7 @@ void TorrentContentLayoutDialog::populateCommonPath()
     }
     else
     {
-        m_commonPath = {};
+        m_commonPath = Path{};
         m_ui->commonPathEdit->clear();
         m_ui->commonPathLabel->setEnabled(false);
         m_ui->commonPathEdit->setEnabled(false);
@@ -201,7 +203,7 @@ void TorrentContentLayoutDialog::populateCommonPath()
 void TorrentContentLayoutDialog::onCommonPathEdited(const QString& pathStr)
 {
     const Path oldCommonPath = m_commonPath;
-    m_commonPath = Path(pathStr);
+    m_commonPath = Path{ pathStr };
 
     const QModelIndexList selectedRows = m_ui->pathListView->selectionModel()->selectedRows(TorrentContentLayoutModel::COL_PATH);
     if (selectedRows.isEmpty())
@@ -213,7 +215,7 @@ void TorrentContentLayoutDialog::onCommonPathEdited(const QString& pathStr)
     {
         const Path oldPath{ rowIndex.data().toString() };
         const Path newPath = m_commonPath / oldCommonPath.relativePathOf(oldPath);
-        m_model->setData(rowIndex, newPath.toString());
+        std::ignore = m_model->setData(rowIndex, newPath.toString());
     }
 }
 

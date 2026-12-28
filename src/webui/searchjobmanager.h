@@ -54,25 +54,25 @@ public:
         QList<SearchResult> results;
     };
 
-    explicit SearchJobManager(QObject* parent = nullptr);
+    explicit SearchJobManager(QObject* const parent = nullptr);
 
-    nonstd::expected<int, QString> startSearch(const QString& pattern, const QString& category, const QStringList& plugins);
-    bool stopSearch(int id);
-    bool deleteSearch(int id);
+    [[nodiscard]] nonstd::expected<int, QString> startSearch(const QString& pattern, const QString& category, const QStringList& plugins);
+    [[nodiscard]] bool stopSearch(const int id);
+    [[nodiscard]] bool deleteSearch(const int id);
 
-    [[nodiscard]] std::optional<JobInfo> getJobInfo(int id) const;
+    [[nodiscard]] std::optional<JobInfo> getJobInfo(const int id) const;
     [[nodiscard]] QList<JobInfo> getAllJobInfos() const;
 
 private slots:
     void onPreferencesChanged();
 
 private:
-    void onSearchStopped(int id);
+    void onSearchStopped(const int id);
     [[nodiscard]] int generateSearchId() const;
     void loadSession();
     void saveSession() const;
-    void saveSearchResults(int searchId) const;
-    void removeSearchResults(int searchId) const;
+    void saveSearchResults(const int searchId) const;
+    void removeSearchResults(const int searchId) const;
     void removeAllResultFiles() const;
     void removeAllData() const;
 

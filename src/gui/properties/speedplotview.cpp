@@ -38,12 +38,13 @@
 #include <QPainter>
 #include <QPen>
 
+#include <array>
 #include <cmath>
 
 namespace
 {
     // table of supposed nice steps for grid marks to get nice looking quarters of scale
-    const qreal roundingTable[] = { 1.2, 1.6, 2, 2.4, 2.8, 3.2, 4, 6, 8 };
+    constexpr std::array roundingTable{ 1.2, 1.6, 2.0, 2.4, 2.8, 3.2, 4.0, 6.0, 8.0 };
 
     struct SplitValue
     {
@@ -55,7 +56,7 @@ namespace
         }
     };
 
-    SplitValue getRoundedYScale(qreal value)
+    [[nodiscard]] SplitValue getRoundedYScale(qreal value)
     {
         using Utils::Misc::SizeUnit;
 
@@ -97,7 +98,7 @@ namespace
         return { 10.0, calculatedUnit };
     }
 
-    QString formatLabel(const qreal argValue, const Utils::Misc::SizeUnit unit)
+    [[nodiscard]] QString formatLabel(const qreal argValue, const Utils::Misc::SizeUnit unit)
     {
         // check is there need for digits after decimal separator
         const int precision = (argValue < 10) ? friendlyUnitPrecision(unit) : 0;
@@ -169,41 +170,41 @@ const SpeedPlotView::DataCircularBuffer& SpeedPlotView::Averager::data() const
     return m_sink;
 }
 
-SpeedPlotView::SpeedPlotView(QWidget* parent)
+SpeedPlotView::SpeedPlotView(QWidget* const parent)
     : QGraphicsView{ parent }
 {
     QPen greenPen;
     greenPen.setWidthF(1.5);
-    greenPen.setColor(QColor(134, 196, 63));
+    greenPen.setColor(QColor{ 134, 196, 63 });
     QPen bluePen;
     bluePen.setWidthF(1.5);
-    bluePen.setColor(QColor(50, 153, 255));
+    bluePen.setColor(QColor{ 50, 153, 255 });
 
-    m_properties[UP] = GraphProperties(tr("Total Upload"), bluePen);
-    m_properties[DOWN] = GraphProperties(tr("Total Download"), greenPen);
+    m_properties[UP] = GraphProperties{ tr("Total Upload"), bluePen };
+    m_properties[DOWN] = GraphProperties{ tr("Total Download"), greenPen };
 
     bluePen.setStyle(Qt::DashLine);
     greenPen.setStyle(Qt::DashLine);
-    m_properties[PAYLOAD_UP] = GraphProperties(tr("Payload Upload"), bluePen);
-    m_properties[PAYLOAD_DOWN] = GraphProperties(tr("Payload Download"), greenPen);
+    m_properties[PAYLOAD_UP] = GraphProperties{ tr("Payload Upload"), bluePen };
+    m_properties[PAYLOAD_DOWN] = GraphProperties{ tr("Payload Download"), greenPen };
 
     bluePen.setStyle(Qt::DashDotLine);
     greenPen.setStyle(Qt::DashDotLine);
-    m_properties[OVERHEAD_UP] = GraphProperties(tr("Overhead Upload"), bluePen);
-    m_properties[OVERHEAD_DOWN] = GraphProperties(tr("Overhead Download"), greenPen);
+    m_properties[OVERHEAD_UP] = GraphProperties{ tr("Overhead Upload"), bluePen };
+    m_properties[OVERHEAD_DOWN] = GraphProperties{ tr("Overhead Download"), greenPen };
 
     bluePen.setStyle(Qt::DashDotDotLine);
     greenPen.setStyle(Qt::DashDotDotLine);
-    m_properties[DHT_UP] = GraphProperties(tr("DHT Upload"), bluePen);
-    m_properties[DHT_DOWN] = GraphProperties(tr("DHT Download"), greenPen);
+    m_properties[DHT_UP] = GraphProperties{ tr("DHT Upload"), bluePen };
+    m_properties[DHT_DOWN] = GraphProperties{ tr("DHT Download"), greenPen };
 
     bluePen.setStyle(Qt::DotLine);
     greenPen.setStyle(Qt::DotLine);
-    m_properties[TRACKER_UP] = GraphProperties(tr("Tracker Upload"), bluePen);
-    m_properties[TRACKER_DOWN] = GraphProperties(tr("Tracker Download"), greenPen);
+    m_properties[TRACKER_UP] = GraphProperties{ tr("Tracker Upload"), bluePen };
+    m_properties[TRACKER_DOWN] = GraphProperties{ tr("Tracker Download"), greenPen };
 }
 
-void SpeedPlotView::setGraphEnable(GraphID id, bool enable)
+void SpeedPlotView::setGraphEnable(const GraphID id, const bool enable)
 {
     m_properties[id].enable = enable;
     viewport()->update();
@@ -211,7 +212,7 @@ void SpeedPlotView::setGraphEnable(GraphID id, bool enable)
 
 void SpeedPlotView::pushPoint(const SpeedPlotView::SampleData& point)
 {
-    for (Averager* averager : { &m_averager5Min, &m_averager30Min, &m_averager6Hour, &m_averager12Hour, &m_averager24Hour })
+    for (Averager* const averager : { &m_averager5Min, &m_averager30Min, &m_averager6Hour, &m_averager12Hour, &m_averager24Hour })
     {
         if (averager->push(point))
         {
@@ -293,9 +294,9 @@ quint64 SpeedPlotView::maxYValue() const
     return maxYValue;
 }
 
-void SpeedPlotView::paintEvent(QPaintEvent*)
+void SpeedPlotView::paintEvent([[maybe_unused]] QPaintEvent* const event)
 {
-    QPainter painter(viewport());
+    QPainter painter{ viewport() };
 
     const QRect fullRect = viewport()->rect();
     QRect rect = viewport()->rect();
@@ -326,8 +327,8 @@ void SpeedPlotView::paintEvent(QPaintEvent*)
     int i = 0;
     for (const QString& label : speedLabels)
     {
-        const QRectF labelRect(rect.topLeft() + QPointF(-yAxisWidth, (i++) * 0.25 * rect.height() - fontMetrics.height()),
-                               QSizeF(2 * yAxisWidth, fontMetrics.height()));
+        const QRectF labelRect{ rect.topLeft() + QPointF(-yAxisWidth, (i++) * 0.25 * rect.height() - fontMetrics.height()),
+                               QSizeF(2 * yAxisWidth, fontMetrics.height()) };
         painter.drawText(labelRect, label, Qt::AlignRight | Qt::AlignTop);
     }
 
@@ -337,7 +338,7 @@ void SpeedPlotView::paintEvent(QPaintEvent*)
     QPen gridPen;
     gridPen.setStyle(Qt::DashLine);
     gridPen.setWidthF(1);
-    gridPen.setColor(QColor(128, 128, 128, 128));
+    gridPen.setColor(QColor{ 128, 128, 128, 128 });
     painter.setPen(gridPen);
 
     painter.drawLine(fullRect.left(), rect.top(), rect.right(), rect.top());
@@ -382,7 +383,7 @@ void SpeedPlotView::paintEvent(QPaintEvent*)
         {
             const int newX = rect.right() - (duration.count() * xTickSize);
             const int newY = rect.bottom() - (queue[pointIndex].data[id] * yMultiplier);
-            points.push_back(QPoint(newX, newY));
+            points.push_back(QPoint{ newX, newY });
 
             duration += queue[pointIndex].duration;
             if (duration >= m_currentMaxDuration)
@@ -397,7 +398,7 @@ void SpeedPlotView::paintEvent(QPaintEvent*)
     painter.setClipping(false);
 
     // draw legend
-    const QPoint legendTopLeft(rect.left() + 4, fullRect.top() + 4);
+    const QPoint legendTopLeft{ rect.left() + 4, fullRect.top() + 4 };
 
     qreal legendHeight = 0;
     int legendWidth = 0;
@@ -415,7 +416,7 @@ void SpeedPlotView::paintEvent(QPaintEvent*)
         legendHeight += 1.5 * fontMetrics.height();
     }
 
-    const QRectF legendBackgroundRect(QPoint(legendTopLeft.x() - 4, legendTopLeft.y() - 4), QSizeF(legendWidth + 8, legendHeight + 8));
+    const QRectF legendBackgroundRect{ QPoint(legendTopLeft.x() - 4, legendTopLeft.y() - 4), QSizeF(legendWidth + 8, legendHeight + 8) };
     QColor legendBackgroundColor = QWidget::palette().color(QWidget::backgroundRole());
     legendBackgroundColor.setAlpha(128); // 50% transparent
     painter.fillRect(legendBackgroundRect, legendBackgroundColor);
@@ -435,16 +436,16 @@ void SpeedPlotView::paintEvent(QPaintEvent*)
         painter.drawLine(legendTopLeft + QPointF(0, indent + fontMetrics.height()),
                          legendTopLeft + QPointF(nameSize, indent + fontMetrics.height()));
         painter.drawText(QRectF(legendTopLeft + QPointF(0, indent), QSizeF(2 * nameSize, fontMetrics.height())),
-                         property.name, QTextOption(Qt::AlignVCenter));
+                         property.name, QTextOption{ Qt::AlignVCenter });
     }
 }
 
 SpeedPlotView::GraphProperties::GraphProperties()
-    : enable(false)
+    : enable{ false }
 {
 }
 
 SpeedPlotView::GraphProperties::GraphProperties(const QString& graphName, const QPen& graphPen, const bool graphEnabled)
-    : name(graphName), pen(graphPen), enable(graphEnabled)
+    : name{ graphName }, pen{ graphPen }, enable{ graphEnabled }
 {
 }

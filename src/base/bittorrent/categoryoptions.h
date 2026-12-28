@@ -42,14 +42,14 @@ namespace BitTorrent
 {
     struct CategoryOptions
     {
-        Path savePath;
+        Path savePath{};
         std::optional<DownloadPathOption> downloadPath;
 
         ShareLimits shareLimits;
 
-        static CategoryOptions fromJSON(const QJsonObject& jsonObj);
+        [[nodiscard]] static CategoryOptions fromJSON(const QJsonObject& jsonObj);
         [[nodiscard]] QJsonObject toJSON() const;
 
-        friend bool operator==(const CategoryOptions&, const CategoryOptions&) = default;
+        friend bool operator==(const CategoryOptions& left, const CategoryOptions& right) = default;
     };
 }

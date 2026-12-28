@@ -28,8 +28,9 @@
 
 #pragma once
 
-#include <QString>
 #include <QtProcessorDetection>
+
+#include <QString>
 
 #include <type_traits>
 

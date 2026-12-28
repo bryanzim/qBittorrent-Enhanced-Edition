@@ -68,7 +68,7 @@ namespace
     using Utils::String::parseInt;
 
 #ifdef QBT_USES_LIBTORRENT2
-    BitTorrent::TorrentFormat parseTorrentFormat(const QString& str)
+    [[nodiscard]] BitTorrent::TorrentFormat parseTorrentFormat(const QString& str)
     {
         if (str == u"v1")
         {
@@ -81,7 +81,7 @@ namespace
         return BitTorrent::TorrentFormat::Hybrid;
     }
 
-    QString torrentFormatToString(const BitTorrent::TorrentFormat torrentFormat)
+    [[nodiscard]] QString torrentFormatToString(const BitTorrent::TorrentFormat torrentFormat)
     {
         switch (torrentFormat)
         {
@@ -95,7 +95,7 @@ namespace
     }
 #endif
 
-    QStringList parseUrls(const QString& urlsParam)
+    [[nodiscard]] QStringList parseUrls(const QString& urlsParam)
     {
         // Empty lines are preserved because they indicate new tracker tier and will be ignored in url seeds.
         const QStringList encodedUrls = urlsParam.split(u'|');
@@ -108,7 +108,7 @@ namespace
         return urls;
     }
 
-    QString taskStatusString(const std::shared_ptr<BitTorrent::TorrentCreationTask> task)
+    [[nodiscard]] QString taskStatusString(const std::shared_ptr<BitTorrent::TorrentCreationTask> task)
     {
         if (task->isFailed())
         {
@@ -128,8 +128,8 @@ namespace
     }
 }
 
-TorrentCreatorController::TorrentCreatorController(BitTorrent::TorrentCreationManager* torrentCreationManager, IApplication* app, QObject* parent)
-    : APIController(app, parent), m_torrentCreationManager{ torrentCreationManager }
+TorrentCreatorController::TorrentCreatorController(BitTorrent::TorrentCreationManager* const torrentCreationManager, IApplication* const app, QObject* const parent)
+    : APIController{ app, parent }, m_torrentCreationManager{ torrentCreationManager }
 {
 }
 
@@ -147,8 +147,8 @@ void TorrentCreatorController::addTaskAction()
         .paddedFileSizeLimit = parseInt(params()[KEY_PADDED_FILE_SIZE_LIMIT]).value_or(-1),
 #endif
         .pieceSize = parseInt(params()[KEY_PIECE_SIZE]).value_or(0),
-        .sourcePath = Path(params()[KEY_SOURCE_PATH]),
-        .torrentFilePath = Path(params()[KEY_TORRENT_FILE_PATH]),
+        .sourcePath = Path{ params()[KEY_SOURCE_PATH] },
+        .torrentFilePath = Path{ params()[KEY_TORRENT_FILE_PATH] },
         .comment = params()[KEY_COMMENT],
         .source = params()[KEY_SOURCE],
         .trackers = parseUrls(params()[KEY_TRACKERS]),
@@ -160,7 +160,7 @@ void TorrentCreatorController::addTaskAction()
     const auto task = m_torrentCreationManager->createTask(createTorrentParams, startSeeding);
     if (!task)
     {
-        throw APIError(APIErrorType::Conflict, tr("Too many active tasks"));
+        throw APIError{ APIErrorType::Conflict, tr("Too many active tasks") };
     }
 
     setResult(QJsonObject{
@@ -175,7 +175,7 @@ void TorrentCreatorController::statusAction()
     const auto singleTask = m_torrentCreationManager->getTask(id);
     if (!id.isEmpty() && !singleTask)
     {
-        throw APIError(APIErrorType::NotFound);
+        throw APIError{ APIErrorType::NotFound };
     }
 
     const QList<std::shared_ptr<BitTorrent::TorrentCreationTask>> tasks = id.isEmpty()
@@ -265,23 +265,23 @@ void TorrentCreatorController::torrentFileAction()
     const auto task = m_torrentCreationManager->getTask(id);
     if (!task)
     {
-        throw APIError(APIErrorType::NotFound);
+        throw APIError{ APIErrorType::NotFound };
     }
 
     if (!task->isFinished())
     {
-        throw APIError(APIErrorType::Conflict, tr("Torrent creation is still unfinished."));
+        throw APIError{ APIErrorType::Conflict, tr("Torrent creation is still unfinished.") };
     }
 
     if (task->isFailed())
     {
-        throw APIError(APIErrorType::Conflict, tr("Torrent creation failed."));
+        throw APIError{ APIErrorType::Conflict, tr("Torrent creation failed.") };
     }
 
     const auto readResult = Utils::IO::readFile(task->result().torrentFilePath, Preferences::instance()->getTorrentFileSizeLimit());
     if (!readResult)
     {
-        throw APIError(APIErrorType::Conflict, readResult.error().message);
+        throw APIError{ APIErrorType::Conflict, readResult.error().message };
     }
 
     QString filename = task->params().sourcePath.filename();
@@ -301,8 +301,8 @@ void TorrentCreatorController::deleteTaskAction()
 
     if (!m_torrentCreationManager->deleteTask(id))
     {
-        throw APIError(APIErrorType::NotFound);
+        throw APIError{ APIErrorType::NotFound };
     }
 
-    setResult(QString());
+    setResult(QString{});
 }
