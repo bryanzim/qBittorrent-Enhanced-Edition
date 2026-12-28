@@ -137,8 +137,8 @@ bool PeerInfo::isShadowBanned() const
     {
         return false;
     }
-    QString const peer_ip = address().ip.toString();
-    QStringList const shadowbannedIPs =
+    const QString peer_ip = address().ip.toString();
+    const QStringList shadowbannedIPs =
         CachedSettingValue<QStringList>(u"State/ShadowBannedIPs"_s, QStringList(), Algorithm::sorted<QStringList>).get();
 
     return shadowbannedIPs.contains(peer_ip);

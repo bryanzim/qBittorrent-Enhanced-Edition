@@ -218,7 +218,7 @@ void PluginsDialog::enableSelection(const bool enable)
             [[unlikely]] continue;
         }
 
-        QString const id = item->text(PLUGIN_ID);
+        const QString id = item->text(PLUGIN_ID);
         m_pluginsEngine->setPluginEnabled(id, enable);
         if (enable)
         {

@@ -779,7 +779,7 @@ bool SearchPluginManager::isUpdateNeeded(const QString& pluginName, const Search
         return true;
     }
 
-    SearchPluginVersion const oldVersion = plugin->version;
+    const SearchPluginVersion oldVersion = plugin->version;
     return (newVersion > oldVersion);
 }
 

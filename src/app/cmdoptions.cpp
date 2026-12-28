@@ -174,7 +174,7 @@ namespace
 
         [[nodiscard]] QString value(const QProcessEnvironment& env, const QString& defaultValue = {}) const
         {
-            QString const val = env.value(envVarName());
+            const QString val = env.value(envVarName());
             return val.isEmpty() ? defaultValue : Utils::String::unquote(val, u"'\""_s);
         }
 
@@ -222,14 +222,14 @@ namespace
 
         [[nodiscard]] int value(const QProcessEnvironment& env, int defaultValue) const
         {
-            QString const val = env.value(envVarName());
+            const QString val = env.value(envVarName());
             if (val.isEmpty())
             {
                 return defaultValue;
             }
 
             bool ok;
-            int const res = val.toInt(&ok);
+            const int res = val.toInt(&ok);
             if (!ok)
             {
                 qDebug() << QCoreApplication::translate("CMD Options", "Expected integer number in environment variable '%1', but got '%2'")
@@ -324,28 +324,28 @@ namespace
         bool m_defaultValue = false;
     };
 
-    constexpr const BoolOption SHOW_HELP_OPTION{ u"help", u'h' };
+    const constexpr BoolOption SHOW_HELP_OPTION{ u"help", u'h' };
 #if !defined(Q_OS_WIN) || defined(DISABLE_GUI)
-    constexpr const BoolOption SHOW_VERSION_OPTION{ u"version", u'v' };
+    const constexpr BoolOption SHOW_VERSION_OPTION{ u"version", u'v' };
 #endif
-    constexpr const BoolOption CONFIRM_LEGAL_NOTICE{ u"confirm-legal-notice" };
+    const constexpr BoolOption CONFIRM_LEGAL_NOTICE{ u"confirm-legal-notice" };
 #if defined(DISABLE_GUI) && !defined(Q_OS_WIN)
-    constexpr const BoolOption DAEMON_OPTION{ u"daemon", u'd' };
+    const constexpr BoolOption DAEMON_OPTION{ u"daemon", u'd' };
 #else
-    constexpr const BoolOption NO_SPLASH_OPTION{ u"no-splash" };
+    const constexpr BoolOption NO_SPLASH_OPTION{ u"no-splash" };
 #endif
-    constexpr const IntOption WEBUI_PORT_OPTION{ u"webui-port" };
-    constexpr const IntOption TORRENTING_PORT_OPTION{ u"torrenting-port" };
-    constexpr const StringOption PROFILE_OPTION{ u"profile" };
-    constexpr const StringOption CONFIGURATION_OPTION{ u"configuration" };
-    constexpr const BoolOption RELATIVE_FASTRESUME{ u"relative-fastresume" };
-    constexpr const StringOption SAVE_PATH_OPTION{ u"save-path" };
-    constexpr const TriStateBoolOption STOPPED_OPTION{ u"add-stopped", true };
-    constexpr const BoolOption SEED_MODE_OPTION{ u"seed-mode" };
-    constexpr const StringOption CATEGORY_OPTION{ u"category" };
-    constexpr const BoolOption SEQUENTIAL_OPTION{ u"sequential" };
-    constexpr const BoolOption FIRST_AND_LAST_OPTION{ u"first-and-last" };
-    constexpr const TriStateBoolOption SKIP_DIALOG_OPTION{ u"skip-dialog", true };
+    const constexpr IntOption WEBUI_PORT_OPTION{ u"webui-port" };
+    const constexpr IntOption TORRENTING_PORT_OPTION{ u"torrenting-port" };
+    const constexpr StringOption PROFILE_OPTION{ u"profile" };
+    const constexpr StringOption CONFIGURATION_OPTION{ u"configuration" };
+    const constexpr BoolOption RELATIVE_FASTRESUME{ u"relative-fastresume" };
+    const constexpr StringOption SAVE_PATH_OPTION{ u"save-path" };
+    const constexpr TriStateBoolOption STOPPED_OPTION{ u"add-stopped", true };
+    const constexpr BoolOption SEED_MODE_OPTION{ u"seed-mode" };
+    const constexpr StringOption CATEGORY_OPTION{ u"category" };
+    const constexpr BoolOption SEQUENTIAL_OPTION{ u"sequential" };
+    const constexpr BoolOption FIRST_AND_LAST_OPTION{ u"first-and-last" };
+    const constexpr TriStateBoolOption SKIP_DIALOG_OPTION{ u"skip-dialog", true };
 
     QString wrapText(const QStringView text, const int initialIndentation = USAGE_TEXT_COLUMN, const int wrapAtColumn = WRAP_AT_COLUMN)
     {

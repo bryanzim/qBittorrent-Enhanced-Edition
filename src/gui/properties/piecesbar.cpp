@@ -180,7 +180,7 @@ void PiecesBar::mouseMoveEvent(QMouseEvent* e)
 void PiecesBar::paintEvent(QPaintEvent*)
 {
     QPainter painter(this);
-    QRect const imageRect(borderWidth, borderWidth, width() - 2 * borderWidth, height() - 2 * borderWidth);
+    const QRect imageRect(borderWidth, borderWidth, width() - 2 * borderWidth, height() - 2 * borderWidth);
     if (m_image.isNull())
     {
         painter.setBrush(backgroundColor());
@@ -200,7 +200,7 @@ void PiecesBar::paintEvent(QPaintEvent*)
 
     if (!m_highlightedRegion.isNull())
     {
-        QRect const targetHighlightRect{ m_highlightedRegion.adjusted(borderWidth, borderWidth, borderWidth, height() - 2 * borderWidth) };
+        const QRect targetHighlightRect{ m_highlightedRegion.adjusted(borderWidth, borderWidth, borderWidth, height() - 2 * borderWidth) };
         painter.fillRect(targetHighlightRect, highlightedPieceColor());
     }
 
@@ -256,18 +256,18 @@ const QList<QRgb>& PiecesBar::pieceColors() const
 
 QRgb PiecesBar::mixTwoColors(QRgb rgb1, QRgb rgb2, float ratio)
 {
-    int const r1 = qRed(rgb1);
-    int const g1 = qGreen(rgb1);
-    int const b1 = qBlue(rgb1);
+    const int r1 = qRed(rgb1);
+    const int g1 = qGreen(rgb1);
+    const int b1 = qBlue(rgb1);
 
-    int const r2 = qRed(rgb2);
-    int const g2 = qGreen(rgb2);
-    int const b2 = qBlue(rgb2);
+    const int r2 = qRed(rgb2);
+    const int g2 = qGreen(rgb2);
+    const int b2 = qBlue(rgb2);
 
-    float const ratioN = 1.0f - ratio;
-    int const r = (r1 * ratioN) + (r2 * ratio);
-    int const g = (g1 * ratioN) + (g2 * ratio);
-    int const b = (b1 * ratioN) + (b2 * ratio);
+    const float ratioN = 1.0f - ratio;
+    const int r = (r1 * ratioN) + (r2 * ratio);
+    const int g = (g1 * ratioN) + (g2 * ratio);
+    const int b = (b1 * ratioN) + (b2 * ratio);
 
     return qRgb(r, g, b);
 }
@@ -343,16 +343,16 @@ void PiecesBar::highlightFile(int imagePos)
     }
 
     const BitTorrent::TorrentInfo torrentInfo = m_torrent->info();
-    PieceIndexToImagePos const transform{ torrentInfo, m_image };
+    const PieceIndexToImagePos transform{ torrentInfo, m_image };
 
-    int const pieceIndex = transform.pieceIndex(imagePos);
+    const int pieceIndex = transform.pieceIndex(imagePos);
     QList<int> fileIndices{ torrentInfo.fileIndicesForPiece(pieceIndex) };
     if (fileIndices.count() == 1)
     {
-        BitTorrent::TorrentInfo::PieceRange const filePieces = torrentInfo.filePieces(fileIndices.first());
+        const BitTorrent::TorrentInfo::PieceRange filePieces = torrentInfo.filePieces(fileIndices.first());
 
-        ImageRange const imageRange = transform.imagePos(filePieces);
-        QRect const newHighlightedRegion{ imageRange.first(), 0, imageRange.size(), m_image.height() };
+        const ImageRange imageRange = transform.imagePos(filePieces);
+        const QRect newHighlightedRegion{ imageRange.first(), 0, imageRange.size(), m_image.height() };
         if (newHighlightedRegion != m_highlightedRegion)
         {
             m_highlightedRegion = newHighlightedRegion;

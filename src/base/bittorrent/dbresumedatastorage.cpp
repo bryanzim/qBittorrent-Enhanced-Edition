@@ -880,7 +880,7 @@ void BitTorrent::DBResumeDataStorage::Worker::run()
                 }
             }
 
-            std::unique_ptr<Job> const job = std::move(m_jobs.front());
+            const std::unique_ptr<Job> job = std::move(m_jobs.front());
             m_jobs.pop();
             jobsLocker.unlock();
 

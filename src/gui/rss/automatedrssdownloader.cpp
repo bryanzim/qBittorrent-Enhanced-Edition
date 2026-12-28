@@ -239,7 +239,7 @@ void AutomatedRssDownloader::updateFeedList()
         selection = m_ui->ruleList->selectedItems();
     }
 
-    bool const enable = !selection.isEmpty();
+    const bool enable = !selection.isEmpty();
 
     for (int i = 0; i < m_ui->listFeeds->count(); ++i)
     {
@@ -332,7 +332,7 @@ void AutomatedRssDownloader::updateRuleDefinitionBox()
         m_ui->checkSmart->setChecked(m_currentRule.useSmartFilter());
         m_ui->checkSmart->blockSignals(false);
         m_ui->spinIgnorePeriod->setValue(m_currentRule.ignoreDays());
-        QDateTime const dateTime = m_currentRule.lastMatch();
+        const QDateTime dateTime = m_currentRule.lastMatch();
         QString lMatch;
         if (dateTime.isValid())
         {
@@ -697,7 +697,7 @@ void AutomatedRssDownloader::updateMatchingArticles()
 
     for (const QListWidgetItem* ruleItem : asConst(m_ui->ruleList->selectedItems()))
     {
-        RSS::AutoDownloadRule const rule = (ruleItem == m_currentRuleItem
+        const RSS::AutoDownloadRule rule = (ruleItem == m_currentRuleItem
                                                 ? m_currentRule
                                                 : RSS::AutoDownloader::instance()->ruleByName(ruleItem->text()));
         for (const QString& feedURL : asConst(rule.feedURLs()))
@@ -802,7 +802,7 @@ void AutomatedRssDownloader::updateFieldsToolTips(bool regex)
 void AutomatedRssDownloader::updateMustLineValidity()
 {
     const QString text = m_ui->lineContains->text();
-    bool const isRegex = m_ui->checkRegex->isChecked();
+    const bool isRegex = m_ui->checkRegex->isChecked();
     bool valid = true;
     QString error;
 
@@ -823,7 +823,7 @@ void AutomatedRssDownloader::updateMustLineValidity()
 
         for (const QString& token : asConst(tokens))
         {
-            QRegularExpression const reg(token, QRegularExpression::CaseInsensitiveOption);
+            const QRegularExpression reg(token, QRegularExpression::CaseInsensitiveOption);
             if (!reg.isValid())
             {
                 if (isRegex)
@@ -853,7 +853,7 @@ void AutomatedRssDownloader::updateMustLineValidity()
 void AutomatedRssDownloader::updateMustNotLineValidity()
 {
     const QString text = m_ui->lineNotContains->text();
-    bool const isRegex = m_ui->checkRegex->isChecked();
+    const bool isRegex = m_ui->checkRegex->isChecked();
     bool valid = true;
     QString error;
 
@@ -874,7 +874,7 @@ void AutomatedRssDownloader::updateMustNotLineValidity()
 
         for (const QString& token : asConst(tokens))
         {
-            QRegularExpression const reg(token, QRegularExpression::CaseInsensitiveOption);
+            const QRegularExpression reg(token, QRegularExpression::CaseInsensitiveOption);
             if (!reg.isValid())
             {
                 if (isRegex)
@@ -904,7 +904,7 @@ void AutomatedRssDownloader::updateMustNotLineValidity()
 void AutomatedRssDownloader::updateEpisodeFilterValidity()
 {
     const QString text = m_ui->lineEFilter->text();
-    bool const valid = text.isEmpty() || m_episodeRegex->match(text).hasMatch();
+    const bool valid = text.isEmpty() || m_episodeRegex->match(text).hasMatch();
 
     if (valid)
     {

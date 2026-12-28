@@ -87,7 +87,7 @@ void CookiesDialog::accept()
 
 void CookiesDialog::onButtonAddClicked()
 {
-    int const row = m_ui->treeView->selectionModel()->currentIndex().row() + 1;
+    const int row = m_ui->treeView->selectionModel()->currentIndex().row() + 1;
 
     m_cookiesModel->insertRow(row);
     m_ui->treeView->selectionModel()->setCurrentIndex(

@@ -81,7 +81,7 @@ QList<float> DownloadedPiecesBar::bitfieldToFloatVector(const QBitArray& vecin, 
         const float toR = (x + 1) * ratio;
 
         // C - integer
-        int const fromC = fromR; // std::floor not needed
+        const int fromC = fromR; // std::floor not needed
         int toC = std::ceil(toR);
         if (toC > vecin.size())
         {
@@ -167,18 +167,18 @@ QImage DownloadedPiecesBar::renderImage()
         return image;
     }
 
-    QList<float> const scaledPieces = bitfieldToFloatVector(m_pieces, image.width());
-    QList<float> const scaledPiecesDl = bitfieldToFloatVector(m_downloadedPieces, image.width());
+    const QList<float> scaledPieces = bitfieldToFloatVector(m_pieces, image.width());
+    const QList<float> scaledPiecesDl = bitfieldToFloatVector(m_downloadedPieces, image.width());
 
     // filling image
     for (qsizetype x = 0; x < scaledPieces.size(); ++x)
     {
-        float const piecesToValue = scaledPieces.at(x);
-        float const piecesToValueDl = scaledPiecesDl.at(x);
+        const float piecesToValue = scaledPieces.at(x);
+        const float piecesToValueDl = scaledPiecesDl.at(x);
         if (piecesToValueDl != 0)
         {
-            float const fillRatio = piecesToValue + piecesToValueDl;
-            float const ratio = piecesToValueDl / fillRatio;
+            const float fillRatio = piecesToValue + piecesToValueDl;
+            const float ratio = piecesToValueDl / fillRatio;
 
             QRgb mixedColor = mixTwoColors(pieceColor().rgb(), m_dlPieceColor.rgb(), ratio);
             mixedColor = mixTwoColors(backgroundColor().rgb(), mixedColor, fillRatio);

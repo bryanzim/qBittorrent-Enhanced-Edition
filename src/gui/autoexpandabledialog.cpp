@@ -67,7 +67,7 @@ QString AutoExpandableDialog::getText(QWidget* parent, const QString& title, con
         }
     }
 
-    bool const res = d.exec();
+    const bool res = d.exec();
     if (ok)
     {
         *ok = res;
@@ -94,13 +94,13 @@ void AutoExpandableDialog::showEvent(QShowEvent* e)
     {
         // not really the font metrics in window title, so we enlarge it a bit,
         // including the small icon and close button width
-        int const w = fontMetrics().horizontalAdvance(windowTitle()) * 1.8;
+        const int w = fontMetrics().horizontalAdvance(windowTitle()) * 1.8;
         wd = std::max(wd, w);
     }
 
     if (!m_ui->textLabel->text().isEmpty())
     {
-        int const w = m_ui->textLabel->fontMetrics().horizontalAdvance(m_ui->textLabel->text());
+        const int w = m_ui->textLabel->fontMetrics().horizontalAdvance(m_ui->textLabel->text());
         wd = std::max(wd, w);
     }
 
@@ -109,7 +109,7 @@ void AutoExpandableDialog::showEvent(QShowEvent* e)
     // If the value is less than dialog default size, default size is used
     if (wd > width())
     {
-        QSize const size = { width() - m_ui->verticalLayout->sizeHint().width() + wd, height() };
+        const QSize size = { width() - m_ui->verticalLayout->sizeHint().width() + wd, height() };
         resize(size);
     }
 }

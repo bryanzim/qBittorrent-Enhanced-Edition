@@ -74,7 +74,7 @@ QList<float> PieceAvailabilityBar::intToFloatVector(const QList<int>& vecin, int
         const float toR = (x + 1) * ratio;
 
         // C - integer
-        int const fromC = fromR; // std::floor not needed
+        const int fromC = fromR; // std::floor not needed
         int toC = std::ceil(toR);
         if (toC > vecin.size())
         {
@@ -159,12 +159,12 @@ QImage PieceAvailabilityBar::renderImage()
         return image;
     }
 
-    QList<float> const scaledPieces = intToFloatVector(m_pieces, image.width());
+    const QList<float> scaledPieces = intToFloatVector(m_pieces, image.width());
 
     // filling image
     for (qsizetype x = 0; x < scaledPieces.size(); ++x)
     {
-        float const piecesToValue = scaledPieces.at(x);
+        const float piecesToValue = scaledPieces.at(x);
         image.setPixel(x, 0, pieceColors()[piecesToValue * 255]);
     }
 

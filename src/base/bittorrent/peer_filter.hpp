@@ -28,17 +28,17 @@ class peer_filter
 public:
     explicit peer_filter(const QString& filter_file)
     {
-        QString const log_tag = QFileInfo(filter_file).fileName();
+        const QString log_tag = QFileInfo(filter_file).fileName();
 
         std::ifstream ifs(filter_file.toStdString());
         std::string peer_id, client;
         while (ifs >> peer_id >> client)
         {
-            QRegularExpression const peer_id_re(QString::fromStdString(peer_id));
-            QRegularExpression const client_re(QString::fromStdString(client));
+            const QRegularExpression peer_id_re(QString::fromStdString(peer_id));
+            const QRegularExpression client_re(QString::fromStdString(client));
 
             auto msg_tmpl = u"'%1': invalid %2 matching expression '%3' detected at line %4, ignoring rule"_s;
-            int const line = m_filters.size() + 1;
+            const int line = m_filters.size() + 1;
 
             if (!peer_id_re.isValid())
             {

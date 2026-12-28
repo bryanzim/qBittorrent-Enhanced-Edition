@@ -201,9 +201,9 @@ void SearchPluginSelectDialog::on_actionUninstall_triggered()
     bool error = false;
     for (QTreeWidgetItem* item : asConst(m_ui->pluginsTree->selectedItems()))
     {
-        int const index = m_ui->pluginsTree->indexOfTopLevelItem(item);
+        const int index = m_ui->pluginsTree->indexOfTopLevelItem(item);
         Q_ASSERT(index != -1);
-        QString const id = item->text(PLUGIN_ID);
+        const QString id = item->text(PLUGIN_ID);
         if (m_pluginManager->uninstallPlugin(id))
         {
             delete item;
@@ -232,9 +232,9 @@ void SearchPluginSelectDialog::enableSelection(bool enable)
 {
     for (QTreeWidgetItem* item : asConst(m_ui->pluginsTree->selectedItems()))
     {
-        int const index = m_ui->pluginsTree->indexOfTopLevelItem(item);
+        const int index = m_ui->pluginsTree->indexOfTopLevelItem(item);
         Q_ASSERT(index != -1);
-        QString const id = item->text(PLUGIN_ID);
+        const QString id = item->text(PLUGIN_ID);
         m_pluginManager->enablePlugin(id, enable);
         if (enable)
         {
@@ -374,7 +374,7 @@ void SearchPluginSelectDialog::on_installButton_clicked()
 void SearchPluginSelectDialog::askForPluginUrl()
 {
     bool ok = false;
-    QString const clipTxt = qApp->clipboard()->text();
+    const QString clipTxt = qApp->clipboard()->text();
     auto defaultUrl = u"http://"_s;
     if (Net::DownloadManager::hasSupportedScheme(clipTxt) && clipTxt.endsWith(u".py"))
     {
@@ -422,10 +422,10 @@ void SearchPluginSelectDialog::iconDownloadFinished(const Net::DownloadResult& r
     const Path filePath = result.filePath;
 
     // Icon downloaded
-    QIcon const icon{ filePath.data() };
+    const QIcon icon{ filePath.data() };
     // Detect a non-decodable icon
     QList<QSize> sizes = icon.availableSizes();
-    bool const invalid = (sizes.isEmpty() || icon.pixmap(sizes.first()).isNull());
+    const bool invalid = (sizes.isEmpty() || icon.pixmap(sizes.first()).isNull());
     if (!invalid)
     {
         for (QTreeWidgetItem* item : asConst(findItemsWithUrl(result.url)))
@@ -444,9 +444,9 @@ void SearchPluginSelectDialog::iconDownloadFinished(const Net::DownloadResult& r
                 // This 2nd check is necessary. Some favicons (eg from piratebay)
                 // decode fine without an ext, but fail to do so when appending the ext
                 // from the url. Probably a Qt bug.
-                QIcon const iconWithExt{ iconPath.data() };
+                const QIcon iconWithExt{ iconPath.data() };
                 QList<QSize> sizesExt = iconWithExt.availableSizes();
-                bool const invalidExt = (sizesExt.isEmpty() || iconWithExt.pixmap(sizesExt.first()).isNull());
+                const bool invalidExt = (sizesExt.isEmpty() || iconWithExt.pixmap(sizesExt.first()).isNull());
                 if (invalidExt)
                 {
                     std::ignore = Utils::Fs::removeFile(iconPath);
@@ -503,7 +503,7 @@ void SearchPluginSelectDialog::pluginInstallationFailed(const QString& name, con
 void SearchPluginSelectDialog::pluginUpdated(const QString& name)
 {
     finishAsyncOp();
-    SearchPluginVersion const version = m_pluginManager->pluginInfo(name)->version;
+    const SearchPluginVersion version = m_pluginManager->pluginInfo(name)->version;
     QTreeWidgetItem* item = findItemWithID(name);
     item->setText(PLUGIN_VERSION, version.toString());
     m_updatedPlugins.append(name);

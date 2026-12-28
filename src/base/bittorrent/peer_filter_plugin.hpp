@@ -20,13 +20,13 @@ public:
     {
     }
 
-    bool on_handshake(lt::span<char const> d) override
+    bool on_handshake(lt::span<const char> d) override
     {
         handle_peer(true);
         return peer_plugin::on_handshake(d);
     }
 
-    bool on_extension_handshake(lt::bdecode_node const& d) override
+    bool on_extension_handshake(const lt::bdecode_node& d) override
     {
         handle_peer(true);
         return peer_plugin::on_extension_handshake(d);
@@ -56,7 +56,7 @@ public:
         return peer_plugin::on_dont_have(p);
     }
 
-    bool on_bitfield(lt::bitfield const& bitfield) override
+    bool on_bitfield(const lt::bitfield& bitfield) override
     {
         handle_peer();
         return peer_plugin::on_bitfield(bitfield);
@@ -74,7 +74,7 @@ public:
         return peer_plugin::on_have_none();
     }
 
-    bool on_request(lt::peer_request const& r) override
+    bool on_request(const lt::peer_request& r) override
     {
         handle_peer();
         return peer_plugin::on_request(r);
@@ -115,7 +115,7 @@ public:
     {
     }
 
-    std::shared_ptr<lt::peer_plugin> new_connection(lt::peer_connection_handle const& p) override
+    std::shared_ptr<lt::peer_plugin> new_connection(const lt::peer_connection_handle& p) override
     {
         return std::make_shared<peer_filter_plugin>(p, m_filter, m_action);
     }

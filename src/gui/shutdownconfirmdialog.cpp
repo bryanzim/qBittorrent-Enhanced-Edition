@@ -48,7 +48,7 @@ ShutdownConfirmDialog::ShutdownConfirmDialog(QWidget* parent, const ShutdownDial
     m_ui->setupUi(this);
 
     initText();
-    QIcon const warningIcon(style()->standardIcon(QStyle::SP_MessageBoxWarning));
+    const QIcon warningIcon(style()->standardIcon(QStyle::SP_MessageBoxWarning));
     m_ui->warningLabel->setPixmap(warningIcon.pixmap(32));
 
     if (m_action == ShutdownDialogAction::Exit)

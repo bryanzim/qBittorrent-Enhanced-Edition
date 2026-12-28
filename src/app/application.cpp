@@ -745,7 +745,7 @@ void Application::runExternalProgram(const QString& programTemplate, const BitTo
     // will strip off empty parameters.
     // E.g. `python.exe "1" "" "3"` will become `python.exe "1" "3"`
     int argCount = 0;
-    std::unique_ptr<LPWSTR[], decltype(&::LocalFree)> const args{ ::CommandLineToArgvW(programWStr.c_str(), &argCount), ::LocalFree };
+    const std::unique_ptr<LPWSTR[], decltype(&::LocalFree)> args{ ::CommandLineToArgvW(programWStr.c_str(), &argCount), ::LocalFree };
 
     if (argCount <= 0)
     {
@@ -902,11 +902,11 @@ void Application::torrentFinished(const BitTorrent::Torrent* torrent)
 void Application::allTorrentsFinished()
 {
     Preferences* const pref = Preferences::instance();
-    bool const isExit = pref->shutdownqBTWhenDownloadsComplete();
-    bool const isShutdown = pref->shutdownWhenDownloadsComplete();
-    bool const isSuspend = pref->suspendWhenDownloadsComplete();
-    bool const isHibernate = pref->hibernateWhenDownloadsComplete();
-    bool const isReboot = pref->rebootWhenDownloadsComplete();
+    const bool isExit = pref->shutdownqBTWhenDownloadsComplete();
+    const bool isShutdown = pref->shutdownWhenDownloadsComplete();
+    const bool isSuspend = pref->suspendWhenDownloadsComplete();
+    const bool isHibernate = pref->hibernateWhenDownloadsComplete();
+    const bool isReboot = pref->rebootWhenDownloadsComplete();
 
     const bool haveAction = isExit || isShutdown || isSuspend || isHibernate || isReboot;
     if (!haveAction)

@@ -105,7 +105,7 @@ nonstd::expected<std::shared_ptr<Plugin>, QString> Plugin::load(const Path& plug
     luaL_openselectedlibs(luaState, libLoadMask, 0);
 
     {
-        LuaRef const baseLib = getGlobal(luaState, LUA_GNAME);
+        const LuaRef baseLib = getGlobal(luaState, LUA_GNAME);
         baseLib["collectgarbage"] = nullptr;
         baseLib["dofile"] = nullptr;
         baseLib["getmetatable"] = nullptr;
@@ -120,7 +120,7 @@ nonstd::expected<std::shared_ptr<Plugin>, QString> Plugin::load(const Path& plug
     }
 
     {
-        LuaRef const stringLib = getGlobal(luaState, LUA_STRLIBNAME);
+        const LuaRef stringLib = getGlobal(luaState, LUA_STRLIBNAME);
         stringLib["dump"] = nullptr;
     }
 

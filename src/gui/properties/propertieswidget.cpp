@@ -500,7 +500,7 @@ void PropertiesWidget::loadDynamicData()
             }
 
             // Progress
-            qreal const progress = m_torrent->progress() * 100.;
+            const qreal progress = m_torrent->progress() * 100.;
             m_ui->labelProgressVal->setText(Utils::String::fromDouble(progress, 1) + u'%');
 
             m_torrent->fetchDownloadingPieces().then(this, [this, torrent = QPointer(m_torrent)](const QBitArray& downloadingPieces) {
