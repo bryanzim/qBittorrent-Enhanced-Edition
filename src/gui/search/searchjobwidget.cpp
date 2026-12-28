@@ -680,7 +680,7 @@ void SearchJobWidget::appendSearchResults(const QList<SearchResult>& results)
     for (const SearchResult& result : results)
     {
         // Add item to search result list
-        int const row = m_searchListModel->rowCount();
+        const int row = m_searchListModel->rowCount();
         m_searchListModel->insertRow(row);
 
         const auto setModelData = [this, row](const int column, const QString& displayData, const QVariant& underlyingData, const Qt::Alignment textAlignmentData = {}) {

@@ -125,7 +125,7 @@ void SettingsStorage::readNativeSettings()
     // there is no other way to get that name except actually create a QSettings object.
     // If serialization operation was not successful we return empty string.
     const auto deserialize = [](QVariantHash& data, const QString& nativeSettingsName) -> Path {
-        std::unique_ptr<QSettings> const nativeSettings = Profile::instance()->applicationSettings(nativeSettingsName);
+        const std::unique_ptr<QSettings> nativeSettings = Profile::instance()->applicationSettings(nativeSettingsName);
         if (nativeSettings->allKeys().isEmpty())
         {
             return {};

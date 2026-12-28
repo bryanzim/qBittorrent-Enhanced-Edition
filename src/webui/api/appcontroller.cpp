@@ -269,7 +269,7 @@ void AppController::preferencesAction()
 
     // Proxy Server
     const auto* proxyManager = Net::ProxyConfigurationManager::instance();
-    Net::ProxyConfiguration const proxyConf = proxyManager->proxyConfiguration();
+    const Net::ProxyConfiguration proxyConf = proxyManager->proxyConfiguration();
     data[u"auto_ban_unknown_peer"_s] = session->isAutoBanUnknownPeerEnabled();
     data[u"auto_ban_bt_player_peer"_s] = session->isAutoBanBTPlayerPeerEnabled();
     data[u"proxy_type"_s] = Utils::String::fromEnum(proxyConf.type);

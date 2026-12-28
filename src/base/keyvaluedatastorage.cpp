@@ -385,7 +385,7 @@ void KeyValueDataStorage::Worker::run()
                     break;
                 }
             }
-            std::unique_ptr<Job> const job = std::move(m_jobs.front());
+            const std::unique_ptr<Job> job = std::move(m_jobs.front());
             m_jobs.pop();
             jobsMutexLocker.unlock();
 

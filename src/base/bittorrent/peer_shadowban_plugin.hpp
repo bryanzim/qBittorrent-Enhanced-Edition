@@ -20,7 +20,7 @@ public:
     {
     }
 
-    bool on_request(lt::peer_request const& r) override
+    bool on_request(const lt::peer_request& r) override
     {
         if (is_shadowbanned_peer())
         {
@@ -30,7 +30,7 @@ public:
     }
 
     // don't send request if peer shadowbanned to prevent use this function to leech
-    bool write_request(lt::peer_request const& r) override
+    bool write_request(const lt::peer_request& r) override
     {
         if (is_shadowbanned_peer())
         {
@@ -50,8 +50,8 @@ protected:
 #else
         const lt::tcp::endpoint endpoint = info.ip;
 #endif
-        QString const peer_ip = QString::fromStdString(endpoint.address().to_string());
-        QStringList const shadowbannedIPs =
+        const QString peer_ip = QString::fromStdString(endpoint.address().to_string());
+        const QStringList shadowbannedIPs =
             CachedSettingValue<QStringList>(u"State/ShadowBannedIPs"_s, QStringList(), Algorithm::sorted<QStringList>).get();
 
         return shadowbannedIPs.contains(peer_ip);
@@ -68,7 +68,7 @@ public:
     {
     }
 
-    std::shared_ptr<lt::peer_plugin> new_connection(lt::peer_connection_handle const& p) override
+    std::shared_ptr<lt::peer_plugin> new_connection(const lt::peer_connection_handle& p) override
     {
         return std::make_shared<peer_shadowban_plugin>(p);
     }

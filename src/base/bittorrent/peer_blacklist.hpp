@@ -157,7 +157,7 @@ template <typename F>
 auto wrap_filter(F filter)
 {
     return [=](const lt::peer_info& info, bool handshake, bool* stop_filtering) {
-        bool const matched = filter(info);
+        const bool matched = filter(info);
         *stop_filtering = !handshake && !matched;
         return matched;
     };
@@ -181,22 +181,22 @@ inline std::shared_ptr<lt::torrent_plugin> create_peer_action_plugin(
 
 // plugins factory functions
 
-inline std::shared_ptr<lt::torrent_plugin> create_drop_bad_peers_plugin(lt::torrent_handle const& th, client_data)
+inline std::shared_ptr<lt::torrent_plugin> create_drop_bad_peers_plugin(const lt::torrent_handle& th, client_data)
 {
     return create_peer_action_plugin(th, wrap_filter(is_bad_peer), drop_connection);
 }
 
-inline std::shared_ptr<lt::torrent_plugin> create_drop_unknown_peers_plugin(lt::torrent_handle const& th, client_data)
+inline std::shared_ptr<lt::torrent_plugin> create_drop_unknown_peers_plugin(const lt::torrent_handle& th, client_data)
 {
     return create_peer_action_plugin(th, wrap_filter(is_unknown_peer), drop_connection);
 }
 
-inline std::shared_ptr<lt::torrent_plugin> create_drop_offline_downloader_plugin(lt::torrent_handle const& th, client_data)
+inline std::shared_ptr<lt::torrent_plugin> create_drop_offline_downloader_plugin(const lt::torrent_handle& th, client_data)
 {
     return create_peer_action_plugin(th, wrap_filter(is_offline_downloader), drop_connection);
 }
 
-inline std::shared_ptr<lt::torrent_plugin> create_drop_bittorrent_media_player_plugin(lt::torrent_handle const& th, client_data)
+inline std::shared_ptr<lt::torrent_plugin> create_drop_bittorrent_media_player_plugin(const lt::torrent_handle& th, client_data)
 {
     return create_peer_action_plugin(th, wrap_filter(is_bittorrent_media_player), drop_connection);
 }

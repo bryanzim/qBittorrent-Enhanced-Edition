@@ -443,7 +443,7 @@ void RSSWidget::deleteSelectedItems()
         return;
     }
 
-    QMessageBox::StandardButton const answer = QMessageBox::question(
+    const QMessageBox::StandardButton answer = QMessageBox::question(
         this, tr("Deletion confirmation"), tr("Are you sure you want to delete the selected RSS feeds?"), QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
     if (answer == QMessageBox::No)
     {
@@ -467,7 +467,7 @@ void RSSWidget::loadFoldersOpenState()
         QTreeWidgetItem* parent = nullptr;
         for (const QString& name : asConst(varPath.split(u'\\')))
         {
-            int const nbChildren = (parent ? parent->childCount() : m_ui->feedListWidget->topLevelItemCount());
+            const int nbChildren = (parent ? parent->childCount() : m_ui->feedListWidget->topLevelItemCount());
             for (int i = 0; i < nbChildren; ++i)
             {
                 QTreeWidgetItem* child = (parent ? parent->child(i) : m_ui->feedListWidget->topLevelItem(i));
@@ -620,7 +620,7 @@ void RSSWidget::renameSelectedRSSItem()
     bool ok = false;
     do
     {
-        QString const newName = AutoExpandableDialog::getText(
+        const QString newName = AutoExpandableDialog::getText(
             this, tr("Please choose a new name for this RSS feed"), tr("New feed name:"), QLineEdit::Normal, rssItem->name(), &ok);
         // Check if name is already taken
         if (!ok)

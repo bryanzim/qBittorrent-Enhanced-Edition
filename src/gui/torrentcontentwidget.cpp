@@ -305,7 +305,7 @@ void TorrentContentWidget::renameSelectedFile()
     // Ask for new name
     const bool isFile = (m_filterModel->itemType(modelIndex) == TorrentContentModelItem::FileType);
     bool ok = false;
-    QString const newName = AutoExpandableDialog::getText(this, tr("Renaming"), tr("New name:"), QLineEdit::Normal, modelIndex.data().toString(), &ok, isFile).trimmed();
+    const QString newName = AutoExpandableDialog::getText(this, tr("Renaming"), tr("New name:"), QLineEdit::Normal, modelIndex.data().toString(), &ok, isFile).trimmed();
     if (!ok || !modelIndex.isValid())
     {
         return;

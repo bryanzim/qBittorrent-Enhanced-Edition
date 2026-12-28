@@ -11,9 +11,9 @@
 // filter factory function
 std::unique_ptr<peer_filter> create_peer_filter(const QString& filename)
 {
-    Path const qbt_data_dir = specialFolderLocation(SpecialFolder::Data) / Path(filename);
+    const Path qbt_data_dir = specialFolderLocation(SpecialFolder::Data) / Path(filename);
 
-    QString const filter_file = qbt_data_dir.toString();
+    const QString filter_file = qbt_data_dir.toString();
     // do not create plugin if filter file doesn't exists
     if (!QFile::exists(filter_file))
     {
@@ -75,7 +75,7 @@ protected:
         if (m_blacklist)
         {
             // always match with both pid & client name when applying blacklist
-            bool const matched_blacklist = m_blacklist->match_peer(info, false);
+            const bool matched_blacklist = m_blacklist->match_peer(info, false);
             if (matched_blacklist)
             {
                 *stop_filtering = true;
@@ -85,7 +85,7 @@ protected:
 
         if (m_whitelist)
         {
-            bool const matched_whitelist = m_whitelist->match_peer(info, handshake);
+            const bool matched_whitelist = m_whitelist->match_peer(info, handshake);
             if (!matched_whitelist)
             {
                 *stop_filtering = true;

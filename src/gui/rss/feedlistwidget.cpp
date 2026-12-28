@@ -236,13 +236,13 @@ void FeedListWidget::handleItemAboutToBeRemoved(RSS::Item* rssItem)
 QList<QTreeWidgetItem*> FeedListWidget::getAllOpenedFolders(QTreeWidgetItem* parent) const
 {
     QList<QTreeWidgetItem*> openedFolders;
-    int const nbChildren = (parent ? parent->childCount() : topLevelItemCount());
+    const int nbChildren = (parent ? parent->childCount() : topLevelItemCount());
     for (int i = 0; i < nbChildren; ++i)
     {
         QTreeWidgetItem* item(parent ? parent->child(i) : topLevelItem(i));
         if (isFolder(item) && item->isExpanded())
         {
-            QList<QTreeWidgetItem*> const openedSubfolders = getAllOpenedFolders(item);
+            const QList<QTreeWidgetItem*> openedSubfolders = getAllOpenedFolders(item);
             if (!openedSubfolders.empty())
             {
                 openedFolders << openedSubfolders;

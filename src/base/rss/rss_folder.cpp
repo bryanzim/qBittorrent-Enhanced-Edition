@@ -62,7 +62,7 @@ QList<Article*> Folder::articles() const
 
     for (Item* item : asConst(items()))
     {
-        qsizetype const n = news.size();
+        const qsizetype n = news.size();
         news << item->articles();
         std::inplace_merge(news.begin(), news.begin() + n, news.end(), [](Article* a1, Article* a2) {
             return Article::articleDateRecentThan(a1, a2->date());

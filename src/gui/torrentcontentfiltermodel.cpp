@@ -70,7 +70,7 @@ QModelIndex TorrentContentFilterModel::parent(const QModelIndex& child) const
         return {};
     }
 
-    QModelIndex const sourceParent = m_model->parent(mapToSource(child));
+    const QModelIndex sourceParent = m_model->parent(mapToSource(child));
     if (!sourceParent.isValid())
     {
         return {};
@@ -130,7 +130,7 @@ bool TorrentContentFilterModel::hasFiltered(const QModelIndex& folder) const
 
     for (int child = 0; child < m_model->rowCount(folder); ++child)
     {
-        QModelIndex const childIndex = m_model->index(child, 0, folder);
+        const QModelIndex childIndex = m_model->index(child, 0, folder);
         if (m_model->hasChildren(childIndex))
         {
             if (hasFiltered(childIndex))

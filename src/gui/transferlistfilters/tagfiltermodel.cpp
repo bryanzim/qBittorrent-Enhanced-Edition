@@ -207,7 +207,7 @@ void TagFilterModel::tagAdded(const Tag& tag)
 
 void TagFilterModel::tagRemoved(const Tag& tag)
 {
-    QModelIndex const i = index(tag);
+    const QModelIndex i = index(tag);
     beginRemoveRows(i.parent(), i.row(), i.row());
     removeFromModel(i.row());
     endRemoveRows();

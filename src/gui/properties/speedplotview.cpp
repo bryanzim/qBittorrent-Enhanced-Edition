@@ -297,9 +297,9 @@ void SpeedPlotView::paintEvent(QPaintEvent*)
 {
     QPainter painter(viewport());
 
-    QRect const fullRect = viewport()->rect();
+    const QRect fullRect = viewport()->rect();
     QRect rect = viewport()->rect();
-    QFontMetrics const fontMetrics = painter.fontMetrics();
+    const QFontMetrics fontMetrics = painter.fontMetrics();
 
     rect.adjust(4, 4, 0, -4); // Add padding
     const SplitValue niceScale = getRoundedYScale(maxYValue());
@@ -326,7 +326,7 @@ void SpeedPlotView::paintEvent(QPaintEvent*)
     int i = 0;
     for (const QString& label : speedLabels)
     {
-        QRectF const labelRect(rect.topLeft() + QPointF(-yAxisWidth, (i++) * 0.25 * rect.height() - fontMetrics.height()),
+        const QRectF labelRect(rect.topLeft() + QPointF(-yAxisWidth, (i++) * 0.25 * rect.height() - fontMetrics.height()),
                                QSizeF(2 * yAxisWidth, fontMetrics.height()));
         painter.drawText(labelRect, label, Qt::AlignRight | Qt::AlignTop);
     }
@@ -397,7 +397,7 @@ void SpeedPlotView::paintEvent(QPaintEvent*)
     painter.setClipping(false);
 
     // draw legend
-    QPoint const legendTopLeft(rect.left() + 4, fullRect.top() + 4);
+    const QPoint legendTopLeft(rect.left() + 4, fullRect.top() + 4);
 
     qreal legendHeight = 0;
     int legendWidth = 0;
@@ -415,7 +415,7 @@ void SpeedPlotView::paintEvent(QPaintEvent*)
         legendHeight += 1.5 * fontMetrics.height();
     }
 
-    QRectF const legendBackgroundRect(QPoint(legendTopLeft.x() - 4, legendTopLeft.y() - 4), QSizeF(legendWidth + 8, legendHeight + 8));
+    const QRectF legendBackgroundRect(QPoint(legendTopLeft.x() - 4, legendTopLeft.y() - 4), QSizeF(legendWidth + 8, legendHeight + 8));
     QColor legendBackgroundColor = QWidget::palette().color(QWidget::backgroundRole());
     legendBackgroundColor.setAlpha(128); // 50% transparent
     painter.fillRect(legendBackgroundRect, legendBackgroundColor);

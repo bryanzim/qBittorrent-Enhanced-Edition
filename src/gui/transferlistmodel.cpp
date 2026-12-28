@@ -716,7 +716,7 @@ void TransferListModel::addTorrents(const QList<BitTorrent::Torrent*>& torrents)
         return;
     }
 
-    qsizetype const row = m_torrents.size();
+    const qsizetype row = m_torrents.size();
     const qsizetype total = row + torrents.size();
 
     beginInsertRows({}, row, (total - 1));

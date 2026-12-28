@@ -74,7 +74,7 @@ namespace LuaFunctions
         // will strip off empty parameters.
         // E.g. `python.exe "1" "" "3"` will become `python.exe "1" "3"`
         int argCount = 0;
-        std::unique_ptr<LPWSTR[], decltype(&::LocalFree)> const args{ ::CommandLineToArgvW(programWStr.c_str(), &argCount), ::LocalFree };
+        const std::unique_ptr<LPWSTR[], decltype(&::LocalFree)> args{ ::CommandLineToArgvW(programWStr.c_str(), &argCount), ::LocalFree };
 
         if (argCount <= 0)
         {

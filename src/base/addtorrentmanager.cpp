@@ -166,7 +166,7 @@ void AddTorrentManager::onSessionDuplicateTorrentDetected(const BitTorrent::Info
         return;
     }
 
-    std::shared_ptr<TorrentFileGuard> const torrentFileGuard = m_guardedTorrentFiles.take(source);
+    const std::shared_ptr<TorrentFileGuard> torrentFileGuard = m_guardedTorrentFiles.take(source);
     if (torrentFileGuard)
     {
         torrentFileGuard->setAutoRemove(false);

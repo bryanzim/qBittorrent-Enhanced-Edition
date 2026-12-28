@@ -88,7 +88,7 @@ PreviewSelectDialog::PreviewSelectDialog(QWidget* parent, const BitTorrent::Torr
         const Path filePath = torrent->filePath(i);
         if (Utils::Misc::isPreviewable(filePath))
         {
-            int const row = previewListModel->rowCount();
+            const int row = previewListModel->rowCount();
             previewListModel->insertRow(row);
             previewListModel->setData(previewListModel->index(row, NAME), filePath.filename(), Qt::DisplayRole);
             previewListModel->setData(previewListModel->index(row, NAME), filePath.filename(), SortRole);

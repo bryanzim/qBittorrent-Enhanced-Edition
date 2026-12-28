@@ -2073,7 +2073,7 @@ void OptionsDialog::setLocale(const QString& localeStr)
     }
     else
     {
-        QLocale const locale(localeStr);
+        const QLocale locale(localeStr);
         if (locale.language() == QLocale::Uzbek)
         {
             name = u"uz@Latn"_s;

@@ -385,11 +385,11 @@ void PeerListWidget::banSelectedPeers()
         const QString client = m_listModel->item(row, PeerListColumns::CLIENT)->text();
         const QString peerId = m_listModel->item(row, PeerListColumns::PEERID_CLIENT)->text();
 
-        QHostAddress const host(ip);
+        const QHostAddress host(ip);
         const Net::GeoIPManager* const geoIPManager = Net::GeoIPManager::instance();
         const QString country = geoIPManager ? Net::GeoIPManager::CountryName(geoIPManager->lookup(host)) : QString();
 
-        peerData const tmp{ ip, client, peerId, country };
+        const peerData tmp{ ip, client, peerId, country };
         selectedPeers += tmp;
     }
 
@@ -435,11 +435,11 @@ void PeerListWidget::shadowbanSelectedPeers()
         const QString client = m_listModel->item(row, PeerListColumns::CLIENT)->text();
         const QString peerId = m_listModel->item(row, PeerListColumns::PEERID_CLIENT)->text();
 
-        QHostAddress const host(ip);
+        const QHostAddress host(ip);
         const Net::GeoIPManager* const geoIPManager = Net::GeoIPManager::instance();
         const QString country = geoIPManager ? Net::GeoIPManager::CountryName(geoIPManager->lookup(host)) : QString();
 
-        peerData const tmp{ ip, client, peerId, country };
+        const peerData tmp{ ip, client, peerId, country };
         selectedPeers += tmp;
     }
 

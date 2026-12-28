@@ -7564,7 +7564,7 @@ void SessionImpl::saveStatistics() const
         { u"AlltimeDL"_s, m_status.allTimeDownload },
         { u"AlltimeUL"_s,   m_status.allTimeUpload }
     };
-    std::unique_ptr<QSettings> const settings = Profile::instance()->applicationSettings(u"qBittorrent-data"_s);
+    const std::unique_ptr<QSettings> settings = Profile::instance()->applicationSettings(u"qBittorrent-data"_s);
     settings->setValue(u"Stats/AllStats"_s, stats);
 
     m_statisticsLastUpdateTimer.start();

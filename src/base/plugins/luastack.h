@@ -289,7 +289,7 @@ namespace luabridge
 
             Type hashTable;
 
-            int const absIndex = lua_absindex(luaState, index);
+            const int absIndex = lua_absindex(luaState, index);
             lua_pushnil(luaState);
 
             while (lua_next(luaState, absIndex) != 0)

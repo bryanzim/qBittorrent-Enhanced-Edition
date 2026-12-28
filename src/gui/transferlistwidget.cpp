@@ -748,7 +748,7 @@ void TransferListWidget::recheckSelectedTorrents()
 {
     if (Preferences::instance()->confirmTorrentRecheck())
     {
-        QMessageBox::StandardButton const ret = QMessageBox::question(this, tr("Recheck confirmation"), tr("Are you sure you want to recheck the selected torrent(s)?"), QMessageBox::Yes | QMessageBox::No, QMessageBox::Yes);
+        const QMessageBox::StandardButton ret = QMessageBox::question(this, tr("Recheck confirmation"), tr("Are you sure you want to recheck the selected torrent(s)?"), QMessageBox::Yes | QMessageBox::No, QMessageBox::Yes);
         if (ret != QMessageBox::Yes)
         {
             return;
@@ -1021,7 +1021,7 @@ void TransferListWidget::exportTorrent()
 
 void TransferListWidget::confirmRemoveAllTagsForSelection()
 {
-    QMessageBox::StandardButton const response = QMessageBox::question(
+    const QMessageBox::StandardButton response = QMessageBox::question(
         this, tr("Remove All Tags"), tr("Remove all tags from selected torrents?"),
         QMessageBox::Yes | QMessageBox::No);
     if (response == QMessageBox::Yes)
