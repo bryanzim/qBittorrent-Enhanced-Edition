@@ -37,6 +37,8 @@
 #include <QDBusPendingCall>
 #include <QDBusPendingReply>
 
+#include <utility>
+
 InhibitorDBus::InhibitorDBus(QObject* const parent)
     : QObject{ parent }, m_busInterface{ new QDBusInterface{ u"org.gnome.SessionManager"_s, u"/org/gnome/SessionManager"_s, u"org.gnome.SessionManager"_s, QDBusConnection::sessionBus(), this } }
 {
@@ -164,7 +166,7 @@ void InhibitorDBus::onAsyncReply(QDBusPendingCallWatcher* const call)
             m_state = Idle;
             if (m_intendedState == Busy)
             {
-                requestBusy();
+                std::ignore = requestBusy();
             }
         }
     }
@@ -185,7 +187,7 @@ void InhibitorDBus::onAsyncReply(QDBusPendingCallWatcher* const call)
                 m_fd = reply.value();
                 if (m_intendedState == Idle)
                 {
-                    requestIdle();
+                    std::ignore = requestIdle();
                 }
             }
         }
@@ -204,7 +206,7 @@ void InhibitorDBus::onAsyncReply(QDBusPendingCallWatcher* const call)
                 m_cookie = reply.value();
                 if (m_intendedState == Idle)
                 {
-                    requestIdle();
+                    std::ignore = requestIdle();
                 }
             }
         }
