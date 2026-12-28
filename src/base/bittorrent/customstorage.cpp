@@ -40,8 +40,11 @@
 #include <libtorrent/pread_disk_io.hpp>
 #endif
 #include <libtorrent/session.hpp>
+#endif
 
 #include <utility>
+
+#ifdef QBT_USES_LIBTORRENT2
 
 std::unique_ptr<lt::disk_interface> customDiskIOConstructor(
     lt::io_context& ioContext, const lt::settings_interface& settings, lt::counters& counters)
@@ -320,7 +323,7 @@ void CustomStorage::handleCompleteFiles(const Path& savePath)
             {
                 if (Utils::Fs::removeFile(incompleteFilePath))
                 {
-                    Utils::Fs::renameFile(completeFilePath, incompleteFilePath);
+                    std::ignore = Utils::Fs::renameFile(completeFilePath, incompleteFilePath);
                 }
             }
         }

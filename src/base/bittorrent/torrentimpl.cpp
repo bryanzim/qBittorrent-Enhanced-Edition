@@ -2590,7 +2590,7 @@ void TorrentImpl::handleFileRenamed(const lt::file_index_t nativeFileIndex, cons
 #else
         else
         {
-            Utils::Fs::rmdir(actualStorageLocation() / newActualParentPath / Path{ UNWANTED_FOLDER_NAME });
+            std::ignore = Utils::Fs::rmdir(actualStorageLocation() / newActualParentPath / Path{ UNWANTED_FOLDER_NAME });
         }
 #endif
     }
