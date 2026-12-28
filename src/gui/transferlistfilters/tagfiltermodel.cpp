@@ -42,7 +42,7 @@ const int ROW_UNTAGGED = 1;
 class TagModelItem
 {
 public:
-    explicit TagModelItem(const Tag& tag, int torrentsCount = 0)
+    explicit TagModelItem(const Tag& tag, const int torrentsCount = 0)
         : m_tag{ tag }, m_torrentsCount{ torrentsCount }
     {
     }
@@ -73,11 +73,11 @@ private:
     int m_torrentsCount;
 };
 
-TagFilterModel::TagFilterModel(QObject* parent)
-    : QAbstractListModel(parent)
+TagFilterModel::TagFilterModel(QObject* const parent)
+    : QAbstractListModel{ parent }
 {
     using Session = BitTorrent::Session;
-    const auto* session = Session::instance();
+    const auto* const session = Session::instance();
 
     connect(session, &Session::tagAdded, this, &TagFilterModel::tagAdded);
     connect(session, &Session::tagRemoved, this, &TagFilterModel::tagRemoved);
@@ -96,7 +96,7 @@ bool TagFilterModel::isSpecialItem(const QModelIndex& index)
     return (!index.parent().isValid() && (index.row() <= 1));
 }
 
-QVariant TagFilterModel::data(const QModelIndex& index, int role) const
+QVariant TagFilterModel::data(const QModelIndex& index, const int role) const
 {
     if (!index.isValid() || (index.column() != 0))
     {
@@ -141,7 +141,7 @@ Qt::ItemFlags TagFilterModel::flags(const QModelIndex& index) const
     return Qt::ItemIsEnabled | Qt::ItemIsSelectable;
 }
 
-QVariant TagFilterModel::headerData(int section, Qt::Orientation orientation, int role) const
+QVariant TagFilterModel::headerData(const int section, const Qt::Orientation orientation, const int role) const
 {
     if ((orientation == Qt::Horizontal) && (role == Qt::DisplayRole))
     {
@@ -153,7 +153,7 @@ QVariant TagFilterModel::headerData(int section, Qt::Orientation orientation, in
     return {};
 }
 
-QModelIndex TagFilterModel::index(int row, int, const QModelIndex&) const
+QModelIndex TagFilterModel::index(const int row, [[maybe_unused]] const int column, [[maybe_unused]] const QModelIndex& parent) const
 {
     if (!isValidRow(row))
     {
@@ -171,7 +171,7 @@ int TagFilterModel::rowCount(const QModelIndex& parent) const
     return 0;
 }
 
-bool TagFilterModel::isValidRow(int row) const
+bool TagFilterModel::isValidRow(const int row) const
 {
     return (row >= 0) && (row < m_tagItems.size());
 }
@@ -183,14 +183,14 @@ QModelIndex TagFilterModel::index(const Tag& tag) const
     {
         return {};
     }
-    return index(row, 0, QModelIndex());
+    return index(row, 0, QModelIndex{});
 }
 
 Tag TagFilterModel::tag(const QModelIndex& index) const
 {
     if (!index.isValid())
     {
-        return {};
+        return Tag{};
     }
     const int row = index.internalId();
     Q_ASSERT(isValidRow(row));
@@ -200,7 +200,7 @@ Tag TagFilterModel::tag(const QModelIndex& index) const
 void TagFilterModel::tagAdded(const Tag& tag)
 {
     const int row = m_tagItems.count();
-    beginInsertRows(QModelIndex(), row, row);
+    beginInsertRows(QModelIndex{}, row, row);
     addToModel(tag, 0);
     endInsertRows();
 }
@@ -254,7 +254,7 @@ void TagFilterModel::torrentTagRemoved(BitTorrent::Torrent* const torrent, const
 
 void TagFilterModel::torrentsLoaded(const QList<BitTorrent::Torrent*>& torrents)
 {
-    for (const BitTorrent::Torrent* torrent : torrents)
+    for (const BitTorrent::Torrent* const torrent : torrents)
     {
         allTagsItem()->increaseTorrentsCount();
 
@@ -264,7 +264,7 @@ void TagFilterModel::torrentsLoaded(const QList<BitTorrent::Torrent*>& torrents)
             untaggedItem()->increaseTorrentsCount();
         }
 
-        for (TagModelItem* item : items)
+        for (TagModelItem* const item : items)
         {
             item->increaseTorrentsCount();
         }
@@ -310,28 +310,28 @@ void TagFilterModel::populate()
 {
     using Torrent = BitTorrent::Torrent;
 
-    const auto* session = BitTorrent::Session::instance();
+    const auto* const session = BitTorrent::Session::instance();
     const auto torrents = session->torrents();
 
     // All torrents
-    addToModel(Tag(), torrents.count());
+    addToModel(Tag{}, torrents.count());
 
-    const int untaggedCount = std::ranges::count_if(torrents, [](const Torrent* torrent) { return torrent->tags().isEmpty(); });
-    addToModel(Tag(), untaggedCount);
+    const int untaggedCount = std::ranges::count_if(torrents, [](const Torrent* const torrent) { return torrent->tags().isEmpty(); });
+    addToModel(Tag{}, untaggedCount);
 
     for (const Tag& tag : asConst(session->tags()))
     {
-        const int count = std::ranges::count_if(torrents, [&tag](const Torrent* torrent) { return torrent->hasTag(tag); });
+        const int count = std::ranges::count_if(torrents, [&tag](const Torrent* const torrent) { return torrent->hasTag(tag); });
         addToModel(tag, count);
     }
 }
 
 void TagFilterModel::addToModel(const Tag& tag, const int count)
 {
-    m_tagItems.append(TagModelItem(tag, count));
+    m_tagItems.append(TagModelItem{ tag, count });
 }
 
-void TagFilterModel::removeFromModel(int row)
+void TagFilterModel::removeFromModel(const int row)
 {
     Q_ASSERT(isValidRow(row));
     m_tagItems.removeAt(row);
@@ -371,7 +371,7 @@ QList<TagModelItem*> TagFilterModel::findItems(const TagSet& tags)
     items.reserve(tags.count());
     for (const Tag& tag : tags)
     {
-        TagModelItem* item = findItem(tag);
+        TagModelItem* const item = findItem(tag);
         if (item)
         {
             items.push_back(item);

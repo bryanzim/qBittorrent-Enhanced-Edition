@@ -35,9 +35,9 @@ using namespace Qt::Literals::StringLiterals;
 
 namespace
 {
-    const BitTorrent::PeerAddress ipv4{ .ip = QHostAddress(u"127.0.0.1"_s), .port = 8080 };
+    const BitTorrent::PeerAddress ipv4{ .ip = QHostAddress{ u"127.0.0.1"_s }, .port = 8080 };
     const QString ipv4Str = u"127.0.0.1:8080"_s;
-    const BitTorrent::PeerAddress ipv6{ .ip = QHostAddress(u"::1"_s), .port = 8080 };
+    const BitTorrent::PeerAddress ipv6{ .ip = QHostAddress{ u"::1"_s }, .port = 8080 };
     const QString ipv6Str = u"[::1]:8080"_s;
 }
 
@@ -47,7 +47,7 @@ class TestBittorrentPeerAddress final : public QObject
     Q_DISABLE_COPY_MOVE(TestBittorrentPeerAddress)
 
 public:
-    TestBittorrentPeerAddress() = default;
+    explicit TestBittorrentPeerAddress() = default;
 
 private slots:
     void testParse() const
@@ -63,7 +63,7 @@ private slots:
 
     void testToString() const
     {
-        QCOMPARE(BitTorrent::PeerAddress().toString(), QString());
+        QCOMPARE(BitTorrent::PeerAddress().toString(), QString{});
         QCOMPARE(ipv4.toString(), ipv4Str);
         QCOMPARE(ipv6.toString(), ipv6Str);
     }
@@ -77,23 +77,23 @@ private slots:
         QCOMPARE_EQ((ipv4 < ipv4), false);
 
         {
-            const BitTorrent::PeerAddress left{ .ip = QHostAddress(u"127.0.0.1"_s), .port = 80 };
-            const BitTorrent::PeerAddress right{ .ip = QHostAddress(u"127.0.0.2"_s), .port = 80 };
+            const BitTorrent::PeerAddress left{ .ip = QHostAddress{ u"127.0.0.1"_s }, .port = 80 };
+            const BitTorrent::PeerAddress right{ .ip = QHostAddress{ u"127.0.0.2"_s }, .port = 80 };
             QCOMPARE_EQ((left < right), true);
         }
         {
-            const BitTorrent::PeerAddress left{ .ip = QHostAddress(u"127.0.0.1"_s), .port = 79 };
-            const BitTorrent::PeerAddress right{ .ip = QHostAddress(u"127.0.0.1"_s), .port = 80 };
+            const BitTorrent::PeerAddress left{ .ip = QHostAddress{ u"127.0.0.1"_s }, .port = 79 };
+            const BitTorrent::PeerAddress right{ .ip = QHostAddress{ u"127.0.0.1"_s }, .port = 80 };
             QCOMPARE_EQ((left < right), true);
         }
         {
-            const BitTorrent::PeerAddress left{ .ip = QHostAddress(u"127.0.0.2"_s), .port = 80 };
-            const BitTorrent::PeerAddress right{ .ip = QHostAddress(u"127.0.0.1"_s), .port = 80 };
+            const BitTorrent::PeerAddress left{ .ip = QHostAddress{ u"127.0.0.2"_s }, .port = 80 };
+            const BitTorrent::PeerAddress right{ .ip = QHostAddress{ u"127.0.0.1"_s }, .port = 80 };
             QCOMPARE_EQ((left < right), false);
         }
         {
-            const BitTorrent::PeerAddress left{ .ip = QHostAddress(u"127.0.0.1"_s), .port = 80 };
-            const BitTorrent::PeerAddress right{ .ip = QHostAddress(u"127.0.0.1"_s), .port = 79 };
+            const BitTorrent::PeerAddress left{ .ip = QHostAddress{ u"127.0.0.1"_s }, .port = 80 };
+            const BitTorrent::PeerAddress right{ .ip = QHostAddress{ u"127.0.0.1"_s }, .port = 79 };
             QCOMPARE_EQ((left < right), false);
         }
     }

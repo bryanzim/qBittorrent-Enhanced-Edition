@@ -1,12 +1,12 @@
 # Coding Guidelines
 
-All new code **must** follow the following coding guidelines.
+All new code **must** follow the following coding guidelines. First-party C++ already in the tree **must** also follow these guidelines and `.cursor/rules/cpp-style.mdc`.
 
-If you make changes in a file that still uses another coding style, make sure that you follow these guidelines for your changes. \
+If you make changes in a file that still uses another coding style, make sure that you follow these guidelines for your changes. After merging or integrating upstream qBittorrent or qBittorrent Enhanced Edition, reapply these guidelines and `.cursor/rules/cpp-style.mdc` to incoming first-party C++. \
 For programming languages other than C++ (e.g. JavaScript) used in this repository and submodules, unless otherwise specified, coding guidelines listed here applies as much as possible.
 
 **Note 1:** I will not take your head if you forget and use another style. However, most probably the request will be delayed until you fix your coding style. \
-**Note 2:** Format first-party C++ with the `.clang-format` file in the root folder. The rules in `.cursor/rules/cpp-style.mdc` apply to those sources. Leave `src/base/3rdparty` unchanged. \
+**Note 2:** Format first-party C++ with the `.clang-format` file in the root folder. The rules in `.cursor/rules/cpp-style.mdc` apply to the entire first-party C++ tree. After merging or integrating upstream qBittorrent or qBittorrent Enhanced Edition, reapply those rules to incoming first-party C++. Leave `src/base/3rdparty` unchanged. \
 **Note 3:** There is also a style for QtCreator but it doesn't cover all cases. In QtCreator `Tools->Options...->C++->Code Style->Import...` and choose the `codingStyleQtCreator.xml` file found in the root folder.
 
 ## Table Of Contents
@@ -209,6 +209,8 @@ Class obj{ expr1, /*...,*/ exprN };
 QVariantMap map{ { "key1", 5 }, { "key2", 10 } };
 ```
 
+Keep parentheses when braces would change meaning. Fill constructors such as `std::vector<T>(count)`, `std::vector<T>(count, value)`, `QString(count, ch)`, `QByteArray(size, ch)`, and `QList<T>(size, value)` stay parenthesized. Keep constructor declarations as `Type()`, not `Type{}`. Keep destructor declarations as `~Type()`. When a default constructor is `explicit`, write `Type{}` in `return` statements and default arguments instead of `{}`. After merging or integrating upstream qBittorrent or qBittorrent Enhanced Edition, reapply these initializer rules to incoming first-party C++.
+
 ## 2. Indentation
 
 4 spaces.
@@ -301,8 +303,11 @@ The headers should be placed in the following group order:
 5. C and C++ standard headers
 
 The headers should be ordered lexicographically within each group. `.clang-format` sorts case-sensitively, so uppercase names come before lowercase names in the same group. \
+Put Qt detection headers such as `<QtSystemDetection>` after the module header and before any `Q_OS_*` or `QT_VERSION` include conditional. \
 Keep a conditional that belongs to one group at the bottom of that group. \
-A conditional that pulls in headers from several groups stays with the earliest group it needs.
+A conditional that pulls in headers from several groups stays with the earliest group it needs. \
+Keep a trailing `.moc` include last. \
+After merging or integrating upstream qBittorrent or qBittorrent Enhanced Edition, reapply these include-order rules to incoming first-party C++.
 
 Example:
 
@@ -354,6 +359,8 @@ class ExampleWidget : public QWidget
 
 ## 9. Misc
 
+After merging or integrating upstream qBittorrent or qBittorrent Enhanced Edition, reapply the C++ style rules in this section and in `.cursor/rules/cpp-style.mdc` to incoming first-party C++.
+
 * Line breaks for long lines with operation:
 
   ```c++
@@ -391,7 +398,7 @@ class ExampleWidget : public QWidget
         // because all iterators have the same interface
     }
 
-    auto spinBox = static_cast<QSpinBox*>(sender());
+    auto* const spinBox = static_cast<QSpinBox*>(sender());
     // we know the variable type based on the right-hand expression
     ```
 
@@ -428,7 +435,7 @@ class ExampleWidget : public QWidget
 
   ```c++
   // Cannot omit return type
-  const auto findMetricIndex = [](const char* name) -> int
+  const auto findMetricIndex = [](const char* const name) -> int
   {
       const int index = lt::find_metric_idx(name);
       assert(index >= 0);
@@ -468,5 +475,5 @@ class ExampleWidget : public QWidget
 
 ## 11. Not covered above
 
-If something isn't covered above, just follow the same style the file you are editing has. \
+If something isn't covered above, just follow the same style the file you are editing has. After merging or integrating upstream qBittorrent or qBittorrent Enhanced Edition, reapply `.cursor/rules/cpp-style.mdc` to incoming first-party C++ even when the surrounding file still has leftover upstream style. Reapply these rules only to C++ code, and leave the contents of string and character literals unchanged. \
 *This guide is not exhaustive and the style for a particular piece of code not specified here will be determined by project members on code review.*

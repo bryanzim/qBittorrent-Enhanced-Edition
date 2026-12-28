@@ -38,5 +38,5 @@ namespace BitTorrent
         Path path;
     };
 
-    bool operator==(const DownloadPathOption& left, const DownloadPathOption& right);
+    [[nodiscard]] bool operator==(const DownloadPathOption& left, const DownloadPathOption& right);
 }

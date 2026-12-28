@@ -39,13 +39,13 @@ class TransferListFiltersWidgetItem final : public QWidget
     Q_DISABLE_COPY_MOVE(TransferListFiltersWidgetItem)
 
 public:
-    TransferListFiltersWidgetItem(const QString& caption, QWidget* filterWidget, QWidget* parent = nullptr);
+    TransferListFiltersWidgetItem(const QString& caption, QWidget* const filterWidget, QWidget* const parent = nullptr);
 
     [[nodiscard]] bool isChecked() const;
-    void setChecked(bool value);
+    void setChecked(const bool value);
 
 signals:
-    void toggled(bool checked);
+    void toggled(const bool checked);
 
 private:
     QCheckBox* m_caption = nullptr;

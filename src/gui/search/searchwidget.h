@@ -54,16 +54,16 @@ class SearchWidget : public GUIApplicationComponent<QWidget>
     Q_DISABLE_COPY_MOVE(SearchWidget)
 
 public:
-    explicit SearchWidget(IGUIApplication* app, QWidget* parent);
+    explicit SearchWidget(IGUIApplication* const app, QWidget* const parent);
     ~SearchWidget() override;
 
     void giveFocusToSearchInput();
 
 signals:
-    void searchFinished(bool failed);
+    void searchFinished(const bool failed);
 
 private:
-    bool eventFilter(QObject* object, QEvent* event) override;
+    [[nodiscard]] bool eventFilter(QObject* const object, QEvent* const event) override;
 
     void onPreferencesChanged();
 
@@ -71,16 +71,16 @@ private:
     void searchButtonClicked();
     void stopButtonClicked();
     void searchTextEdited(const QString& text);
-    void currentTabChanged(int index);
+    void currentTabChanged(const int index);
 
-    void tabStatusChanged(SearchJobWidget* tab);
+    void tabStatusChanged(SearchJobWidget* const tab);
 
-    void closeTab(int index);
+    void closeTab(const int index);
     void closeAllTabs();
-    void refreshTab(SearchJobWidget* searchJobWidget);
-    void showTabMenu(int index);
+    void refreshTab(SearchJobWidget* const searchJobWidget);
+    void showTabMenu(const int index);
 
-    void selectMultipleBox(int index);
+    void selectMultipleBox(const int index);
     void toggleFocusBetweenLineEdits();
     void adjustSearchButton();
 
@@ -92,7 +92,7 @@ private:
     [[nodiscard]] QStringList selectedPlugins() const;
 
     [[nodiscard]] QString generateTabID() const;
-    int addTab(const QString& tabID, SearchJobWidget* searchJobWdget);
+    [[nodiscard]] int addTab(const QString& tabID, SearchJobWidget* const searchJobWdget);
 
     void loadHistory();
     void restoreSession();

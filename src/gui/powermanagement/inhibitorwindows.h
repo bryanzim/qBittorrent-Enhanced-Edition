@@ -33,6 +33,6 @@
 class InhibitorWindows final : public Inhibitor
 {
 public:
-    bool requestBusy() override;
-    bool requestIdle() override;
+    [[nodiscard]] bool requestBusy() override;
+    [[nodiscard]] bool requestIdle() override;
 };

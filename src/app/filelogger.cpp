@@ -83,7 +83,7 @@ void FileLogger::setPath(const Path& newPath)
     closeLogFile();
 
     m_logsFolderPath = newPathAbs;
-    m_logFile.setFileName((m_logsFolderPath / Path(LOG_FILENAME)).data());
+    m_logFile.setFileName((m_logsFolderPath / Path{ LOG_FILENAME }).data());
 
     Utils::Fs::mkpath(m_logsFolderPath);
     openLogFile();
@@ -93,7 +93,7 @@ void FileLogger::deleteOld(const int age, const FileLogAgeType ageType)
 {
     const QDateTime date = QDateTime::currentDateTime();
     const QDir dir{ m_logsFolderPath.data() };
-    const QFileInfoList fileList = dir.entryInfoList(QStringList(LOG_FILENAME + u".bak*"), (QDir::Files | QDir::Writable), (QDir::Time | QDir::Reversed));
+    const QFileInfoList fileList = dir.entryInfoList(QStringList{ LOG_FILENAME + u".bak*" }, (QDir::Files | QDir::Writable), (QDir::Time | QDir::Reversed));
 
     for (const QFileInfo& file : fileList)
     {
@@ -113,7 +113,7 @@ void FileLogger::deleteOld(const int age, const FileLogAgeType ageType)
         {
             break;
         }
-        std::ignore = Utils::Fs::removeFile(Path(file.absoluteFilePath()));
+        std::ignore = Utils::Fs::removeFile(Path{ file.absoluteFilePath() });
     }
 }
 
@@ -134,30 +134,30 @@ void FileLogger::addLogMessage(const Log::Msg& msg)
         return;
     }
 
-    QTextStream stream(&m_logFile);
+    QTextStream stream{ &m_logFile };
 
     switch (msg.type)
     {
     case Log::INFO:
-        stream << QStringView(u"(I) ");
+        stream << QStringView{ u"(I) " };
         break;
     case Log::WARNING:
-        stream << QStringView(u"(W) ");
+        stream << QStringView{ u"(W) " };
         break;
     case Log::CRITICAL:
-        stream << QStringView(u"(C) ");
+        stream << QStringView{ u"(C) " };
         break;
     default:
-        stream << QStringView(u"(N) ");
+        stream << QStringView{ u"(N) " };
     }
 
-    stream << QDateTime::fromSecsSinceEpoch(msg.timestamp).toString(Qt::ISODate) << QStringView(u" - ") << msg.message << QChar(u'\n');
+    stream << QDateTime::fromSecsSinceEpoch(msg.timestamp).toString(Qt::ISODate) << QStringView{ u" - " } << msg.message << QChar{ u'\n' };
 
     if (m_backup && (m_logFile.size() >= m_maxSize))
     {
         closeLogFile();
         int counter = 0;
-        const Path logFilename = m_logsFolderPath / Path(LOG_FILENAME);
+        const Path logFilename = m_logsFolderPath / Path{ LOG_FILENAME };
         Path backupLogFilename = logFilename + u".bak";
 
         while (backupLogFilename.exists())

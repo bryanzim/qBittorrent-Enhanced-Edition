@@ -29,6 +29,8 @@
 
 #include "programupdater.h"
 
+#include <QtSystemDetection>
+
 #include "base/global.h"
 #include "base/net/downloadmanager.h"
 #include "base/preferences.h"
@@ -40,12 +42,11 @@
 #include <QRegularExpression>
 #include <QXmlStreamReader>
 #include <QtCore/qconfig.h>
-#include <QtSystemDetection>
 #include <libtorrent/version.hpp>
 
 namespace
 {
-    bool isVersionMoreRecent(const QString& remoteVersion)
+    [[nodiscard]] bool isVersionMoreRecent(const QString& remoteVersion)
     {
         using Version = Utils::Version<4, 3>;
 
@@ -58,7 +59,7 @@ namespace
         const Version currentVersion{ QBT_VERSION_MAJOR, QBT_VERSION_MINOR, QBT_VERSION_BUGFIX, QBT_VERSION_BUILD };
         if (newVersion == currentVersion)
         {
-            const bool isDevVersion = QStringLiteral(QBT_VERSION_STATUS).contains(QRegularExpression(u"(alpha|beta|rc)"_s));
+            const bool isDevVersion = QStringLiteral(QBT_VERSION_STATUS).contains(QRegularExpression{ u"(alpha|beta|rc)"_s });
             if (isDevVersion)
             {
                 return true;
@@ -74,7 +75,7 @@ void ProgramUpdater::checkForUpdates() const
     // Don't change this User-Agent. In case our updater goes haywire,
     // the filehost can identify it and contact us.
     Net::DownloadManager::instance()->download(
-        Net::DownloadRequest(RSS_URL).userAgent(QStringLiteral("qBittorrent Enhanced/" QBT_VERSION_2 " ProgramUpdater (git.io/qbit)")), Preferences::instance()->useProxyForGeneralPurposes(), this, &ProgramUpdater::rssDownloadFinished);
+        Net::DownloadRequest{ RSS_URL }.userAgent(QStringLiteral("qBittorrent Enhanced/" QBT_VERSION_2 " ProgramUpdater (git.io/qbit)")), Preferences::instance()->useProxyForGeneralPurposes(), this, &ProgramUpdater::rssDownloadFinished);
 }
 
 QString ProgramUpdater::getNewVersion() const
@@ -122,7 +123,7 @@ void ProgramUpdater::rssDownloadFinished(const Net::DownloadResult& result)
     QString nextUpdate;
     QString updateLink;
     QString type;
-    QXmlStreamReader xml(result.data);
+    QXmlStreamReader xml{ result.data };
 
     while (!xml.atEnd())
     {

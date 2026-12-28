@@ -28,6 +28,8 @@
 
 #include "upgrade.h"
 
+#include <QtSystemDetection>
+
 #include "base/bittorrent/sharelimits.h"
 #include "base/bittorrent/torrentcontentlayout.h"
 #include "base/logger.h"
@@ -43,7 +45,8 @@
 
 #include <QCoreApplication>
 #include <QMetaEnum>
-#include <QtSystemDetection>
+
+#include <array>
 
 using namespace Qt::Literals::StringLiterals;
 
@@ -55,7 +58,7 @@ namespace
     void exportWebUIHttpsFiles()
     {
         const auto migrate = [](const QString& oldKey, const QString& newKey, const Path& savePath) {
-            auto* settingsStorage = SettingsStorage::instance();
+            auto* const settingsStorage = SettingsStorage::instance();
             if (!settingsStorage->hasKey(oldKey))
             {
                 return;
@@ -84,13 +87,13 @@ namespace
         };
 
         const Path configPath = specialFolderLocation(SpecialFolder::Config);
-        migrate(u"Preferences/WebUI/HTTPS/Certificate"_s, u"Preferences/WebUI/HTTPS/CertificatePath"_s, (configPath / Path(u"WebUICertificate.crt"_s)));
-        migrate(u"Preferences/WebUI/HTTPS/Key"_s, u"Preferences/WebUI/HTTPS/KeyPath"_s, (configPath / Path(u"WebUIPrivateKey.pem"_s)));
+        migrate(u"Preferences/WebUI/HTTPS/Certificate"_s, u"Preferences/WebUI/HTTPS/CertificatePath"_s, (configPath / Path{ u"WebUICertificate.crt"_s }));
+        migrate(u"Preferences/WebUI/HTTPS/Key"_s, u"Preferences/WebUI/HTTPS/KeyPath"_s, (configPath / Path{ u"WebUIPrivateKey.pem"_s }));
     }
 
     void upgradeTorrentContentLayout()
     {
-        auto* settingsStorage = SettingsStorage::instance();
+        auto* const settingsStorage = SettingsStorage::instance();
         const QString oldKey = u"BitTorrent/Session/CreateTorrentSubfolder"_s;
         if (!settingsStorage->hasKey(oldKey))
         {
@@ -119,7 +122,7 @@ namespace
     {
         const auto oldKey = u"BitTorrent/Session/UseRandomPort"_s;
         const auto newKey = u"Preferences/Connection/PortRangeMin"_s;
-        auto* settingsStorage = SettingsStorage::instance();
+        auto* const settingsStorage = SettingsStorage::instance();
 
         if (settingsStorage->hasKey(oldKey))
         {
@@ -134,7 +137,7 @@ namespace
 
     void upgradeSchedulerDaysSettings()
     {
-        auto* settingsStorage = SettingsStorage::instance();
+        auto* const settingsStorage = SettingsStorage::instance();
         const auto key = u"Preferences/Scheduler/days"_s;
         if (!settingsStorage->hasKey(key))
         {
@@ -191,7 +194,7 @@ namespace
 
     void upgradeDNSServiceSettings()
     {
-        auto* settingsStorage = SettingsStorage::instance();
+        auto* const settingsStorage = SettingsStorage::instance();
         const auto key = u"Preferences/DynDNS/Service"_s;
         const auto value = settingsStorage->loadValue<QString>(key);
         if (!settingsStorage->hasKey(key))
@@ -227,7 +230,7 @@ namespace
 
     void upgradeTrayIconStyleSettings()
     {
-        auto* settingsStorage = SettingsStorage::instance();
+        auto* const settingsStorage = SettingsStorage::instance();
         const auto key = u"Preferences/Advanced/TrayIconStyle"_s;
         if (!settingsStorage->hasKey(key))
         {
@@ -263,7 +266,7 @@ namespace
 
     void upgradeTrayIconStyleSettings2()
     {
-        auto* settingsStorage = SettingsStorage::instance();
+        auto* const settingsStorage = SettingsStorage::instance();
         const auto oldKey = u"Preferences/Advanced/TrayIconStyle"_s;
         if (!settingsStorage->hasKey(oldKey))
         {
@@ -300,7 +303,7 @@ namespace
             QString oldKey;
         };
 
-        const KeyMapping mappings[] = {
+        const auto mappings = std::to_array<KeyMapping>({
             {                       u"AddNewTorrentDialog/Enabled"_s,        u"Preferences/Downloads/NewAdditionDialog"_s },
             {                      u"AddNewTorrentDialog/Expanded"_s,                   u"AddNewTorrentDialog/expanded"_s },
             {                      u"AddNewTorrentDialog/Position"_s,                          u"AddNewTorrentDialog/y"_s },
@@ -375,9 +378,9 @@ namespace
             {                                u"Network/Proxy/Type"_s,               u"Preferences/Connection/ProxyType"_s },
             {                            u"Network/Proxy/Username"_s,          u"Preferences/Connection/Proxy/Username"_s },
             {                                   u"State/BannedIPs"_s,                 u"Preferences/IPFilter/BannedIPs"_s }
-        };
+        });
 
-        auto* settingsStorage = SettingsStorage::instance();
+        auto* const settingsStorage = SettingsStorage::instance();
         for (const KeyMapping& mapping : mappings)
         {
             if constexpr (migrateOption == MigrateOption::AddNewKeys)
@@ -397,7 +400,7 @@ namespace
 
     void migrateProxySettingsEnum()
     {
-        auto* settingsStorage = SettingsStorage::instance();
+        auto* const settingsStorage = SettingsStorage::instance();
         const auto key = u"Network/Proxy/Type"_s;
         if (!settingsStorage->hasKey(key))
         {
@@ -442,7 +445,7 @@ namespace
 
     void migrateProxySettings()
     {
-        auto* settingsStorage = SettingsStorage::instance();
+        auto* const settingsStorage = SettingsStorage::instance();
         const auto proxyType = settingsStorage->loadValue<QString>(u"Network/Proxy/Type"_s, u"None"_s);
         const auto onlyForTorrents = settingsStorage->loadValue<bool>(u"Network/Proxy/OnlyForTorrents"_s) || (proxyType == u"SOCKS4");
 
@@ -471,7 +474,7 @@ namespace
 #ifdef Q_OS_WIN
     void migrateMemoryPrioritySettings()
     {
-        auto* settingsStorage = SettingsStorage::instance();
+        auto* const settingsStorage = SettingsStorage::instance();
         const QString oldKey = u"BitTorrent/OSMemoryPriority"_s;
         const QString newKey = u"Application/ProcessMemoryPriority"_s;
 
@@ -485,7 +488,7 @@ namespace
 
     void migrateStartupWindowState()
     {
-        auto* settingsStorage = SettingsStorage::instance();
+        auto* const settingsStorage = SettingsStorage::instance();
         if (settingsStorage->hasKey(u"Preferences/General/StartMinimized"_s))
         {
             const auto startMinimized = settingsStorage->loadValue<bool>(u"Preferences/General/StartMinimized"_s);
@@ -497,7 +500,7 @@ namespace
 
     void migrateChineseLocale()
     {
-        auto* settingsStorage = SettingsStorage::instance();
+        auto* const settingsStorage = SettingsStorage::instance();
         const auto key = u"Preferences/General/Locale"_s;
         if (settingsStorage->hasKey(key))
         {
@@ -511,7 +514,7 @@ namespace
 
     void migrateShareLimitActionSettings()
     {
-        auto* settingsStorage = SettingsStorage::instance();
+        auto* const settingsStorage = SettingsStorage::instance();
         const auto oldKey = u"BitTorrent/Session/MaxRatioAction"_s;
         if (!settingsStorage->hasKey(oldKey))
         {
@@ -547,7 +550,7 @@ namespace
 
     void migrateAddPausedSetting()
     {
-        auto* settingsStorage = SettingsStorage::instance();
+        auto* const settingsStorage = SettingsStorage::instance();
         const auto oldKey = u"BitTorrent/Session/AddTorrentPaused"_s;
         if (!settingsStorage->hasKey(oldKey))
         {
@@ -561,7 +564,7 @@ namespace
 
     void migrateSMTPEncryptionSetting()
     {
-        auto* settingsStorage = SettingsStorage::instance();
+        auto* const settingsStorage = SettingsStorage::instance();
         const QString oldKey = u"Preferences/MailNotification/req_ssl"_s;
         const QString newKey = u"Preferences/MailNotification/SMTPEncryptionType"_s;
 
@@ -580,7 +583,7 @@ namespace
         // User may not have touched this setting so it will stay at the default and its value is empty.
         // Set it to the previous default value so existing installations are not affected by the new default
 
-        auto* settingsStorage = SettingsStorage::instance();
+        auto* const settingsStorage = SettingsStorage::instance();
         const QString key = u"Preferences/Connection/ResolvePeerCountries"_s;
         if (!settingsStorage->hasKey(key))
         {
@@ -591,7 +594,7 @@ namespace
     void migrateTorrentExportFolderSettings()
     {
         const auto doMigrate = [](const QString& oldKey, const QString& newKey, const QString& newEnabledKey) {
-            auto* settingsStorage = SettingsStorage::instance();
+            auto* const settingsStorage = SettingsStorage::instance();
             if (settingsStorage->hasKey(oldKey))
             {
                 const auto oldPath = settingsStorage->loadValue<Path>(oldKey);
@@ -608,7 +611,7 @@ namespace
     void migrateWebUISettings()
     {
         const auto doMigrate = [](const QString& oldKey, const QString& newKey) {
-            auto* settingsStorage = SettingsStorage::instance();
+            auto* const settingsStorage = SettingsStorage::instance();
             if (settingsStorage->hasKey(oldKey))
             {
                 settingsStorage->storeValue(newKey, settingsStorage->loadValue<QVariant>(oldKey));
@@ -647,7 +650,7 @@ namespace
 
     void migrateSearchSettingKeys()
     {
-        auto* settingsStorage = SettingsStorage::instance();
+        auto* const settingsStorage = SettingsStorage::instance();
 
         const auto oldKey1 = u"Search/StoreOpenedSearchTabs"_s;
         const auto newKey1 = u"Search/StoreSearchJobs"_s;
@@ -667,7 +670,7 @@ namespace
     }
 }
 
-bool upgrade()
+[[nodiscard]] bool upgrade()
 {
     if (CachedSettingValue<int> version{ MIGRATION_VERSION_KEY, 0 }; version != MIGRATION_VERSION)
     {
@@ -762,11 +765,11 @@ void handleChangedDefaults(const DefaultPreferencesMode mode)
         QVariant current;
     };
 
-    const DefaultValue changedDefaults[] = {
+    const auto changedDefaults = std::to_array<DefaultValue>({
         { u"BitTorrent/Session/QueueingSystemEnabled"_s, true, false }
-    };
+    });
 
-    auto* settingsStorage = SettingsStorage::instance();
+    auto* const settingsStorage = SettingsStorage::instance();
     for (const DefaultValue& value : changedDefaults)
     {
         if (!settingsStorage->hasKey(value.name))

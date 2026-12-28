@@ -41,17 +41,17 @@ class TriStateWidget;
 class TriStateAction : public QWidgetAction
 {
 public:
-    TriStateAction(const QString& text, QWidget* parent);
+    TriStateAction(const QString& text, QWidget* const parent);
 
     // should use this function instead of QAction::setChecked(bool)
-    void setCheckState(Qt::CheckState checkState);
+    void setCheckState(const Qt::CheckState checkState);
 
     // When set to 'true' toggling the checkbox will emit a signal on
     // QAction::triggered. When placed in a QMenu, this causes the menu to close.
     // When set to 'false' emits a signal on QAction::toggled instead, leaving the
     // menu open.
     // Default value: 'true'.
-    void setCloseOnInteraction(bool enabled);
+    void setCloseOnInteraction(const bool enabled);
 
 private:
     TriStateWidget* m_triStateWidget = nullptr;

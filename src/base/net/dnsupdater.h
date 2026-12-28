@@ -46,10 +46,10 @@ namespace Net
         Q_DISABLE_COPY_MOVE(DNSUpdater)
 
     public:
-        explicit DNSUpdater(QObject* parent = nullptr);
+        explicit DNSUpdater(QObject* const parent = nullptr);
         ~DNSUpdater();
 
-        static QUrl getRegistrationUrl(DNS::Service service);
+        [[nodiscard]] static QUrl getRegistrationUrl(const DNS::Service service);
 
     public slots:
         void updateCredentials();

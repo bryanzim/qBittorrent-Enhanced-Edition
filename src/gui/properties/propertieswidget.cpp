@@ -65,8 +65,8 @@
 #include <QStackedWidget>
 #include <QUrl>
 
-PropertiesWidget::PropertiesWidget(QWidget* parent)
-    : QWidget(parent), m_ui{ new Ui::PropertiesWidget }, m_storeFilterPatternFormat{ u"GUI/PropertiesWidget/FilterPatternFormat"_s }
+PropertiesWidget::PropertiesWidget(QWidget* const parent)
+    : QWidget{ parent }, m_ui{ new Ui::PropertiesWidget }, m_storeFilterPatternFormat{ u"GUI/PropertiesWidget/FilterPatternFormat"_s }
 {
     m_ui->setupUi(this);
 #ifndef Q_OS_MACOS
@@ -76,7 +76,7 @@ PropertiesWidget::PropertiesWidget(QWidget* parent)
     m_state = VISIBLE;
 
     // Torrent content filtering
-    m_contentFilterLine = new LineEdit(this);
+    m_contentFilterLine = new LineEdit{ this };
     m_contentFilterLine->setPlaceholderText(tr("Filter files..."));
     m_contentFilterLine->setFixedWidth(300);
     m_contentFilterLine->setContextMenuPolicy(Qt::CustomContextMenu);
@@ -101,20 +101,20 @@ PropertiesWidget::PropertiesWidget(QWidget* parent)
 
     // Downloaded pieces progress bar
     m_ui->tempProgressBarArea->setVisible(false);
-    m_downloadedPieces = new DownloadedPiecesBar(this);
+    m_downloadedPieces = new DownloadedPiecesBar{ this };
     m_ui->groupBarLayout->addWidget(m_downloadedPieces, 0, 1);
     m_downloadedPieces->setFixedHeight(barHeight);
     m_downloadedPieces->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
 
     // Pieces availability bar
     m_ui->tempAvailabilityBarArea->setVisible(false);
-    m_piecesAvailability = new PieceAvailabilityBar(this);
+    m_piecesAvailability = new PieceAvailabilityBar{ this };
     m_ui->groupBarLayout->addWidget(m_piecesAvailability, 1, 1);
     m_piecesAvailability->setFixedHeight(barHeight);
     m_piecesAvailability->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
 
     // Tracker list
-    m_trackerList = new TrackerListWidget(this);
+    m_trackerList = new TrackerListWidget{ this };
     m_ui->trackerUpButton->setIcon(UIThemeManager::instance()->getIcon(u"go-up"_s));
     m_ui->trackerUpButton->setIconSize(Utils::Gui::smallIconSize());
     m_ui->trackerDownButton->setIcon(UIThemeManager::instance()->getIcon(u"go-down"_s));
@@ -123,10 +123,10 @@ PropertiesWidget::PropertiesWidget(QWidget* parent)
     connect(m_ui->trackerDownButton, &QPushButton::clicked, m_trackerList, &TrackerListWidget::increaseSelectedTrackerTiers);
     m_ui->hBoxLayoutTrackers->insertWidget(0, m_trackerList);
     // Peers list
-    m_peerList = new PeerListWidget(this);
+    m_peerList = new PeerListWidget{ this };
     m_ui->vBoxLayoutPeerPage->addWidget(m_peerList);
     // Tab bar
-    m_tabBar = new PropTabBar(nullptr);
+    m_tabBar = new PropTabBar{ nullptr };
     m_tabBar->setContentsMargins(0, 5, 0, 5);
     m_ui->verticalLayout->addLayout(m_tabBar);
     connect(m_tabBar, &PropTabBar::tabChanged, m_ui->stackedProperties, &QStackedWidget::setCurrentIndex);
@@ -134,9 +134,9 @@ PropertiesWidget::PropertiesWidget(QWidget* parent)
     connect(m_tabBar, &PropTabBar::visibilityToggled, this, &PropertiesWidget::setVisibility);
     connect(m_tabBar, &PropTabBar::visibilityToggled, this, &PropertiesWidget::saveSettings);
 
-    const auto* editWebSeedsHotkey = new QShortcut(Qt::Key_F2, m_ui->listWebSeeds, nullptr, nullptr, Qt::WidgetShortcut);
+    const auto* const editWebSeedsHotkey = new QShortcut{ Qt::Key_F2, m_ui->listWebSeeds, nullptr, nullptr, Qt::WidgetShortcut };
     connect(editWebSeedsHotkey, &QShortcut::activated, this, &PropertiesWidget::editWebSeed);
-    const auto* deleteWebSeedsHotkey = new QShortcut(Utils::KeySequence::deleteItem(), m_ui->listWebSeeds, nullptr, nullptr, Qt::WidgetShortcut);
+    const auto* const deleteWebSeedsHotkey = new QShortcut{ Utils::KeySequence::deleteItem(), m_ui->listWebSeeds, nullptr, nullptr, Qt::WidgetShortcut };
     connect(deleteWebSeedsHotkey, &QShortcut::activated, this, &PropertiesWidget::deleteSelectedUrlSeeds);
     connect(m_ui->listWebSeeds, &QListWidget::doubleClicked, this, &PropertiesWidget::editWebSeed);
 
@@ -150,7 +150,7 @@ PropertiesWidget::~PropertiesWidget()
     delete m_ui;
 }
 
-void PropertiesWidget::showPiecesAvailability(bool show)
+void PropertiesWidget::showPiecesAvailability(const bool show)
 {
     m_ui->labelPiecesAvailability->setVisible(show);
     m_piecesAvailability->setVisible(show);
@@ -161,7 +161,7 @@ void PropertiesWidget::showPiecesAvailability(bool show)
     }
 }
 
-void PropertiesWidget::showPiecesDownloaded(bool show)
+void PropertiesWidget::showPiecesDownloaded(const bool show)
 {
     m_ui->labelDownloadedPieces->setVisible(show);
     m_downloadedPieces->setVisible(show);
@@ -177,7 +177,7 @@ void PropertiesWidget::setVisibility(const bool visible)
     if (!visible && (m_state == VISIBLE))
     {
         const int tabBarHeight = m_tabBar->geometry().height(); // take height before hiding
-        auto* hSplitter = static_cast<QSplitter*>(parentWidget());
+        auto* const hSplitter = static_cast<QSplitter*>(parentWidget());
         m_ui->stackedProperties->setVisible(false);
         m_slideSizes = hSplitter->sizes();
         hSplitter->handle(1)->setVisible(false);
@@ -194,7 +194,7 @@ void PropertiesWidget::setVisibility(const bool visible)
     if (visible && (m_state == REDUCED))
     {
         m_ui->stackedProperties->setVisible(true);
-        auto* hSplitter = static_cast<QSplitter*>(parentWidget());
+        auto* const hSplitter = static_cast<QSplitter*>(parentWidget());
         if (m_handleWidth != -1)
         {
             hSplitter->setHandleWidth(m_handleWidth);
@@ -288,9 +288,9 @@ void PropertiesWidget::updateSavePath(BitTorrent::Torrent* const torrent)
 
 void PropertiesWidget::showContentFilterContextMenu()
 {
-    QMenu* menu = m_contentFilterLine->createStandardContextMenu();
+    QMenu* const menu = m_contentFilterLine->createStandardContextMenu();
 
-    auto* formatMenu = new FilterPatternFormatMenu(m_storeFilterPatternFormat.get(FilterPatternFormat::Wildcards), menu);
+    auto* const formatMenu = new FilterPatternFormatMenu{ m_storeFilterPatternFormat.get(FilterPatternFormat::Wildcards), menu };
     connect(formatMenu, &FilterPatternFormatMenu::patternFormatChanged, this, [this](const FilterPatternFormat format) {
         m_storeFilterPatternFormat = format;
         setContentFilterPattern();
@@ -330,7 +330,7 @@ void PropertiesWidget::loadTorrentInfos(BitTorrent::Torrent* const torrent)
     if (m_torrent->hasMetadata())
     {
         // Creation date
-        m_ui->labelCreatedOnVal->setText(QLocale().toString(m_torrent->creationDate(), QLocale::ShortFormat));
+        m_ui->labelCreatedOnVal->setText(QLocale{}.toString(m_torrent->creationDate(), QLocale::ShortFormat));
 
         m_ui->labelTotalSizeVal->setText(Utils::Misc::friendlyUnit(m_torrent->totalSize()));
 
@@ -354,12 +354,12 @@ void PropertiesWidget::readSettings()
 {
     const Preferences* const pref = Preferences::instance();
     // Restore splitter sizes
-    QStringList sizesStr = pref->getPropSplitterSizes().split(u',');
+    const QStringList sizesStr = pref->getPropSplitterSizes().split(u',');
     if (sizesStr.size() == 2)
     {
         m_slideSizes << sizesStr.first().toInt();
         m_slideSizes << sizesStr.last().toInt();
-        auto* hSplitter = static_cast<QSplitter*>(parentWidget());
+        auto* const hSplitter = static_cast<QSplitter*>(parentWidget());
         hSplitter->setSizes(m_slideSizes);
     }
     const int currentTab = pref->getPropCurTab();
@@ -377,7 +377,7 @@ void PropertiesWidget::saveSettings()
     Preferences* const pref = Preferences::instance();
     pref->setPropVisible(m_state == VISIBLE);
     // Splitter sizes
-    auto* hSplitter = static_cast<QSplitter*>(parentWidget());
+    auto* const hSplitter = static_cast<QSplitter*>(parentWidget());
     QList<int> sizes;
     if (m_state == VISIBLE)
     {
@@ -470,11 +470,11 @@ void PropertiesWidget::loadDynamicData()
         m_ui->labelUpSpeedVal->setText(tr("%1 (%2 avg.)", "%1 and %2 are speed rates, e.g. 200KiB/s (100KiB/s avg.)")
                                            .arg(Utils::Misc::friendlyUnit(m_torrent->uploadPayloadRate(), true), ulAvg));
 
-        m_ui->labelLastSeenCompleteVal->setText(m_torrent->lastSeenComplete().isValid() ? QLocale().toString(m_torrent->lastSeenComplete(), QLocale::ShortFormat) : tr("Never"));
+        m_ui->labelLastSeenCompleteVal->setText(m_torrent->lastSeenComplete().isValid() ? QLocale{}.toString(m_torrent->lastSeenComplete(), QLocale::ShortFormat) : tr("Never"));
 
-        m_ui->labelCompletedOnVal->setText(m_torrent->completedTime().isValid() ? QLocale().toString(m_torrent->completedTime(), QLocale::ShortFormat) : QString{});
+        m_ui->labelCompletedOnVal->setText(m_torrent->completedTime().isValid() ? QLocale{}.toString(m_torrent->completedTime(), QLocale::ShortFormat) : QString{});
 
-        m_ui->labelAddedOnVal->setText(QLocale().toString(m_torrent->addedTime(), QLocale::ShortFormat));
+        m_ui->labelAddedOnVal->setText(QLocale{}.toString(m_torrent->addedTime(), QLocale::ShortFormat));
 
         if (m_torrent->hasMetadata())
         {
@@ -485,7 +485,7 @@ void PropertiesWidget::loadDynamicData()
                 // Pieces availability
                 showPiecesAvailability(true);
 
-                m_torrent->fetchPieceAvailability().then(this, [this, torrent = QPointer(m_torrent)](const QList<int>& pieceAvailability) {
+                m_torrent->fetchPieceAvailability().then(this, [this, torrent = QPointer{ m_torrent }](const QList<int>& pieceAvailability) {
                     if (m_torrent && (m_torrent == torrent))
                     {
                         m_piecesAvailability->setAvailability(pieceAvailability);
@@ -503,7 +503,7 @@ void PropertiesWidget::loadDynamicData()
             const qreal progress = m_torrent->progress() * 100.;
             m_ui->labelProgressVal->setText(Utils::String::fromDouble(progress, 1) + u'%');
 
-            m_torrent->fetchDownloadingPieces().then(this, [this, torrent = QPointer(m_torrent)](const QBitArray& downloadingPieces) {
+            m_torrent->fetchDownloadingPieces().then(this, [this, torrent = QPointer{ m_torrent }](const QBitArray& downloadingPieces) {
                 if (m_torrent && (m_torrent == torrent))
                 {
                     m_downloadedPieces->setProgress(m_torrent->pieces(), downloadingPieces);
@@ -534,7 +534,7 @@ void PropertiesWidget::loadUrlSeeds()
         return;
     }
 
-    m_torrent->fetchURLSeeds().then(this, [this, torrent = QPointer(m_torrent)](const QList<QUrl>& urlSeeds) {
+    m_torrent->fetchURLSeeds().then(this, [this, torrent = QPointer{ m_torrent }](const QList<QUrl>& urlSeeds) {
         if (!m_torrent || (m_torrent != torrent))
         {
             return;
@@ -546,7 +546,7 @@ void PropertiesWidget::loadUrlSeeds()
         for (const QUrl& urlSeed : urlSeeds)
         {
             qDebug("Loading web seed: %s", qUtf8Printable(urlSeed.toString()));
-            new QListWidgetItem(urlSeed.toString(), m_ui->listWebSeeds);
+            new QListWidgetItem{ urlSeed.toString(), m_ui->listWebSeeds };
         }
     });
 }
@@ -560,7 +560,7 @@ void PropertiesWidget::displayWebSeedListMenu()
 
     const QModelIndexList rows = m_ui->listWebSeeds->selectionModel()->selectedRows();
 
-    QMenu* menu = new QMenu(this);
+    QMenu* const menu = new QMenu{ this };
     menu->setAttribute(Qt::WA_DeleteOnClose);
 
     menu->addAction(UIThemeManager::instance()->getIcon(u"list-add"_s), tr("Add web seed..."), this, &PropertiesWidget::askWebSeed);
@@ -578,7 +578,7 @@ void PropertiesWidget::displayWebSeedListMenu()
 
 void PropertiesWidget::configure()
 {
-    const auto* preferences = Preferences::instance();
+    const auto* const preferences = Preferences::instance();
 
     // Torrent Content Widget
     m_ui->filesList->setContentDragEnabled(preferences->isTorrentContentDragEnabled());
@@ -594,7 +594,7 @@ void PropertiesWidget::configure()
                 delete m_speedWidget;
             }
 
-            m_speedWidget = new SpeedWidget(this);
+            m_speedWidget = new SpeedWidget{ this };
             m_ui->speedLayout->addWidget(m_speedWidget);
         }
     }
@@ -610,7 +610,7 @@ void PropertiesWidget::configure()
 
             const auto displayText = u"<center><b>%1</b><p><a href=\"#\">%2</a></p></center>"_s
                                          .arg(tr("Speed graphs are disabled"), tr("You can enable it in Advanced Options"));
-            auto* label = new QLabel(displayText, this);
+            auto* const label = new QLabel{ displayText, this };
             label->setAlignment(Qt::AlignHCenter | Qt::AlignVCenter);
             connect(label, &QLabel::linkActivated, this, &PropertiesWidget::openAdvancedSettingsLinkActivated);
             m_speedWidget = label;
@@ -655,7 +655,7 @@ void PropertiesWidget::deleteSelectedUrlSeeds()
     QList<QUrl> urlSeeds;
     urlSeeds.reserve(selectedItems.size());
 
-    for (const QListWidgetItem* item : selectedItems)
+    for (const QListWidgetItem* const item : selectedItems)
     {
         urlSeeds << item->text();
     }
@@ -674,7 +674,7 @@ void PropertiesWidget::copySelectedWebSeedsToClipboard() const
     }
 
     QStringList urlsToCopy;
-    for (const QListWidgetItem* item : selectedItems)
+    for (const QListWidgetItem* const item : selectedItems)
     {
         urlsToCopy << item->text();
     }
@@ -690,7 +690,7 @@ void PropertiesWidget::editWebSeed()
         return;
     }
 
-    const QListWidgetItem* selectedItem = selectedItems.last();
+    const QListWidgetItem* const selectedItem = selectedItems.last();
     const QString oldSeed = selectedItem->text();
     bool result;
     const QString newSeed = AutoExpandableDialog::getText(this, tr("Web seed editing"),

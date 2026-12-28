@@ -59,10 +59,10 @@ namespace RSS
         void setName(const QString& name);
 
         [[nodiscard]] bool isEnabled() const;
-        void setEnabled(bool enable);
+        void setEnabled(const bool enable);
 
         [[nodiscard]] int priority() const;
-        void setPriority(int value);
+        void setPriority(const int value);
 
         [[nodiscard]] QString mustContain() const;
         void setMustContain(const QString& tokens);
@@ -71,13 +71,13 @@ namespace RSS
         [[nodiscard]] QStringList feedURLs() const;
         void setFeedURLs(const QStringList& urls);
         [[nodiscard]] int ignoreDays() const;
-        void setIgnoreDays(int d);
+        void setIgnoreDays(const int d);
         [[nodiscard]] QDateTime lastMatch() const;
         void setLastMatch(const QDateTime& lastMatch);
         [[nodiscard]] bool useRegex() const;
-        void setUseRegex(bool enabled);
+        void setUseRegex(const bool enabled);
         [[nodiscard]] bool useSmartFilter() const;
-        void setUseSmartFilter(bool enabled);
+        void setUseSmartFilter(const bool enabled);
         [[nodiscard]] QString episodeFilter() const;
         void setEpisodeFilter(const QString& e);
 
@@ -88,15 +88,15 @@ namespace RSS
         void setAddTorrentParams(BitTorrent::AddTorrentParams addTorrentParams);
 
         [[nodiscard]] bool matches(const QVariantHash& articleData) const;
-        bool accepts(const QVariantHash& articleData);
+        [[nodiscard]] bool accepts(const QVariantHash& articleData);
 
-        friend bool operator==(const AutoDownloadRule& left, const AutoDownloadRule& right);
+        [[nodiscard]] friend bool operator==(const AutoDownloadRule& left, const AutoDownloadRule& right);
 
         [[nodiscard]] QJsonObject toJsonObject() const;
-        static AutoDownloadRule fromJsonObject(const QJsonObject& jsonObj, const QString& name = {});
+        [[nodiscard]] static AutoDownloadRule fromJsonObject(const QJsonObject& jsonObj, const QString& name = {});
 
         [[nodiscard]] QVariantHash toLegacyDict() const;
-        static AutoDownloadRule fromLegacyDict(const QVariantHash& dict);
+        [[nodiscard]] static AutoDownloadRule fromLegacyDict(const QVariantHash& dict);
 
     private:
         [[nodiscard]] bool matchesMustContainExpression(const QString& articleTitle) const;
@@ -104,7 +104,7 @@ namespace RSS
         [[nodiscard]] bool matchesEpisodeFilterExpression(const QString& articleTitle) const;
         [[nodiscard]] bool matchesSmartEpisodeFilter(const QString& articleTitle) const;
         [[nodiscard]] bool matchesExpression(const QString& articleTitle, const QString& expression) const;
-        [[nodiscard]] QRegularExpression cachedRegex(const QString& expression, bool isRegex = true) const;
+        [[nodiscard]] QRegularExpression cachedRegex(const QString& expression, const bool isRegex = true) const;
 
         QSharedDataPointer<AutoDownloadRuleData> m_dataPtr;
     };

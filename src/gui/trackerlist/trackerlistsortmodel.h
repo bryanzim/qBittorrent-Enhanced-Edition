@@ -38,9 +38,9 @@ class TrackerListSortModel final : public QSortFilterProxyModel
     Q_DISABLE_COPY_MOVE(TrackerListSortModel)
 
 public:
-    explicit TrackerListSortModel(TrackerListModel* model, QObject* parent = nullptr);
+    explicit TrackerListSortModel(TrackerListModel* const model, QObject* const parent = nullptr);
 
-    void setSourceModel(TrackerListModel* model);
+    void setSourceModel(TrackerListModel* const model);
 
 private:
     using QSortFilterProxyModel::setSourceModel;

@@ -57,31 +57,31 @@ public:
         PATH_CHANGED_ROLE = Qt::UserRole
     };
 
-    explicit TorrentContentLayoutModel(BitTorrent::TorrentContentHandler* contentHandler, QObject* parent = nullptr);
+    explicit TorrentContentLayoutModel(BitTorrent::TorrentContentHandler* const contentHandler, QObject* const parent = nullptr);
 
-    [[nodiscard]] QVariant headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const override;
-    [[nodiscard]] QModelIndex index(int row, int column, const QModelIndex& parent = {}) const override;
+    [[nodiscard]] QVariant headerData(const int section, const Qt::Orientation orientation, const int role = Qt::DisplayRole) const override;
+    [[nodiscard]] QModelIndex index(const int row, const int column, const QModelIndex& parent = {}) const override;
     [[nodiscard]] QModelIndex parent(const QModelIndex& index) const override;
 
     [[nodiscard]] int rowCount(const QModelIndex& parent = {}) const override;
     [[nodiscard]] int columnCount(const QModelIndex& parent = {}) const override;
 
     [[nodiscard]] Qt::ItemFlags flags(const QModelIndex& index) const override;
-    [[nodiscard]] QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
+    [[nodiscard]] QVariant data(const QModelIndex& index, const int role = Qt::DisplayRole) const override;
 
-    bool setData(const QModelIndex& index, const QVariant& value, int role = Qt::EditRole) override;
+    [[nodiscard]] bool setData(const QModelIndex& index, const QVariant& value, const int role = Qt::EditRole) override;
 
     [[nodiscard]] bool haveChangedFilePaths() const;
     void applyChangedFilePaths();
 
 signals:
-    void renameFailed(const QString& firstErrorMessage, qsizetype errorsCount);
+    void renameFailed(const QString& firstErrorMessage, const qsizetype errorsCount);
 
 private:
     [[nodiscard]] int getFilesCount() const;
-    [[nodiscard]] Path getFilePath(int index) const;
+    [[nodiscard]] Path getFilePath(const int index) const;
 
-    void onFileRenamed(int fileIndex);
+    void onFileRenamed(const int fileIndex);
     void onFolderRenamed(const Path& newFolderPath, const Path& oldFolderPath, const QHash<int, Path>& renamedFiles);
     void onFolderRenamingFailed(const Path& newFolderPath, const Path& oldFolderPath, const QHash<int, Path>& renamedFiles);
 

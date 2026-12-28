@@ -36,10 +36,10 @@ WebSession* WebSession::create(const WebSessionType type, const QString& sid)
     switch (type)
     {
     case WebSessionType::CookieBased:
-        return new CookieBasedWebSession(sid);
+        return new CookieBasedWebSession{ sid };
 
     case WebSessionType::APIKeyBased:
-        return new APIKeyBasedWebSession(sid);
+        return new APIKeyBasedWebSession{ sid };
     }
 
     Q_UNREACHABLE_RETURN(nullptr);

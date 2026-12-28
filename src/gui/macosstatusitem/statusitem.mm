@@ -45,7 +45,7 @@ namespace MacUtils
 
     StatusItem::~StatusItem() = default;
 
-    void StatusItem::updateSpeed(const int64_t downloadRate, const int64_t uploadRate)
+    void StatusItem::updateSpeed(const std::int64_t downloadRate, const std::int64_t uploadRate)
     {
         [m_impl->itemView setRatesWithDownload:downloadRate upload:uploadRate];
     }

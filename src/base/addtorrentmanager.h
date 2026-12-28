@@ -59,29 +59,29 @@ class AddTorrentManager : public ApplicationComponent<QObject>
     Q_DISABLE_COPY_MOVE(AddTorrentManager)
 
 public:
-    AddTorrentManager(IApplication* app, BitTorrent::Session* btSession, QObject* parent = nullptr);
+    AddTorrentManager(IApplication* const app, BitTorrent::Session* const btSession, QObject* const parent = nullptr);
 
     [[nodiscard]] BitTorrent::Session* btSession() const;
-    bool addTorrent(const QString& source, const BitTorrent::AddTorrentParams& params = {});
+    [[nodiscard]] bool addTorrent(const QString& source, const BitTorrent::AddTorrentParams& params = {});
 
 signals:
-    void torrentAdded(const QString& source, BitTorrent::Torrent* torrent);
-    void duplicateTorrentDetected(const QString& source, BitTorrent::Torrent* torrent, const QString& message);
+    void torrentAdded(const QString& source, BitTorrent::Torrent* const torrent);
+    void duplicateTorrentDetected(const QString& source, BitTorrent::Torrent* const torrent, const QString& message);
     void addTorrentFailed(const QString& source, const QString& reason);
 
 protected:
-    bool addTorrentToSession(const QString& source, const BitTorrent::TorrentDescriptor& torrentDescr, const BitTorrent::AddTorrentParams& addTorrentParams);
+    [[nodiscard]] bool addTorrentToSession(const QString& source, const BitTorrent::TorrentDescriptor& torrentDescr, const BitTorrent::AddTorrentParams& addTorrentParams);
     void handleAddTorrentFailed(const QString& source, const QString& reason);
-    void handleDuplicateTorrent(const QString& source, const BitTorrent::TorrentDescriptor& torrentDescr, BitTorrent::Torrent* existingTorrent);
+    void handleDuplicateTorrent(const QString& source, const BitTorrent::TorrentDescriptor& torrentDescr, BitTorrent::Torrent* const existingTorrent);
     void setTorrentFileGuard(const QString& source, std::shared_ptr<TorrentFileGuard> torrentFileGuard);
-    std::shared_ptr<TorrentFileGuard> releaseTorrentFileGuard(const QString& source);
+    [[nodiscard]] std::shared_ptr<TorrentFileGuard> releaseTorrentFileGuard(const QString& source);
 
 private:
     void onDownloadFinished(const Net::DownloadResult& result);
-    void onSessionTorrentAdded(BitTorrent::Torrent* torrent);
-    void onSessionDuplicateTorrentDetected(const BitTorrent::InfoHash& infoHash, BitTorrent::Torrent* torrent, const QString& message);
+    void onSessionTorrentAdded(BitTorrent::Torrent* const torrent);
+    void onSessionDuplicateTorrentDetected(const BitTorrent::InfoHash& infoHash, BitTorrent::Torrent* const torrent, const QString& message);
     void onSessionAddTorrentFailed(const BitTorrent::InfoHash& infoHash, const QString& reason);
-    bool processTorrent(const QString& source, const BitTorrent::TorrentDescriptor& torrentDescr, const BitTorrent::AddTorrentParams& addTorrentParams);
+    [[nodiscard]] bool processTorrent(const QString& source, const BitTorrent::TorrentDescriptor& torrentDescr, const BitTorrent::AddTorrentParams& addTorrentParams);
 
     BitTorrent::Session* m_btSession = nullptr;
     QHash<QString, BitTorrent::AddTorrentParams> m_downloadedTorrents;

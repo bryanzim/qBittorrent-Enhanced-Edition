@@ -54,7 +54,7 @@ namespace Utils::IO
         using pointer = void;
         using reference = void;
 
-        explicit FileDeviceOutputIterator(QFileDevice& device, int bufferSize = (4 * 1024));
+        explicit FileDeviceOutputIterator(QFileDevice& device, const int bufferSize = (4 * 1024));
         FileDeviceOutputIterator(const FileDeviceOutputIterator& other) = default;
         FileDeviceOutputIterator& operator=(const FileDeviceOutputIterator&) = default;
         ~FileDeviceOutputIterator();
@@ -72,7 +72,7 @@ namespace Utils::IO
             return *this;
         }
 
-        constexpr FileDeviceOutputIterator& operator++(int)
+        constexpr FileDeviceOutputIterator& operator++([[maybe_unused]] const int unused)
         {
             return *this;
         }
@@ -99,10 +99,10 @@ namespace Utils::IO
 
     // TODO: define a specific type for `additionalMode`
     // providing `size` is explicit and is strongly recommended
-    nonstd::expected<QByteArray, ReadError> readFile(const Path& path, qint64 size, QIODevice::OpenMode additionalMode = {});
+    [[nodiscard]] nonstd::expected<QByteArray, ReadError> readFile(const Path& path, const qint64 size, const QIODevice::OpenMode additionalMode = {});
 
-    nonstd::expected<void, QString> saveToFile(const Path& path, const QByteArray& data);
-    nonstd::expected<void, QString> saveToFile(const Path& path, const lt::entry& data);
-    nonstd::expected<Path, QString> saveToTempFile(const QByteArray& data);
-    nonstd::expected<Path, QString> saveToTempFile(const lt::entry& data);
+    [[nodiscard]] nonstd::expected<void, QString> saveToFile(const Path& path, const QByteArray& data);
+    [[nodiscard]] nonstd::expected<void, QString> saveToFile(const Path& path, const lt::entry& data);
+    [[nodiscard]] nonstd::expected<Path, QString> saveToTempFile(const QByteArray& data);
+    [[nodiscard]] nonstd::expected<Path, QString> saveToTempFile(const lt::entry& data);
 }

@@ -30,8 +30,8 @@
 
 #include <QDateTime>
 
-CookiesModel::CookiesModel(const QList<QNetworkCookie>& cookies, QObject* parent)
-    : QAbstractItemModel(parent), m_cookies(cookies)
+CookiesModel::CookiesModel(const QList<QNetworkCookie>& cookies, QObject* const parent)
+    : QAbstractItemModel{ parent }, m_cookies{ cookies }
 {
 }
 
@@ -40,7 +40,7 @@ QList<QNetworkCookie> CookiesModel::cookies() const
     return m_cookies;
 }
 
-QVariant CookiesModel::headerData(int section, Qt::Orientation orientation, int role) const
+QVariant CookiesModel::headerData(const int section, const Qt::Orientation orientation, const int role) const
 {
     if ((role == Qt::DisplayRole) && (orientation == Qt::Horizontal))
     {
@@ -93,7 +93,7 @@ int CookiesModel::columnCount([[maybe_unused]] const QModelIndex& parent) const
     return NB_COLUMNS;
 }
 
-QVariant CookiesModel::data(const QModelIndex& index, int role) const
+QVariant CookiesModel::data(const QModelIndex& index, const int role) const
 {
     if (!index.isValid() || (index.row() >= m_cookies.size()) || ((role != Qt::DisplayRole) && (role != Qt::EditRole)))
     {
@@ -117,7 +117,7 @@ QVariant CookiesModel::data(const QModelIndex& index, int role) const
     return {};
 }
 
-bool CookiesModel::setData(const QModelIndex& index, const QVariant& value, int role)
+bool CookiesModel::setData(const QModelIndex& index, const QVariant& value, const int role)
 {
     if (role != Qt::EditRole)
     {
@@ -149,7 +149,7 @@ bool CookiesModel::setData(const QModelIndex& index, const QVariant& value, int 
     return true;
 }
 
-bool CookiesModel::insertRows(int row, int count, const QModelIndex& parent)
+bool CookiesModel::insertRows(const int row, int count, const QModelIndex& parent)
 {
     if ((row < 0) || (row > m_cookies.size()))
     {
@@ -169,7 +169,7 @@ bool CookiesModel::insertRows(int row, int count, const QModelIndex& parent)
     return true;
 }
 
-bool CookiesModel::removeRows(int row, int count, const QModelIndex& parent)
+bool CookiesModel::removeRows(const int row, int count, const QModelIndex& parent)
 {
     if ((m_cookies.isEmpty()) || (row >= m_cookies.size()) || ((row + count) > m_cookies.size()))
     {

@@ -38,7 +38,7 @@ class TestConceptsStringable final : public QObject
     Q_DISABLE_COPY_MOVE(TestConceptsStringable)
 
 public:
-    TestConceptsStringable() = default;
+    explicit TestConceptsStringable() = default;
 
 private slots:
     void testStringable() const
@@ -50,7 +50,7 @@ private slots:
 
         struct B
         {
-            B(QString) {}
+            explicit B([[maybe_unused]] const QString str) {}
         };
         static_assert(!Stringable<B>);
 
@@ -62,7 +62,7 @@ private slots:
 
         struct D
         {
-            D(QString) {}
+            explicit D([[maybe_unused]] const QString str) {}
             QString toString() const { return {}; }
         };
         static_assert(Stringable<D>);

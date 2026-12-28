@@ -64,7 +64,7 @@ namespace
         QDirIterator iter{ path.data(), (QDir::AllDirs | QDir::NoDotAndDotDot), QDirIterator::Subdirectories };
         while (iter.hasNext())
         {
-            dirs += Path(iter.next());
+            dirs += Path{ iter.next() };
         }
 
         for (const Path& dir : asConst(dirs))
@@ -81,7 +81,7 @@ namespace
             while (it.hasNext())
             {
                 const QString filePath = it.next();
-                std::ignore = Utils::Fs::removeFile(Path(filePath));
+                std::ignore = Utils::Fs::removeFile(Path{ filePath });
             }
         }
     }
@@ -90,7 +90,7 @@ namespace
 QPointer<SearchPluginManager> SearchPluginManager::m_instance = nullptr;
 
 SearchPluginManager::SearchPluginManager()
-    : m_updateUrl(u"https://raw.githubusercontent.com/qbittorrent/search-plugins/refs/heads/master/nova3/engines/"_s), m_proxyEnv{ QProcessEnvironment::systemEnvironment() }
+    : m_updateUrl{ u"https://raw.githubusercontent.com/qbittorrent/search-plugins/refs/heads/master/nova3/engines/"_s }, m_proxyEnv{ QProcessEnvironment::systemEnvironment() }
 {
     Q_ASSERT(!m_instance); // only one instance is allowed
     m_instance = this;
@@ -130,7 +130,7 @@ QStringList SearchPluginManager::allPlugins() const
 QStringList SearchPluginManager::enabledPlugins() const
 {
     QStringList plugins;
-    for (const SearchPluginInfo* plugin : asConst(m_plugins))
+    for (const SearchPluginInfo* const plugin : asConst(m_plugins))
     {
         if (plugin->enabled)
         {
@@ -144,7 +144,7 @@ QStringList SearchPluginManager::enabledPlugins() const
 QStringList SearchPluginManager::supportedCategories() const
 {
     QStringList result;
-    for (const SearchPluginInfo* plugin : asConst(m_plugins))
+    for (const SearchPluginInfo* const plugin : asConst(m_plugins))
     {
         if (plugin->enabled)
         {
@@ -180,7 +180,7 @@ QStringList SearchPluginManager::getPluginCategories(const QString& pluginName) 
     QSet<QString> categories;
     for (const QString& name : asConst(plugins))
     {
-        const SearchPluginInfo* plugin = pluginInfo(name);
+        const SearchPluginInfo* const plugin = pluginInfo(name);
         if (!plugin)
         {
             continue; // plugin wasn't found
@@ -201,7 +201,7 @@ SearchPluginInfo* SearchPluginManager::pluginInfo(const QString& name) const
 
 QString SearchPluginManager::pluginNameBySiteURL(const QString& siteURL) const
 {
-    for (const SearchPluginInfo* plugin : asConst(m_plugins))
+    for (const SearchPluginInfo* const plugin : asConst(m_plugins))
     {
         if (plugin->url == siteURL)
         {
@@ -214,7 +214,7 @@ QString SearchPluginManager::pluginNameBySiteURL(const QString& siteURL) const
 
 void SearchPluginManager::enablePlugin(const QString& name, const bool enabled)
 {
-    SearchPluginInfo* plugin = m_plugins.value(name, nullptr);
+    SearchPluginInfo* const plugin = m_plugins.value(name, nullptr);
     if (plugin)
     {
         plugin->enabled = enabled;
@@ -249,11 +249,11 @@ void SearchPluginManager::installPlugin(const QString& source)
     if (Net::DownloadManager::hasSupportedScheme(source))
     {
         using namespace Net;
-        DownloadManager::instance()->download(DownloadRequest(source).saveToFile(true), Preferences::instance()->useProxyForGeneralPurposes(), this, &SearchPluginManager::pluginDownloadFinished);
+        DownloadManager::instance()->download(DownloadRequest{ source }.saveToFile(true), Preferences::instance()->useProxyForGeneralPurposes(), this, &SearchPluginManager::pluginDownloadFinished);
     }
     else
     {
-        const Path path{ source.startsWith(u"file:", Qt::CaseInsensitive) ? QUrl(source).toLocalFile() : source };
+        const Path path{ source.startsWith(u"file:", Qt::CaseInsensitive) ? QUrl{ source }.toLocalFile() : source };
         if (const QString pyExt = u".py"_s; path.hasExtension(pyExt))
         {
             installPlugin_impl(path.removedExtension(pyExt).filename(), path);
@@ -268,7 +268,7 @@ void SearchPluginManager::installPlugin(const QString& source)
 void SearchPluginManager::installPlugin_impl(const QString& name, const Path& srcPath)
 {
     const SearchPluginVersion incomingVersion = getPluginVersion(srcPath);
-    const SearchPluginInfo* plugin = pluginInfo(name);
+    const SearchPluginInfo* const plugin = pluginInfo(name);
     if (plugin && (plugin->version >= incomingVersion))
     {
         LogMsg(tr("Same or newer version of search plugin is already installed. Plugin name: \"%1\". Current version: %2. Incoming version: %3")
@@ -382,7 +382,7 @@ bool SearchPluginManager::uninstallPlugin(const QString& name)
     while (iter.hasNext())
     {
         const QString filePath = iter.next();
-        std::ignore = Utils::Fs::removeFile(Path(filePath));
+        std::ignore = Utils::Fs::removeFile(Path{ filePath });
     }
 
     // Remove it from supported engines
@@ -400,14 +400,14 @@ void SearchPluginManager::updateIconPath(SearchPluginInfo* const plugin)
     }
 
     const Path pluginsPath = pluginsLocation();
-    Path iconPath = pluginsPath / Path(plugin->name + u".png");
+    Path iconPath = pluginsPath / Path{ plugin->name + u".png" };
     if (iconPath.exists())
     {
         plugin->iconPath = iconPath;
     }
     else
     {
-        iconPath = pluginsPath / Path(plugin->name + u".ico");
+        iconPath = pluginsPath / Path{ plugin->name + u".ico" };
         if (iconPath.exists())
         {
             plugin->iconPath = iconPath;
@@ -424,7 +424,7 @@ void SearchPluginManager::checkForUpdates()
 
 SearchDownloadHandler* SearchPluginManager::downloadTorrent(const QString& pluginName, const QString& url)
 {
-    return new SearchDownloadHandler(pluginName, url, this);
+    return new SearchDownloadHandler{ pluginName, url, this };
 }
 
 SearchHandler* SearchPluginManager::startSearch(const QString& pattern, const QString& category, const QStringList& usedPlugins)
@@ -432,7 +432,7 @@ SearchHandler* SearchPluginManager::startSearch(const QString& pattern, const QS
     // No search pattern entered
     Q_ASSERT(!pattern.isEmpty());
 
-    return new SearchHandler(pattern, category, usedPlugins, this);
+    return new SearchHandler{ pattern, category, usedPlugins, this };
 }
 
 QProcessEnvironment SearchPluginManager::proxyEnvironment() const
@@ -458,12 +458,12 @@ QString SearchPluginManager::categoryFullName(const QString& categoryName)
 
 QString SearchPluginManager::pluginFullName(const QString& pluginName) const
 {
-    return pluginInfo(pluginName) ? pluginInfo(pluginName)->fullName : QString();
+    return pluginInfo(pluginName) ? pluginInfo(pluginName)->fullName : QString{};
 }
 
 Path SearchPluginManager::pluginsLocation()
 {
-    return (engineLocation() / Path(u"engines"_s));
+    return (engineLocation() / Path{ u"engines"_s });
 }
 
 Path SearchPluginManager::engineLocation()
@@ -471,7 +471,7 @@ Path SearchPluginManager::engineLocation()
     static Path location;
     if (location.isEmpty())
     {
-        location = specialFolderLocation(SpecialFolder::Data) / Path(u"nova3"_s);
+        location = specialFolderLocation(SpecialFolder::Data) / Path{ u"nova3"_s };
         Utils::Fs::mkpath(location);
     }
 
@@ -570,7 +570,7 @@ void SearchPluginManager::pluginDownloadFinished(const Net::DownloadResult& resu
     {
         const Path filePath = result.filePath;
 
-        const auto pluginPath = Path(QUrl(result.url).path()).removedExtension();
+        const auto pluginPath = Path{ QUrl{ result.url }.path() }.removedExtension();
         installPlugin_impl(pluginPath.filename(), filePath);
         std::ignore = Utils::Fs::removeFile(filePath);
     }
@@ -597,15 +597,15 @@ void SearchPluginManager::updateNova()
     // create nova directory if necessary
     const Path enginePath = engineLocation();
 
-    QFile packageFile{ (enginePath / Path(u"__init__.py"_s)).data() };
+    QFile packageFile{ (enginePath / Path{ u"__init__.py"_s }).data() };
     if (packageFile.open(QIODevice::WriteOnly))
     {
         packageFile.close();
     }
 
-    Utils::Fs::mkdir(enginePath / Path(u"engines"_s));
+    Utils::Fs::mkdir(enginePath / Path{ u"engines"_s });
 
-    QFile packageFile2{ (enginePath / Path(u"engines/__init__.py"_s)).data() };
+    QFile packageFile2{ (enginePath / Path{ u"engines/__init__.py"_s }).data() };
     if (packageFile2.open(QIODevice::WriteOnly))
     {
         packageFile2.close();
@@ -613,7 +613,7 @@ void SearchPluginManager::updateNova()
 
     // Copy search plugin files (if necessary)
     const auto updateFile = [&enginePath](const Path& filename) {
-        const Path filePathBundled = Path(u":/searchengine/nova3"_s) / filename;
+        const Path filePathBundled = Path{ u":/searchengine/nova3"_s } / filename;
         const Path filePathDisk = enginePath / filename;
 
         if (getPluginVersion(filePathBundled) <= getPluginVersion(filePathDisk))
@@ -627,11 +627,11 @@ void SearchPluginManager::updateNova()
         }
     };
 
-    updateFile(Path(u"helpers.py"_s));
-    updateFile(Path(u"nova2.py"_s));
-    updateFile(Path(u"nova2dl.py"_s));
-    updateFile(Path(u"novaprinter.py"_s));
-    updateFile(Path(u"socks.py"_s));
+    updateFile(Path{ u"helpers.py"_s });
+    updateFile(Path{ u"nova2.py"_s });
+    updateFile(Path{ u"nova2dl.py"_s });
+    updateFile(Path{ u"novaprinter.py"_s });
+    updateFile(Path{ u"socks.py"_s });
 }
 
 void SearchPluginManager::update()
@@ -645,7 +645,7 @@ void SearchPluginManager::update()
     const QStringList params{
         Utils::ForeignApps::PYTHON_ISOLATE_MODE_FLAG,
         Utils::ForeignApps::PYTHON_UTF8_MODE_FLAG,
-        (engineLocation() / Path(u"nova2.py"_s)).toString(),
+        (engineLocation() / Path{ u"nova2.py"_s }).toString(),
         u"--capabilities"_s
     };
     nova.start(Utils::ForeignApps::pythonInfo().executablePath.data(), params, QIODevice::ReadOnly);
@@ -773,7 +773,7 @@ void SearchPluginManager::parseVersionInfo(const QByteArray& info)
 
 bool SearchPluginManager::isUpdateNeeded(const QString& pluginName, const SearchPluginVersion& newVersion) const
 {
-    const SearchPluginInfo* plugin = pluginInfo(pluginName);
+    const SearchPluginInfo* const plugin = pluginInfo(pluginName);
     if (!plugin)
     {
         return true;
@@ -785,7 +785,7 @@ bool SearchPluginManager::isUpdateNeeded(const QString& pluginName, const Search
 
 Path SearchPluginManager::pluginPath(const QString& name)
 {
-    return (pluginsLocation() / Path(name + u".py"));
+    return (pluginsLocation() / Path{ name + u".py" });
 }
 
 SearchPluginVersion SearchPluginManager::getPluginVersion(const Path& filePath)
@@ -796,7 +796,7 @@ SearchPluginVersion SearchPluginManager::getPluginVersion(const Path& filePath)
     QFile pluginFile{ filePath.data() };
     if (!pluginFile.open(QIODevice::ReadOnly | QIODevice::Text))
     {
-        return {};
+        return SearchPluginVersion{};
     }
 
     while (!pluginFile.atEnd())
@@ -820,5 +820,5 @@ SearchPluginVersion SearchPluginManager::getPluginVersion(const Path& filePath)
         break;
     }
 
-    return {};
+    return SearchPluginVersion{};
 }

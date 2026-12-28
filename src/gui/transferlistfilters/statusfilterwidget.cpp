@@ -39,50 +39,50 @@
 #include <QListWidgetItem>
 #include <QMenu>
 
-StatusFilterWidget::StatusFilterWidget(QWidget* parent, TransferListWidget* transferList)
-    : BaseFilterWidget(parent, transferList)
+StatusFilterWidget::StatusFilterWidget(QWidget* const parent, TransferListWidget* const transferList)
+    : BaseFilterWidget{ parent, transferList }
 {
     // Add status filters
-    auto* all = new QListWidgetItem(this);
+    auto* const all = new QListWidgetItem{ this };
     all->setData(Qt::DisplayRole, tr("All (0)", "this is for the status filter"));
     all->setData(Qt::DecorationRole, UIThemeManager::instance()->getIcon(u"filter-all"_s, u"filterall"_s));
-    auto* downloading = new QListWidgetItem(this);
+    auto* const downloading = new QListWidgetItem{ this };
     downloading->setData(Qt::DisplayRole, tr("Downloading (0)"));
     downloading->setData(Qt::DecorationRole, UIThemeManager::instance()->getIcon(u"downloading"_s));
-    auto* seeding = new QListWidgetItem(this);
+    auto* const seeding = new QListWidgetItem{ this };
     seeding->setData(Qt::DisplayRole, tr("Seeding (0)"));
     seeding->setData(Qt::DecorationRole, UIThemeManager::instance()->getIcon(u"upload"_s, u"uploading"_s));
-    auto* completed = new QListWidgetItem(this);
+    auto* const completed = new QListWidgetItem{ this };
     completed->setData(Qt::DisplayRole, tr("Completed (0)"));
     completed->setData(Qt::DecorationRole, UIThemeManager::instance()->getIcon(u"checked-completed"_s, u"completed"_s));
-    auto* running = new QListWidgetItem(this);
+    auto* const running = new QListWidgetItem{ this };
     running->setData(Qt::DisplayRole, tr("Running (0)"));
     running->setData(Qt::DecorationRole, UIThemeManager::instance()->getIcon(u"torrent-start"_s, u"media-playback-start"_s));
-    auto* stopped = new QListWidgetItem(this);
+    auto* const stopped = new QListWidgetItem{ this };
     stopped->setData(Qt::DisplayRole, tr("Stopped (0)"));
     stopped->setData(Qt::DecorationRole, UIThemeManager::instance()->getIcon(u"stopped"_s, u"media-playback-pause"_s));
-    auto* active = new QListWidgetItem(this);
+    auto* const active = new QListWidgetItem{ this };
     active->setData(Qt::DisplayRole, tr("Active (0)"));
     active->setData(Qt::DecorationRole, UIThemeManager::instance()->getIcon(u"filter-active"_s, u"filteractive"_s));
-    auto* inactive = new QListWidgetItem(this);
+    auto* const inactive = new QListWidgetItem{ this };
     inactive->setData(Qt::DisplayRole, tr("Inactive (0)"));
     inactive->setData(Qt::DecorationRole, UIThemeManager::instance()->getIcon(u"filter-inactive"_s, u"filterinactive"_s));
-    auto* stalled = new QListWidgetItem(this);
+    auto* const stalled = new QListWidgetItem{ this };
     stalled->setData(Qt::DisplayRole, tr("Stalled (0)"));
     stalled->setData(Qt::DecorationRole, UIThemeManager::instance()->getIcon(u"filter-stalled"_s, u"filterstalled"_s));
-    auto* stalledUploading = new QListWidgetItem(this);
+    auto* const stalledUploading = new QListWidgetItem{ this };
     stalledUploading->setData(Qt::DisplayRole, tr("Stalled Uploading (0)"));
     stalledUploading->setData(Qt::DecorationRole, UIThemeManager::instance()->getIcon(u"stalledUP"_s));
-    auto* stalledDownloading = new QListWidgetItem(this);
+    auto* const stalledDownloading = new QListWidgetItem{ this };
     stalledDownloading->setData(Qt::DisplayRole, tr("Stalled Downloading (0)"));
     stalledDownloading->setData(Qt::DecorationRole, UIThemeManager::instance()->getIcon(u"stalledDL"_s));
-    auto* checking = new QListWidgetItem(this);
+    auto* const checking = new QListWidgetItem{ this };
     checking->setData(Qt::DisplayRole, tr("Checking (0)"));
     checking->setData(Qt::DecorationRole, UIThemeManager::instance()->getIcon(u"force-recheck"_s, u"checking"_s));
-    auto* moving = new QListWidgetItem(this);
+    auto* const moving = new QListWidgetItem{ this };
     moving->setData(Qt::DisplayRole, tr("Moving (0)"));
     moving->setData(Qt::DecorationRole, UIThemeManager::instance()->getIcon(u"set-location"_s));
-    auto* errored = new QListWidgetItem(this);
+    auto* const errored = new QListWidgetItem{ this };
     errored->setData(Qt::DisplayRole, tr("Errored (0)"));
     errored->setData(Qt::DecorationRole, UIThemeManager::instance()->getIcon(u"error"_s));
 
@@ -128,13 +128,13 @@ QSize StatusFilterWidget::sizeHint() const
     };
 }
 
-void StatusFilterWidget::updateTorrentStatus(const BitTorrent::Torrent* torrent)
+void StatusFilterWidget::updateTorrentStatus(const BitTorrent::Torrent* const torrent)
 {
     TorrentFilterBitset& torrentStatus = m_torrentsStatus[torrent];
 
     const auto update = [torrent, &torrentStatus](const TorrentFilter::Status status, int& counter) {
         const bool hasStatus = torrentStatus[status];
-        const bool needStatus = TorrentFilter(status).match(torrent);
+        const bool needStatus = TorrentFilter{ status }.match(torrent);
         if (needStatus && !hasStatus)
         {
             ++counter;
@@ -206,7 +206,7 @@ void StatusFilterWidget::hideZeroItems()
 
 void StatusFilterWidget::update(const QList<BitTorrent::Torrent*>& torrents)
 {
-    for (const BitTorrent::Torrent* torrent : torrents)
+    for (const BitTorrent::Torrent* const torrent : torrents)
     {
         updateTorrentStatus(torrent);
     }
@@ -222,7 +222,7 @@ void StatusFilterWidget::update(const QList<BitTorrent::Torrent*>& torrents)
 
 void StatusFilterWidget::showMenu()
 {
-    QMenu* menu = new QMenu(this);
+    QMenu* const menu = new QMenu{ this };
     menu->setAttribute(Qt::WA_DeleteOnClose);
 
     menu->addAction(UIThemeManager::instance()->getIcon(u"torrent-start"_s, u"media-playback-start"_s), tr("Start torrents"), transferList(), &TransferListWidget::startVisibleTorrents);
@@ -233,7 +233,7 @@ void StatusFilterWidget::showMenu()
     menu->popup(QCursor::pos());
 }
 
-void StatusFilterWidget::applyFilter(int row)
+void StatusFilterWidget::applyFilter(const int row)
 {
     transferList()->applyStatusFilter(row);
 }

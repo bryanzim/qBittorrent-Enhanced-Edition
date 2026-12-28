@@ -43,11 +43,11 @@ namespace BitTorrent
         Q_DISABLE_COPY_MOVE(DBResumeDataStorage)
 
     public:
-        explicit DBResumeDataStorage(const Path& dbPath, QObject* parent = nullptr);
+        explicit DBResumeDataStorage(const Path& dbPath, QObject* const parent = nullptr);
         ~DBResumeDataStorage() override;
 
-        QList<TorrentID> registeredTorrents() const override;
-        LoadResumeDataResult load(const TorrentID& id) const override;
+        [[nodiscard]] QList<TorrentID> registeredTorrents() const override;
+        [[nodiscard]] LoadResumeDataResult load(const TorrentID& id) const override;
 
         void store(const TorrentID& id, LoadTorrentParams resumeData) const override;
         void remove(const TorrentID& id) const override;
@@ -55,11 +55,11 @@ namespace BitTorrent
 
     private:
         void doLoadAll() const override;
-        int currentDBVersion() const;
+        [[nodiscard]] int currentDBVersion() const;
         void createDB() const;
-        void updateDB(int fromVersion) const;
+        void updateDB(const int fromVersion) const;
         void enableWALMode() const;
-        LoadResumeDataResult parseQueryResultRow(const QSqlQuery& query) const;
+        [[nodiscard]] LoadResumeDataResult parseQueryResultRow(const QSqlQuery& query) const;
 
         class Worker;
         Worker* m_asyncWorker = nullptr;

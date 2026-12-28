@@ -41,7 +41,7 @@ using namespace RSS;
 const QChar Item::PathSeparator = u'\\';
 
 Item::Item(const QString& path)
-    : m_path(path)
+    : m_path{ path }
 {
 }
 
@@ -66,8 +66,8 @@ QString Item::name() const
 
 bool Item::isValidPath(const QString& path)
 {
-    const QRegularExpression re(
-        uR"(\A[^\%1]+(\%1[^\%1]+)*\z)"_s.arg(Item::PathSeparator), QRegularExpression::DontCaptureOption);
+    const QRegularExpression re{
+        uR"(\A[^\%1]+(\%1[^\%1]+)*\z)"_s.arg(Item::PathSeparator), QRegularExpression::DontCaptureOption };
 
     if (path.isEmpty() || !re.match(path).hasMatch())
     {
@@ -112,7 +112,7 @@ QStringList Item::expandPath(const QString& path)
 QString Item::parentPath(const QString& path)
 {
     const qsizetype pos = path.lastIndexOf(Item::PathSeparator);
-    return (pos >= 0) ? path.first(pos) : QString();
+    return (pos >= 0) ? path.first(pos) : QString{};
 }
 
 QString Item::relativeName(const QString& path)

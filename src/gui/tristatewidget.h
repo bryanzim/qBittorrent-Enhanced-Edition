@@ -38,20 +38,20 @@ class TriStateWidget final : public QWidget
     Q_DISABLE_COPY_MOVE(TriStateWidget)
 
 public:
-    TriStateWidget(const QString& text, QWidget* parent);
+    TriStateWidget(const QString& text, QWidget* const parent);
 
-    void setCheckState(Qt::CheckState checkState);
-    void setCloseOnInteraction(bool enabled);
+    void setCheckState(const Qt::CheckState checkState);
+    void setCloseOnInteraction(const bool enabled);
 
 signals:
-    void triggered(bool checked) const;
+    void triggered(const bool checked) const;
 
 private:
     [[nodiscard]] QSize minimumSizeHint() const override;
 
-    void paintEvent(QPaintEvent*) override;
-    void mouseReleaseEvent(QMouseEvent* event) override;
-    void keyPressEvent(QKeyEvent* event) override;
+    void paintEvent([[maybe_unused]] QPaintEvent* const event) override;
+    void mouseReleaseEvent(QMouseEvent* const event) override;
+    void keyPressEvent(QKeyEvent* const event) override;
 
     void toggleCheckState();
 

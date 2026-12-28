@@ -30,20 +30,6 @@
 
 #include "cmdoptions.h"
 
-#include <QCoreApplication>
-#include <QDebug>
-#include <QFileInfo>
-#include <QList>
-#include <QProcessEnvironment>
-#include <QStringView>
-
-#include <cstdio>
-#include <ranges>
-
-#if defined(Q_OS_WIN) && !defined(DISABLE_GUI)
-#include <QMessageBox>
-#endif
-
 #include "base/global.h"
 #include "base/utils/fs.h"
 #include "base/utils/misc.h"
@@ -53,18 +39,32 @@
 #include "gui/utils.h"
 #endif
 
+#include <QCoreApplication>
+#include <QDebug>
+#include <QFileInfo>
+#include <QList>
+#include <QProcessEnvironment>
+#include <QStringView>
+
+#if defined(Q_OS_WIN) && !defined(DISABLE_GUI)
+#include <QMessageBox>
+#endif
+
+#include <cstdio>
+#include <ranges>
+
 namespace
 {
     const int USAGE_INDENTATION = 4;
     const int USAGE_TEXT_COLUMN = 31;
     const int WRAP_AT_COLUMN = 80;
 
-    bool isTrue(const QStringView str)
+    [[nodiscard]] bool isTrue(const QStringView str)
     {
         return (str == u'1') || (str.compare(u"true", Qt::CaseInsensitive) == 0);
     }
 
-    bool isFalse(const QStringView str)
+    [[nodiscard]] bool isFalse(const QStringView str)
     {
         return (str == u'0') || (str.compare(u"false", Qt::CaseInsensitive) == 0);
     }
@@ -99,9 +99,9 @@ namespace
         }
 
     public:
-        static QString padUsageText(const QString& usage)
+        [[nodiscard]] static QString padUsageText(const QString& usage)
         {
-            QString res = QString(USAGE_INDENTATION, u' ') + usage;
+            const QString res = QString(USAGE_INDENTATION, u' ') + usage;
 
             if ((USAGE_TEXT_COLUMN - usage.length() - 4) > 0)
             {
@@ -163,12 +163,12 @@ namespace
             const qsizetype index = arg.indexOf(u'=');
             if (index == -1)
             {
-                throw CommandLineParameterError(QCoreApplication::translate("CMD Options", "Parameter '%1' must follow syntax '%1=%2'",
+                throw CommandLineParameterError{ QCoreApplication::translate("CMD Options", "Parameter '%1' must follow syntax '%1=%2'",
                                                                             "e.g. Parameter '--webui-port' must follow syntax '--webui-port=value'")
-                                                    .arg(fullParameter(), u"<value>"_s));
+                                                    .arg(fullParameter(), u"<value>"_s) };
             }
 
-            const QStringView val = QStringView(arg).sliced(index + 1);
+            const QStringView val = QStringView{ arg }.sliced(index + 1);
             return Utils::String::unquote(val, u"'\""_s).toString();
         }
 
@@ -213,14 +213,14 @@ namespace
             const int res = val.toInt(&ok);
             if (!ok)
             {
-                throw CommandLineParameterError(QCoreApplication::translate("CMD Options", "Parameter '%1' must follow syntax '%1=%2'",
+                throw CommandLineParameterError{ QCoreApplication::translate("CMD Options", "Parameter '%1' must follow syntax '%1=%2'",
                                                                             "e.g. Parameter '--webui-port' must follow syntax '--webui-port=<value>'")
-                                                    .arg(fullParameter(), u"<integer value>"_s));
+                                                    .arg(fullParameter(), u"<integer value>"_s) };
             }
             return res;
         }
 
-        [[nodiscard]] int value(const QProcessEnvironment& env, int defaultValue) const
+        [[nodiscard]] int value(const QProcessEnvironment& env, const int defaultValue) const
         {
             const QString val = env.value(envVarName());
             if (val.isEmpty())
@@ -251,7 +251,7 @@ namespace
     {
     public:
         constexpr TriStateBoolOption(const QStringView name, const bool defaultValue)
-            : Option{ name, QChar::Null }, m_defaultValue(defaultValue)
+            : Option{ name, QChar::Null }, m_defaultValue{ defaultValue }
         {
         }
 
@@ -282,10 +282,10 @@ namespace
                 }
             }
 
-            throw CommandLineParameterError(QCoreApplication::translate("CMD Options", "Parameter '%1' must follow syntax '%1=%2'",
+            throw CommandLineParameterError{ QCoreApplication::translate("CMD Options", "Parameter '%1' must follow syntax '%1=%2'",
                                                                         "e.g. Parameter '--add-stopped' must follow syntax "
                                                                         "'--add-stopped=<true|false>'")
-                                                .arg(fullParameter(), u"<true|false>"_s));
+                                                .arg(fullParameter(), u"<true|false>"_s) };
         }
 
         [[nodiscard]] std::optional<bool> value(const QProcessEnvironment& env) const
@@ -347,7 +347,7 @@ namespace
     const constexpr BoolOption FIRST_AND_LAST_OPTION{ u"first-and-last" };
     const constexpr TriStateBoolOption SKIP_DIALOG_OPTION{ u"skip-dialog", true };
 
-    QString wrapText(const QStringView text, const int initialIndentation = USAGE_TEXT_COLUMN, const int wrapAtColumn = WRAP_AT_COLUMN)
+    [[nodiscard]] QString wrapText(const QStringView text, const int initialIndentation = USAGE_TEXT_COLUMN, const int wrapAtColumn = WRAP_AT_COLUMN)
     {
         Q_ASSERT(!text.isEmpty());
 
@@ -371,7 +371,7 @@ namespace
         return lines.join(u'\n');
     }
 
-    QString makeUsage(const QString& prgName)
+    [[nodiscard]] QString makeUsage(const QString& prgName)
     {
         const QString indentation{ USAGE_INDENTATION, u' ' };
 
@@ -416,18 +416,18 @@ namespace
 }
 
 QBtCommandLineParameters::QBtCommandLineParameters(const QProcessEnvironment& env)
-    : confirmLegalNotice(CONFIRM_LEGAL_NOTICE.value(env)), relativeFastresumePaths(RELATIVE_FASTRESUME.value(env))
+    : confirmLegalNotice{ CONFIRM_LEGAL_NOTICE.value(env) }, relativeFastresumePaths{ RELATIVE_FASTRESUME.value(env) }
 #ifndef DISABLE_GUI
       ,
-      noSplash(NO_SPLASH_OPTION.value(env))
+      noSplash{ NO_SPLASH_OPTION.value(env) }
 #elif !defined(Q_OS_WIN)
       ,
-      shouldDaemonize(DAEMON_OPTION.value(env))
+      shouldDaemonize{ DAEMON_OPTION.value(env) }
 #endif
       ,
-      webUIPort(WEBUI_PORT_OPTION.value(env, -1)), torrentingPort(TORRENTING_PORT_OPTION.value(env, -1)), skipDialog(SKIP_DIALOG_OPTION.value(env)), profileDir(Utils::Fs::toAbsolutePath(Path(PROFILE_OPTION.value(env)))), configurationName(CONFIGURATION_OPTION.value(env))
+      webUIPort{ WEBUI_PORT_OPTION.value(env, -1) }, torrentingPort{ TORRENTING_PORT_OPTION.value(env, -1) }, skipDialog{ SKIP_DIALOG_OPTION.value(env) }, profileDir{ Utils::Fs::toAbsolutePath(Path{ PROFILE_OPTION.value(env) }) }, configurationName{ CONFIGURATION_OPTION.value(env) }
 {
-    addTorrentParams.savePath = Path(SAVE_PATH_OPTION.value(env));
+    addTorrentParams.savePath = Path{ SAVE_PATH_OPTION.value(env) };
     addTorrentParams.category = CATEGORY_OPTION.value(env);
     addTorrentParams.seedMode = SEED_MODE_OPTION.value(env);
     addTorrentParams.sequential = SEQUENTIAL_OPTION.value(env);
@@ -435,7 +435,7 @@ QBtCommandLineParameters::QBtCommandLineParameters(const QProcessEnvironment& en
     addTorrentParams.addStopped = STOPPED_OPTION.value(env);
 }
 
-QBtCommandLineParameters parseCommandLine(const QStringList& args)
+[[nodiscard]] QBtCommandLineParameters parseCommandLine(const QStringList& args)
 {
     QBtCommandLineParameters result{ QProcessEnvironment::systemEnvironment() };
 
@@ -463,8 +463,8 @@ QBtCommandLineParameters parseCommandLine(const QStringList& args)
                 result.webUIPort = WEBUI_PORT_OPTION.value(arg);
                 if ((result.webUIPort < 1) || (result.webUIPort > 65535))
                 {
-                    throw CommandLineParameterError(QCoreApplication::translate("CMD Options", "%1 must specify a valid port (1 to 65535).")
-                                                        .arg(u"--webui-port"_s));
+                    throw CommandLineParameterError{ QCoreApplication::translate("CMD Options", "%1 must specify a valid port (1 to 65535).")
+                                                        .arg(u"--webui-port"_s) };
                 }
             }
             else if (arg == TORRENTING_PORT_OPTION)
@@ -472,8 +472,8 @@ QBtCommandLineParameters parseCommandLine(const QStringList& args)
                 result.torrentingPort = TORRENTING_PORT_OPTION.value(arg);
                 if ((result.torrentingPort < 1) || (result.torrentingPort > 65535))
                 {
-                    throw CommandLineParameterError(QCoreApplication::translate("CMD Options", "%1 must specify a valid port (1 to 65535).")
-                                                        .arg(u"--torrenting-port"_s));
+                    throw CommandLineParameterError{ QCoreApplication::translate("CMD Options", "%1 must specify a valid port (1 to 65535).")
+                                                        .arg(u"--torrenting-port"_s) };
                 }
             }
 #ifndef DISABLE_GUI
@@ -489,7 +489,7 @@ QBtCommandLineParameters parseCommandLine(const QStringList& args)
 #endif
             else if (arg == PROFILE_OPTION)
             {
-                result.profileDir = Utils::Fs::toAbsolutePath(Path(PROFILE_OPTION.value(arg)));
+                result.profileDir = Utils::Fs::toAbsolutePath(Path{ PROFILE_OPTION.value(arg) });
             }
             else if (arg == RELATIVE_FASTRESUME)
             {
@@ -501,7 +501,7 @@ QBtCommandLineParameters parseCommandLine(const QStringList& args)
             }
             else if (arg == SAVE_PATH_OPTION)
             {
-                result.addTorrentParams.savePath = Path(SAVE_PATH_OPTION.value(arg));
+                result.addTorrentParams.savePath = Path{ SAVE_PATH_OPTION.value(arg) };
             }
             else if (arg == STOPPED_OPTION)
             {
@@ -549,11 +549,11 @@ QBtCommandLineParameters parseCommandLine(const QStringList& args)
 void displayUsage(const QString& prgName)
 {
 #if defined(Q_OS_WIN) && !defined(DISABLE_GUI)
-    QMessageBox msgBox(QMessageBox::Information, QCoreApplication::translate("CMD Options", "Help"), makeUsage(prgName), QMessageBox::Ok);
+    QMessageBox msgBox{ QMessageBox::Information, QCoreApplication::translate("CMD Options", "Help"), makeUsage(prgName), QMessageBox::Ok };
     msgBox.show(); // Need to be shown or to moveToCenter does not work
     msgBox.move(Utils::Gui::screenCenter(&msgBox));
     msgBox.exec();
 #else
-    printf("%s\n", qUtf8Printable(makeUsage(prgName)));
+    std::printf("%s\n", qUtf8Printable(makeUsage(prgName)));
 #endif
 }

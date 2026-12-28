@@ -42,59 +42,59 @@ namespace BitTorrent
         Q_DECLARE_TR_FUNCTIONS(PeerInfo)
 
     public:
-        PeerInfo() = default;
+        explicit PeerInfo() = default;
         PeerInfo(const lt::peer_info& nativeInfo, const QBitArray& allPieces);
 
-        bool fromDHT() const;
-        bool fromPeX() const;
-        bool fromLSD() const;
+        [[nodiscard]] bool fromDHT() const;
+        [[nodiscard]] bool fromPeX() const;
+        [[nodiscard]] bool fromLSD() const;
 
-        bool isInteresting() const;
-        bool isChocked() const;
-        bool isRemoteInterested() const;
-        bool isRemoteChocked() const;
-        bool isSupportsExtensions() const;
-        bool isLocalConnection() const;
+        [[nodiscard]] bool isInteresting() const;
+        [[nodiscard]] bool isChocked() const;
+        [[nodiscard]] bool isRemoteInterested() const;
+        [[nodiscard]] bool isRemoteChocked() const;
+        [[nodiscard]] bool isSupportsExtensions() const;
+        [[nodiscard]] bool isLocalConnection() const;
 
-        bool isHandshake() const;
-        bool isConnecting() const;
-        bool isOnParole() const;
-        bool isSeed() const;
+        [[nodiscard]] bool isHandshake() const;
+        [[nodiscard]] bool isConnecting() const;
+        [[nodiscard]] bool isOnParole() const;
+        [[nodiscard]] bool isSeed() const;
 
-        bool isShadowBanned() const;
+        [[nodiscard]] bool isShadowBanned() const;
 
-        bool optimisticUnchoke() const;
-        bool isSnubbed() const;
-        bool isUploadOnly() const;
-        bool isEndgameMode() const;
-        bool isHolepunched() const;
+        [[nodiscard]] bool optimisticUnchoke() const;
+        [[nodiscard]] bool isSnubbed() const;
+        [[nodiscard]] bool isUploadOnly() const;
+        [[nodiscard]] bool isEndgameMode() const;
+        [[nodiscard]] bool isHolepunched() const;
 
-        bool useI2PSocket() const;
-        bool useUTPSocket() const;
-        bool useSSLSocket() const;
+        [[nodiscard]] bool useI2PSocket() const;
+        [[nodiscard]] bool useUTPSocket() const;
+        [[nodiscard]] bool useSSLSocket() const;
 
-        bool isRC4Encrypted() const;
-        bool isPlaintextEncrypted() const;
+        [[nodiscard]] bool isRC4Encrypted() const;
+        [[nodiscard]] bool isPlaintextEncrypted() const;
 
-        PeerAddress address() const;
-        QString I2PAddress() const;
-        QString client() const;
-        QString peerIdClient() const;
-        qreal progress() const;
-        int payloadUpSpeed() const;
-        int payloadDownSpeed() const;
-        qlonglong totalUpload() const;
-        qlonglong totalDownload() const;
-        QBitArray pieces() const;
-        QString connectionType() const;
-        qreal relevance() const;
-        QString flags() const;
-        QString flagsDescription() const;
-        QString country() const;
-        int downloadingPieceIndex() const;
+        [[nodiscard]] PeerAddress address() const;
+        [[nodiscard]] QString I2PAddress() const;
+        [[nodiscard]] QString client() const;
+        [[nodiscard]] QString peerIdClient() const;
+        [[nodiscard]] qreal progress() const;
+        [[nodiscard]] int payloadUpSpeed() const;
+        [[nodiscard]] int payloadDownSpeed() const;
+        [[nodiscard]] qlonglong totalUpload() const;
+        [[nodiscard]] qlonglong totalDownload() const;
+        [[nodiscard]] QBitArray pieces() const;
+        [[nodiscard]] QString connectionType() const;
+        [[nodiscard]] qreal relevance() const;
+        [[nodiscard]] QString flags() const;
+        [[nodiscard]] QString flagsDescription() const;
+        [[nodiscard]] QString country() const;
+        [[nodiscard]] int downloadingPieceIndex() const;
 
     private:
-        qreal calcRelevance(const QBitArray& allPieces) const;
+        [[nodiscard]] qreal calcRelevance(const QBitArray& allPieces) const;
         void determineFlags();
 
         lt::peer_info m_nativeInfo = {};

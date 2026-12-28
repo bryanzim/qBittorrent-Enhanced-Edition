@@ -44,7 +44,7 @@ class DeletionConfirmationDialog final : public QDialog
     Q_DISABLE_COPY_MOVE(DeletionConfirmationDialog)
 
 public:
-    DeletionConfirmationDialog(QWidget* parent, int torrentsCount, const QString& name, bool defaultDeleteFiles);
+    DeletionConfirmationDialog(QWidget* const parent, const int torrentsCount, const QString& name, const bool defaultDeleteFiles);
     ~DeletionConfirmationDialog() override;
 
     [[nodiscard]] bool isRemoveContentSelected() const;

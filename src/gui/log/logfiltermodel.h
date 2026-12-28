@@ -38,11 +38,11 @@ class LogFilterModel final : public QSortFilterProxyModel
     Q_DISABLE_COPY_MOVE(LogFilterModel)
 
 public:
-    explicit LogFilterModel(Log::MsgTypes types = Log::ALL, QObject* parent = nullptr);
-    void setMessageTypes(Log::MsgTypes types);
+    explicit LogFilterModel(const Log::MsgTypes types = Log::ALL, QObject* const parent = nullptr);
+    void setMessageTypes(const Log::MsgTypes types);
 
 private:
-    [[nodiscard]] bool filterAcceptsRow(int sourceRow, const QModelIndex& sourceParent) const override;
+    [[nodiscard]] bool filterAcceptsRow(const int sourceRow, const QModelIndex& sourceParent) const override;
 
     Log::MsgTypes m_types;
 };

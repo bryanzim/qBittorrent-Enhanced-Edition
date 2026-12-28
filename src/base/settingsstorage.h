@@ -53,16 +53,16 @@ class SettingsStorage final : public QObject
     Q_OBJECT
     Q_DISABLE_COPY_MOVE(SettingsStorage)
 
-    SettingsStorage();
+    explicit SettingsStorage();
     ~SettingsStorage();
 
 public:
     static void initInstance();
     static void freeInstance();
-    static SettingsStorage* instance();
+    [[nodiscard]] static SettingsStorage* instance();
 
     template <typename T>
-    T loadValue(const QString& key, const T& defaultValue = {}) const
+    [[nodiscard]] T loadValue(const QString& key, const T& defaultValue = T{}) const
     {
         if constexpr (std::same_as<T, QVariant>)
         {
@@ -118,17 +118,17 @@ public:
     }
 
     void removeValue(const QString& key);
-    bool hasKey(const QString& key) const;
-    bool isEmpty() const;
+    [[nodiscard]] bool hasKey(const QString& key) const;
+    [[nodiscard]] bool isEmpty() const;
 
 public slots:
-    bool save();
+    [[nodiscard]] bool save();
 
 private:
-    QVariant loadValueImpl(const QString& key, const QVariant& defaultValue = {}) const;
+    [[nodiscard]] QVariant loadValueImpl(const QString& key, const QVariant& defaultValue = {}) const;
     void storeValueImpl(const QString& key, const QVariant& value);
     void readNativeSettings();
-    bool writeNativeSettings() const;
+    [[nodiscard]] bool writeNativeSettings() const;
 
     static SettingsStorage* m_instance;
 

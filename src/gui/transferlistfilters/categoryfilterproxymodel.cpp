@@ -30,8 +30,8 @@
 
 #include "categoryfiltermodel.h"
 
-CategoryFilterProxyModel::CategoryFilterProxyModel(QObject* parent)
-    : QSortFilterProxyModel(parent)
+CategoryFilterProxyModel::CategoryFilterProxyModel(QObject* const parent)
+    : QSortFilterProxyModel{ parent }
 {
 }
 

@@ -28,6 +28,8 @@
 
 #include "advancedsettings.h"
 
+#include <QtVersionChecks>
+
 #include "base/bittorrent/session.h"
 #include "base/global.h"
 #include "base/preferences.h"
@@ -40,14 +42,13 @@
 #include <QHostAddress>
 #include <QLabel>
 #include <QNetworkInterface>
-#include <QtVersionChecks>
 #include <libtorrent/version.hpp>
 
 #include <limits>
 
 namespace
 {
-    QString makeLink(const QStringView url, const QStringView linkLabel)
+    [[nodiscard]] QString makeLink(const QStringView url, const QStringView linkLabel)
     {
         return u"<a href=\"%1\">%2</a>"_s.arg(url, linkLabel);
     }
@@ -198,8 +199,8 @@ namespace
     };
 }
 
-AdvancedSettings::AdvancedSettings(IGUIApplication* app, QWidget* parent)
-    : GUIApplicationComponent(app, parent)
+AdvancedSettings::AdvancedSettings(IGUIApplication* const app, QWidget* const parent)
+    : GUIApplicationComponent{ app, parent }
 {
     // column
     setColumnCount(COL_COUNT);
@@ -222,7 +223,7 @@ void AdvancedSettings::showSpeedWidgetSetting()
 {
     scrollTo(model()->index(ENABLE_SPEED_WIDGET, PROPERTY), QAbstractItemView::PositionAtCenter);
 
-    if (QWidget* widget = cellWidget(ENABLE_SPEED_WIDGET, VALUE))
+    if (QWidget* const widget = cellWidget(ENABLE_SPEED_WIDGET, VALUE))
     {
         widget->setFocus();
     }
@@ -334,7 +335,7 @@ void AdvancedSettings::saveAdvancedSettings() const
     // Network interface
     session->setNetworkInterface(m_comboBoxInterface.currentData().toString());
     session->setNetworkInterfaceName((m_comboBoxInterface.currentIndex() == 0)
-                                         ? QString()
+                                         ? QString{}
                                          : m_comboBoxInterface.currentText());
     // Interface address
     // Construct a QHostAddress to filter malformed strings
@@ -342,7 +343,7 @@ void AdvancedSettings::saveAdvancedSettings() const
     session->setNetworkInterfaceAddress(ifaceAddr.toString());
     // Announce IP
     // Construct a QHostAddress to filter malformed strings
-    const QHostAddress addr(m_lineEditAnnounceIP.text().trimmed());
+    const QHostAddress addr{ m_lineEditAnnounceIP.text().trimmed() };
     session->setAnnounceIP(addr.toString());
     // Announce Port
     session->setAnnouncePort(m_spinBoxAnnouncePort.value());
@@ -482,9 +483,9 @@ void AdvancedSettings::updateInterfaceAddressCombo()
 
     // Clear all items and reinsert them
     m_comboBoxInterfaceAddress.clear();
-    m_comboBoxInterfaceAddress.addItem(tr("All addresses"), QString());
-    m_comboBoxInterfaceAddress.addItem(tr("All IPv4 addresses"), QHostAddress(QHostAddress::AnyIPv4).toString());
-    m_comboBoxInterfaceAddress.addItem(tr("All IPv6 addresses"), QHostAddress(QHostAddress::AnyIPv6).toString());
+    m_comboBoxInterfaceAddress.addItem(tr("All addresses"), QString{});
+    m_comboBoxInterfaceAddress.addItem(tr("All IPv4 addresses"), QHostAddress{ QHostAddress::AnyIPv4 }.toString());
+    m_comboBoxInterfaceAddress.addItem(tr("All IPv6 addresses"), QHostAddress{ QHostAddress::AnyIPv6 }.toString());
 
     const QString currentIface = m_comboBoxInterface.currentData().toString();
     if (currentIface.isEmpty()) // `any` interface
@@ -525,14 +526,12 @@ void AdvancedSettings::loadAdvancedSettings()
     const BitTorrent::Session* const session = BitTorrent::Session::instance();
 
     // add section headers
-    auto* labelQbtLink = new QLabel(
-        makeLink(u"https://github.com/qbittorrent/qBittorrent/wiki/Explanation-of-Options-in-qBittorrent#Advanced", tr("Open documentation")), this);
+    auto* const labelQbtLink = new QLabel{ makeLink(u"https://github.com/qbittorrent/qBittorrent/wiki/Explanation-of-Options-in-qBittorrent#Advanced", tr("Open documentation")), this };
     labelQbtLink->setOpenExternalLinks(true);
     addRow(QBITTORRENT_HEADER, u"<b>%1</b>"_s.arg(tr("qBittorrent Section")), labelQbtLink);
     static_cast<QLabel*>(cellWidget(QBITTORRENT_HEADER, PROPERTY))->setAlignment(Qt::AlignCenter | Qt::AlignVCenter);
 
-    auto* labelLibtorrentLink = new QLabel(
-        makeLink(u"https://www.libtorrent.org/reference-Settings.html", tr("Open documentation")), this);
+    auto* const labelLibtorrentLink = new QLabel{ makeLink(u"https://www.libtorrent.org/reference-Settings.html", tr("Open documentation")), this };
     labelLibtorrentLink->setOpenExternalLinks(true);
     addRow(LIBTORRENT_HEADER, u"<b>%1</b>"_s.arg(tr("libtorrent Section")), labelLibtorrentLink);
     static_cast<QLabel*>(cellWidget(LIBTORRENT_HEADER, PROPERTY))->setAlignment(Qt::AlignCenter | Qt::AlignVCenter);
@@ -808,7 +807,7 @@ void AdvancedSettings::loadAdvancedSettings()
     m_checkBoxResolveHosts.setChecked(pref->resolvePeerHostNames());
     addRow(RESOLVE_HOSTS, tr("Resolve peer host names"), &m_checkBoxResolveHosts);
     // Network interface
-    m_comboBoxInterface.addItem(tr("Any interface", "i.e. Any network interface"), QString());
+    m_comboBoxInterface.addItem(tr("Any interface", "i.e. Any network interface"), QString{});
     for (const QNetworkInterface& iface : asConst(QNetworkInterface::allInterfaces()))
     {
         m_comboBoxInterface.addItem(iface.humanReadableName(), iface.name());
@@ -1032,9 +1031,9 @@ void AdvancedSettings::loadAdvancedSettings()
 }
 
 template <typename T>
-void AdvancedSettings::addRow(const int row, const QString& text, T* widget)
+void AdvancedSettings::addRow(const int row, const QString& text, T* const widget)
 {
-    auto* label = new QLabel(text);
+    auto* const label = new QLabel{ text };
     label->setOpenExternalLinks(true);
     label->setToolTip(widget->toolTip());
 

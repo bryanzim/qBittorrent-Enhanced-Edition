@@ -32,7 +32,6 @@
 
 #include <QDialog>
 
-
 namespace Ui
 {
     class TorrentTagsDialog;
@@ -44,7 +43,7 @@ class TorrentTagsDialog final : public QDialog
     Q_DISABLE_COPY_MOVE(TorrentTagsDialog)
 
 public:
-    explicit TorrentTagsDialog(const TagSet& initialTags, QWidget* parent = nullptr);
+    explicit TorrentTagsDialog(const TagSet& initialTags, QWidget* const parent = nullptr);
     ~TorrentTagsDialog() override;
 
     [[nodiscard]] TagSet tags() const;

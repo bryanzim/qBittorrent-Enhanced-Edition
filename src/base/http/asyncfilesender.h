@@ -56,7 +56,7 @@ namespace Http
             Failed
         };
 
-        AsyncFileSender(const Request& request, const Path& filePath, const HeaderMap& headers, QAbstractSocket* socket, QObject* parent = nullptr);
+        AsyncFileSender(const Request& request, const Path& filePath, const HeaderMap& headers, QAbstractSocket* const socket, QObject* const parent = nullptr);
         ~AsyncFileSender() override;
 
         [[nodiscard]] State state() const;

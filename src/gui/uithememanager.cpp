@@ -36,6 +36,10 @@
 #include "base/profile.h"
 #include "uithemecommon.h"
 
+#ifdef Q_OS_WIN
+#include "base/utils/reg.h"
+#endif
+
 #include <QApplication>
 #include <QPalette>
 #include <QPixmapCache>
@@ -43,22 +47,20 @@
 #include <QStyle>
 #include <QStyleHints>
 
-#ifdef Q_OS_WIN
-#include "base/utils/reg.h"
-#endif
+#include <array>
 
 using namespace Qt::Literals::StringLiterals;
 
 namespace
 {
-    bool isDarkTheme()
+    [[nodiscard]] bool isDarkTheme()
     {
         const QPalette palette = qApp->palette();
         const QColor& color = palette.color(QPalette::Active, QPalette::Base);
         return (color.lightness() < 127);
     }
 
-    Path resolveThemePath(const Path& themePath)
+    [[nodiscard]] Path resolveThemePath(const Path& themePath)
     {
         return (themePath.isAbsolute() ? themePath : (Profile::instance()->location(SpecialFolder::Config) / themePath));
     }
@@ -228,7 +230,7 @@ QIcon UIThemeManager::getIcon(const QString& iconId, [[maybe_unused]] const QStr
         auto icon = QIcon::fromTheme(iconId);
         if (icon.isNull() || icon.availableSizes().isEmpty())
         {
-            icon = QIcon::fromTheme(fallback, QIcon(m_themeSource->getIconPath(iconId, colorMode).data()));
+            icon = QIcon::fromTheme(fallback, QIcon{ m_themeSource->getIconPath(iconId, colorMode).data() });
         }
         return icon;
     }
@@ -349,7 +351,7 @@ void UIThemeManager::applyPalette() const
         QPalette::ColorGroup colorGroup;
     };
 
-    const ColorDescriptor paletteColorDescriptors[] = {
+    const auto paletteColorDescriptors = std::to_array<ColorDescriptor>({
         {                  u"Palette.Window"_s,          QPalette::Window,   QPalette::Normal },
         {              u"Palette.WindowText"_s,      QPalette::WindowText,   QPalette::Normal },
         {                    u"Palette.Base"_s,            QPalette::Base,   QPalette::Normal },
@@ -375,7 +377,7 @@ void UIThemeManager::applyPalette() const
         {      u"Palette.BrightTextDisabled"_s,      QPalette::BrightText, QPalette::Disabled },
         { u"Palette.HighlightedTextDisabled"_s, QPalette::HighlightedText, QPalette::Disabled },
         {      u"Palette.ButtonTextDisabled"_s,      QPalette::ButtonText, QPalette::Disabled }
-    };
+    });
 
     QPalette palette = qApp->palette();
     for (const ColorDescriptor& colorDescriptor : paletteColorDescriptors)

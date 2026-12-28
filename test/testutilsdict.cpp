@@ -46,7 +46,7 @@ class TestUtilsDict final : public QObject
     Q_DISABLE_COPY_MOVE(TestUtilsDict)
 
 public:
-    TestUtilsDict() = default;
+    explicit TestUtilsDict() = default;
 
 private slots:
     void testDictConcept() const

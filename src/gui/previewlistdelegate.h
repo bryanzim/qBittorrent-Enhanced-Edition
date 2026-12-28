@@ -39,10 +39,10 @@ class PreviewListDelegate final : public QStyledItemDelegate
     Q_DISABLE_COPY_MOVE(PreviewListDelegate)
 
 public:
-    explicit PreviewListDelegate(QObject* parent = nullptr);
+    explicit PreviewListDelegate(QObject* const parent = nullptr);
 
-    void paint(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const override;
-    QWidget* createEditor(QWidget*, const QStyleOptionViewItem&, const QModelIndex&) const override;
+    void paint(QPainter* const painter, const QStyleOptionViewItem& option, const QModelIndex& index) const override;
+    [[nodiscard]] QWidget* createEditor([[maybe_unused]] QWidget* const widget, [[maybe_unused]] const QStyleOptionViewItem& option, [[maybe_unused]] const QModelIndex& parent) const override;
 
 private:
     ProgressBarPainter m_progressBarPainter;

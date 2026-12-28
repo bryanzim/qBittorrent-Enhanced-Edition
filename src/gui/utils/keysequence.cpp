@@ -28,8 +28,9 @@
 
 #include "keysequence.h"
 
-#include <QKeySequence>
 #include <QtSystemDetection>
+
+#include <QKeySequence>
 
 QKeySequence Utils::KeySequence::deleteItem()
 {

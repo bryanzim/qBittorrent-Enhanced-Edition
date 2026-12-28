@@ -58,8 +58,8 @@
 #include <QUrl>
 #include <QWheelEvent>
 
-TrackerListWidget::TrackerListWidget(QWidget* parent)
-    : QTreeView(parent)
+TrackerListWidget::TrackerListWidget(QWidget* const parent)
+    : QTreeView{ parent }
 {
 #ifdef QBT_USES_LIBTORRENT2
     setColumnHidden(TrackerListModel::COL_PROTOCOL, true); // Must be set before calling loadSettings()
@@ -78,11 +78,11 @@ TrackerListWidget::TrackerListWidget(QWidget* parent)
     header()->setTextElideMode(Qt::ElideRight);
     header()->setContextMenuPolicy(Qt::CustomContextMenu);
 
-    m_model = new TrackerListModel(BitTorrent::Session::instance(), this);
-    auto* sortModel = new TrackerListSortModel(m_model, this);
+    m_model = new TrackerListModel{ BitTorrent::Session::instance(), this };
+    auto* const sortModel = new TrackerListSortModel{ m_model, this };
     QTreeView::setModel(sortModel);
 
-    setItemDelegate(new TrackerListItemDelegate(this));
+    setItemDelegate(new TrackerListItemDelegate{ this });
 
     loadSettings();
 
@@ -109,11 +109,11 @@ TrackerListWidget::TrackerListWidget(QWidget* parent)
     connect(header(), &QHeaderView::sortIndicatorChanged, this, &TrackerListWidget::saveSettings);
 
     // Set hotkeys
-    const auto* editHotkey = new QShortcut(Qt::Key_F2, this, nullptr, nullptr, Qt::WidgetShortcut);
+    const auto* const editHotkey = new QShortcut{ Qt::Key_F2, this, nullptr, nullptr, Qt::WidgetShortcut };
     connect(editHotkey, &QShortcut::activated, this, &TrackerListWidget::editSelectedTracker);
-    const auto* deleteHotkey = new QShortcut(Utils::KeySequence::deleteItem(), this, nullptr, nullptr, Qt::WidgetShortcut);
+    const auto* const deleteHotkey = new QShortcut{ Utils::KeySequence::deleteItem(), this, nullptr, nullptr, Qt::WidgetShortcut };
     connect(deleteHotkey, &QShortcut::activated, this, &TrackerListWidget::deleteSelectedTrackers);
-    const auto* copyHotkey = new QShortcut(QKeySequence::Copy, this, nullptr, nullptr, Qt::WidgetShortcut);
+    const auto* const copyHotkey = new QShortcut{ QKeySequence::Copy, this, nullptr, nullptr, Qt::WidgetShortcut };
     connect(copyHotkey, &QShortcut::activated, this, &TrackerListWidget::copyTrackerUrl);
 
     connect(this, &QAbstractItemView::doubleClicked, this, &TrackerListWidget::editSelectedTracker);
@@ -124,7 +124,7 @@ TrackerListWidget::~TrackerListWidget()
     saveSettings();
 }
 
-void TrackerListWidget::setTorrent(BitTorrent::Torrent* torrent)
+void TrackerListWidget::setTorrent(BitTorrent::Torrent* const torrent)
 {
     m_model->setTorrent(torrent);
 }
@@ -227,7 +227,7 @@ void TrackerListWidget::openAddTrackersDialog()
         return;
     }
 
-    auto* dialog = new TrackersAdditionDialog(this, torrent());
+    auto* const dialog = new TrackersAdditionDialog{ this, torrent() };
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->open();
 }
@@ -398,7 +398,7 @@ void TrackerListWidget::showTrackerListMenu()
         return;
     }
 
-    QMenu* menu = new QMenu(this);
+    QMenu* const menu = new QMenu{ this };
     menu->setAttribute(Qt::WA_DeleteOnClose);
 
     // Add actions
@@ -427,7 +427,7 @@ void TrackerListWidget::showTrackerListMenu()
     menu->popup(QCursor::pos());
 }
 
-void TrackerListWidget::setModel([[maybe_unused]] QAbstractItemModel* model)
+void TrackerListWidget::setModel([[maybe_unused]] QAbstractItemModel* const model)
 {
     Q_ASSERT_X(false, Q_FUNC_INFO, "Changing the model of TrackerListWidget is not allowed.");
 }
@@ -458,14 +458,14 @@ int TrackerListWidget::visibleColumnsCount() const
 
 void TrackerListWidget::displayColumnHeaderMenu()
 {
-    QMenu* menu = new QMenu(this);
+    QMenu* const menu = new QMenu{ this };
     menu->setAttribute(Qt::WA_DeleteOnClose);
     menu->setTitle(tr("Column visibility"));
     menu->setToolTipsVisible(true);
 
     for (int i = 0; i < TrackerListModel::COL_COUNT; ++i)
     {
-        QAction* action = menu->addAction(model()->headerData(i, Qt::Horizontal).toString(), this, [this, i](const bool checked) {
+        QAction* const action = menu->addAction(model()->headerData(i, Qt::Horizontal).toString(), this, [this, i](const bool checked) {
             if (!checked && (visibleColumnsCount() <= 1))
             {
                 return;
@@ -485,7 +485,7 @@ void TrackerListWidget::displayColumnHeaderMenu()
     }
 
     menu->addSeparator();
-    QAction* resizeAction = menu->addAction(tr("Resize columns"), this, [this]() {
+    QAction* const resizeAction = menu->addAction(tr("Resize columns"), this, [this]() {
         for (int i = 0, count = header()->count(); i < count; ++i)
         {
             if (!isColumnHidden(i))
@@ -500,7 +500,7 @@ void TrackerListWidget::displayColumnHeaderMenu()
     menu->popup(QCursor::pos());
 }
 
-void TrackerListWidget::wheelEvent(QWheelEvent* event)
+void TrackerListWidget::wheelEvent(QWheelEvent* const event)
 {
     if (event->modifiers() & Qt::ShiftModifier)
     {

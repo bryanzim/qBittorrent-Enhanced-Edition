@@ -53,18 +53,18 @@ public:
     void recalculateAvailability();
     void updatePriority();
 
-    void setPriority(BitTorrent::DownloadPriority newPriority, bool updateParent = true) override;
+    void setPriority(const BitTorrent::DownloadPriority newPriority, const bool updateParent = true) override;
 
     void deleteAllChildren();
     [[nodiscard]] const QList<TorrentContentModelItem*>& children() const;
-    void appendChild(TorrentContentModelItem* item);
-    void removeChild(TorrentContentModelItem* item);
-    [[nodiscard]] TorrentContentModelItem* child(int row) const;
+    void appendChild(TorrentContentModelItem* const item);
+    void removeChild(TorrentContentModelItem* const item);
+    [[nodiscard]] TorrentContentModelItem* child(const int row) const;
     [[nodiscard]] int childCount() const;
 
 private:
-    void increaseSize(qulonglong delta);
-    void decreaseSize(qulonglong delta);
+    void increaseSize(const qulonglong delta);
+    void decreaseSize(const qulonglong delta);
 
     QList<TorrentContentModelItem*> m_childItems;
 };

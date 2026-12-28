@@ -28,22 +28,21 @@
 
 #include "transferlistsortmodel.h"
 
+#include <QtVersionChecks>
+
 #include "base/bittorrent/infohash.h"
 #include "base/bittorrent/torrent.h"
 #include "base/global.h"
 #include "transferlistmodel.h"
 
 #include <QDateTime>
-#include <QtVersionChecks>
 
 #include <type_traits>
-
-
 
 namespace
 {
     template <typename T>
-    int threeWayCompare(const T& left, const T& right)
+    [[nodiscard]] int threeWayCompare(const T& left, const T& right)
     {
         if (left == right)
         {
@@ -52,7 +51,7 @@ namespace
         return (left < right) ? -1 : 1;
     }
 
-    int customCompare(const QDateTime& left, const QDateTime& right)
+    [[nodiscard]] int customCompare(const QDateTime& left, const QDateTime& right)
     {
         const bool isLeftValid = left.isValid();
         const bool isRightValid = right.isValid();
@@ -64,7 +63,7 @@ namespace
         return isLeftValid ? -1 : 1;
     }
 
-    int customCompare(const TagSet& left, const TagSet& right, const Utils::Compare::NaturalCompare<Qt::CaseInsensitive>& compare)
+    [[nodiscard]] int customCompare(const TagSet& left, const TagSet& right, const Utils::Compare::NaturalCompare<Qt::CaseInsensitive>& compare)
     {
         for (auto leftIter = left.cbegin(), rightIter = right.cbegin();
              (leftIter != left.cend()) && (rightIter != right.cend());
@@ -80,7 +79,7 @@ namespace
     }
 
     template <typename T>
-    int customCompare(const T left, const T right)
+    [[nodiscard]] int customCompare(const T left, const T right)
     {
         static_assert(std::is_arithmetic_v<T>);
 
@@ -98,7 +97,7 @@ namespace
         return isLeftValid ? -1 : 1;
     }
 
-    int compareAsBool(const QVariant& left, const QVariant& right)
+    [[nodiscard]] int compareAsBool(const QVariant& left, const QVariant& right)
     {
         const bool leftValid = left.isValid();
         const bool rightValid = right.isValid();
@@ -113,7 +112,7 @@ namespace
         return leftValid ? -1 : 1;
     }
 
-    int adjustSubSortColumn(const int column)
+    [[nodiscard]] constexpr int adjustSubSortColumn(const int column)
     {
         return ((column >= 0) && (column < TransferListModel::NB_COLUMNS))
                    ? column
@@ -121,7 +120,7 @@ namespace
     }
 }
 
-TransferListSortModel::TransferListSortModel(QObject* parent)
+TransferListSortModel::TransferListSortModel(QObject* const parent)
     : QSortFilterProxyModel{ parent }, m_subSortColumn{ u"TransferList/SubSortColumn"_s, TransferListModel::TR_NAME, adjustSubSortColumn }, m_subSortOrder{ u"TransferList/SubSortOrder"_s, 0 }
 {
     setSortRole(TransferListModel::UnderlyingDataRole);
@@ -350,13 +349,13 @@ bool TransferListSortModel::filterAcceptsRow(const int sourceRow, const QModelIn
 
 bool TransferListSortModel::matchFilter(const int sourceRow, const QModelIndex& sourceParent) const
 {
-    const auto* model = qobject_cast<TransferListModel*>(sourceModel());
+    const auto* const model = qobject_cast<TransferListModel*>(sourceModel());
     if (!model)
     {
         return false;
     }
 
-    const BitTorrent::Torrent* torrent = model->torrentHandle(model->index(sourceRow, 0, sourceParent));
+    const BitTorrent::Torrent* const torrent = model->torrentHandle(model->index(sourceRow, 0, sourceParent));
     if (!torrent)
     {
         return false;

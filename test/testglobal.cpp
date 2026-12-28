@@ -40,17 +40,17 @@ class TestGlobal final : public QObject
     Q_DISABLE_COPY_MOVE(TestGlobal)
 
 public:
-    TestGlobal() = default;
+    explicit TestGlobal() = default;
 
 private slots:
     void testAsConst() const
     {
         {
-            QList<int> list = { 0, 1, 2 };
+            const QList<int> list = { 0, 1, 2 };
 
             static_assert(std::is_const_v<std::remove_reference_t<decltype(asConst(list))>>);
             QCOMPARE(list, asConst(list));
-            QCOMPARE(list, asConst(QList<int>(list)));
+            QCOMPARE(list, asConst(QList<int>{ list }));
         }
 
         {
@@ -58,7 +58,7 @@ private slots:
 
             static_assert(std::is_const_v<std::remove_reference_t<decltype(asConst(list))>>);
             QCOMPARE(list, asConst(list));
-            QCOMPARE(list, asConst(QList<int>(list)));
+            QCOMPARE(list, asConst(QList<int>{ list }));
 
             // should not compile:
             // asConst(std::move(list));

@@ -29,6 +29,8 @@
 
 #include "automatedrssdownloader.h"
 
+#include <QtVersionChecks>
+
 #include "base/bittorrent/session.h"
 #include "base/global.h"
 #include "base/path.h"
@@ -57,13 +59,12 @@
 #include <QShortcut>
 #include <QSignalBlocker>
 #include <QString>
-#include <QtVersionChecks>
 
 const QString EXT_JSON = u".json"_s;
 const QString EXT_LEGACY = u".rssrules"_s;
 
-AutomatedRssDownloader::AutomatedRssDownloader(QWidget* parent)
-    : QDialog(parent)
+AutomatedRssDownloader::AutomatedRssDownloader(QWidget* const parent)
+    : QDialog{ parent }
     , m_formatFilterJSON{ u"%1 (*%2)"_s.arg(tr("Rules"), EXT_JSON) }
     , m_formatFilterLegacy{ u"%1 (*%2)"_s.arg(tr("Rules (legacy)"), EXT_LEGACY) }
     , m_ui{ new Ui::AutomatedRssDownloader }
@@ -108,7 +109,7 @@ AutomatedRssDownloader::AutomatedRssDownloader(QWidget* parent)
     connect(m_ui->checkRegex, &QAbstractButton::toggled, this, &AutomatedRssDownloader::updateFieldsToolTips);
     connect(m_ui->ruleList, &QWidget::customContextMenuRequested, this, &AutomatedRssDownloader::displayRulesListMenu);
 
-    m_episodeRegex = new QRegularExpression(u"^(^\\d{1,4}x(\\d{1,4}(-(\\d{1,4})?)?;){1,}){1,1}"_s, QRegularExpression::CaseInsensitiveOption);
+    m_episodeRegex = new QRegularExpression{ u"^(^\\d{1,4}x(\\d{1,4}(-(\\d{1,4})?)?;){1,}){1,1}"_s, QRegularExpression::CaseInsensitiveOption };
     const QString tip = u"<p>" + tr("Matches articles based on episode filter.") + u"</p><p><b>" + tr("Example: ") + u"1x2;8-15;5;30-;</b>" + tr(" will match 2, 5, 8 through 15, 30 and onward episodes of season one", "example X will match") + u"</p>" + u"<p>" + tr("Episode filter rules: ") + u"</p><ul><li>" + tr("Season number is a mandatory non-zero value") + u"</li>" + u"<li>" + tr("Episode number is a mandatory positive value") + u"</li>" + u"<li>" + tr("Filter must end with semicolon") + u"</li>" + u"<li>" + tr("Three range types for episodes are supported: ") + u"</li>" + u"<li><ul>" + u"<li>" + tr("Single number: <b>1x25;</b> matches episode 25 of season one") + u"</li>" + u"<li>" + tr("Normal range: <b>1x25-40;</b> matches episodes 25 through 40 of season one") + u"</li>" + u"<li>" + tr("Infinite range: <b>1x25-;</b> matches episodes 25 and upward of season one, and all episodes of later seasons") + u"</li>" + u"</ul></li></ul>";
     m_ui->lineEFilter->setToolTip(tip);
 
@@ -144,9 +145,9 @@ AutomatedRssDownloader::AutomatedRssDownloader(QWidget* parent)
     connect(m_ui->ruleList, &QListWidget::itemSelectionChanged, this, &AutomatedRssDownloader::updateRuleDefinitionBox);
     connect(m_ui->ruleList, &QListWidget::itemChanged, this, &AutomatedRssDownloader::handleRuleCheckStateChange);
 
-    const auto* editHotkey = new QShortcut(Qt::Key_F2, m_ui->ruleList, nullptr, nullptr, Qt::WidgetShortcut);
+    const auto* const editHotkey = new QShortcut{ Qt::Key_F2, m_ui->ruleList, nullptr, nullptr, Qt::WidgetShortcut };
     connect(editHotkey, &QShortcut::activated, this, &AutomatedRssDownloader::renameSelectedRule);
-    const auto* deleteHotkey = new QShortcut(Utils::KeySequence::deleteItem(), m_ui->ruleList, nullptr, nullptr, Qt::WidgetShortcut);
+    const auto* const deleteHotkey = new QShortcut{ Utils::KeySequence::deleteItem(), m_ui->ruleList, nullptr, nullptr, Qt::WidgetShortcut };
     connect(deleteHotkey, &QShortcut::activated, this, &AutomatedRssDownloader::onRemoveRuleBtnClicked);
 
     connect(m_ui->ruleList, &QAbstractItemView::doubleClicked, this, &AutomatedRssDownloader::renameSelectedRule);
@@ -204,7 +205,7 @@ void AutomatedRssDownloader::saveSettings()
 
 void AutomatedRssDownloader::createRuleItem(const RSS::AutoDownloadRule& rule)
 {
-    QListWidgetItem* item = new QListWidgetItem(rule.name(), m_ui->ruleList);
+    QListWidgetItem* const item = new QListWidgetItem{ rule.name(), m_ui->ruleList };
     m_itemsByRuleName.insert(rule.name(), item);
     item->setFlags(item->flags() | Qt::ItemIsUserCheckable);
     item->setCheckState(rule.isEnabled() ? Qt::Checked : Qt::Unchecked);
@@ -212,11 +213,11 @@ void AutomatedRssDownloader::createRuleItem(const RSS::AutoDownloadRule& rule)
 
 void AutomatedRssDownloader::loadFeedList()
 {
-    const QSignalBlocker feedListSignalBlocker(m_ui->listFeeds);
+    const QSignalBlocker feedListSignalBlocker{ m_ui->listFeeds };
 
-    for (const auto* feed : asConst(RSS::Session::instance()->feeds()))
+    for (const auto* const feed : asConst(RSS::Session::instance()->feeds()))
     {
-        QListWidgetItem* item = new QListWidgetItem(feed->name(), m_ui->listFeeds);
+        QListWidgetItem* const item = new QListWidgetItem{ feed->name(), m_ui->listFeeds };
         item->setData(Qt::UserRole, feed->url());
         item->setFlags(item->flags() | Qt::ItemIsUserCheckable | Qt::ItemIsAutoTristate);
     }
@@ -226,7 +227,7 @@ void AutomatedRssDownloader::loadFeedList()
 
 void AutomatedRssDownloader::updateFeedList()
 {
-    const QSignalBlocker feedListSignalBlocker(m_ui->listFeeds);
+    const QSignalBlocker feedListSignalBlocker{ m_ui->listFeeds };
 
     QList<QListWidgetItem*> selection;
 
@@ -243,14 +244,14 @@ void AutomatedRssDownloader::updateFeedList()
 
     for (int i = 0; i < m_ui->listFeeds->count(); ++i)
     {
-        QListWidgetItem* item = m_ui->listFeeds->item(i);
+        QListWidgetItem* const item = m_ui->listFeeds->item(i);
         const QString feedURL = item->data(Qt::UserRole).toString();
         item->setHidden(!enable);
 
         bool allEnabled = true;
         bool anyEnabled = false;
 
-        for (const QListWidgetItem* ruleItem : asConst(selection))
+        for (const QListWidgetItem* const ruleItem : asConst(selection))
         {
             const auto rule = RSS::AutoDownloader::instance()->ruleByName(ruleItem->text());
             if (rule.feedURLs().contains(feedURL))
@@ -285,7 +286,7 @@ void AutomatedRssDownloader::updateFeedList()
 void AutomatedRssDownloader::updateRuleDefinitionBox()
 {
     const QList<QListWidgetItem*> selection = m_ui->ruleList->selectedItems();
-    QListWidgetItem* currentRuleItem = ((selection.count() == 1) ? selection.first() : nullptr);
+    QListWidgetItem* const currentRuleItem = ((selection.count() == 1) ? selection.first() : nullptr);
 
     // Enable the clone rule & rename rule buttons but only if we have 1 rule selected
     if (selection.count() == 1)
@@ -352,7 +353,7 @@ void AutomatedRssDownloader::updateRuleDefinitionBox()
     }
     else
     {
-        m_currentRule = RSS::AutoDownloadRule();
+        m_currentRule = RSS::AutoDownloadRule{};
         clearRuleDefinitionBox();
         m_ui->ruleScrollArea->setEnabled(false);
     }
@@ -429,7 +430,7 @@ void AutomatedRssDownloader::onAddRuleBtnClicked()
     // Clear the current selection, so that only the newly added rule will be selected
     m_ui->ruleList->clearSelection();
 
-    RSS::AutoDownloader::instance()->setRule(RSS::AutoDownloadRule(ruleName));
+    RSS::AutoDownloader::instance()->setRule(RSS::AutoDownloadRule{ ruleName });
 }
 
 void AutomatedRssDownloader::onRemoveRuleBtnClicked()
@@ -450,7 +451,7 @@ void AutomatedRssDownloader::onRemoveRuleBtnClicked()
         return;
     }
 
-    for (const QListWidgetItem* item : selection)
+    for (const QListWidgetItem* const item : selection)
     {
         RSS::AutoDownloader::instance()->removeRule(item->text());
     }
@@ -470,7 +471,7 @@ void AutomatedRssDownloader::onExportBtnClicked()
     }
 
     QString selectedFilter{ m_formatFilterJSON };
-    Path path{ QFileDialog::getSaveFileName(
+    const Path path{ QFileDialog::getSaveFileName(
         this, tr("Export RSS rules"), QDir::homePath(), u"%1;;%2"_s.arg(m_formatFilterJSON, m_formatFilterLegacy), &selectedFilter) };
 
     if (path.isEmpty())
@@ -544,7 +545,7 @@ void AutomatedRssDownloader::onImportBtnClicked()
 
 void AutomatedRssDownloader::displayRulesListMenu()
 {
-    QMenu* menu = new QMenu(this);
+    QMenu* const menu = new QMenu{ this };
     menu->setAttribute(Qt::WA_DeleteOnClose);
 
     menu->addAction(UIThemeManager::instance()->getIcon(u"list-add"_s), tr("Add new rule..."), this, &AutomatedRssDownloader::onAddRuleBtnClicked);
@@ -581,8 +582,8 @@ void AutomatedRssDownloader::cloneSelectedRule()
         return;
     }
 
-    auto* autoDownloader = RSS::AutoDownloader::instance();
-    QListWidgetItem* item = selection.first();
+    auto* const autoDownloader = RSS::AutoDownloader::instance();
+    QListWidgetItem* const item = selection.first();
     while (true)
     {
         const QString cloneName = AutoExpandableDialog::getText(
@@ -615,7 +616,7 @@ void AutomatedRssDownloader::renameSelectedRule()
         return;
     }
 
-    QListWidgetItem* item = selection.first();
+    QListWidgetItem* const item = selection.first();
     forever
     {
         QString newName = AutoExpandableDialog::getText(
@@ -639,7 +640,7 @@ void AutomatedRssDownloader::renameSelectedRule()
     }
 }
 
-void AutomatedRssDownloader::handleRuleCheckStateChange(QListWidgetItem* ruleItem)
+void AutomatedRssDownloader::handleRuleCheckStateChange(QListWidgetItem* const ruleItem)
 {
     m_ui->ruleList->setCurrentItem(ruleItem);
 }
@@ -654,15 +655,15 @@ void AutomatedRssDownloader::clearSelectedRuleDownloadedEpisodeList()
 
     if (reply == QMessageBox::Yes)
     {
-        m_currentRule.setPreviouslyMatchedEpisodes(QStringList());
+        m_currentRule.setPreviouslyMatchedEpisodes(QStringList{});
         handleRuleDefinitionChanged();
     }
 }
 
-void AutomatedRssDownloader::handleFeedCheckStateChange(QListWidgetItem* feedItem)
+void AutomatedRssDownloader::handleFeedCheckStateChange(QListWidgetItem* const feedItem)
 {
     const QString feedURL = feedItem->data(Qt::UserRole).toString();
-    for (QListWidgetItem* ruleItem : asConst(m_ui->ruleList->selectedItems()))
+    for (QListWidgetItem* const ruleItem : asConst(m_ui->ruleList->selectedItems()))
     {
         RSS::AutoDownloadRule rule = (ruleItem == m_currentRuleItem
                                           ? m_currentRule
@@ -695,21 +696,21 @@ void AutomatedRssDownloader::updateMatchingArticles()
 {
     m_ui->matchingArticlesTree->clear();
 
-    for (const QListWidgetItem* ruleItem : asConst(m_ui->ruleList->selectedItems()))
+    for (const QListWidgetItem* const ruleItem : asConst(m_ui->ruleList->selectedItems()))
     {
         const RSS::AutoDownloadRule rule = (ruleItem == m_currentRuleItem
                                                 ? m_currentRule
                                                 : RSS::AutoDownloader::instance()->ruleByName(ruleItem->text()));
         for (const QString& feedURL : asConst(rule.feedURLs()))
         {
-            auto* feed = RSS::Session::instance()->feedByURL(feedURL);
+            auto* const feed = RSS::Session::instance()->feedByURL(feedURL);
             if (!feed)
             {
                 continue; // feed doesn't exist
             }
 
             QStringList matchingArticles;
-            for (const auto* article : asConst(feed->articles()))
+            for (const auto* const article : asConst(feed->articles()))
             {
                 if (rule.matches(article->data()))
                 {
@@ -726,7 +727,7 @@ void AutomatedRssDownloader::updateMatchingArticles()
     m_treeListEntries.clear();
 }
 
-void AutomatedRssDownloader::addFeedArticlesToTree(RSS::Feed* feed, const QStringList& articles)
+void AutomatedRssDownloader::addFeedArticlesToTree(RSS::Feed* const feed, const QStringList& articles)
 {
     // Turn off sorting while inserting
     m_ui->matchingArticlesTree->setSortingEnabled(false);
@@ -735,7 +736,7 @@ void AutomatedRssDownloader::addFeedArticlesToTree(RSS::Feed* feed, const QStrin
     QTreeWidgetItem* treeFeedItem = nullptr;
     for (int i = 0; i < m_ui->matchingArticlesTree->topLevelItemCount(); ++i)
     {
-        QTreeWidgetItem* item = m_ui->matchingArticlesTree->topLevelItem(i);
+        QTreeWidgetItem* const item = m_ui->matchingArticlesTree->topLevelItem(i);
         if (item->data(0, Qt::UserRole).toString() == feed->url())
         {
             treeFeedItem = item;
@@ -746,7 +747,7 @@ void AutomatedRssDownloader::addFeedArticlesToTree(RSS::Feed* feed, const QStrin
     // If there is none, create it
     if (!treeFeedItem)
     {
-        treeFeedItem = new QTreeWidgetItem(QStringList() << feed->name());
+        treeFeedItem = new QTreeWidgetItem{ QStringList{} << feed->name() };
         treeFeedItem->setToolTip(0, feed->name());
         QFont f = treeFeedItem->font(0);
         f.setBold(true);
@@ -759,12 +760,12 @@ void AutomatedRssDownloader::addFeedArticlesToTree(RSS::Feed* feed, const QStrin
     // Insert the articles
     for (const QString& article : articles)
     {
-        const std::pair<QString, QString> key(feed->name(), article);
+        const std::pair<QString, QString> key{ feed->name(), article };
 
         if (!m_treeListEntries.contains(key))
         {
             m_treeListEntries << key;
-            QTreeWidgetItem* item = new QTreeWidgetItem(QStringList() << article);
+            QTreeWidgetItem* const item = new QTreeWidgetItem{ QStringList{} << article };
             item->setToolTip(0, article);
             treeFeedItem->addChild(item);
         }
@@ -775,7 +776,7 @@ void AutomatedRssDownloader::addFeedArticlesToTree(RSS::Feed* feed, const QStrin
     m_ui->matchingArticlesTree->setSortingEnabled(true);
 }
 
-void AutomatedRssDownloader::updateFieldsToolTips(bool regex)
+void AutomatedRssDownloader::updateFieldsToolTips(const bool regex)
 {
     QString tip;
     if (regex)
@@ -823,7 +824,7 @@ void AutomatedRssDownloader::updateMustLineValidity()
 
         for (const QString& token : asConst(tokens))
         {
-            const QRegularExpression reg(token, QRegularExpression::CaseInsensitiveOption);
+            const QRegularExpression reg{ token, QRegularExpression::CaseInsensitiveOption };
             if (!reg.isValid())
             {
                 if (isRegex)
@@ -839,7 +840,7 @@ void AutomatedRssDownloader::updateMustLineValidity()
     if (valid)
     {
         m_ui->lineContains->setStyleSheet({});
-        m_ui->labelMustStat->setPixmap(QPixmap());
+        m_ui->labelMustStat->setPixmap(QPixmap{});
         m_ui->labelMustStat->setToolTip({});
     }
     else
@@ -874,7 +875,7 @@ void AutomatedRssDownloader::updateMustNotLineValidity()
 
         for (const QString& token : asConst(tokens))
         {
-            const QRegularExpression reg(token, QRegularExpression::CaseInsensitiveOption);
+            const QRegularExpression reg{ token, QRegularExpression::CaseInsensitiveOption };
             if (!reg.isValid())
             {
                 if (isRegex)
@@ -890,7 +891,7 @@ void AutomatedRssDownloader::updateMustNotLineValidity()
     if (valid)
     {
         m_ui->lineNotContains->setStyleSheet({});
-        m_ui->labelMustNotStat->setPixmap(QPixmap());
+        m_ui->labelMustNotStat->setPixmap(QPixmap{});
         m_ui->labelMustNotStat->setToolTip({});
     }
     else
@@ -931,7 +932,7 @@ void AutomatedRssDownloader::handleRuleAdded(const QString& ruleName)
 
 void AutomatedRssDownloader::handleRuleRenamed(const QString& ruleName, const QString& oldRuleName)
 {
-    auto* item = m_itemsByRuleName.take(oldRuleName);
+    auto* const item = m_itemsByRuleName.take(oldRuleName);
     m_itemsByRuleName.insert(ruleName, item);
     if (m_currentRule.name() == oldRuleName)
     {
@@ -942,7 +943,7 @@ void AutomatedRssDownloader::handleRuleRenamed(const QString& ruleName, const QS
 
 void AutomatedRssDownloader::handleRuleChanged(const QString& ruleName)
 {
-    auto* item = m_itemsByRuleName.value(ruleName);
+    auto* const item = m_itemsByRuleName.value(ruleName);
     if (item && (item != m_currentRuleItem))
     {
         item->setCheckState(RSS::AutoDownloader::instance()->ruleByName(ruleName).isEnabled() ? Qt::Checked : Qt::Unchecked);
@@ -955,7 +956,7 @@ void AutomatedRssDownloader::handleRuleAboutToBeRemoved(const QString& ruleName)
     delete m_itemsByRuleName.take(ruleName);
 }
 
-void AutomatedRssDownloader::handleProcessingStateChanged(bool enabled)
+void AutomatedRssDownloader::handleProcessingStateChanged(const bool enabled)
 {
     m_ui->labelWarn->setVisible(!enabled);
 }

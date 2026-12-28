@@ -38,8 +38,8 @@
 #include <QMetaObject>
 #include <QTcpSocket>
 
-Http::Connection::Connection(QTcpSocket* socket, IRequestHandler* requestHandler, QObject* parent)
-    : QObject(parent), m_socket{ socket }, m_requestHandler{ requestHandler }, m_responseWriter{ ResponseWriterImpl(socket) }
+Http::Connection::Connection(QTcpSocket* const socket, IRequestHandler* const requestHandler, QObject* const parent)
+    : QObject{ parent }, m_socket{ socket }, m_requestHandler{ requestHandler }, m_responseWriter{ ResponseWriterImpl{ socket } }
 {
     Q_ASSERT(socket);
     Q_ASSERT(requestHandler);
@@ -176,7 +176,7 @@ bool Http::Connection::processRequest()
 
 void Http::Connection::abort(const ResponseStatus& responseStatus)
 {
-    ResponseWriterImpl(m_socket, {}).setResponse({ .status = responseStatus, .headers = { { HEADER_CONNECTION, u"close"_s } } });
+    ResponseWriterImpl{ m_socket, {} }.setResponse({ .status = responseStatus, .headers = { { HEADER_CONNECTION, u"close"_s } } });
     m_socket->close();
 }
 

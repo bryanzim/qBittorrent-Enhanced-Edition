@@ -35,8 +35,8 @@
 
 #include <QString>
 
-StacktraceDialog::StacktraceDialog(QWidget* parent)
-    : QDialog(parent), m_ui(new Ui::StacktraceDialog)
+StacktraceDialog::StacktraceDialog(QWidget* const parent)
+    : QDialog{ parent }, m_ui{ new Ui::StacktraceDialog }
 {
     m_ui->setupUi(this);
 }

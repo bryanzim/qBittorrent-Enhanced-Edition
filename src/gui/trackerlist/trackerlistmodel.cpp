@@ -53,6 +53,7 @@
 #include <boost/multi_index_container.hpp>
 
 #include <algorithm>
+#include <array>
 #include <chrono>
 
 using namespace std::chrono_literals;
@@ -62,59 +63,59 @@ namespace
 {
     const std::chrono::milliseconds ANNOUNCE_TIME_REFRESH_INTERVAL = 4s;
 
-    const char STR_WORKING[] = QT_TRANSLATE_NOOP("TrackerListModel", "Working");
-    const char STR_DISABLED[] = QT_TRANSLATE_NOOP("TrackerListModel", "Disabled");
-    const char STR_TORRENT_DISABLED[] = QT_TRANSLATE_NOOP("TrackerListModel", "Disabled for this torrent");
-    const char STR_PRIVATE_MSG[] = QT_TRANSLATE_NOOP("TrackerListModel", "This torrent is private");
+    constexpr auto STR_WORKING = std::to_array(QT_TRANSLATE_NOOP("TrackerListModel", "Working"));
+    constexpr auto STR_DISABLED = std::to_array(QT_TRANSLATE_NOOP("TrackerListModel", "Disabled"));
+    constexpr auto STR_TORRENT_DISABLED = std::to_array(QT_TRANSLATE_NOOP("TrackerListModel", "Disabled for this torrent"));
+    constexpr auto STR_PRIVATE_MSG = std::to_array(QT_TRANSLATE_NOOP("TrackerListModel", "This torrent is private"));
 
-    QString prettyCount(const int val)
+    [[nodiscard]] QString prettyCount(const int val)
     {
         return (val > -1) ? QString::number(val) : TrackerListModel::tr("N/A");
     }
 
-    QString statusDHT(const BitTorrent::Torrent* torrent)
+    [[nodiscard]] QString statusDHT(const BitTorrent::Torrent* const torrent)
     {
         if (!torrent->session()->isDHTEnabled())
         {
-            return TrackerListModel::tr(STR_DISABLED);
+            return TrackerListModel::tr(STR_DISABLED.data());
         }
 
         if (torrent->isPrivate() || torrent->isDHTDisabled())
         {
-            return TrackerListModel::tr(STR_TORRENT_DISABLED);
+            return TrackerListModel::tr(STR_TORRENT_DISABLED.data());
         }
 
-        return TrackerListModel::tr(STR_WORKING);
+        return TrackerListModel::tr(STR_WORKING.data());
     }
 
-    QString statusPeX(const BitTorrent::Torrent* torrent)
+    [[nodiscard]] QString statusPeX(const BitTorrent::Torrent* const torrent)
     {
         if (!torrent->session()->isPeXEnabled())
         {
-            return TrackerListModel::tr(STR_DISABLED);
+            return TrackerListModel::tr(STR_DISABLED.data());
         }
 
         if (torrent->isPrivate() || torrent->isPEXDisabled())
         {
-            return TrackerListModel::tr(STR_TORRENT_DISABLED);
+            return TrackerListModel::tr(STR_TORRENT_DISABLED.data());
         }
 
-        return TrackerListModel::tr(STR_WORKING);
+        return TrackerListModel::tr(STR_WORKING.data());
     }
 
-    QString statusLSD(const BitTorrent::Torrent* torrent)
+    [[nodiscard]] QString statusLSD(const BitTorrent::Torrent* const torrent)
     {
         if (!torrent->session()->isLSDEnabled())
         {
-            return TrackerListModel::tr(STR_DISABLED);
+            return TrackerListModel::tr(STR_DISABLED.data());
         }
 
         if (torrent->isPrivate() || torrent->isLSDDisabled())
         {
-            return TrackerListModel::tr(STR_TORRENT_DISABLED);
+            return TrackerListModel::tr(STR_TORRENT_DISABLED.data());
         }
 
-        return TrackerListModel::tr(STR_WORKING);
+        return TrackerListModel::tr(STR_WORKING.data());
     }
 }
 
@@ -174,7 +175,7 @@ struct TrackerListModel::Item final
 
     ChildItems childItems{};
 
-    Item(QStringView trackerName, QStringView statusMessage);
+    Item(const QStringView trackerName, const QStringView statusMessage);
     explicit Item(const BitTorrent::TrackerEntryStatus& trackerEntryStatus);
     Item(const std::shared_ptr<Item>& parent, const BitTorrent::TrackerEndpointStatus& endpointStatus);
 
@@ -259,7 +260,7 @@ QString TrackerListModel::Item::statusText() const
     switch (status)
     {
     case BitTorrent::TrackerEndpointState::Working:
-        return TrackerListModel::tr(STR_WORKING);
+        return TrackerListModel::tr(STR_WORKING.data());
     case BitTorrent::TrackerEndpointState::NotWorking:
         return TrackerListModel::tr("Not working");
     case BitTorrent::TrackerEndpointState::TrackerError:
@@ -273,33 +274,33 @@ QString TrackerListModel::Item::statusText() const
     return TrackerListModel::tr("Invalid state!");
 }
 
-TrackerListModel::TrackerListModel(BitTorrent::Session* btSession, QObject* parent)
-    : QAbstractItemModel(parent), m_btSession{ btSession }, m_items{ std::make_unique<Items>() }, m_announceRefreshTimer{ new QTimer(this) }
+TrackerListModel::TrackerListModel(BitTorrent::Session* const btSession, QObject* const parent)
+    : QAbstractItemModel{ parent }, m_btSession{ btSession }, m_items{ std::make_unique<Items>() }, m_announceRefreshTimer{ new QTimer{ this } }
 {
     Q_ASSERT(m_btSession);
 
     m_announceRefreshTimer->setSingleShot(true);
     connect(m_announceRefreshTimer, &QTimer::timeout, this, &TrackerListModel::refreshAnnounceTimes);
 
-    connect(m_btSession, &BitTorrent::Session::trackersAdded, this, [this](BitTorrent::Torrent* torrent, const QList<BitTorrent::TrackerEntry>& newTrackers) {
+    connect(m_btSession, &BitTorrent::Session::trackersAdded, this, [this](BitTorrent::Torrent* const torrent, const QList<BitTorrent::TrackerEntry>& newTrackers) {
         if (torrent == m_torrent)
         {
             onTrackersAdded(newTrackers);
         }
     });
-    connect(m_btSession, &BitTorrent::Session::trackersRemoved, this, [this](BitTorrent::Torrent* torrent, const QStringList& deletedTrackers) {
+    connect(m_btSession, &BitTorrent::Session::trackersRemoved, this, [this](BitTorrent::Torrent* const torrent, const QStringList& deletedTrackers) {
         if (torrent == m_torrent)
         {
             onTrackersRemoved(deletedTrackers);
         }
     });
-    connect(m_btSession, &BitTorrent::Session::trackersReset, this, [this](BitTorrent::Torrent* torrent) {
+    connect(m_btSession, &BitTorrent::Session::trackersReset, this, [this](BitTorrent::Torrent* const torrent) {
         if (torrent == m_torrent)
         {
             onTrackersChanged();
         }
     });
-    connect(m_btSession, &BitTorrent::Session::trackerEntryStatusesUpdated, this, [this](BitTorrent::Torrent* torrent, const QHash<QString, BitTorrent::TrackerEntryStatus>& updatedTrackers) {
+    connect(m_btSession, &BitTorrent::Session::trackerEntryStatusesUpdated, this, [this](BitTorrent::Torrent* const torrent, const QHash<QString, BitTorrent::TrackerEntryStatus>& updatedTrackers) {
         if (torrent == m_torrent)
         {
             onTrackersUpdated(updatedTrackers);
@@ -309,7 +310,7 @@ TrackerListModel::TrackerListModel(BitTorrent::Session* btSession, QObject* pare
 
 TrackerListModel::~TrackerListModel() = default;
 
-void TrackerListModel::setTorrent(BitTorrent::Torrent* torrent)
+void TrackerListModel::setTorrent(BitTorrent::Torrent* const torrent)
 {
     beginResetModel();
     [[maybe_unused]] const auto modelResetGuard = qScopeGuard([this] { endResetModel(); });
@@ -346,12 +347,12 @@ void TrackerListModel::populate()
     m_items->get<ByIndex>().reserve(trackers.size() + STICKY_ROW_COUNT);
     m_items->get<ByName>().reserve(trackers.size() + STICKY_ROW_COUNT);
 
-    const QString& privateTorrentMessage = m_torrent->isPrivate() ? tr(STR_PRIVATE_MSG) : u""_s;
+    const QString& privateTorrentMessage = m_torrent->isPrivate() ? tr(STR_PRIVATE_MSG.data()) : u""_s;
     itemsByPos.emplace_back(std::make_shared<Item>(u"** [DHT] **", privateTorrentMessage));
     itemsByPos.emplace_back(std::make_shared<Item>(u"** [PeX] **", privateTorrentMessage));
     itemsByPos.emplace_back(std::make_shared<Item>(u"** [LSD] **", privateTorrentMessage));
 
-    m_torrent->fetchPeerInfo().then(this, [this, &itemsByPos, torrent = QPointer(m_torrent)](const QList<BitTorrent::PeerInfo>& peers) {
+    m_torrent->fetchPeerInfo().then(this, [this, &itemsByPos, torrent = QPointer{ m_torrent }](const QList<BitTorrent::PeerInfo>& peers) {
         if (!m_torrent || (m_torrent != torrent))
         {
             return;
@@ -538,7 +539,7 @@ int TrackerListModel::rowCount(const QModelIndex& parent) const
         return m_items->size();
     }
 
-    const auto* item = static_cast<Item*>(parent.internalPointer());
+    const auto* const item = static_cast<Item*>(parent.internalPointer());
     Q_ASSERT(item);
     if (!item)
     {
@@ -613,7 +614,7 @@ QVariant TrackerListModel::data(const QModelIndex& index, const int role) const
         return {};
     }
 
-    auto* itemPtr = static_cast<Item*>(index.internalPointer());
+    auto* const itemPtr = static_cast<Item*>(index.internalPointer());
     Q_ASSERT(itemPtr);
     if (!itemPtr)
     {
@@ -666,9 +667,9 @@ QVariant TrackerListModel::data(const QModelIndex& index, const int role) const
         case COL_URL:
             return itemPtr->name;
         case COL_TIER:
-            return (isEndpoint || (index.row() < STICKY_ROW_COUNT)) ? QString() : QString::number(itemPtr->tier);
+            return (isEndpoint || (index.row() < STICKY_ROW_COUNT)) ? QString{} : QString::number(itemPtr->tier);
         case COL_PROTOCOL:
-            return isEndpoint ? (u'v' + QString::number(itemPtr->btVersion)) : QString();
+            return isEndpoint ? (u'v' + QString::number(itemPtr->btVersion)) : QString{};
         case COL_STATUS:
             if (isEndpoint)
             {
@@ -766,7 +767,7 @@ QModelIndex TrackerListModel::parent(const QModelIndex& index) const
         return {};
     }
 
-    const auto* item = static_cast<Item*>(index.internalPointer());
+    const auto* const item = static_cast<Item*>(index.internalPointer());
     Q_ASSERT(item);
     if (!item)
     {
@@ -780,7 +781,7 @@ QModelIndex TrackerListModel::parent(const QModelIndex& index) const
     }
 
     const auto& itemsByName = m_items->get<ByName>();
-    auto itemsByNameIter = itemsByName.find(parentItem->name);
+    const auto itemsByNameIter = itemsByName.find(parentItem->name);
     Q_ASSERT(itemsByNameIter != itemsByName.end());
     if (itemsByNameIter == itemsByName.end())
     {

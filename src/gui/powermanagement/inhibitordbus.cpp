@@ -37,20 +37,20 @@
 #include <QDBusPendingCall>
 #include <QDBusPendingReply>
 
-InhibitorDBus::InhibitorDBus(QObject* parent)
-    : QObject(parent), m_busInterface{ new QDBusInterface(u"org.gnome.SessionManager"_s, u"/org/gnome/SessionManager"_s, u"org.gnome.SessionManager"_s, QDBusConnection::sessionBus(), this) }
+InhibitorDBus::InhibitorDBus(QObject* const parent)
+    : QObject{ parent }, m_busInterface{ new QDBusInterface{ u"org.gnome.SessionManager"_s, u"/org/gnome/SessionManager"_s, u"org.gnome.SessionManager"_s, QDBusConnection::sessionBus(), this } }
 {
     if (!m_busInterface->isValid())
     {
         delete m_busInterface;
 
-        m_busInterface = new QDBusInterface(u"org.freedesktop.login1"_s, u"/org/freedesktop/login1"_s, u"org.freedesktop.login1.Manager"_s, QDBusConnection::systemBus(), this);
+        m_busInterface = new QDBusInterface{ u"org.freedesktop.login1"_s, u"/org/freedesktop/login1"_s, u"org.freedesktop.login1.Manager"_s, QDBusConnection::systemBus(), this };
         m_manager = ManagerType::Systemd;
         if (!m_busInterface->isValid())
         {
             delete m_busInterface;
 
-            m_busInterface = new QDBusInterface(u"org.freedesktop.PowerManagement"_s, u"/org/freedesktop/PowerManagement/Inhibit"_s, u"org.freedesktop.PowerManagement.Inhibit"_s, QDBusConnection::sessionBus(), this);
+            m_busInterface = new QDBusInterface{ u"org.freedesktop.PowerManagement"_s, u"/org/freedesktop/PowerManagement/Inhibit"_s, u"org.freedesktop.PowerManagement.Inhibit"_s, QDBusConnection::sessionBus(), this };
             m_manager = ManagerType::Freedesktop;
             if (!m_busInterface->isValid())
             {
@@ -99,7 +99,7 @@ bool InhibitorDBus::requestBusy()
         args = { u"qBittorrent"_s, message };
         break;
     case ManagerType::Gnome:
-        args = { u"qBittorrent"_s, 0u, message, 4u };
+        args = { u"qBittorrent"_s, 0U, message, 4U };
         break;
     case ManagerType::Systemd:
         args = { u"sleep"_s, u"qBittorrent"_s, message, u"block"_s };
@@ -107,7 +107,7 @@ bool InhibitorDBus::requestBusy()
     }
 
     const QDBusPendingCall pcall = m_busInterface->asyncCallWithArgumentList(u"Inhibit"_s, args);
-    const auto* watcher = new QDBusPendingCallWatcher(pcall, this);
+    const auto* const watcher = new QDBusPendingCallWatcher{ pcall, this };
     connect(watcher, &QDBusPendingCallWatcher::finished, this, &InhibitorDBus::onAsyncReply);
     return true;
 }
@@ -141,12 +141,12 @@ bool InhibitorDBus::requestIdle()
                                ? u"Uninhibit"_s
                                : u"UnInhibit"_s;
     const QDBusPendingCall pcall = m_busInterface->asyncCall(method, m_cookie);
-    const auto* watcher = new QDBusPendingCallWatcher(pcall, this);
+    const auto* const watcher = new QDBusPendingCallWatcher{ pcall, this };
     connect(watcher, &QDBusPendingCallWatcher::finished, this, &InhibitorDBus::onAsyncReply);
     return true;
 }
 
-void InhibitorDBus::onAsyncReply(QDBusPendingCallWatcher* call)
+void InhibitorDBus::onAsyncReply(QDBusPendingCallWatcher* const call)
 {
     call->deleteLater();
 

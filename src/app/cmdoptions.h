@@ -65,8 +65,8 @@ struct QBtCommandLineParameters
 
     QString unknownParameter;
 
-    QBtCommandLineParameters() = default;
-    explicit QBtCommandLineParameters(const QProcessEnvironment&);
+    explicit QBtCommandLineParameters() = default;
+    explicit QBtCommandLineParameters(const QProcessEnvironment& env);
 };
 
 class CommandLineParameterError : public RuntimeError
@@ -75,5 +75,5 @@ public:
     using RuntimeError::RuntimeError;
 };
 
-QBtCommandLineParameters parseCommandLine(const QStringList& args);
+[[nodiscard]] QBtCommandLineParameters parseCommandLine(const QStringList& args);
 void displayUsage(const QString& prgName);

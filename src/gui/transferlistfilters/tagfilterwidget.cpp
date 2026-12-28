@@ -42,7 +42,7 @@
 
 namespace
 {
-    std::optional<Tag> getTagFilter(const TagFilterProxyModel* const model, const QModelIndex& index)
+    [[nodiscard]] std::optional<Tag> getTagFilter(const TagFilterProxyModel* const model, const QModelIndex& index)
     {
         if (!index.isValid() || (index.row() == 0))
         {
@@ -51,19 +51,19 @@ namespace
 
         if (index.row() == 1)
         {
-            return Tag(); // Untagged
+            return Tag{}; // Untagged
         }
 
         return model->tag(index);
     }
 }
 
-TagFilterWidget::TagFilterWidget(QWidget* parent)
-    : QTreeView(parent)
+TagFilterWidget::TagFilterWidget(QWidget* const parent)
+    : QTreeView{ parent }
 {
-    auto* proxyModel = new TagFilterProxyModel(this);
+    auto* const proxyModel = new TagFilterProxyModel{ this };
     proxyModel->setSortCaseSensitivity(Qt::CaseInsensitive);
-    proxyModel->setSourceModel(new TagFilterModel(this));
+    proxyModel->setSourceModel(new TagFilterModel{ this });
     setModel(proxyModel);
     setFrameShape(QFrame::NoFrame);
     setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
@@ -106,7 +106,7 @@ void TagFilterWidget::onCurrentRowChanged(const QModelIndex& current, [[maybe_un
 
 void TagFilterWidget::showMenu()
 {
-    QMenu* menu = new QMenu(this);
+    QMenu* const menu = new QMenu{ this };
     menu->setAttribute(Qt::WA_DeleteOnClose);
 
     menu->addAction(UIThemeManager::instance()->getIcon(u"list-add"_s), tr("Add tag..."), this, &TagFilterWidget::addTag);
@@ -149,7 +149,7 @@ QSize TagFilterWidget::minimumSizeHint() const
     return size;
 }
 
-void TagFilterWidget::rowsInserted(const QModelIndex& parent, int start, int end)
+void TagFilterWidget::rowsInserted(const QModelIndex& parent, const int start, const int end)
 {
     QTreeView::rowsInserted(parent, start, end);
     updateGeometry();
@@ -163,7 +163,7 @@ Tag TagFilterWidget::askTagName()
     while (invalid)
     {
         invalid = false;
-        tag = Tag(AutoExpandableDialog::getText(this, tr("Add tag"), tr("Tag:"), QLineEdit::Normal, tag.toString(), &ok));
+        tag = Tag{ AutoExpandableDialog::getText(this, tr("Add tag"), tr("Tag:"), QLineEdit::Normal, tag.toString(), &ok) };
         if (ok && !tag.isEmpty())
         {
             if (!tag.isValid())
@@ -175,7 +175,7 @@ Tag TagFilterWidget::askTagName()
         }
     }
 
-    return ok ? tag : Tag();
+    return ok ? tag : Tag{};
 }
 
 void TagFilterWidget::addTag()
@@ -209,7 +209,7 @@ void TagFilterWidget::removeTag()
 
 void TagFilterWidget::removeUnusedTags()
 {
-    auto* session = BitTorrent::Session::instance();
+    auto* const session = BitTorrent::Session::instance();
     for (const Tag& tag : asConst(session->tags()))
     {
         if (model()->data(static_cast<TagFilterProxyModel*>(model())->index(tag), Qt::UserRole) == 0)

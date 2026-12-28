@@ -50,7 +50,7 @@ struct UIThemeColor
     QColor dark;
 };
 
-inline QHash<QString, UIThemeColor> defaultUIThemeColors()
+[[nodiscard]] inline QHash<QString, UIThemeColor> defaultUIThemeColors()
 {
     return {
         {                          u"Log.TimeStamp"_s,               { Color::Primer::Light::fgSubtle, Color::Primer::Dark::fgSubtle } },
@@ -92,7 +92,7 @@ inline QHash<QString, UIThemeColor> defaultUIThemeColors()
 }
 
 // Palette isn't customizable in default theme
-inline QHash<QString, UIThemeColor> defaultPaletteColors()
+[[nodiscard]] inline QHash<QString, UIThemeColor> defaultPaletteColors()
 {
     return {
         {                  u"Palette.Window"_s, { {}, {} } },
@@ -123,7 +123,7 @@ inline QHash<QString, UIThemeColor> defaultPaletteColors()
     };
 }
 
-inline QSet<QString> defaultUIThemeIcons()
+[[nodiscard]] inline QSet<QString> defaultUIThemeIcons()
 {
     return {
         u"application-exit"_s,

@@ -33,5 +33,5 @@
 
 namespace Utils::Random
 {
-    std::uint32_t rand(std::uint32_t min = 0U, std::uint32_t max = std::numeric_limits<std::uint32_t>::max());
+    [[nodiscard]] std::uint32_t rand(const std::uint32_t min = 0U, const std::uint32_t max = std::numeric_limits<std::uint32_t>::max());
 }

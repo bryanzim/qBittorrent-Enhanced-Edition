@@ -95,7 +95,7 @@ namespace BitTorrent
         Error
     };
 
-    std::size_t qHash(TorrentState key, std::size_t seed = 0U);
+    [[nodiscard]] std::size_t qHash(const TorrentState key, const std::size_t seed = 0U);
 
     class Torrent : public TorrentContentHandler
     {
@@ -174,7 +174,7 @@ namespace BitTorrent
         // | C |           <empty>            | /home/user/torrents/file1                  |
 
         [[nodiscard]] virtual bool isAutoTMMEnabled() const = 0;
-        virtual void setAutoTMMEnabled(bool enabled) = 0;
+        virtual void setAutoTMMEnabled(const bool enabled) = 0;
         [[nodiscard]] virtual Path savePath() const = 0;
         virtual void setSavePath(const Path& savePath) = 0;
         [[nodiscard]] virtual Path downloadPath() const = 0;
@@ -183,12 +183,12 @@ namespace BitTorrent
         [[nodiscard]] virtual Path contentPath() const = 0;
         [[nodiscard]] virtual QString category() const = 0;
         [[nodiscard]] virtual bool belongsToCategory(const QString& category) const = 0;
-        virtual bool setCategory(const QString& category) = 0;
+        [[nodiscard]] virtual bool setCategory(const QString& category) = 0;
 
         [[nodiscard]] virtual TagSet tags() const = 0;
         [[nodiscard]] virtual bool hasTag(const Tag& tag) const = 0;
-        virtual bool addTag(const Tag& tag) = 0;
-        virtual bool removeTag(const Tag& tag) = 0;
+        [[nodiscard]] virtual bool addTag(const Tag& tag) = 0;
+        [[nodiscard]] virtual bool removeTag(const Tag& tag) = 0;
         virtual void clearTags() = 0;
 
         [[nodiscard]] virtual int piecesCount() const = 0;
@@ -263,30 +263,30 @@ namespace BitTorrent
         [[nodiscard]] virtual TorrentAnnounceStatus announceStatus() const = 0;
 
         virtual void setName(const QString& name) = 0;
-        virtual void setSequentialDownload(bool enable) = 0;
-        virtual void setFirstLastPiecePriority(bool enabled) = 0;
+        virtual void setSequentialDownload(const bool enable) = 0;
+        virtual void setFirstLastPiecePriority(const bool enabled) = 0;
         virtual void stop() = 0;
-        virtual void start(TorrentOperatingMode mode = TorrentOperatingMode::AutoManaged) = 0;
-        virtual void forceReannounce(int index = -1) = 0;
+        virtual void start(const TorrentOperatingMode mode = TorrentOperatingMode::AutoManaged) = 0;
+        virtual void forceReannounce(const int index = -1) = 0;
         virtual void forceDHTAnnounce() = 0;
         virtual void forceRecheck() = 0;
-        virtual void setUploadLimit(int limit) = 0;
-        virtual void setDownloadLimit(int limit) = 0;
-        virtual void setSuperSeeding(bool enable) = 0;
-        virtual void setDHTDisabled(bool disable) = 0;
-        virtual void setPEXDisabled(bool disable) = 0;
-        virtual void setLSDDisabled(bool disable) = 0;
+        virtual void setUploadLimit(const int limit) = 0;
+        virtual void setDownloadLimit(const int limit) = 0;
+        virtual void setSuperSeeding(const bool enable) = 0;
+        virtual void setDHTDisabled(const bool disable) = 0;
+        virtual void setPEXDisabled(const bool disable) = 0;
+        virtual void setLSDDisabled(const bool disable) = 0;
         virtual void addTrackers(QList<TrackerEntry> trackers) = 0;
         virtual void removeTrackers(const QStringList& trackers) = 0;
         virtual void replaceTrackers(QList<TrackerEntry> trackers) = 0;
         virtual void addUrlSeeds(const QList<QUrl>& urlSeeds) = 0;
         virtual void removeUrlSeeds(const QList<QUrl>& urlSeeds) = 0;
-        virtual bool connectPeer(const PeerAddress& peerAddress) = 0;
+        [[nodiscard]] virtual bool connectPeer(const PeerAddress& peerAddress) = 0;
         virtual void clearPeers() = 0;
         virtual void setMetadata(const TorrentInfo& torrentInfo) = 0;
 
         [[nodiscard]] virtual StopCondition stopCondition() const = 0;
-        virtual void setStopCondition(StopCondition stopCondition) = 0;
+        virtual void setStopCondition(const StopCondition stopCondition) = 0;
         [[nodiscard]] virtual SSLParameters getSSLParameters() const = 0;
         virtual void setSSLParameters(const SSLParameters& sslParams) = 0;
 

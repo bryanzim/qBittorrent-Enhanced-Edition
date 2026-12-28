@@ -52,7 +52,7 @@ namespace
         NUM_SPECIAL_ROWS
     };
 
-    QString getFormatStringForRow(const int row)
+    [[nodiscard]] QString getFormatStringForRow(const int row)
     {
         switch (row)
         {
@@ -69,33 +69,33 @@ namespace
         }
     }
 
-    QString formatItemText(const int row, const int torrentsCount)
+    [[nodiscard]] QString formatItemText(const int row, const int torrentsCount)
     {
         return getFormatStringForRow(row).arg(torrentsCount);
     }
 }
 
-TrackerStatusFilterWidget::TrackerStatusFilterWidget(QWidget* parent, TransferListWidget* transferList)
-    : BaseFilterWidget(parent, transferList)
+TrackerStatusFilterWidget::TrackerStatusFilterWidget(QWidget* const parent, TransferListWidget* const transferList)
+    : BaseFilterWidget{ parent, transferList }
 {
-    auto* anyStatusItem = new QListWidgetItem(this);
+    auto* const anyStatusItem = new QListWidgetItem{ this };
     anyStatusItem->setData(Qt::DecorationRole, UIThemeManager::instance()->getIcon(u"trackers"_s, u"network-server"_s));
 
-    auto* warningItem = new QListWidgetItem(this);
+    auto* const warningItem = new QListWidgetItem{ this };
     warningItem->setData(Qt::DecorationRole, UIThemeManager::instance()->getIcon(u"tracker-warning"_s, u"dialog-warning"_s));
 
-    auto* trackerErrorItem = new QListWidgetItem(this);
+    auto* const trackerErrorItem = new QListWidgetItem{ this };
     trackerErrorItem->setData(Qt::DecorationRole, UIThemeManager::instance()->getIcon(u"tracker-error"_s, u"dialog-error"_s));
 
-    auto* otherErrorItem = new QListWidgetItem(this);
+    auto* const otherErrorItem = new QListWidgetItem{ this };
     otherErrorItem->setData(Qt::DecorationRole, UIThemeManager::instance()->getIcon(u"tracker-error"_s, u"dialog-error"_s));
 
-    const auto* btSession = BitTorrent::Session::instance();
+    const auto* const btSession = BitTorrent::Session::instance();
 
     const QList<BitTorrent::Torrent*> torrents = btSession->torrents();
     m_totalTorrents += torrents.count();
 
-    for (const BitTorrent::Torrent* torrent : torrents)
+    for (const BitTorrent::Torrent* const torrent : torrents)
     {
         const BitTorrent::TorrentAnnounceStatus announceStatus = torrent->announceStatus();
 
@@ -128,24 +128,24 @@ TrackerStatusFilterWidget::TrackerStatusFilterWidget(QWidget* parent, TransferLi
     setVisible(Preferences::instance()->getTrackerStatusFilterState());
 }
 
-void TrackerStatusFilterWidget::handleTorrentTrackersRemoved(const BitTorrent::Torrent* torrent)
+void TrackerStatusFilterWidget::handleTorrentTrackersRemoved(const BitTorrent::Torrent* const torrent)
 {
     refreshItems(torrent);
 }
 
-void TrackerStatusFilterWidget::handleTorrentTrackersReset(const BitTorrent::Torrent* torrent, [[maybe_unused]] const QList<BitTorrent::TrackerEntryStatus>& oldEntries, [[maybe_unused]] const QList<BitTorrent::TrackerEntry>& newEntries)
+void TrackerStatusFilterWidget::handleTorrentTrackersReset(const BitTorrent::Torrent* const torrent, [[maybe_unused]] const QList<BitTorrent::TrackerEntryStatus>& oldEntries, [[maybe_unused]] const QList<BitTorrent::TrackerEntry>& newEntries)
 {
     refreshItems(torrent);
 }
 
-void TrackerStatusFilterWidget::handleTorrentTrackerStatusesUpdated(const BitTorrent::Torrent* torrent)
+void TrackerStatusFilterWidget::handleTorrentTrackerStatusesUpdated(const BitTorrent::Torrent* const torrent)
 {
     refreshItems(torrent);
 }
 
 void TrackerStatusFilterWidget::showMenu()
 {
-    QMenu* menu = new QMenu(this);
+    QMenu* const menu = new QMenu{ this };
     menu->setAttribute(Qt::WA_DeleteOnClose);
 
     menu->addAction(UIThemeManager::instance()->getIcon(u"torrent-start"_s, u"media-playback-start"_s), tr("Start torrents"), transferList(), &TransferListWidget::startVisibleTorrents);
@@ -184,7 +184,7 @@ void TrackerStatusFilterWidget::handleTorrentsLoaded(const QList<BitTorrent::Tor
     item(ANY_ROW)->setText(formatItemText(ANY_ROW, m_totalTorrents));
 }
 
-void TrackerStatusFilterWidget::refreshItems(const BitTorrent::Torrent* torrent)
+void TrackerStatusFilterWidget::refreshItems(const BitTorrent::Torrent* const torrent)
 {
     const BitTorrent::TorrentAnnounceStatus announceStatus = torrent->announceStatus();
 

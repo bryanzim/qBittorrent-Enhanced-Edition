@@ -38,13 +38,13 @@
 class CategoryModelItem
 {
 public:
-    inline static const QString UID_ALL{ QChar(1) };
+    inline static const QString UID_ALL{ QChar{ 1 } };
     inline static const QString UID_UNCATEGORIZED;
 
-    CategoryModelItem() = default;
+    explicit CategoryModelItem() = default;
 
-    CategoryModelItem(CategoryModelItem* parent, const QString& categoryName, const int torrentsCount = 0)
-        : m_name(categoryName), m_torrentsCount(torrentsCount)
+    CategoryModelItem(CategoryModelItem* const parent, const QString& categoryName, const int torrentsCount = 0)
+        : m_name{ categoryName }, m_torrentsCount{ torrentsCount }
     {
         if (parent)
         {
@@ -149,7 +149,7 @@ public:
         return m_children.value(uid);
     }
 
-    [[nodiscard]] CategoryModelItem* childAt(int index) const
+    [[nodiscard]] CategoryModelItem* childAt(const int index) const
     {
         if ((index < 0) || (index >= m_childUids.count()))
         {
@@ -159,7 +159,7 @@ public:
         return m_children[m_childUids[index]];
     }
 
-    void addChild(const QString& uid, CategoryModelItem* item)
+    void addChild(const QString& uid, CategoryModelItem* const item)
     {
         Q_ASSERT(item);
         Q_ASSERT(!item->parent());
@@ -189,7 +189,7 @@ private:
 
 namespace
 {
-    QString shortName(const QString& fullName)
+    [[nodiscard]] QString shortName(const QString& fullName)
     {
         const qsizetype pos = fullName.lastIndexOf(u'/');
         if (pos >= 0)
@@ -200,11 +200,11 @@ namespace
     }
 }
 
-CategoryFilterModel::CategoryFilterModel(QObject* parent)
-    : QAbstractItemModel(parent), m_rootItem(new CategoryModelItem)
+CategoryFilterModel::CategoryFilterModel(QObject* const parent)
+    : QAbstractItemModel{ parent }, m_rootItem{ new CategoryModelItem }
 {
     using namespace BitTorrent;
-    const auto* session = Session::instance();
+    const auto* const session = Session::instance();
 
     connect(session, &Session::categoryAdded, this, &CategoryFilterModel::categoryAdded);
     connect(session, &Session::categoryRemoved, this, &CategoryFilterModel::categoryRemoved);
@@ -228,19 +228,19 @@ bool CategoryFilterModel::isSpecialItem(const QModelIndex& index)
     return (!index.parent().isValid() && (index.row() <= 1));
 }
 
-int CategoryFilterModel::columnCount(const QModelIndex&) const
+int CategoryFilterModel::columnCount([[maybe_unused]] const QModelIndex& parent) const
 {
     return 1;
 }
 
-QVariant CategoryFilterModel::data(const QModelIndex& index, int role) const
+QVariant CategoryFilterModel::data(const QModelIndex& index, const int role) const
 {
     if (!index.isValid())
     {
         return {};
     }
 
-    const auto* item = static_cast<const CategoryModelItem*>(index.internalPointer());
+    const auto* const item = static_cast<const CategoryModelItem*>(index.internalPointer());
 
     if ((index.column() == 0) && (role == Qt::DecorationRole))
     {
@@ -270,7 +270,7 @@ Qt::ItemFlags CategoryFilterModel::flags(const QModelIndex& index) const
     return Qt::ItemIsEnabled | Qt::ItemIsSelectable;
 }
 
-QVariant CategoryFilterModel::headerData(int section, Qt::Orientation orientation, int role) const
+QVariant CategoryFilterModel::headerData(const int section, const Qt::Orientation orientation, const int role) const
 {
     if ((orientation == Qt::Horizontal) && (role == Qt::DisplayRole))
     {
@@ -283,7 +283,7 @@ QVariant CategoryFilterModel::headerData(int section, Qt::Orientation orientatio
     return {};
 }
 
-QModelIndex CategoryFilterModel::index(int row, int column, const QModelIndex& parent) const
+QModelIndex CategoryFilterModel::index(const int row, const int column, const QModelIndex& parent) const
 {
     if (column > 0)
     {
@@ -295,7 +295,7 @@ QModelIndex CategoryFilterModel::index(int row, int column, const QModelIndex& p
         return {};
     }
 
-    auto* parentItem = parent.isValid()
+    auto* const parentItem = parent.isValid()
                            ? static_cast<CategoryModelItem*>(parent.internalPointer())
                            : m_rootItem;
     if (row < parentItem->childCount())
@@ -313,7 +313,7 @@ QModelIndex CategoryFilterModel::parent(const QModelIndex& index) const
         return {};
     }
 
-    auto* item = static_cast<CategoryModelItem*>(index.internalPointer());
+    auto* const item = static_cast<CategoryModelItem*>(index.internalPointer());
     if (!item)
     {
         return {};
@@ -334,7 +334,7 @@ int CategoryFilterModel::rowCount(const QModelIndex& parent) const
         return m_rootItem->childCount();
     }
 
-    auto* item = static_cast<CategoryModelItem*>(parent.internalPointer());
+    auto* const item = static_cast<CategoryModelItem*>(parent.internalPointer());
     if (!item)
     {
         return 0;
@@ -358,7 +358,7 @@ QString CategoryFilterModel::categoryName(const QModelIndex& index) const
     return static_cast<CategoryModelItem*>(index.internalPointer())->fullName();
 }
 
-QModelIndex CategoryFilterModel::index(CategoryModelItem* item) const
+QModelIndex CategoryFilterModel::index(CategoryModelItem* const item) const
 {
     if (!item || !item->parent())
     {
@@ -386,13 +386,13 @@ void CategoryFilterModel::categoryAdded(const QString& categoryName)
 
     const int row = parent->childCount();
     beginInsertRows(index(parent), row, row);
-    new CategoryModelItem(parent, shortName(categoryName));
+    new CategoryModelItem{ parent, shortName(categoryName) };
     endInsertRows();
 }
 
 void CategoryFilterModel::categoryRemoved(const QString& categoryName)
 {
-    auto* item = findItem(categoryName);
+    auto* const item = findItem(categoryName);
     if (item)
     {
         const QModelIndex i = index(item);
@@ -404,9 +404,9 @@ void CategoryFilterModel::categoryRemoved(const QString& categoryName)
 
 void CategoryFilterModel::torrentsLoaded(const QList<BitTorrent::Torrent*>& torrents)
 {
-    for (const BitTorrent::Torrent* torrent : torrents)
+    for (const BitTorrent::Torrent* const torrent : torrents)
     {
-        CategoryModelItem* item = findItem(torrent->category());
+        CategoryModelItem* const item = findItem(torrent->category());
         Q_ASSERT(item);
 
         item->increaseTorrentsCount();
@@ -425,7 +425,7 @@ void CategoryFilterModel::torrentsLoaded(const QList<BitTorrent::Torrent*>& torr
 
 void CategoryFilterModel::torrentAboutToBeRemoved(BitTorrent::Torrent* const torrent)
 {
-    CategoryModelItem* item = findItem(torrent->category());
+    CategoryModelItem* const item = findItem(torrent->category());
     Q_ASSERT(item);
 
     item->decreaseTorrentsCount();
@@ -476,16 +476,16 @@ void CategoryFilterModel::populate()
 {
     m_rootItem->clear();
 
-    const auto* session = BitTorrent::Session::instance();
+    const auto* const session = BitTorrent::Session::instance();
     const auto torrents = session->torrents();
 
     // All torrents
-    m_rootItem->addChild(CategoryModelItem::UID_ALL, new CategoryModelItem(nullptr, tr("All"), torrents.count()));
+    m_rootItem->addChild(CategoryModelItem::UID_ALL, new CategoryModelItem{ nullptr, tr("All"), torrents.count() });
 
     // Uncategorized torrents
     using Torrent = BitTorrent::Torrent;
-    const int torrentsCount = std::ranges::count_if(torrents, [](const Torrent* torrent) { return torrent->category().isEmpty(); });
-    m_rootItem->addChild(CategoryModelItem::UID_UNCATEGORIZED, new CategoryModelItem(nullptr, tr("Uncategorized"), torrentsCount));
+    const int torrentsCount = std::ranges::count_if(torrents, [](const Torrent* const torrent) { return torrent->category().isEmpty(); });
+    m_rootItem->addChild(CategoryModelItem::UID_UNCATEGORIZED, new CategoryModelItem{ nullptr, tr("Uncategorized"), torrentsCount });
 
     using BitTorrent::Torrent;
     for (const QString& categoryName : asConst(session->categories()))
@@ -496,8 +496,8 @@ void CategoryFilterModel::populate()
             const QString subcatName = shortName(subcat);
             if (!parent->hasChild(subcatName))
             {
-                const int subcategoryTorrentCount = std::ranges::count_if(torrents, [&subcat](const Torrent* torrent) { return torrent->category() == subcat; });
-                new CategoryModelItem(parent, subcatName, subcategoryTorrentCount);
+                const int subcategoryTorrentCount = std::ranges::count_if(torrents, [&subcat](const Torrent* const torrent) { return torrent->category() == subcat; });
+                new CategoryModelItem{ parent, subcatName, subcategoryTorrentCount };
             }
             parent = parent->child(subcatName);
         }

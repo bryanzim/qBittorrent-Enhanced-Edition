@@ -43,7 +43,7 @@ namespace
         using QCheckBox::QCheckBox;
 
     private:
-        void paintEvent(QPaintEvent*) override
+        void paintEvent([[maybe_unused]] QPaintEvent* const event) override
         {
             QPainter painter{ this };
 
@@ -61,15 +61,15 @@ namespace
     };
 }
 
-TransferListFiltersWidgetItem::TransferListFiltersWidgetItem(const QString& caption, QWidget* filterWidget, QWidget* parent)
-    : QWidget(parent), m_caption{ new ArrowCheckBox(caption, this) }, m_filterWidget{ filterWidget }
+TransferListFiltersWidgetItem::TransferListFiltersWidgetItem(const QString& caption, QWidget* const filterWidget, QWidget* const parent)
+    : QWidget{ parent }, m_caption{ new ArrowCheckBox{ caption, this } }, m_filterWidget{ filterWidget }
 {
     QFont font;
     font.setBold(true);
     font.setCapitalization(QFont::AllUppercase);
     m_caption->setFont(font);
 
-    auto* layout = new QVBoxLayout(this);
+    auto* const layout = new QVBoxLayout{ this };
     layout->setContentsMargins(0, 2, 0, 0);
     layout->setSpacing(2);
     layout->setAlignment(Qt::AlignLeft | Qt::AlignTop);

@@ -48,16 +48,15 @@
 #include <QMenu>
 #include <QMessageBox>
 
-
 #define SETTINGS_KEY(name) u"GUI/UIThemeDialog/" name
 
 using namespace Qt::Literals::StringLiterals;
 
 namespace
 {
-    Path userConfigPath()
+    [[nodiscard]] Path userConfigPath()
     {
-        return specialFolderLocation(SpecialFolder::Config) / Path(u"themes/default"_s);
+        return specialFolderLocation(SpecialFolder::Config) / Path{ u"themes/default"_s };
     }
 }
 
@@ -67,8 +66,8 @@ class ColorWidget final : public QLabel
     Q_DECLARE_TR_FUNCTIONS(ColorWidget)
 
 public:
-    explicit ColorWidget(const QColor& currentColor, const QColor& defaultColor, QWidget* parent = nullptr)
-        : QLabel(parent), m_defaultColor{ defaultColor }, m_currentColor{ currentColor }
+    explicit ColorWidget(const QColor& currentColor, const QColor& defaultColor, QWidget* const parent = nullptr)
+        : QLabel{ parent }, m_defaultColor{ defaultColor }, m_currentColor{ currentColor }
     {
         setObjectName("colorWidget");
         setFrameShape(QFrame::Box);
@@ -84,14 +83,14 @@ public:
     }
 
 private:
-    void mouseDoubleClickEvent([[maybe_unused]] QMouseEvent* event) override
+    void mouseDoubleClickEvent([[maybe_unused]] QMouseEvent* const event) override
     {
         showColorDialog();
     }
 
-    void contextMenuEvent([[maybe_unused]] QContextMenuEvent* event) override
+    void contextMenuEvent([[maybe_unused]] QContextMenuEvent* const event) override
     {
-        QMenu* menu = new QMenu(this);
+        QMenu* const menu = new QMenu{ this };
         menu->setAttribute(Qt::WA_DeleteOnClose);
 
         menu->addAction(tr("Edit..."), this, &ColorWidget::showColorDialog);
@@ -132,7 +131,7 @@ private:
 
     void showColorDialog()
     {
-        auto* dialog = new QColorDialog(m_currentColor, this);
+        auto* const dialog = new QColorDialog{ m_currentColor, this };
         dialog->setAttribute(Qt::WA_DeleteOnClose);
         connect(dialog, &QDialog::accepted, this, [this, dialog] {
             setCurrentColor(dialog->currentColor());
@@ -151,8 +150,8 @@ class IconWidget final : public QLabel
     Q_DECLARE_TR_FUNCTIONS(IconWidget)
 
 public:
-    explicit IconWidget(const Path& currentPath, const Path& defaultPath, QWidget* parent = nullptr)
-        : QLabel(parent), m_defaultPath{ defaultPath }
+    explicit IconWidget(const Path& currentPath, const Path& defaultPath, QWidget* const parent = nullptr)
+        : QLabel{ parent }, m_defaultPath{ defaultPath }
     {
         setObjectName("iconWidget");
         setAlignment(Qt::AlignCenter);
@@ -166,14 +165,14 @@ public:
     }
 
 private:
-    void mouseDoubleClickEvent([[maybe_unused]] QMouseEvent* event) override
+    void mouseDoubleClickEvent([[maybe_unused]] QMouseEvent* const event) override
     {
         showFileDialog();
     }
 
-    void contextMenuEvent([[maybe_unused]] QContextMenuEvent* event) override
+    void contextMenuEvent([[maybe_unused]] QContextMenuEvent* const event) override
     {
-        QMenu* menu = new QMenu(this);
+        QMenu* const menu = new QMenu{ this };
         menu->setAttribute(Qt::WA_DeleteOnClose);
 
         menu->addAction(tr("Browse..."), this, &IconWidget::showFileDialog);
@@ -206,7 +205,7 @@ private:
 
     void showFileDialog()
     {
-        auto* dialog = new QFileDialog(this, tr("Select icon"), QDir::homePath(), (tr("Supported image files") + u" (*.svg *.png)"));
+        auto* const dialog = new QFileDialog{ this, tr("Select icon"), QDir::homePath(), (tr("Supported image files") + u" (*.svg *.png)") };
         dialog->setFileMode(QFileDialog::ExistingFile);
         dialog->setAttribute(Qt::WA_DeleteOnClose);
         connect(dialog, &QDialog::accepted, this, [this, dialog] {
@@ -221,8 +220,8 @@ private:
     Path m_currentPath;
 };
 
-UIThemeDialog::UIThemeDialog(QWidget* parent)
-    : QDialog(parent), m_ui{ new Ui::UIThemeDialog }
+UIThemeDialog::UIThemeDialog(QWidget* const parent)
+    : QDialog{ parent }, m_ui{ new Ui::UIThemeDialog }
 {
     m_ui->setupUi(this);
 
@@ -272,15 +271,15 @@ void UIThemeDialog::loadColors()
     int row = 2;
     for (const QString& id : colorIDs)
     {
-        m_ui->colorsLayout->addWidget(new QLabel(id), row, 0);
+        m_ui->colorsLayout->addWidget(new QLabel{ id }, row, 0);
 
         const UIThemeColor& defaultColor = defaultColors.value(id);
 
-        auto* lightColorWidget = new ColorWidget(m_defaultThemeSource.getColor(id, ColorMode::Light), defaultColor.light, this);
+        auto* const lightColorWidget = new ColorWidget{ m_defaultThemeSource.getColor(id, ColorMode::Light), defaultColor.light, this };
         m_lightColorWidgets.insert(id, lightColorWidget);
         m_ui->colorsLayout->addWidget(lightColorWidget, row, 2);
 
-        auto* darkColorWidget = new ColorWidget(m_defaultThemeSource.getColor(id, ColorMode::Dark), defaultColor.dark, this);
+        auto* const darkColorWidget = new ColorWidget{ m_defaultThemeSource.getColor(id, ColorMode::Dark), defaultColor.dark, this };
         m_darkColorWidgets.insert(id, darkColorWidget);
         m_ui->colorsLayout->addWidget(darkColorWidget, row, 4);
 
@@ -291,22 +290,22 @@ void UIThemeDialog::loadColors()
 void UIThemeDialog::loadIcons()
 {
     const QSet<QString> defaultIcons = defaultUIThemeIcons();
-    const QList<QString> iconIDs = std::invoke([](auto&& list) { list.sort(); return list; }, QList<QString>(defaultIcons.cbegin(), defaultIcons.cend()));
+    const QList<QString> iconIDs = std::invoke([](auto&& list) { list.sort(); return list; }, QList<QString>{ defaultIcons.cbegin(), defaultIcons.cend() });
     int row = 2;
     for (const QString& id : iconIDs)
     {
-        m_ui->iconsLayout->addWidget(new QLabel(id), row, 0);
+        m_ui->iconsLayout->addWidget(new QLabel{ id }, row, 0);
 
         if (id == u"qbittorrent-tray-mono")
         {
             qDebug() << id;
         }
 
-        auto* lightIconWidget = new IconWidget(m_defaultThemeSource.getIconPath(id, ColorMode::Light), m_defaultThemeSource.getDefaultIconPath(id, ColorMode::Light), this);
+        auto* const lightIconWidget = new IconWidget{ m_defaultThemeSource.getIconPath(id, ColorMode::Light), m_defaultThemeSource.getDefaultIconPath(id, ColorMode::Light), this };
         m_lightIconWidgets.insert(id, lightIconWidget);
         m_ui->iconsLayout->addWidget(lightIconWidget, row, 2);
 
-        auto* darkIconWidget = new IconWidget(m_defaultThemeSource.getIconPath(id, ColorMode::Dark), m_defaultThemeSource.getDefaultIconPath(id, ColorMode::Dark), this);
+        auto* const darkIconWidget = new IconWidget{ m_defaultThemeSource.getIconPath(id, ColorMode::Dark), m_defaultThemeSource.getDefaultIconPath(id, ColorMode::Dark), this };
         m_darkIconWidgets.insert(id, darkIconWidget);
         m_ui->iconsLayout->addWidget(darkIconWidget, row, 4);
 
@@ -348,8 +347,8 @@ bool UIThemeDialog::storeColors()
     addColorOverrides(ColorMode::Light);
     addColorOverrides(ColorMode::Dark);
 
-    const QByteArray configData = QJsonDocument(userConfig).toJson();
-    const nonstd::expected<void, QString> result = Utils::IO::saveToFile((userConfigPath() / Path(CONFIG_FILE_NAME)), configData);
+    const QByteArray configData = QJsonDocument{ userConfig }.toJson();
+    const nonstd::expected<void, QString> result = Utils::IO::saveToFile((userConfigPath() / Path{ CONFIG_FILE_NAME }), configData);
     if (!result)
     {
         const QString error = tr("Couldn't save UI Theme configuration. Reason: %1").arg(result.error());
@@ -369,8 +368,8 @@ bool UIThemeDialog::storeIcons()
                                                              ? m_lightIconWidgets
                                                              : m_darkIconWidgets;
         const Path subdirPath = (colorMode == ColorMode::Light)
-                                    ? Path(u"icons/light"_s)
-                                    : Path(u"icons/dark"_s);
+                                    ? Path{ u"icons/light"_s }
+                                    : Path{ u"icons/dark"_s };
 
         for (auto it = iconWidgets.cbegin(); it != iconWidgets.cend(); ++it)
         {
@@ -381,7 +380,7 @@ bool UIThemeDialog::storeIcons()
                 continue;
             }
 
-            const Path& userIconPathBase = userConfigPath() / subdirPath / Path(id);
+            const Path& userIconPathBase = userConfigPath() / subdirPath / Path{ id };
 
             if (const Path oldIconPath = userIconPathBase + u".svg"; path.exists() && !Utils::Fs::removeFile(oldIconPath))
             {

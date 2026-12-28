@@ -67,17 +67,17 @@ class PluginsEngine final : public QObject
 public:
     static void initInstance();
     static void freeInstance();
-    static PluginsEngine* instance();
+    [[nodiscard]] static PluginsEngine* instance();
 
-    static LuaVersion luaVersion();
-    static LuaBridgeVersion luaBridgeVersion();
+    [[nodiscard]] static LuaVersion luaVersion();
+    [[nodiscard]] static LuaBridgeVersion luaBridgeVersion();
 
-    QHash<QString, PluginInfo> allPlugins() const;
-    std::optional<PluginInfo> pluginInfo(const QString& pluginID) const;
+    [[nodiscard]] QHash<QString, PluginInfo> allPlugins() const;
+    [[nodiscard]] std::optional<PluginInfo> pluginInfo(const QString& pluginID) const;
 
-    bool installPlugin(const Path& pluginPath);
-    bool uninstallPlugin(const QString& pluginID);
-    void setPluginEnabled(const QString& pluginID, bool enabled);
+    [[nodiscard]] bool installPlugin(const Path& pluginPath);
+    [[nodiscard]] bool uninstallPlugin(const QString& pluginID);
+    void setPluginEnabled(const QString& pluginID, const bool enabled);
 
     void invokePlugin(const QString& pluginID);
 
@@ -88,7 +88,7 @@ signals:
     void pluginUpdateFailed(const Path& pluginPath, const PluginInfo& currentPluginInfo, const PluginInfo& newPluginInfo, const QString& reason);
     void pluginUninstalled(const QString& pluginID);
     void pluginUninstallationFailed(const QString& pluginID, const QString& reason);
-    void pluginEnabledChanged(const QString& pluginID, bool isEnabled);
+    void pluginEnabledChanged(const QString& pluginID, const bool isEnabled);
 
 private:
     struct PluginEntry
@@ -98,12 +98,12 @@ private:
         bool enabled = false;
     };
 
-    static Path pluginsPath();
+    [[nodiscard]] static Path pluginsPath();
 
-    explicit PluginsEngine(QObject* parent = nullptr);
+    explicit PluginsEngine(QObject* const parent = nullptr);
     ~PluginsEngine() override;
 
-    nonstd::expected<PluginEntry, QString> loadPlugin(const Path& path);
+    [[nodiscard]] nonstd::expected<PluginEntry, QString> loadPlugin(const Path& path);
     void installPluginDeferred();
     void installPluginImpl();
     void uninstallPluginDeferred();
@@ -113,13 +113,13 @@ private:
     void loadPlugins();
     void connectEventHandlers();
     void storeConfig() const;
-    PluginInfo getPluginInfo(const PluginEntry& pluginEntry) const;
+    [[nodiscard]] PluginInfo getPluginInfo(const PluginEntry& pluginEntry) const;
 
     template <typename Signal>
-    void connectEventHandler(Signal&& signal, const char* eventHandlerName);
+    void connectEventHandler(Signal&& signal, const char* const eventHandlerName);
 
     template <typename... Args>
-    void callEventHandlers(const char* eventHandlerName, Args&&... args);
+    void callEventHandlers(const char* const eventHandlerName, Args&&... args);
 
     QHash<QString, PluginEntry> m_plugins;
     QQueue<Path> m_pluginsToInstall;

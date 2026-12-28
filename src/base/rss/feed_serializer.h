@@ -55,6 +55,6 @@ namespace RSS::Private
         void loadingFinished(const QList<QVariantHash>& articles);
 
     private:
-        QList<QVariantHash> loadArticles(const QByteArray& data, const QString& url);
+        [[nodiscard]] QList<QVariantHash> loadArticles(const QByteArray& data, const QString& url);
     };
 }

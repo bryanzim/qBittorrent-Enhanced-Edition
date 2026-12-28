@@ -51,7 +51,7 @@ namespace BitTorrent
     class TorrentDescriptor
     {
     public:
-        TorrentDescriptor() = default;
+        explicit TorrentDescriptor() = default;
 
         [[nodiscard]] InfoHash infoHash() const;
         [[nodiscard]] QString name() const;
@@ -66,10 +66,10 @@ namespace BitTorrent
 
         void setTorrentInfo(TorrentInfo torrentInfo);
 
-        static nonstd::expected<TorrentDescriptor, QString> load(const QByteArray& data) noexcept;
-        static nonstd::expected<TorrentDescriptor, QString> loadFromFile(const Path& path) noexcept;
-        static nonstd::expected<TorrentDescriptor, QString> parse(const QString& str) noexcept;
-        nonstd::expected<void, QString> saveToFile(const Path& path) const;
+        [[nodiscard]] static nonstd::expected<TorrentDescriptor, QString> load(const QByteArray& data) noexcept;
+        [[nodiscard]] static nonstd::expected<TorrentDescriptor, QString> loadFromFile(const Path& path) noexcept;
+        [[nodiscard]] static nonstd::expected<TorrentDescriptor, QString> parse(const QString& str) noexcept;
+        [[nodiscard]] nonstd::expected<void, QString> saveToFile(const Path& path) const;
         [[nodiscard]] nonstd::expected<QByteArray, QString> saveToBuffer() const;
 
         [[nodiscard]] const lt::add_torrent_params& ltAddTorrentParams() const;

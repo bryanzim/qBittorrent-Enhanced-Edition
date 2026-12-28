@@ -40,13 +40,13 @@ namespace Net
         Q_DISABLE_COPY_MOVE(PortForwarder)
 
     public:
-        explicit PortForwarder(QObject* parent = nullptr);
+        explicit PortForwarder(QObject* const parent = nullptr);
         ~PortForwarder() override;
 
-        static PortForwarder* instance();
+        [[nodiscard]] static PortForwarder* instance();
 
         [[nodiscard]] virtual bool isEnabled() const = 0;
-        virtual void setEnabled(bool enabled) = 0;
+        virtual void setEnabled(const bool enabled) = 0;
 
         virtual void setPorts(const QString& profile, QSet<quint16> ports) = 0;
         virtual void removePorts(const QString& profile) = 0;

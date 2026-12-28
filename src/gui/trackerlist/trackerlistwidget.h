@@ -45,10 +45,10 @@ class TrackerListWidget : public QTreeView
     Q_DISABLE_COPY_MOVE(TrackerListWidget)
 
 public:
-    explicit TrackerListWidget(QWidget* parent = nullptr);
+    explicit TrackerListWidget(QWidget* const parent = nullptr);
     ~TrackerListWidget() override;
 
-    void setTorrent(BitTorrent::Torrent* torrent);
+    void setTorrent(BitTorrent::Torrent* const torrent);
     [[nodiscard]] BitTorrent::Torrent* torrent() const;
 
 public slots:
@@ -61,8 +61,8 @@ public slots:
     void showTrackerListMenu();
 
 private:
-    void setModel(QAbstractItemModel* model) override;
-    void wheelEvent(QWheelEvent* event) override;
+    void setModel(QAbstractItemModel* const model) override;
+    void wheelEvent(QWheelEvent* const event) override;
     void loadSettings();
     void saveSettings() const;
     [[nodiscard]] QModelIndexList getSelectedTrackerRows() const;

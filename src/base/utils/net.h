@@ -44,23 +44,23 @@ namespace Utils::Net
     using Subnet = std::pair<QHostAddress, int>;
     using IPRange = std::pair<QHostAddress, QHostAddress>;
 
-    bool isValidIP(const QString& ip);
-    std::optional<Subnet> parseSubnet(const QString& subnetStr);
-    bool isIPInSubnets(const QHostAddress& addr, const QList<Subnet>& subnets);
-    QString subnetToString(const Subnet& subnet);
-    IPRange subnetToIPRange(const Subnet& subnet);
-    QHostAddress canonicalIPv6Addr(const QHostAddress& addr);
+    [[nodiscard]] bool isValidIP(const QString& ip);
+    [[nodiscard]] std::optional<Subnet> parseSubnet(const QString& subnetStr);
+    [[nodiscard]] bool isIPInSubnets(const QHostAddress& addr, const QList<Subnet>& subnets);
+    [[nodiscard]] QString subnetToString(const Subnet& subnet);
+    [[nodiscard]] IPRange subnetToIPRange(const Subnet& subnet);
+    [[nodiscard]] QHostAddress canonicalIPv6Addr(const QHostAddress& addr);
 
     // resolves the originating client from `X-Forwarded-For`; honored only when `peerAddress`
     // is a trusted proxy, with trailing entries that are themselves trusted proxies skipped
-    QHostAddress resolveForwardedClientAddress(const QHostAddress& peerAddress, QStringView forwardedFor, const QList<Subnet>& trustedProxies);
+    [[nodiscard]] QHostAddress resolveForwardedClientAddress(const QHostAddress& peerAddress, const QStringView forwardedFor, const QList<Subnet>& trustedProxies);
 
-    std::optional<IPRange> parseIPRange(QStringView filterStr, bool isStrictIPv4 = false);
-    QString ipRangeToString(const IPRange& ipRange);
+    [[nodiscard]] std::optional<IPRange> parseIPRange(QStringView filterStr, const bool isStrictIPv4 = false);
+    [[nodiscard]] QString ipRangeToString(const IPRange& ipRange);
 
     inline const int MAX_SSL_FILE_SIZE = 1024 * 1024;
-    QList<QSslCertificate> loadSSLCertificate(const QByteArray& data);
-    bool isSSLCertificatesValid(const QByteArray& data);
+    [[nodiscard]] QList<QSslCertificate> loadSSLCertificate(const QByteArray& data);
+    [[nodiscard]] bool isSSLCertificatesValid(const QByteArray& data);
 
-    bool lessThan(const QHostAddress& left, const QHostAddress& right);
+    [[nodiscard]] bool lessThan(const QHostAddress& left, const QHostAddress& right);
 }

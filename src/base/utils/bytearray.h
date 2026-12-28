@@ -38,13 +38,13 @@ class QByteArray;
 namespace Utils::ByteArray
 {
     // Inspired by QStringView(in).split(sep, behavior)
-    QList<QByteArrayView> splitToViews(QByteArrayView in, QByteArrayView sep, Qt::SplitBehavior behavior = Qt::SkipEmptyParts);
-    QByteArray asQByteArray(QByteArrayView view);
+    [[nodiscard]] QList<QByteArrayView> splitToViews(const QByteArrayView in, const QByteArrayView sep, const Qt::SplitBehavior behavior = Qt::SkipEmptyParts);
+    [[nodiscard]] QByteArray asQByteArray(const QByteArrayView view);
 
-    QByteArray toBase32(const QByteArray& in);
+    [[nodiscard]] QByteArray toBase32(const QByteArray& in);
 
     template <typename T>
-    T unquote(const T& arr, const QByteArrayView quotes = "\"")
+    [[nodiscard]] T unquote(const T& arr, const QByteArrayView quotes = "\"")
     {
         if (arr.length() < 2)
         {

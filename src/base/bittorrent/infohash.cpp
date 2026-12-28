@@ -42,7 +42,7 @@ BitTorrent::InfoHash::InfoHash(const WrappedType& nativeHash)
 
 #ifdef QBT_USES_LIBTORRENT2
 BitTorrent::InfoHash::InfoHash(const SHA1Hash& v1, const SHA256Hash& v2)
-    : InfoHash{ WrappedType(v1, v2) }
+    : InfoHash{ WrappedType{ v1, v2 } }
 {
 }
 #endif
@@ -64,18 +64,18 @@ bool BitTorrent::InfoHash::isHybrid() const
 SHA1Hash BitTorrent::InfoHash::v1() const
 {
 #ifdef QBT_USES_LIBTORRENT2
-    return (m_nativeHash.has_v1() ? SHA1Hash(m_nativeHash.v1) : SHA1Hash());
+    return (m_nativeHash.has_v1() ? SHA1Hash{ m_nativeHash.v1 } : SHA1Hash{});
 #else
-    return { m_nativeHash };
+    return SHA1Hash{ m_nativeHash };
 #endif
 }
 
 SHA256Hash BitTorrent::InfoHash::v2() const
 {
 #ifdef QBT_USES_LIBTORRENT2
-    return (m_nativeHash.has_v2() ? SHA256Hash(m_nativeHash.v2) : SHA256Hash());
+    return (m_nativeHash.has_v2() ? SHA256Hash{ m_nativeHash.v2 } : SHA256Hash{});
 #else
-    return {};
+    return SHA256Hash{};
 #endif
 }
 
@@ -84,7 +84,7 @@ BitTorrent::TorrentID BitTorrent::InfoHash::toTorrentID() const
 #ifdef QBT_USES_LIBTORRENT2
     return m_nativeHash.get_best();
 #else
-    return { m_nativeHash };
+    return TorrentID{ m_nativeHash };
 #endif
 }
 

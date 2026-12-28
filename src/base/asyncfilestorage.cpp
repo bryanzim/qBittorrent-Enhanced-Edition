@@ -35,8 +35,8 @@
 #include <QDebug>
 #include <QMetaObject>
 
-AsyncFileStorage::AsyncFileStorage(const Path& storageFolderPath, QObject* parent)
-    : QObject(parent), m_storageDir(storageFolderPath)
+AsyncFileStorage::AsyncFileStorage(const Path& storageFolderPath, QObject* const parent)
+    : QObject{ parent }, m_storageDir{ storageFolderPath }
 {
     Q_ASSERT(m_storageDir.isAbsolute());
 

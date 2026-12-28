@@ -48,14 +48,14 @@ class TorrentCategoryDialog : public QDialog
     Q_DISABLE_COPY_MOVE(TorrentCategoryDialog)
 
 public:
-    static QString createCategory(QWidget* parent, const QString& parentCategoryName = {});
-    static void editCategory(QWidget* parent, const QString& categoryName);
+    [[nodiscard]] static QString createCategory(QWidget* const parent, const QString& parentCategoryName = {});
+    static void editCategory(QWidget* const parent, const QString& categoryName);
 
-    explicit TorrentCategoryDialog(QWidget* parent = nullptr);
-    TorrentCategoryDialog(QWidget* parent, const QString& categoryName, const BitTorrent::CategoryOptions& categoryOptions);
+    explicit TorrentCategoryDialog(QWidget* const parent = nullptr);
+    TorrentCategoryDialog(QWidget* const parent, const QString& categoryName, const BitTorrent::CategoryOptions& categoryOptions);
     ~TorrentCategoryDialog() override;
 
-    void setCategoryNameEditable(bool editable);
+    void setCategoryNameEditable(const bool editable);
     [[nodiscard]] QString categoryName() const;
     void setCategoryName(const QString& categoryName);
     void setCategoryOptions(const BitTorrent::CategoryOptions& categoryOptions);
@@ -63,7 +63,7 @@ public:
 
 private slots:
     void categoryNameChanged(const QString& categoryName);
-    void useDownloadPathChanged(int index);
+    void useDownloadPathChanged(const int index);
 
 private:
     void resetShareLimitsWidgetDefaults();

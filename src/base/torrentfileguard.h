@@ -37,7 +37,7 @@
 class FileGuard
 {
 public:
-    explicit FileGuard(const Path& path = {});
+    explicit FileGuard(const Path& path = Path{});
     ~FileGuard();
     FileGuard(const FileGuard&) = delete;
     FileGuard& operator=(const FileGuard&) = delete;
@@ -45,7 +45,7 @@ public:
     FileGuard& operator=(FileGuard&&) = delete;
 
     /// Cancels or re-enables deferred file deletion
-    void setAutoRemove(bool remove) noexcept;
+    void setAutoRemove(const bool remove) noexcept;
 
 private:
     Path m_path;
@@ -59,7 +59,7 @@ class TorrentFileGuard : private FileGuard
     Q_GADGET
 
 public:
-    explicit TorrentFileGuard(const Path& path = {});
+    explicit TorrentFileGuard(const Path& path = Path{});
     ~TorrentFileGuard();
     TorrentFileGuard(const TorrentFileGuard&) = delete;
     TorrentFileGuard& operator=(const TorrentFileGuard&) = delete;
@@ -78,11 +78,11 @@ public:
     };
 
     // static interface to get/set preferences
-    static AutoDeleteMode autoDeleteMode();
-    static void setAutoDeleteMode(AutoDeleteMode mode);
+    [[nodiscard]] static AutoDeleteMode autoDeleteMode();
+    static void setAutoDeleteMode(const AutoDeleteMode mode);
 
 private:
-    TorrentFileGuard(const Path& path, AutoDeleteMode mode);
+    TorrentFileGuard(const Path& path, const AutoDeleteMode mode);
 
     Q_ENUM(AutoDeleteMode)
     AutoDeleteMode m_mode;

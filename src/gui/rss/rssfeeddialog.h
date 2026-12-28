@@ -43,13 +43,13 @@ class RSSFeedDialog final : public QDialog
     Q_DISABLE_COPY_MOVE(RSSFeedDialog)
 
 public:
-    explicit RSSFeedDialog(QWidget* parent = nullptr);
+    explicit RSSFeedDialog(QWidget* const parent = nullptr);
     ~RSSFeedDialog() override;
 
     [[nodiscard]] QString feedURL() const;
     void setFeedURL(const QString& feedURL);
     [[nodiscard]] std::chrono::seconds refreshInterval() const;
-    void setRefreshInterval(std::chrono::seconds refreshInterval);
+    void setRefreshInterval(const std::chrono::seconds refreshInterval);
 
 private:
     void feedURLChanged(const QString& feedURL);

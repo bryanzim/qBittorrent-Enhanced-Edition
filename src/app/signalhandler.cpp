@@ -32,20 +32,7 @@
 
 #include <QtSystemDetection>
 
-#include <algorithm>
-#include <csignal>
-#include <cstring>
-
-#ifdef Q_OS_UNIX
-#include <unistd.h>
-#elif defined Q_OS_WIN
-#include <io.h>
-#endif
-
 #include "base/version.h"
-
-#include <QCoreApplication>
-#include <QMetaObject>
 
 #ifdef STACKTRACE
 #include "stacktrace.h"
@@ -55,10 +42,24 @@
 #endif
 #endif // STACKTRACE
 
+#include <QCoreApplication>
+#include <QMetaObject>
+
+#ifdef Q_OS_UNIX
+#include <unistd.h>
+#elif defined Q_OS_WIN
+#include <io.h>
+#endif
+
+#include <algorithm>
+#include <array>
+#include <csignal>
+#include <cstring>
+
 namespace
 {
     // sys_signame[] is only defined in BSD
-    const char* const sysSigName[] = {
+    constexpr std::array sysSigName = {
 #ifdef Q_OS_WIN
         "", "", "SIGINT", "", "SIGILL", "", "SIGABRT_COMPAT", "", "SIGFPE", "",
         "", "SIGSEGV", "", "", "", "SIGTERM", "", "", "", "",
@@ -72,7 +73,7 @@ namespace
 #endif
     };
 
-    void safePrint(const char* str)
+    void safePrint(const char* const str)
     {
         const std::size_t strLen = std::strlen(str);
 #ifdef Q_OS_WIN
@@ -90,7 +91,7 @@ namespace
 
     void normalExitHandler(const int signum)
     {
-        const char* msgs[] = { "Catching signal: ", sysSigName[signum], "\nExiting cleanly\n" };
+        const std::array msgs{ "Catching signal: ", sysSigName[signum], "\nExiting cleanly\n" };
         std::ranges::for_each(msgs, safePrint);
         signal(signum, SIG_DFL);
         QMetaObject::invokeMethod(qApp, [] { QCoreApplication::exit(); }, Qt::QueuedConnection); // unsafe, but exit anyway
@@ -99,14 +100,14 @@ namespace
 #ifdef STACKTRACE
     void abnormalExitHandler(const int signum)
     {
-        const char msg[] = "\n\n*************************************************************\n"
+        constexpr auto msg = std::to_array("\n\n*************************************************************\n"
                            "Please file a bug report at https://bug.qbittorrent.org and provide the following information:\n\n"
                            "qBittorrent version: " QBT_VERSION "\n\n"
-                           "Caught signal: ";
-        const char* sigName = sysSigName[signum];
+                           "Caught signal: ");
+        const char* const sigName = sysSigName[signum];
         const std::string stacktrace = getStacktrace();
 
-        const char* msgs[] = { msg, sigName, "\n```\n", stacktrace.c_str(), "```\n\n" };
+        const std::array msgs{ msg.data(), sigName, "\n```\n", stacktrace.c_str(), "```\n\n" };
         std::ranges::for_each(msgs, safePrint);
 
 #ifndef DISABLE_GUI

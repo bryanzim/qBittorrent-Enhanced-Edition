@@ -43,10 +43,10 @@ public:
         UnderlyingDataRole = Qt::UserRole
     };
 
-    explicit PeerListSortModel(QObject* parent = nullptr);
+    explicit PeerListSortModel(QObject* const parent = nullptr);
 
 private:
-    bool lessThan(const QModelIndex& left, const QModelIndex& right) const override;
+    [[nodiscard]] bool lessThan(const QModelIndex& left, const QModelIndex& right) const override;
 
     Utils::Compare::NaturalLessThan<Qt::CaseInsensitive> m_naturalLessThan;
 };

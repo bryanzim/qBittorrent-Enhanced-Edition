@@ -39,9 +39,9 @@ class ClientDataStorage final : public QObject
     Q_DISABLE_COPY_MOVE(ClientDataStorage)
 
 public:
-    explicit ClientDataStorage(QObject* parent = nullptr);
+    explicit ClientDataStorage(QObject* const parent = nullptr);
 
-    nonstd::expected<void, QString> storeData(const QJsonObject& object);
+    [[nodiscard]] nonstd::expected<void, QString> storeData(const QJsonObject& object);
     [[nodiscard]] QJsonObject loadData() const;
     [[nodiscard]] QJsonObject loadData(const QStringList& keys) const;
 

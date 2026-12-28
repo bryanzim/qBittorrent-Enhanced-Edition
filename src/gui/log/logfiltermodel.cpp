@@ -28,12 +28,12 @@
 
 #include "logfiltermodel.h"
 
-#include "logmodel.h"
-
 #include <QtVersionChecks>
 
-LogFilterModel::LogFilterModel(const Log::MsgTypes types, QObject* parent)
-    : QSortFilterProxyModel(parent), m_types(types)
+#include "logmodel.h"
+
+LogFilterModel::LogFilterModel(const Log::MsgTypes types, QObject* const parent)
+    : QSortFilterProxyModel{ parent }, m_types{ types }
 {
 }
 

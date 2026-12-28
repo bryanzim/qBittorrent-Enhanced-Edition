@@ -67,7 +67,7 @@ public:
         VISIBLE
     };
 
-    explicit PropertiesWidget(QWidget* parent);
+    explicit PropertiesWidget(QWidget* const parent);
     ~PropertiesWidget() override;
 
     [[nodiscard]] BitTorrent::Torrent* getCurrentTorrent() const;
@@ -81,8 +81,8 @@ signals:
     void openAdvancedSettingsLinkActivated();
 
 public slots:
-    void setVisibility(bool visible);
-    void loadTorrentInfos(BitTorrent::Torrent* torrent);
+    void setVisibility(const bool visible);
+    void loadTorrentInfos(BitTorrent::Torrent* const torrent);
     void loadDynamicData();
     void clear();
     void readSettings();
@@ -96,15 +96,15 @@ protected slots:
     void copySelectedWebSeedsToClipboard() const;
     void editWebSeed();
     void displayWebSeedListMenu();
-    void showPiecesDownloaded(bool show);
-    void showPiecesAvailability(bool show);
+    void showPiecesDownloaded(const bool show);
+    void showPiecesAvailability(const bool show);
 
 private slots:
     void configure();
-    void updateSavePath(BitTorrent::Torrent* torrent);
+    void updateSavePath(BitTorrent::Torrent* const torrent);
 
 private:
-    QPushButton* getButtonFromIndex(int index);
+    [[nodiscard]] QPushButton* getButtonFromIndex(const int index);
     void showContentFilterContextMenu();
     void setContentFilterPattern();
 

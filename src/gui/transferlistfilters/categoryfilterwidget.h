@@ -36,7 +36,7 @@ class CategoryFilterWidget final : public QTreeView
     Q_DISABLE_COPY_MOVE(CategoryFilterWidget)
 
 public:
-    explicit CategoryFilterWidget(QWidget* parent = nullptr);
+    explicit CategoryFilterWidget(QWidget* const parent = nullptr);
 
     [[nodiscard]] QString currentCategory() const;
 
@@ -60,7 +60,7 @@ private slots:
 private:
     [[nodiscard]] QSize sizeHint() const override;
     [[nodiscard]] QSize minimumSizeHint() const override;
-    void rowsInserted(const QModelIndex& parent, int start, int end) override;
+    void rowsInserted(const QModelIndex& parent, const int start, const int end) override;
     [[nodiscard]] bool hasAnySubcategory() const;
     void adjustIndentation();
 };

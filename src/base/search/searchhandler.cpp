@@ -63,7 +63,7 @@ namespace
         NB_PLUGIN_COLUMNS
     };
 
-    QString toString(const QProcess::ProcessError error)
+    [[nodiscard]] QString toString(const QProcess::ProcessError error)
     {
         switch (error)
         {
@@ -84,8 +84,8 @@ namespace
     };
 }
 
-SearchHandler::SearchHandler(const QString& pattern, const QString& category, const QStringList& usedPlugins, SearchPluginManager* manager)
-    : QObject(manager), m_pattern{ pattern }, m_category{ category }, m_usedPlugins{ usedPlugins }, m_manager{ manager }, m_searchProcess{ new QProcess(this) }, m_searchTimeout{ new QTimer(this) }
+SearchHandler::SearchHandler(const QString& pattern, const QString& category, const QStringList& usedPlugins, SearchPluginManager* const manager)
+    : QObject{ manager }, m_pattern{ pattern }, m_category{ category }, m_usedPlugins{ usedPlugins }, m_manager{ manager }, m_searchProcess{ new QProcess{ this } }, m_searchTimeout{ new QTimer{ this } }
 {
     // Load environment variables (proxy)
     m_searchProcess->setProcessEnvironment(m_manager->proxyEnvironment());
@@ -97,7 +97,7 @@ SearchHandler::SearchHandler(const QString& pattern, const QString& category, co
     const QStringList params{
         Utils::ForeignApps::PYTHON_ISOLATE_MODE_FLAG,
         Utils::ForeignApps::PYTHON_UTF8_MODE_FLAG,
-        (SearchPluginManager::engineLocation() / Path(u"nova2.py"_s)).toString(),
+        (SearchPluginManager::engineLocation() / Path{ u"nova2.py"_s }).toString(),
         m_usedPlugins.join(u','),
         m_category
     };
@@ -217,7 +217,7 @@ bool SearchHandler::parseSearchResult(const QByteArrayView line, SearchResult& s
         return false; // Anything after ENGINE_URL is optional
     }
 
-    searchResult = SearchResult();
+    searchResult = SearchResult{};
     searchResult.fileUrl = QString::fromUtf8(parts.at(PL_DL_LINK).trimmed());                                       // download URL
     searchResult.fileName = QUrl::fromPercentEncoding(Utils::ByteArray::asQByteArray(parts.at(PL_NAME).trimmed())); // Name
     searchResult.fileSize = parts.at(PL_SIZE).trimmed().toLongLong();                                               // Size

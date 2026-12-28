@@ -35,8 +35,8 @@
 #include <QHostAddress>
 #include <QMessageBox>
 
-PeersAdditionDialog::PeersAdditionDialog(QWidget* parent)
-    : QDialog(parent), m_ui(new Ui::PeersAdditionDialog())
+PeersAdditionDialog::PeersAdditionDialog(QWidget* const parent)
+    : QDialog{ parent }, m_ui{ new Ui::PeersAdditionDialog{} }
 {
     m_ui->setupUi(this);
 
@@ -49,9 +49,9 @@ PeersAdditionDialog::~PeersAdditionDialog()
     delete m_ui;
 }
 
-QList<BitTorrent::PeerAddress> PeersAdditionDialog::askForPeers(QWidget* parent)
+QList<BitTorrent::PeerAddress> PeersAdditionDialog::askForPeers(QWidget* const parent)
 {
-    PeersAdditionDialog dlg(parent);
+    PeersAdditionDialog dlg{ parent };
     dlg.exec();
     return dlg.m_peersList;
 }

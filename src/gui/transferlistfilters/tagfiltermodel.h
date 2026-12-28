@@ -45,15 +45,15 @@ class TagFilterModel final : public QAbstractListModel
     Q_DISABLE_COPY_MOVE(TagFilterModel)
 
 public:
-    explicit TagFilterModel(QObject* parent = nullptr);
+    explicit TagFilterModel(QObject* const parent = nullptr);
     ~TagFilterModel() override;
 
-    static bool isSpecialItem(const QModelIndex& index);
+    [[nodiscard]] static bool isSpecialItem(const QModelIndex& index);
 
-    [[nodiscard]] QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
+    [[nodiscard]] QVariant data(const QModelIndex& index, const int role = Qt::DisplayRole) const override;
     [[nodiscard]] Qt::ItemFlags flags(const QModelIndex& index) const override;
-    [[nodiscard]] QVariant headerData(int section, Qt::Orientation orientation, int role) const override;
-    [[nodiscard]] QModelIndex index(int row, int column, const QModelIndex& parent = {}) const override;
+    [[nodiscard]] QVariant headerData(const int section, const Qt::Orientation orientation, const int role) const override;
+    [[nodiscard]] QModelIndex index(const int row, const int column, const QModelIndex& parent = {}) const override;
     [[nodiscard]] int rowCount(const QModelIndex& parent = {}) const override;
 
     [[nodiscard]] QModelIndex index(const Tag& tag) const;
@@ -62,21 +62,21 @@ public:
 private slots:
     void tagAdded(const Tag& tag);
     void tagRemoved(const Tag& tag);
-    void torrentTagAdded(BitTorrent::Torrent* torrent, const Tag& tag);
-    void torrentTagRemoved(BitTorrent::Torrent*, const Tag& tag);
+    void torrentTagAdded(BitTorrent::Torrent* const torrent, const Tag& tag);
+    void torrentTagRemoved([[maybe_unused]] BitTorrent::Torrent* const torrent, const Tag& tag);
     void torrentsLoaded(const QList<BitTorrent::Torrent*>& torrents);
-    void torrentAboutToBeRemoved(BitTorrent::Torrent* torrent);
+    void torrentAboutToBeRemoved(BitTorrent::Torrent* const torrent);
 
 private:
     void populate();
-    void addToModel(const Tag& tag, int count);
-    void removeFromModel(int row);
-    [[nodiscard]] bool isValidRow(int row) const;
+    void addToModel(const Tag& tag, const int count);
+    void removeFromModel(const int row);
+    [[nodiscard]] bool isValidRow(const int row) const;
     [[nodiscard]] int findRow(const Tag& tag) const;
-    TagModelItem* findItem(const Tag& tag);
-    QList<TagModelItem*> findItems(const TagSet& tags);
-    TagModelItem* allTagsItem();
-    TagModelItem* untaggedItem();
+    [[nodiscard]] TagModelItem* findItem(const Tag& tag);
+    [[nodiscard]] QList<TagModelItem*> findItems(const TagSet& tags);
+    [[nodiscard]] TagModelItem* allTagsItem();
+    [[nodiscard]] TagModelItem* untaggedItem();
 
     QList<TagModelItem> m_tagItems; // Index corresponds to its row
 };

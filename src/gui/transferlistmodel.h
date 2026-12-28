@@ -102,31 +102,31 @@ public:
         AdditionalUnderlyingDataRole
     };
 
-    explicit TransferListModel(QObject* parent = nullptr);
+    explicit TransferListModel(QObject* const parent = nullptr);
 
     [[nodiscard]] int rowCount(const QModelIndex& parent = {}) const override;
     [[nodiscard]] int columnCount(const QModelIndex& parent = {}) const override;
-    [[nodiscard]] QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
-    bool setData(const QModelIndex& index, const QVariant& value, int role) override;
-    [[nodiscard]] QVariant headerData(int section, Qt::Orientation orientation, int role) const override;
+    [[nodiscard]] QVariant data(const QModelIndex& index, const int role = Qt::DisplayRole) const override;
+    [[nodiscard]] bool setData(const QModelIndex& index, const QVariant& value, const int role) override;
+    [[nodiscard]] QVariant headerData(const int section, const Qt::Orientation orientation, const int role) const override;
     [[nodiscard]] Qt::ItemFlags flags(const QModelIndex& index) const override;
 
     [[nodiscard]] BitTorrent::Torrent* torrentHandle(const QModelIndex& index) const;
 
 private slots:
     void addTorrents(const QList<BitTorrent::Torrent*>& torrents);
-    void handleTorrentAboutToBeRemoved(BitTorrent::Torrent* torrent);
-    void handleTorrentStatusUpdated(BitTorrent::Torrent* torrent);
+    void handleTorrentAboutToBeRemoved(BitTorrent::Torrent* const torrent);
+    void handleTorrentStatusUpdated(BitTorrent::Torrent* const torrent);
     void handleTorrentsUpdated(const QList<BitTorrent::Torrent*>& torrents);
 
 private:
-    int getTorrentRow(BitTorrent::Torrent* torrent) const;
+    [[nodiscard]] int getTorrentRow(BitTorrent::Torrent* const torrent) const;
 
     void configure();
     void loadUIThemeResources();
-    QString displayValue(const BitTorrent::Torrent* torrent, int column) const;
-    QVariant internalValue(const BitTorrent::Torrent* torrent, int column, bool alt) const;
-    [[nodiscard]] QIcon getIconByState(BitTorrent::TorrentState state) const;
+    [[nodiscard]] QString displayValue(const BitTorrent::Torrent* const torrent, const int column) const;
+    [[nodiscard]] QVariant internalValue(const BitTorrent::Torrent* const torrent, const int column, const bool alt) const;
+    [[nodiscard]] QIcon getIconByState(const BitTorrent::TorrentState state) const;
 
     using TorrentList = boost::multi_index_container<
         BitTorrent::Torrent*,

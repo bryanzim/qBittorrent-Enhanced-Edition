@@ -60,15 +60,15 @@ class GUIAddTorrentManager final : public GUIApplicationComponent<AddTorrentMana
     Q_DISABLE_COPY_MOVE(GUIAddTorrentManager)
 
 public:
-    GUIAddTorrentManager(IGUIApplication* app, BitTorrent::Session* session, QObject* parent = nullptr);
+    GUIAddTorrentManager(IGUIApplication* const app, BitTorrent::Session* const session, QObject* const parent = nullptr);
     ~GUIAddTorrentManager() override;
 
-    bool addTorrent(const QString& source, const BitTorrent::AddTorrentParams& params = {}, AddTorrentOption option = AddTorrentOption::Default);
+    [[nodiscard]] bool addTorrent(const QString& source, const BitTorrent::AddTorrentParams& params = {}, const AddTorrentOption option = AddTorrentOption::Default);
 
 private:
     void onDownloadFinished(const Net::DownloadResult& result);
     void onMetadataDownloaded(const BitTorrent::TorrentInfo& metadata);
-    bool processTorrent(const QString& source, const BitTorrent::TorrentDescriptor& torrentDescr, const BitTorrent::AddTorrentParams& params);
+    [[nodiscard]] bool processTorrent(const QString& source, const BitTorrent::TorrentDescriptor& torrentDescr, const BitTorrent::AddTorrentParams& params);
 
     QHash<QString, BitTorrent::AddTorrentParams> m_downloadedTorrents;
     QHash<BitTorrent::InfoHash, AddNewTorrentDialog*> m_dialogs;

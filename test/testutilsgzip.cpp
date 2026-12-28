@@ -38,7 +38,7 @@ class TestUtilsGzip final : public QObject
     Q_DISABLE_COPY_MOVE(TestUtilsGzip)
 
 public:
-    TestUtilsGzip() = default;
+    explicit TestUtilsGzip() = default;
 
 private slots:
     void testCompress() const

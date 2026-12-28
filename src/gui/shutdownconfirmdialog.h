@@ -44,11 +44,11 @@ class ShutdownConfirmDialog final : public QDialog
     Q_DISABLE_COPY_MOVE(ShutdownConfirmDialog)
 
 public:
-    ShutdownConfirmDialog(QWidget* parent, const ShutdownDialogAction& action);
+    ShutdownConfirmDialog(QWidget* const parent, const ShutdownDialogAction& action);
     ~ShutdownConfirmDialog();
 
 protected:
-    void showEvent(QShowEvent* event) override;
+    void showEvent(QShowEvent* const event) override;
 
 private slots:
     void updateSeconds();

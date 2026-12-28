@@ -28,7 +28,7 @@
 
 #include "applicationcomponent.h"
 
-ApplicationComponentBase::ApplicationComponentBase(IApplication* app)
+ApplicationComponentBase::ApplicationComponentBase(IApplication* const app)
     : m_app{ app }
 {
 }

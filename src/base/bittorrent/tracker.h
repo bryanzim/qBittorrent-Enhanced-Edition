@@ -52,7 +52,7 @@ namespace BitTorrent
     struct Peer
     {
         QByteArray peerId;
-        ushort port = 0; // self-claimed by peer, might not be the same as socket port
+        ushort port = 0U; // self-claimed by peer, might not be the same as socket port
         bool isSeeder = false;
 
         // caching precomputed values
@@ -62,8 +62,8 @@ namespace BitTorrent
         [[nodiscard]] QByteArray uniqueID() const;
     };
 
-    bool operator==(const Peer& left, const Peer& right);
-    std::size_t qHash(const Peer& key, std::size_t seed = 0U);
+    [[nodiscard]] bool operator==(const Peer& left, const Peer& right);
+    [[nodiscard]] std::size_t qHash(const Peer& key, const std::size_t seed = 0U);
 
     // *Basic* Bittorrent tracker implementation
     // [BEP-3] The BitTorrent Protocol Specification
@@ -81,13 +81,13 @@ namespace BitTorrent
             QSet<Peer> peers;
 
             void setPeer(const Peer& peer);
-            bool removePeer(const Peer& peer);
+            [[nodiscard]] bool removePeer(const Peer& peer);
         };
 
     public:
-        explicit Tracker(QObject* parent = nullptr);
+        explicit Tracker(QObject* const parent = nullptr);
 
-        bool start();
+        [[nodiscard]] bool start();
 
     private:
         void processRequest(const Http::Request& request, const Http::Environment& env, Http::ResponseWriter& responseWriter) override;

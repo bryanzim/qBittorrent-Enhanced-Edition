@@ -43,22 +43,22 @@ class ArticleListWidget : public QListWidget
     Q_DISABLE_COPY_MOVE(ArticleListWidget)
 
 public:
-    explicit ArticleListWidget(QWidget* parent);
+    explicit ArticleListWidget(QWidget* const parent);
 
-    RSS::Article* getRSSArticle(QListWidgetItem* item) const;
-    QListWidgetItem* mapRSSArticle(RSS::Article* rssArticle) const;
+    [[nodiscard]] RSS::Article* getRSSArticle(QListWidgetItem* const item) const;
+    [[nodiscard]] QListWidgetItem* mapRSSArticle(RSS::Article* const rssArticle) const;
 
-    void setRSSItem(RSS::Item* rssItem, bool unreadOnly, const QString& filter);
+    void setRSSItem(RSS::Item* const rssItem, const bool unreadOnly, const QString& filter);
 
 private slots:
-    void handleArticleAdded(RSS::Article* rssArticle);
-    void handleArticleRead(RSS::Article* rssArticle);
-    void handleArticleAboutToBeRemoved(RSS::Article* rssArticle);
+    void handleArticleAdded(RSS::Article* const rssArticle);
+    void handleArticleRead(RSS::Article* const rssArticle);
+    void handleArticleAboutToBeRemoved(RSS::Article* const rssArticle);
 
 private:
     void checkInvariant() const;
-    QListWidgetItem* createItem(RSS::Article* article) const;
-    void applyUITheme(QListWidgetItem* item) const;
+    [[nodiscard]] QListWidgetItem* createItem(RSS::Article* const article) const;
+    void applyUITheme(QListWidgetItem* const item) const;
 
     RSS::Item* m_rssItem = nullptr;
     bool m_unreadOnly = false;

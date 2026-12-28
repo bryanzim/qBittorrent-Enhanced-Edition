@@ -30,6 +30,8 @@
 
 #include "torrentcreator.h"
 
+#include <QtSystemDetection>
+
 #include "base/exceptions.h"
 #include "base/global.h"
 #include "base/utils/compare.h"
@@ -40,7 +42,6 @@
 #include <QDirIterator>
 #include <QFileInfo>
 #include <QHash>
-#include <QtSystemDetection>
 #include <libtorrent/create_torrent.hpp>
 #include <libtorrent/file_storage.hpp>
 #include <libtorrent/torrent_info.hpp>
@@ -51,25 +52,25 @@
 
 namespace
 {
-    bool isDotfile(const Path& path)
+    [[nodiscard]] bool isDotfile(const Path& path)
     {
         return path.filename().startsWith(u'.');
     }
 
-    bool fileFilter(const std::string_view f)
+    [[nodiscard]] bool fileFilter(const std::string_view f)
     {
         // do not include files and folders whose
         // name starts with a `.`
-        return !isDotfile(Path(f));
+        return !isDotfile(Path{ f });
     }
 
-    bool noopFilter(std::string_view)
+    [[nodiscard]] constexpr bool noopFilter([[maybe_unused]] const std::string_view fileName)
     {
         return true;
     }
 
 #ifdef QBT_USES_LIBTORRENT2
-    lt::create_flags_t toNativeTorrentFormatFlag(const BitTorrent::TorrentFormat torrentFormat)
+    [[nodiscard]] lt::create_flags_t toNativeTorrentFormatFlag(const BitTorrent::TorrentFormat torrentFormat)
     {
         switch (torrentFormat)
         {
@@ -87,8 +88,8 @@ namespace
 
 using namespace BitTorrent;
 
-TorrentCreator::TorrentCreator(const TorrentCreatorParams& params, QObject* parent)
-    : QObject(parent), m_params{ params }
+TorrentCreator::TorrentCreator(const TorrentCreatorParams& params, QObject* const parent)
+    : QObject{ parent }, m_params{ params }
 {
 }
 
@@ -103,7 +104,7 @@ void TorrentCreator::checkInterruptionRequested() const
 {
     if (isInterruptionRequested())
     {
-        throw RuntimeError(tr("Operation aborted"));
+        throw RuntimeError{ tr("Operation aborted") };
     }
 }
 
@@ -133,7 +134,7 @@ void TorrentCreator::run()
 #else
         lt::file_storage files;
 #endif
-        if (QFileInfo(m_params.sourcePath.data()).isFile())
+        if (QFileInfo{ m_params.sourcePath.data() }.isFile())
         {
             const auto& filter = m_params.ignoreDotfiles ? fileFilter : noopFilter;
 #if LIBTORRENT_VERSION_NUM >= 20100
@@ -162,7 +163,7 @@ void TorrentCreator::run()
 #endif
 
                 const QString dirPath = dirInfo.filePath();
-                if (m_params.ignoreDotfiles && isDotfile(Path(dirPath)))
+                if (m_params.ignoreDotfiles && isDotfile(Path{ dirPath }))
                 {
                     continue;
                 }
@@ -203,7 +204,7 @@ void TorrentCreator::run()
                     // and we need to redirect it manually
                     if (fileInfo.isSymbolicLink())
                     {
-                        fileSize = QFileInfo(fileInfo.symLinkTarget()).size();
+                        fileSize = QFileInfo{ fileInfo.symLinkTarget() }.size();
                     }
 #endif
 
@@ -239,7 +240,7 @@ void TorrentCreator::run()
 #endif
         if (m_params.ignoreDotfiles && isFilesEmpty)
         {
-            throw RuntimeError(tr("All files have been filtered out by 'Ignore dotfiles' option"));
+            throw RuntimeError{ tr("All files have been filtered out by 'Ignore dotfiles' option") };
         }
 
 #ifdef QBT_USES_LIBTORRENT2
@@ -312,7 +313,7 @@ void TorrentCreator::run()
         });
         if (!result)
         {
-            throw RuntimeError(result.error());
+            throw RuntimeError{ result.error() };
         }
 
         const BitTorrent::TorrentCreatorResult creatorResult{

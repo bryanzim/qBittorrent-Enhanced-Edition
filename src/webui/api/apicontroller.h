@@ -63,9 +63,9 @@ class APIController : public ApplicationComponent<QObject>
     Q_DISABLE_COPY_MOVE(APIController)
 
 public:
-    explicit APIController(IApplication* app, QObject* parent = nullptr);
+    explicit APIController(IApplication* const app, QObject* const parent = nullptr);
 
-    APIResult run(const QString& action, const StringMap& params, const DataMap& data = {});
+    [[nodiscard]] APIResult run(const QString& action, const StringMap& params, const DataMap& data = {});
 
 protected:
     [[nodiscard]] const StringMap& params() const;
@@ -78,7 +78,7 @@ protected:
     void setResult(const QByteArray& result, const QString& mimeType = {}, const QString& filename = {});
     void setResult(const Path& filePath);
 
-    void setStatus(APIStatus status);
+    void setStatus(const APIStatus status);
 
 private:
     StringMap m_params;

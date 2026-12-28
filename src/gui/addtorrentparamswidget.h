@@ -43,11 +43,11 @@ class AddTorrentParamsWidget final : public QWidget
     Q_DISABLE_COPY_MOVE(AddTorrentParamsWidget)
 
 public:
-    explicit AddTorrentParamsWidget(BitTorrent::AddTorrentParams addTorrentParams = {}, QWidget* parent = nullptr);
+    explicit AddTorrentParamsWidget(BitTorrent::AddTorrentParams addTorrentParams = {}, QWidget* const parent = nullptr);
     ~AddTorrentParamsWidget() override;
 
     void setAddTorrentParams(BitTorrent::AddTorrentParams addTorrentParams);
-    BitTorrent::AddTorrentParams addTorrentParams() const;
+    [[nodiscard]] BitTorrent::AddTorrentParams addTorrentParams() const;
 
 private:
     void populate();

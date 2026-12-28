@@ -40,32 +40,32 @@
 #include <QMenu>
 #include <QVBoxLayout>
 
-ComboBoxMenuButton::ComboBoxMenuButton(QWidget* parent, QMenu* menu)
-    : QComboBox(parent), m_menu(menu)
+ComboBoxMenuButton::ComboBoxMenuButton(QWidget* const parent, QMenu* const menu)
+    : QComboBox{ parent }, m_menu{ menu }
 {
 }
 
 void ComboBoxMenuButton::showPopup()
 {
-    const QPoint p = mapToGlobal(QPoint(0, height()));
+    const QPoint p = mapToGlobal(QPoint{ 0, height() });
     m_menu->popup(p);
 
     QComboBox::hidePopup();
 }
 
-SpeedWidget::SpeedWidget(PropertiesWidget* parent)
-    : QWidget(parent)
+SpeedWidget::SpeedWidget(PropertiesWidget* const parent)
+    : QWidget{ parent }
 {
-    m_layout = new QVBoxLayout(this);
+    m_layout = new QVBoxLayout{ this };
     m_layout->setContentsMargins(0, 0, 0, 0);
     m_layout->setSpacing(3);
 
-    m_hlayout = new QHBoxLayout();
+    m_hlayout = new QHBoxLayout{};
     m_hlayout->setContentsMargins(0, 0, 0, 0);
 
-    m_periodLabel = new QLabel(u"<b>" + tr("Period:") + u"</b>");
+    m_periodLabel = new QLabel{ u"<b>" + tr("Period:") + u"</b>" };
 
-    m_periodCombobox = new QComboBox();
+    m_periodCombobox = new QComboBox{};
     m_periodCombobox->addItem(tr("1 Minute"));
     m_periodCombobox->addItem(tr("5 Minutes"));
     m_periodCombobox->addItem(tr("30 Minutes"));
@@ -76,7 +76,7 @@ SpeedWidget::SpeedWidget(PropertiesWidget* parent)
 
     connect(m_periodCombobox, qOverload<int>(&QComboBox::currentIndexChanged), this, &SpeedWidget::onPeriodChange);
 
-    m_graphsMenu = new QMenu(this);
+    m_graphsMenu = new QMenu{ this };
     m_graphsMenu->addAction(tr("Total Upload"));
     m_graphsMenu->addAction(tr("Total Download"));
     m_graphsMenu->addAction(tr("Payload Upload"));
@@ -92,13 +92,13 @@ SpeedWidget::SpeedWidget(PropertiesWidget* parent)
 
     for (int id = SpeedPlotView::UP; id < SpeedPlotView::NB_GRAPHS; ++id)
     {
-        QAction* action = m_graphsMenuActions.at(id);
+        QAction* const action = m_graphsMenuActions.at(id);
         action->setCheckable(true);
         action->setChecked(true);
         connect(action, &QAction::changed, this, [this, id]() { onGraphChange(id); });
     }
 
-    m_graphsButton = new ComboBoxMenuButton(this, m_graphsMenu);
+    m_graphsButton = new ComboBoxMenuButton{ this, m_graphsMenu };
     m_graphsButton->addItem(tr("Select Graphs"));
 
     m_hlayout->addWidget(m_periodLabel);
@@ -106,7 +106,7 @@ SpeedWidget::SpeedWidget(PropertiesWidget* parent)
     m_hlayout->addStretch();
     m_hlayout->addWidget(m_graphsButton);
 
-    m_plot = new SpeedPlotView(this);
+    m_plot = new SpeedPlotView{ this };
     connect(BitTorrent::Session::instance(), &BitTorrent::Session::statsUpdated, this, &SpeedWidget::update);
 
     m_layout->addLayout(m_hlayout);
@@ -143,20 +143,20 @@ void SpeedWidget::update()
     m_plot->pushPoint(sampleData);
 }
 
-void SpeedWidget::onPeriodChange(int period)
+void SpeedWidget::onPeriodChange(const int period)
 {
     m_plot->setPeriod(static_cast<SpeedPlotView::TimePeriod>(period));
 }
 
-void SpeedWidget::onGraphChange(int id)
+void SpeedWidget::onGraphChange(const int id)
 {
-    QAction* action = m_graphsMenuActions.at(id);
+    QAction* const action = m_graphsMenuActions.at(id);
     m_plot->setGraphEnable(static_cast<SpeedPlotView::GraphID>(id), action->isChecked());
 }
 
 void SpeedWidget::loadSettings()
 {
-    Preferences* preferences = Preferences::instance();
+    Preferences* const preferences = Preferences::instance();
 
     const int periodIndex = preferences->getSpeedWidgetPeriod();
     m_periodCombobox->setCurrentIndex(periodIndex);
@@ -164,7 +164,7 @@ void SpeedWidget::loadSettings()
 
     for (int id = SpeedPlotView::UP; id < SpeedPlotView::NB_GRAPHS; ++id)
     {
-        QAction* action = m_graphsMenuActions.at(id);
+        QAction* const action = m_graphsMenuActions.at(id);
         const bool enable = preferences->getSpeedWidgetGraphEnable(id);
 
         action->setChecked(enable);
@@ -174,13 +174,13 @@ void SpeedWidget::loadSettings()
 
 void SpeedWidget::saveSettings() const
 {
-    Preferences* preferences = Preferences::instance();
+    Preferences* const preferences = Preferences::instance();
 
     preferences->setSpeedWidgetPeriod(m_periodCombobox->currentIndex());
 
     for (int id = SpeedPlotView::UP; id < SpeedPlotView::NB_GRAPHS; ++id)
     {
-        QAction* action = m_graphsMenuActions.at(id);
+        QAction* const action = m_graphsMenuActions.at(id);
         preferences->setSpeedWidgetGraphEnable(id, action->isChecked());
     }
 }

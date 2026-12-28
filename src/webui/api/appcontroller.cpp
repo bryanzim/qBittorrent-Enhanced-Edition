@@ -138,13 +138,13 @@ void AppController::shutdownAction()
     QTimer::singleShot(100ms, Qt::CoarseTimer, qApp, [] {
         QCoreApplication::exit();
     });
-    setResult(QString());
+    setResult(QString{});
 }
 
 void AppController::preferencesAction()
 {
-    const auto* pref = Preferences::instance();
-    const auto* session = BitTorrent::Session::instance();
+    const auto* const pref = Preferences::instance();
+    const auto* const session = BitTorrent::Session::instance();
 
     QJsonObject data;
 
@@ -198,7 +198,7 @@ void AppController::preferencesAction()
 
     // TODO: The following code is deprecated. Delete it once replaced by updated API method.
     // === BEGIN DEPRECATED CODE === //
-    TorrentFilesWatcher* fsWatcher = TorrentFilesWatcher::instance();
+    TorrentFilesWatcher* const fsWatcher = TorrentFilesWatcher::instance();
     const QHash<Path, TorrentFilesWatcher::WatchedFolderOptions> watchedFolders = fsWatcher->folders();
     QJsonObject nativeDirs;
     for (auto i = watchedFolders.cbegin(); i != watchedFolders.cend(); ++i)
@@ -268,7 +268,7 @@ void AppController::preferencesAction()
     data[u"i2p_outbound_length_variance"_s] = session->I2POutboundLengthVariance();
 
     // Proxy Server
-    const auto* proxyManager = Net::ProxyConfigurationManager::instance();
+    const auto* const proxyManager = Net::ProxyConfigurationManager::instance();
     const Net::ProxyConfiguration proxyConf = proxyManager->proxyConfiguration();
     data[u"auto_ban_unknown_peer"_s] = session->isAutoBanUnknownPeerEnabled();
     data[u"auto_ban_bt_player_peer"_s] = session->isAutoBanBTPlayerPeerEnabled();
@@ -554,8 +554,8 @@ void AppController::setPreferencesAction()
 {
     requireParams({ u"json"_s });
 
-    auto* pref = Preferences::instance();
-    auto* session = BitTorrent::Session::instance();
+    auto* const pref = Preferences::instance();
+    auto* const session = BitTorrent::Session::instance();
     const QVariantHash m = QJsonDocument::fromJson(params()[u"json"_s].toUtf8()).toVariant().toHash();
 
     QVariantHash::ConstIterator it;
@@ -603,7 +603,7 @@ void AppController::setPreferencesAction()
     }
     if (hasKey(u"file_log_path"_s))
     {
-        app()->setFileLoggerPath(Path(it.value().toString()));
+        app()->setFileLoggerPath(Path{ it.value().toString() });
     }
     if (hasKey(u"file_log_backup_enabled"_s))
     {
@@ -690,7 +690,7 @@ void AppController::setPreferencesAction()
     }
     if (hasKey(u"save_path"_s))
     {
-        session->setSavePath(Path(it.value().toString()));
+        session->setSavePath(Path{ it.value().toString() });
     }
     if (hasKey(u"temp_path_enabled"_s))
     {
@@ -698,7 +698,7 @@ void AppController::setPreferencesAction()
     }
     if (hasKey(u"temp_path"_s))
     {
-        session->setDownloadPath(Path(it.value().toString()));
+        session->setDownloadPath(Path{ it.value().toString() });
     }
     if (hasKey(u"use_category_paths_in_manual_mode"_s))
     {
@@ -712,7 +712,7 @@ void AppController::setPreferencesAction()
     }
     if (hasKey(u"torrent_files_backup_dir"_s))
     {
-        session->setTorrentBackupDirectory(Path(it.value().toString()));
+        session->setTorrentBackupDirectory(Path{ it.value().toString() });
     }
     if (hasKey(u"torrent_files_finished_backup_dir_enabled"_s))
     {
@@ -720,7 +720,7 @@ void AppController::setPreferencesAction()
     }
     if (hasKey(u"torrent_files_finished_backup_dir"_s))
     {
-        session->setFinishedTorrentBackupDirectory(Path(it.value().toString()));
+        session->setFinishedTorrentBackupDirectory(Path{ it.value().toString() });
     }
     if (hasKey(u"remove_torrent_file_backup"_s))
     {
@@ -732,7 +732,7 @@ void AppController::setPreferencesAction()
     if (hasKey(u"scan_dirs"_s))
     {
         PathList scanDirs;
-        TorrentFilesWatcher* fsWatcher = TorrentFilesWatcher::instance();
+        TorrentFilesWatcher* const fsWatcher = TorrentFilesWatcher::instance();
         const PathList oldScanDirs = fsWatcher->folders().keys();
         const QVariantHash nativeDirs = it.value().toHash();
         for (auto i = nativeDirs.cbegin(); i != nativeDirs.cend(); ++i)
@@ -929,7 +929,7 @@ void AppController::setPreferencesAction()
     }
 
     // Proxy Server
-    auto* proxyManager = Net::ProxyConfigurationManager::instance();
+    auto* const proxyManager = Net::ProxyConfigurationManager::instance();
     Net::ProxyConfiguration proxyConf = proxyManager->proxyConfiguration();
     if (hasKey(u"proxy_type"_s))
     {
@@ -985,7 +985,7 @@ void AppController::setPreferencesAction()
     }
     if (hasKey(u"ip_filter_path"_s))
     {
-        session->setIPFilterFile(Path(it.value().toString()));
+        session->setIPFilterFile(Path{ it.value().toString() });
     }
     if (hasKey(u"ip_filter_trackers"_s))
     {
@@ -1220,11 +1220,11 @@ void AppController::setPreferencesAction()
     }
     if (hasKey(u"web_ui_https_cert_path"_s))
     {
-        pref->setWebUIHttpsCertificatePath(Path(it.value().toString()));
+        pref->setWebUIHttpsCertificatePath(Path{ it.value().toString() });
     }
     if (hasKey(u"web_ui_https_key_path"_s))
     {
-        pref->setWebUIHttpsKeyPath(Path(it.value().toString()));
+        pref->setWebUIHttpsKeyPath(Path{ it.value().toString() });
     }
     // Authentication
     if (hasKey(u"web_ui_username"_s))
@@ -1232,11 +1232,11 @@ void AppController::setPreferencesAction()
         const QString username = it.value().toString();
         if (username.length() < 3)
         {
-            throw APIError(APIErrorType::BadParams, tr("WebUI username must be at least 3 characters long"));
+            throw APIError{ APIErrorType::BadParams, tr("WebUI username must be at least 3 characters long") };
         }
         if (username.contains(u":"))
         {
-            throw APIError(APIErrorType::BadParams, tr("WebUI username cannot contain a colon"));
+            throw APIError{ APIErrorType::BadParams, tr("WebUI username cannot contain a colon") };
         }
         pref->setWebUIUsername(username);
     }
@@ -1245,7 +1245,7 @@ void AppController::setPreferencesAction()
         const QString password = it.value().toString();
         if (password.length() < 6)
         {
-            throw APIError(APIErrorType::BadParams, tr("WebUI password must be at least 6 characters long"));
+            throw APIError{ APIErrorType::BadParams, tr("WebUI password must be at least 6 characters long") };
         }
         pref->setWebUIPassword(Utils::Password::PBKDF2::generate(it.value().toByteArray()));
     }
@@ -1260,7 +1260,7 @@ void AppController::setPreferencesAction()
     if (hasKey(u"bypass_auth_subnet_whitelist"_s))
     {
         // recognize new lines and commas as delimiters
-        pref->setWebUIAuthSubnetWhitelist(it.value().toString().split(QRegularExpression(u"\n|,"_s), Qt::SkipEmptyParts));
+        pref->setWebUIAuthSubnetWhitelist(it.value().toString().split(QRegularExpression{ u"\n|,"_s }, Qt::SkipEmptyParts));
     }
     if (hasKey(u"web_ui_max_auth_fail_count"_s))
     {
@@ -1289,7 +1289,7 @@ void AppController::setPreferencesAction()
     }
     if (hasKey(u"alternative_webui_path"_s))
     {
-        pref->setWebUIRootFolder(Path(it.value().toString()));
+        pref->setWebUIRootFolder(Path{ it.value().toString() });
     }
     // Security
     if (hasKey(u"web_ui_clickjacking_protection_enabled"_s))
@@ -1403,7 +1403,7 @@ void AppController::setPreferencesAction()
         const auto ifacesIter = std::ranges::find_if(ifaces, [&ifaceValue](const QNetworkInterface& iface) {
             return (!iface.addressEntries().isEmpty()) && (iface.name() == ifaceValue);
         });
-        const QString ifaceName = (ifacesIter != ifaces.cend()) ? ifacesIter->humanReadableName() : QString();
+        const QString ifaceName = (ifacesIter != ifaces.cend()) ? ifacesIter->humanReadableName() : QString{};
 
         session->setNetworkInterface(ifaceValue);
         if (!ifaceName.isEmpty() || ifaceValue.isEmpty())
@@ -1415,7 +1415,7 @@ void AppController::setPreferencesAction()
     if (hasKey(u"current_interface_address"_s))
     {
         const QHostAddress ifaceAddress{ it.value().toString().trimmed() };
-        session->setNetworkInterfaceAddress(ifaceAddress.isNull() ? QString() : ifaceAddress.toString());
+        session->setNetworkInterfaceAddress(ifaceAddress.isNull() ? QString{} : ifaceAddress.toString());
     }
     // Save resume data interval
     if (hasKey(u"save_resume_data_interval"_s))
@@ -1503,7 +1503,7 @@ void AppController::setPreferencesAction()
     // Python executable path
     if (hasKey(u"python_executable_path"_s))
     {
-        pref->setPythonExecutablePath(Path(it.value().toString()));
+        pref->setPythonExecutablePath(Path{ it.value().toString() });
     }
     // Start session paused
     if (hasKey(u"start_paused"_s))
@@ -1716,7 +1716,7 @@ void AppController::setPreferencesAction()
     if (hasKey(u"announce_ip"_s))
     {
         const QHostAddress announceAddr{ it.value().toString().trimmed() };
-        session->setAnnounceIP(announceAddr.isNull() ? QString() : announceAddr.toString());
+        session->setAnnounceIP(announceAddr.isNull() ? QString{} : announceAddr.toString());
     }
     if (hasKey(u"announce_port"_s))
     {
@@ -1767,7 +1767,7 @@ void AppController::setPreferencesAction()
     // Save preferences
     pref->apply();
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void AppController::defaultSavePathAction()
@@ -1778,7 +1778,7 @@ void AppController::defaultSavePathAction()
 void AppController::sendTestEmailAction()
 {
     app()->sendTestEmail();
-    setResult(QString());
+    setResult(QString{});
 }
 
 void AppController::getDirectoryContentAction()
@@ -1788,17 +1788,17 @@ void AppController::getDirectoryContentAction()
     const QString dirPath = params().value(u"dirPath"_s);
     if (dirPath.isEmpty() || dirPath.startsWith(u':'))
     {
-        throw APIError(APIErrorType::BadParams, tr("Invalid directory path"));
+        throw APIError{ APIErrorType::BadParams, tr("Invalid directory path") };
     }
 
     const QDir dir{ dirPath };
     if (!dir.isAbsolute())
     {
-        throw APIError(APIErrorType::BadParams, tr("Invalid directory path"));
+        throw APIError{ APIErrorType::BadParams, tr("Invalid directory path") };
     }
     if (!dir.exists())
     {
-        throw APIError(APIErrorType::NotFound, tr("Directory does not exist"));
+        throw APIError{ APIErrorType::NotFound, tr("Directory does not exist") };
     }
 
     const QString visibility = params().value(u"mode"_s, u"all"_s);
@@ -1816,7 +1816,7 @@ void AppController::getDirectoryContentAction()
         {
             return (QDir::Dirs | QDir::Files);
         }
-        throw APIError(APIErrorType::BadParams, tr("Invalid mode, allowed values: %1").arg(u"all, dirs, files"_s));
+        throw APIError{ APIErrorType::BadParams, tr("Invalid mode, allowed values: %1").arg(u"all, dirs, files"_s) };
     };
 
     const bool withMetadata{ Utils::String::parseBool(params()[u"withMetadata"_s]).value_or(false) };
@@ -1829,7 +1829,7 @@ void AppController::getDirectoryContentAction()
         {
             const QFileInfo fileInfo = it.nextFileInfo();
             QJsonObject fileObject{
-                {                   KEY_FILE_METADATA_NAME,                       Path(fileInfo.fileName()).toString() },
+                {                   KEY_FILE_METADATA_NAME,                       Path{ fileInfo.fileName() }.toString() },
                 {          KEY_FILE_METADATA_CREATION_DATE,    Utils::DateTime::toSecsSinceEpoch(fileInfo.birthTime()) },
                 {       KEY_FILE_METADATA_LAST_ACCESS_DATE,     Utils::DateTime::toSecsSinceEpoch(fileInfo.lastRead()) },
                 { KEY_FILE_METADATA_LAST_MODIFICATION_DATE, Utils::DateTime::toSecsSinceEpoch(fileInfo.lastModified()) },
@@ -1849,7 +1849,7 @@ void AppController::getDirectoryContentAction()
         }
         else
         {
-            ret.append(Path(it.next()).toString());
+            ret.append(Path{ it.next() }.toString());
         }
     }
     setResult(ret);
@@ -1890,11 +1890,11 @@ void AppController::setCookiesAction()
     const auto cookiesJsonDocument = QJsonDocument::fromJson(cookiesParam.toUtf8(), &jsonError);
     if (jsonError.error != QJsonParseError::NoError)
     {
-        throw APIError(APIErrorType::BadParams, jsonError.errorString());
+        throw APIError{ APIErrorType::BadParams, jsonError.errorString() };
     }
     if (!cookiesJsonDocument.isArray())
     {
-        throw APIError(APIErrorType::BadParams, tr("cookies must be array"));
+        throw APIError{ APIErrorType::BadParams, tr("cookies must be array") };
     }
 
     const QJsonArray cookiesJsonArr = cookiesJsonDocument.array();
@@ -1904,7 +1904,7 @@ void AppController::setCookiesAction()
     {
         if (!jsonVal.isObject())
         {
-            throw APIError(APIErrorType::BadParams);
+            throw APIError{ APIErrorType::BadParams };
         }
 
         QNetworkCookie cookie;
@@ -1935,14 +1935,14 @@ void AppController::setCookiesAction()
 
     Net::DownloadManager::instance()->setAllCookies(cookies);
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void AppController::rotateAPIKeyAction()
 {
     const QString key = Utils::APIKey::generate();
 
-    auto* preferences = Preferences::instance();
+    auto* const preferences = Preferences::instance();
     preferences->setWebUIApiKey(key);
     preferences->apply();
 
@@ -1953,7 +1953,7 @@ void AppController::rotateAPIKeyAction()
 
 void AppController::deleteAPIKeyAction()
 {
-    auto* preferences = Preferences::instance();
+    auto* const preferences = Preferences::instance();
     preferences->setWebUIApiKey({});
     preferences->apply();
 }

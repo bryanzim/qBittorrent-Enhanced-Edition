@@ -43,13 +43,13 @@ class InhibitorDBus final : public QObject, public Inhibitor
     Q_DISABLE_COPY_MOVE(InhibitorDBus)
 
 public:
-    InhibitorDBus(QObject* parent = nullptr);
+    explicit InhibitorDBus(QObject* const parent = nullptr);
 
-    bool requestBusy() override;
-    bool requestIdle() override;
+    [[nodiscard]] bool requestBusy() override;
+    [[nodiscard]] bool requestIdle() override;
 
 private slots:
-    void onAsyncReply(QDBusPendingCallWatcher* call);
+    void onAsyncReply(QDBusPendingCallWatcher* const call);
 
 private:
     enum State
@@ -73,6 +73,6 @@ private:
 
     enum State m_state = Error;
     enum State m_intendedState = Idle;
-    uint m_cookie = 0;
+    uint m_cookie = 0U;
     QDBusUnixFileDescriptor m_fd;
 };

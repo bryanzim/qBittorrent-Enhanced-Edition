@@ -39,12 +39,10 @@
 
 #include <algorithm>
 
-
-
 #define SETTINGS_KEY(name) u"TrackerEntriesDialog/" name
 
-TrackerEntriesDialog::TrackerEntriesDialog(QWidget* parent)
-    : QDialog(parent), m_ui(new Ui::TrackerEntriesDialog)
+TrackerEntriesDialog::TrackerEntriesDialog(QWidget* const parent)
+    : QDialog{ parent }, m_ui{ new Ui::TrackerEntriesDialog }
 {
     m_ui->setupUi(this);
 

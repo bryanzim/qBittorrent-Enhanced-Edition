@@ -81,17 +81,17 @@ namespace BitTorrent
         Q_DISABLE_COPY_MOVE(TorrentCreator)
 
     public:
-        explicit TorrentCreator(const TorrentCreatorParams& params, QObject* parent = nullptr);
+        explicit TorrentCreator(const TorrentCreatorParams& params, QObject* const parent = nullptr);
 
-        const TorrentCreatorParams& params() const;
-        bool isInterruptionRequested() const;
+        [[nodiscard]] const TorrentCreatorParams& params() const;
+        [[nodiscard]] bool isInterruptionRequested() const;
 
         void run() override;
 
 #ifdef QBT_USES_LIBTORRENT2
-        static int calculateTotalPieces(const Path& inputPath, int pieceSize, bool ignoreDotfiles, TorrentFormat torrentFormat);
+        [[nodiscard]] static int calculateTotalPieces(const Path& inputPath, const int pieceSize, const bool ignoreDotfiles, const TorrentFormat torrentFormat);
 #else
-        static int calculateTotalPieces(const Path& inputPath, int pieceSize, bool ignoreDotfiles, bool isAlignmentOptimized, int paddedFileSizeLimit);
+        [[nodiscard]] static int calculateTotalPieces(const Path& inputPath, const int pieceSize, const bool ignoreDotfiles, const bool isAlignmentOptimized, const int paddedFileSizeLimit);
 #endif
 
     public slots:
@@ -101,10 +101,10 @@ namespace BitTorrent
         void started();
         void creationFailure(const QString& msg);
         void creationSuccess(const TorrentCreatorResult& result);
-        void progressUpdated(int progress);
+        void progressUpdated(const int progress);
 
     private:
-        void sendProgressSignal(int currentPieceIdx, int totalPieces);
+        void sendProgressSignal(const int currentPieceIdx, const int totalPieces);
         void checkInterruptionRequested() const;
 
         TorrentCreatorParams m_params;

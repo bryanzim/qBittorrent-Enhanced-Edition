@@ -47,7 +47,7 @@ class DesktopIntegration final : public QObject
     Q_DISABLE_COPY_MOVE(DesktopIntegration)
 
 public:
-    explicit DesktopIntegration(QObject* parent = nullptr);
+    explicit DesktopIntegration(QObject* const parent = nullptr);
     ~DesktopIntegration() override;
 
     [[nodiscard]] bool isActive() const;
@@ -58,11 +58,11 @@ public:
     [[nodiscard]] QMenu* menu() const;
 
     [[nodiscard]] bool isNotificationsEnabled() const;
-    void setNotificationsEnabled(bool value);
+    void setNotificationsEnabled(const bool value);
 
     [[nodiscard]] int notificationTimeout() const;
 #ifdef QBT_USES_DBUS
-    void setNotificationTimeout(int value);
+    void setNotificationTimeout(const int value);
 #endif
 
     void showNotification(const QString& title, const QString& msg) const;

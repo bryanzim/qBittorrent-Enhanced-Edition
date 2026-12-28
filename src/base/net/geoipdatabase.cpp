@@ -38,6 +38,7 @@
 #include <QHostAddress>
 #include <QVariant>
 
+#include <array>
 #include <cstring>
 
 namespace
@@ -45,7 +46,7 @@ namespace
     const qint32 MAX_FILE_SIZE = 64 * 1024 * 1024;
     const quint32 MAX_METADATA_SIZE = 128U * 1024U;
     const QByteArray METADATA_BEGIN_MARK = QByteArrayLiteral("\xab\xcd\xefMaxMind.com");
-    const char DATA_SECTION_SEPARATOR[16] = { 0 };
+    constexpr std::array<char, 16U> DATA_SECTION_SEPARATOR{};
 
     enum class DataType
     {
@@ -101,7 +102,7 @@ GeoIPDatabase* GeoIPDatabase::load(const Path& filename, QString& error)
         return nullptr;
     }
 
-    auto* db = new GeoIPDatabase(data);
+    auto* const db = new GeoIPDatabase{ data };
     if (!db->parseMetadata(db->readMetadata(), error) || !db->loadDB(error))
     {
         delete db;
@@ -122,7 +123,7 @@ GeoIPDatabase* GeoIPDatabase::load(const QByteArray& data, QString& error)
         return nullptr;
     }
 
-    auto* db = new GeoIPDatabase(data);
+    auto* const db = new GeoIPDatabase{ data };
     if (!db->parseMetadata(db->readMetadata(), error) || !db->loadDB(error))
     {
         delete db;
@@ -165,7 +166,7 @@ QString GeoIPDatabase::lookup(const QHostAddress& hostAddr) const
             }
 
             quint32 id = 0U;
-            auto* idPtr = reinterpret_cast<uchar*>(&id);
+            auto* const idPtr = reinterpret_cast<uchar*>(&id);
             std::memcpy(&idPtr[4 - m_recordBytes], ptr, m_recordBytes);
             fromBigEndian(idPtr, 4);
 
@@ -178,8 +179,8 @@ QString GeoIPDatabase::lookup(const QHostAddress& hostAddr) const
                 QString country = m_countries.value(id);
                 if (country.isEmpty())
                 {
-                    const quint32 offset = id - m_nodeCount - sizeof(DATA_SECTION_SEPARATOR);
-                    quint32 tmp = offset + m_indexSize + sizeof(DATA_SECTION_SEPARATOR);
+                    const quint32 offset = id - m_nodeCount - DATA_SECTION_SEPARATOR.size();
+                    const quint32 tmp = offset + m_indexSize + DATA_SECTION_SEPARATOR.size();
                     const QVariant val = readDataField(tmp);
                     if (val.userType() == QMetaType::QVariantHash)
                     {
@@ -276,8 +277,8 @@ bool GeoIPDatabase::loadDB(QString& error) const
 
     const int nodeSize = m_recordSize / 4; // in bytes
     const int indexSize = m_nodeCount * nodeSize;
-    const int totalSize = indexSize + sizeof(DATA_SECTION_SEPARATOR);
-    if ((m_data.size() < totalSize) || (std::memcmp((m_data.constData() + indexSize), DATA_SECTION_SEPARATOR, sizeof(DATA_SECTION_SEPARATOR)) != 0))
+    const int totalSize = indexSize + static_cast<int>(DATA_SECTION_SEPARATOR.size());
+    if ((m_data.size() < totalSize) || (std::memcmp((m_data.constData() + indexSize), DATA_SECTION_SEPARATOR.data(), DATA_SECTION_SEPARATOR.size()) != 0))
     {
         error = tr("Database corrupted: no data section found.");
         return false;
@@ -304,7 +305,7 @@ QVariantHash GeoIPDatabase::readMetadata() const
         {
             index += (m_data.size() - MAX_METADATA_SIZE); // from begin of all data
         }
-        auto offset = static_cast<quint32>(index + METADATA_BEGIN_MARK.size());
+        const auto offset = static_cast<quint32>(index + METADATA_BEGIN_MARK.size());
         const QVariant metadata = readDataField(offset);
         if (metadata.userType() == QMetaType::QVariantHash)
         {
@@ -329,7 +330,7 @@ QVariant GeoIPDatabase::readDataField(quint32& offset) const
     {
         usePointer = true;
         // convert offset from data section to global
-        locOffset = descr.offset + (m_nodeCount * m_recordSize / 4) + sizeof(DATA_SECTION_SEPARATOR);
+        locOffset = descr.offset + (m_nodeCount * m_recordSize / 4) + DATA_SECTION_SEPARATOR.size();
         if (!readDataFieldDescriptor(locOffset, descr))
         {
             return {};
@@ -413,7 +414,7 @@ QVariant GeoIPDatabase::readDataField(quint32& offset) const
 
 bool GeoIPDatabase::readDataFieldDescriptor(quint32& offset, DataFieldDescriptor& out) const
 {
-    auto* dataPtr = reinterpret_cast<const uchar*>(m_data.constData()) + offset;
+    auto* const dataPtr = reinterpret_cast<const uchar*>(m_data.constData()) + offset;
     const qsizetype availSize = m_data.size() - offset;
     if (availSize < 1)
     {
@@ -498,7 +499,7 @@ bool GeoIPDatabase::readDataFieldDescriptor(quint32& offset, DataFieldDescriptor
     return true;
 }
 
-void GeoIPDatabase::fromBigEndian([[maybe_unused]] uchar* buf, [[maybe_unused]] const quint32 len) const
+void GeoIPDatabase::fromBigEndian(uchar* const buf, const quint32 len) const
 {
 #if (Q_BYTE_ORDER == Q_LITTLE_ENDIAN)
     std::reverse(buf, buf + len);
@@ -558,7 +559,7 @@ QVariant GeoIPDatabase::readPlainValue(quint32& offset, const quint8 len) const
     if ((len > 0) && ((len <= sizeof(T)) && (availSize >= len)))
     {
         // copy input data to last 'len' bytes of 'value'
-        uchar* dst = reinterpret_cast<uchar*>(&value) + (sizeof(T) - len);
+        uchar* const dst = reinterpret_cast<uchar*>(&value) + (sizeof(T) - len);
         std::memcpy(dst, data, len);
         fromBigEndian(reinterpret_cast<uchar*>(&value), sizeof(T));
         offset += len;

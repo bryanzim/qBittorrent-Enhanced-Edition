@@ -34,8 +34,8 @@
 
 #include <QString>
 
-AuthController::AuthController(ISessionManager* sessionManager, IApplication* app, QObject* parent)
-    : APIController(app, parent), m_sessionManager{ sessionManager }
+AuthController::AuthController(ISessionManager* const sessionManager, IApplication* const app, QObject* const parent)
+    : APIController{ app, parent }, m_sessionManager{ sessionManager }
 {
 }
 
@@ -54,12 +54,12 @@ void AuthController::loginAction()
     }
     else
     {
-        throw APIError(APIErrorType::Unauthorized);
+        throw APIError{ APIErrorType::Unauthorized };
     }
 }
 
 void AuthController::logoutAction()
 {
     m_sessionManager->sessionEnd();
-    setResult(QString());
+    setResult(QString{});
 }

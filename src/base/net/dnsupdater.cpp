@@ -42,15 +42,15 @@ using namespace Net;
 
 const std::chrono::seconds IP_CHECK_INTERVAL = 30min;
 
-DNSUpdater::DNSUpdater(QObject* parent)
-    : QObject(parent)
+DNSUpdater::DNSUpdater(QObject* const parent)
+    : QObject{ parent }
 {
     updateCredentials();
 
     // Load saved settings from previous session
     const Preferences* const pref = Preferences::instance();
     m_lastIPCheckTime = pref->getDNSLastUpd();
-    m_lastIP = QHostAddress(pref->getDNSLastIP());
+    m_lastIP = QHostAddress{ pref->getDNSLastIP() };
 
     // Start IP checking timer
     m_ipCheckTimer.setInterval(IP_CHECK_INTERVAL);
@@ -77,7 +77,7 @@ void DNSUpdater::checkPublicIP()
     Q_ASSERT(m_state == OK);
 
     DownloadManager::instance()->download(
-        DownloadRequest(u"https://checkip.dyndns.org"_s).userAgent(QStringLiteral("qBittorrent Enhanced/" QBT_VERSION_2)), Preferences::instance()->useProxyForGeneralPurposes(), this, &DNSUpdater::ipRequestFinished);
+        DownloadRequest{ u"https://checkip.dyndns.org"_s }.userAgent(QStringLiteral("qBittorrent Enhanced/" QBT_VERSION_2)), Preferences::instance()->useProxyForGeneralPurposes(), this, &DNSUpdater::ipRequestFinished);
 
     m_lastIPCheckTime = QDateTime::currentDateTime();
 }
@@ -91,7 +91,7 @@ void DNSUpdater::ipRequestFinished(const DownloadResult& result)
     }
 
     // Parse response
-    const QRegularExpressionMatch ipRegexMatch = QRegularExpression(u"Current IP Address:\\s+([^<]+)</body>"_s).match(QString::fromUtf8(result.data));
+    const QRegularExpressionMatch ipRegexMatch = QRegularExpression{ u"Current IP Address:\\s+([^<]+)</body>"_s }.match(QString::fromUtf8(result.data));
     if (ipRegexMatch.hasMatch())
     {
         const QString ipStr = ipRegexMatch.captured(1);
@@ -124,7 +124,7 @@ void DNSUpdater::updateDNSService()
 
     m_lastIPCheckTime = QDateTime::currentDateTime();
     DownloadManager::instance()->download(
-        DownloadRequest(getUpdateUrl()).userAgent(QStringLiteral("qBittorrent Enhanced/" QBT_VERSION_2)), Preferences::instance()->useProxyForGeneralPurposes(), this, &DNSUpdater::ipUpdateFinished);
+        DownloadRequest{ getUpdateUrl() }.userAgent(QStringLiteral("qBittorrent Enhanced/" QBT_VERSION_2)), Preferences::instance()->useProxyForGeneralPurposes(), this, &DNSUpdater::ipUpdateFinished);
 }
 
 QString DNSUpdater::getUpdateUrl() const
@@ -151,7 +151,7 @@ QString DNSUpdater::getUpdateUrl() const
     }
     url.setPath(u"/nic/update"_s);
 
-    QUrlQuery urlQuery(url);
+    QUrlQuery urlQuery{ url };
     urlQuery.addQueryItem(u"hostname"_s, m_domain);
     urlQuery.addQueryItem(u"myip"_s, m_lastIP.toString());
     url.setQuery(urlQuery);
@@ -250,7 +250,7 @@ void DNSUpdater::updateCredentials()
     if (m_domain != pref->getDynDomainName())
     {
         m_domain = pref->getDynDomainName();
-        const QRegularExpressionMatch domainRegexMatch = QRegularExpression(u"^(?:(?!\\d|-)[a-zA-Z0-9\\-]{1,63}\\.)+[a-zA-Z]{2,}$"_s).match(m_domain);
+        const QRegularExpressionMatch domainRegexMatch = QRegularExpression{ u"^(?:(?!\\d|-)[a-zA-Z0-9\\-]{1,63}\\.)+[a-zA-Z]{2,}$"_s }.match(m_domain);
         if (!domainRegexMatch.hasMatch())
         {
             LogMsg(tr("Dynamic DNS error: supplied domain name is invalid."), Log::CRITICAL);

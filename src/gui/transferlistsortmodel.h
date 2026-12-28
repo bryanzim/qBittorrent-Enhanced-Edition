@@ -45,11 +45,11 @@ class TransferListSortModel final : public QSortFilterProxyModel
     Q_DISABLE_COPY_MOVE(TransferListSortModel)
 
 public:
-    explicit TransferListSortModel(QObject* parent = nullptr);
+    explicit TransferListSortModel(QObject* const parent = nullptr);
 
-    void sort(int column, Qt::SortOrder order = Qt::AscendingOrder) override;
+    void sort(const int column, const Qt::SortOrder order = Qt::AscendingOrder) override;
 
-    void setStatusFilter(TorrentFilter::Status status);
+    void setStatusFilter(const TorrentFilter::Status status);
     void setCategoryFilter(const QString& category);
     void disableCategoryFilter();
     void setTagFilter(const Tag& tag);
@@ -58,11 +58,11 @@ public:
     void setAnnounceStatusFilter(const std::optional<BitTorrent::TorrentAnnounceStatus>& announceStatus);
 
 private:
-    int compare(const QModelIndex& left, const QModelIndex& right) const;
+    [[nodiscard]] int compare(const QModelIndex& left, const QModelIndex& right) const;
 
-    bool lessThan(const QModelIndex& left, const QModelIndex& right) const override;
-    bool filterAcceptsRow(int sourceRow, const QModelIndex& sourceParent) const override;
-    bool matchFilter(int sourceRow, const QModelIndex& sourceParent) const;
+    [[nodiscard]] bool lessThan(const QModelIndex& left, const QModelIndex& right) const override;
+    [[nodiscard]] bool filterAcceptsRow(const int sourceRow, const QModelIndex& sourceParent) const override;
+    [[nodiscard]] bool matchFilter(const int sourceRow, const QModelIndex& sourceParent) const;
 
     TorrentFilter m_filter;
     CachedSettingValue<int> m_subSortColumn;

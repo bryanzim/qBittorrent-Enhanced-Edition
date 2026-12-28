@@ -43,7 +43,7 @@ namespace
     public:
         using result_type = std::uint32_t;
 
-        RandomLayer()
+        explicit RandomLayer()
             : m_processPrng{ Utils::OS::loadWinAPI<PPROCESSPRNG>(u"BCryptPrimitives.dll"_s, "ProcessPrng") }
         {
             if (!m_processPrng)
@@ -52,19 +52,19 @@ namespace
             }
         }
 
-        static constexpr result_type min()
+        [[nodiscard]] static constexpr result_type min()
         {
             return std::numeric_limits<result_type>::min();
         }
 
-        static constexpr result_type max()
+        [[nodiscard]] static constexpr result_type max()
         {
             return std::numeric_limits<result_type>::max();
         }
 
         result_type operator()() const
         {
-            result_type buf = 0;
+            result_type buf{ 0U };
             const bool result = m_processPrng(reinterpret_cast<PBYTE>(&buf), sizeof(buf));
             if (!result)
             {

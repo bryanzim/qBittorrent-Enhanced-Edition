@@ -54,9 +54,9 @@ class UIThemeSource
 public:
     virtual ~UIThemeSource() = default;
 
-    [[nodiscard]] virtual QColor getColor(const QString& colorId, ColorMode colorMode) const = 0;
-    [[nodiscard]] virtual Path getIconPath(const QString& iconId, ColorMode colorMode) const = 0;
-    virtual QByteArray readStyleSheet() = 0;
+    [[nodiscard]] virtual QColor getColor(const QString& colorId, const ColorMode colorMode) const = 0;
+    [[nodiscard]] virtual Path getIconPath(const QString& iconId, const ColorMode colorMode) const = 0;
+    [[nodiscard]] virtual QByteArray readStyleSheet() = 0;
 };
 
 class DefaultThemeSource final : public UIThemeSource
@@ -64,12 +64,12 @@ class DefaultThemeSource final : public UIThemeSource
     Q_DECLARE_TR_FUNCTIONS(DefaultThemeSource)
 
 public:
-    DefaultThemeSource();
+    explicit DefaultThemeSource();
 
-    QByteArray readStyleSheet() override;
-    [[nodiscard]] QColor getColor(const QString& colorId, ColorMode colorMode) const override;
-    [[nodiscard]] Path getIconPath(const QString& iconId, ColorMode colorMode) const override;
-    [[nodiscard]] Path getDefaultIconPath(const QString& iconId, ColorMode colorMode) const;
+    [[nodiscard]] QByteArray readStyleSheet() override;
+    [[nodiscard]] QColor getColor(const QString& colorId, const ColorMode colorMode) const override;
+    [[nodiscard]] Path getIconPath(const QString& iconId, const ColorMode colorMode) const override;
+    [[nodiscard]] Path getDefaultIconPath(const QString& iconId, const ColorMode colorMode) const;
 
 private:
     void loadColors();
@@ -84,9 +84,9 @@ class CustomThemeSource : public UIThemeSource
     Q_DECLARE_TR_FUNCTIONS(CustomThemeSource)
 
 public:
-    [[nodiscard]] QColor getColor(const QString& colorId, ColorMode colorMode) const override;
-    [[nodiscard]] Path getIconPath(const QString& iconId, ColorMode colorMode) const override;
-    QByteArray readStyleSheet() override;
+    [[nodiscard]] QColor getColor(const QString& colorId, const ColorMode colorMode) const override;
+    [[nodiscard]] Path getIconPath(const QString& iconId, const ColorMode colorMode) const override;
+    [[nodiscard]] QByteArray readStyleSheet() override;
 
 protected:
     explicit CustomThemeSource(const Path& themeRootPath);
@@ -106,7 +106,7 @@ private:
 class QRCThemeSource final : public CustomThemeSource
 {
 public:
-    QRCThemeSource();
+    explicit QRCThemeSource();
 };
 
 class FolderThemeSource : public CustomThemeSource
@@ -114,7 +114,7 @@ class FolderThemeSource : public CustomThemeSource
 public:
     explicit FolderThemeSource(const Path& folderPath);
 
-    QByteArray readStyleSheet() override;
+    [[nodiscard]] QByteArray readStyleSheet() override;
 
 private:
     const Path m_folder;

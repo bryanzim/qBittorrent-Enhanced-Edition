@@ -60,7 +60,7 @@ public:
         NB_COLUMNS
     };
 
-    PreviewSelectDialog(QWidget* parent, const BitTorrent::Torrent* torrent);
+    PreviewSelectDialog(QWidget* const parent, const BitTorrent::Torrent* const torrent);
     ~PreviewSelectDialog();
 
 signals:
@@ -71,7 +71,7 @@ private slots:
     void displayColumnHeaderMenu();
 
 private:
-    void showEvent(QShowEvent* event) override;
+    void showEvent(QShowEvent* const event) override;
 
     void loadWindowState();
     void saveWindowState();

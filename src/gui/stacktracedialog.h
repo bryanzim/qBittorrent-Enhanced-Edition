@@ -42,7 +42,7 @@ class StacktraceDialog : public QDialog
     Q_DISABLE_COPY_MOVE(StacktraceDialog)
 
 public:
-    explicit StacktraceDialog(QWidget* parent = nullptr);
+    explicit StacktraceDialog(QWidget* const parent = nullptr);
     ~StacktraceDialog() override;
 
     void setText(const QString& signalName, const QString& stacktrace);

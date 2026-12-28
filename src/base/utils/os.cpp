@@ -30,20 +30,8 @@
 
 #include "os.h"
 
-#ifdef Q_OS_WIN
-#include <ShlObj.h>
-#include <powrprof.h>
-
-#include <Windows.h>
-
-#include <algorithm>
-#endif // Q_OS_WIN
-
-#ifdef Q_OS_MACOS
-#include <Carbon/Carbon.h>
-#include <CoreFoundation/CoreFoundation.h>
-#include <CoreServices/CoreServices.h>
-#endif // Q_OS_MACOS
+#include "base/global.h"
+#include "base/types.h"
 
 #include <QScopeGuard>
 
@@ -55,8 +43,20 @@
 #include <QCoreApplication>
 #endif // Q_OS_WIN
 
-#include "base/global.h"
-#include "base/types.h"
+#ifdef Q_OS_WIN
+#include <Windows.h>
+#include <powrprof.h>
+#include <ShlObj.h>
+#elif defined(Q_OS_MACOS)
+#include <Carbon/Carbon.h>
+#include <CoreFoundation/CoreFoundation.h>
+#include <CoreServices/CoreServices.h>
+#endif
+
+#ifdef Q_OS_WIN
+#include <algorithm>
+#include <array>
+#endif // Q_OS_WIN
 
 void Utils::OS::shutdownComputer([[maybe_unused]] const ShutdownDialogAction& action)
 {
@@ -253,9 +253,9 @@ void Utils::OS::shutdownComputer([[maybe_unused]] const ShutdownDialogAction& ac
 Path Utils::OS::windowsSystemPath()
 {
     static const Path path = []() -> Path {
-        WCHAR systemPath[MAX_PATH] = { 0 };
-        ::GetSystemDirectoryW(systemPath, sizeof(systemPath) / sizeof(WCHAR));
-        return Path(QString::fromWCharArray(systemPath));
+        std::array<WCHAR, MAX_PATH> systemPath{};
+        ::GetSystemDirectoryW(systemPath.data(), static_cast<UINT>(systemPath.size()));
+        return Path{ QString::fromWCharArray(systemPath.data()) };
     }();
     return path;
 }
@@ -334,7 +334,7 @@ bool Utils::OS::applyMarkOfTheWeb(const Path& file, const QString& url)
         ::GetFileSizeEx(handle, &streamSize) && (streamSize.QuadPart > 0))
     {
         const DWORD expectedReadSize = std::min<LONGLONG>(streamSize.QuadPart, 1024);
-        QByteArray buf{ static_cast<qsizetype>(expectedReadSize), '\0' };
+        QByteArray buf(static_cast<qsizetype>(expectedReadSize), '\0');
 
         if (DWORD actualReadSize = 0;
             ::ReadFile(handle, buf.data(), expectedReadSize, &actualReadSize, nullptr) && (actualReadSize == expectedReadSize))

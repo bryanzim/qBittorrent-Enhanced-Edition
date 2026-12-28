@@ -44,12 +44,12 @@ class ApplicationInstanceManager final : public QObject
     Q_DISABLE_COPY_MOVE(ApplicationInstanceManager)
 
 public:
-    explicit ApplicationInstanceManager(const Path& instancePath, QObject* parent = nullptr);
+    explicit ApplicationInstanceManager(const Path& instancePath, QObject* const parent = nullptr);
 
     [[nodiscard]] bool isFirstInstance() const;
 
 public slots:
-    bool sendMessage(const QString& message, std::chrono::milliseconds timeout = 5000ms);
+    [[nodiscard]] bool sendMessage(const QString& message, const std::chrono::milliseconds timeout = 5000ms);
 
 signals:
     void messageReceived(const QString& message);

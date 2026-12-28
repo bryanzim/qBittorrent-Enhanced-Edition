@@ -40,11 +40,11 @@
 
 #define SETTINGS_KEY(name) u"CookiesDialog/" name
 
-CookiesDialog::CookiesDialog(QWidget* parent)
-    : QDialog(parent)
-    , m_ui(new Ui::CookiesDialog)
-    , m_cookiesModel(new CookiesModel(Net::DownloadManager::instance()->allCookies(), this))
-    , m_storeViewState("GUI/Qt6/" SETTINGS_KEY(u"ViewState"_s))
+CookiesDialog::CookiesDialog(QWidget* const parent)
+    : QDialog{ parent }
+    , m_ui{ new Ui::CookiesDialog }
+    , m_cookiesModel{ new CookiesModel{ Net::DownloadManager::instance()->allCookies(), this } }
+    , m_storeViewState{ "GUI/Qt6/" SETTINGS_KEY(u"ViewState"_s) }
 {
     m_ui->setupUi(this);
 

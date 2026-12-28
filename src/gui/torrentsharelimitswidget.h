@@ -51,16 +51,16 @@ public:
         Category
     };
 
-    explicit TorrentShareLimitsWidget(QWidget* parent = nullptr);
+    explicit TorrentShareLimitsWidget(QWidget* const parent = nullptr);
     ~TorrentShareLimitsWidget() override;
 
-    void setRatioLimit(qreal ratioLimit);
-    void setSeedingTimeLimit(int seedingTimeLimit);
-    void setInactiveSeedingTimeLimit(int inactiveSeedingTimeLimit);
-    void setShareLimitsMode(BitTorrent::ShareLimitsMode mode);
-    void setShareLimitAction(BitTorrent::ShareLimitAction action);
+    void setRatioLimit(const qreal ratioLimit);
+    void setSeedingTimeLimit(const int seedingTimeLimit);
+    void setInactiveSeedingTimeLimit(const int inactiveSeedingTimeLimit);
+    void setShareLimitsMode(const BitTorrent::ShareLimitsMode mode);
+    void setShareLimitAction(const BitTorrent::ShareLimitAction action);
 
-    void setDefaults(UsedDefaults usedDefaults, const BitTorrent::ShareLimits& shareLimits);
+    void setDefaults(const UsedDefaults usedDefaults, const BitTorrent::ShareLimits& shareLimits);
 
     [[nodiscard]] std::optional<qreal> ratioLimit() const;
     [[nodiscard]] std::optional<int> seedingTimeLimit() const;
@@ -69,9 +69,9 @@ public:
     [[nodiscard]] std::optional<BitTorrent::ShareLimitAction> shareLimitAction() const;
 
 private:
-    void onRatioLimitModeChanged(int currentIndex, int previousIndex);
-    void onSeedingTimeLimitModeChanged(int currentIndex, int previousIndex);
-    void onInactiveSeedingTimeLimitModeChanged(int currentIndex, int previousIndex);
+    void onRatioLimitModeChanged(const int currentIndex, const int previousIndex);
+    void onSeedingTimeLimitModeChanged(const int currentIndex, const int previousIndex);
+    void onInactiveSeedingTimeLimitModeChanged(const int currentIndex, const int previousIndex);
     void resetDefaultItemsText();
 
     Ui::TorrentShareLimitsWidget* m_ui = nullptr;

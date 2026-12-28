@@ -46,7 +46,7 @@ class SearchController : public APIController
     Q_DISABLE_COPY_MOVE(SearchController)
 
 public:
-    SearchController(SearchJobManager* searchJobManager, IApplication* app, QObject* parent = nullptr);
+    SearchController(SearchJobManager* const searchJobManager, IApplication* const app, QObject* const parent = nullptr);
 
 private slots:
     void startAction();
@@ -64,7 +64,7 @@ private slots:
 private:
     void checkForUpdatesFinished(const QHash<QString, SearchPluginVersion>& updateInfo);
     void checkForUpdatesFailed(const QString& reason);
-    [[nodiscard]] QJsonObject getResults(const QList<SearchResult>& searchResults, bool isSearchActive, int totalResults) const;
+    [[nodiscard]] QJsonObject getResults(const QList<SearchResult>& searchResults, const bool isSearchActive, const int totalResults) const;
     [[nodiscard]] QJsonArray getPluginsInfo(const QStringList& plugins) const;
 
     SearchJobManager* m_searchJobManager = nullptr;

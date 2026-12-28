@@ -31,13 +31,11 @@
 
 #include <QtSystemDetection>
 
-#ifdef Q_OS_WIN
-#include <ShlObj.h>
-
-#include <objbase.h>
-
-#include <shellapi.h>
-#endif
+#include "base/global.h"
+#include "base/path.h"
+#include "base/tag.h"
+#include "base/utils/fs.h"
+#include "base/utils/version.h"
 
 #include <QApplication>
 #include <QDesktopServices>
@@ -62,19 +60,21 @@
 #include <QDBusPendingReply>
 #endif
 
-#include "base/global.h"
-#include "base/path.h"
-#include "base/tag.h"
-#include "base/utils/fs.h"
-#include "base/utils/version.h"
+#ifdef Q_OS_WIN
+
+#include <objbase.h>
+#include <ShlObj.h>
+
+#include <shellapi.h>
+#endif
 
 namespace
 {
-    QUrl toURL(const Path& path)
+    [[nodiscard]] QUrl toURL(const Path& path)
     {
         // Hack to access samba shares with QDesktopServices::openUrl
         return path.data().startsWith(u"//")
-                   ? QUrl(u"file:" + path.data())
+                   ? QUrl{ u"file:" + path.data() }
                    : QUrl::fromLocalFile(path.data());
     }
 
@@ -93,10 +93,10 @@ namespace
         // detect and invoke file manager directly
         const int lineMaxLength = 64;
 
-        auto lookupProc = new QProcess;
+        auto* const lookupProc = new QProcess;
         lookupProc->setProcessChannelMode(QProcess::ForwardedErrorChannel);
         lookupProc->setUnixProcessParameters(QProcess::UnixProcessFlag::CloseFileDescriptors);
-        QObject::connect(lookupProc, &QProcess::finished, lookupProc, [path, lookupProc](int, QProcess::ExitStatus) {
+        QObject::connect(lookupProc, &QProcess::finished, lookupProc, [path, lookupProc]([[maybe_unused]] const int exitCode, [[maybe_unused]] const QProcess::ExitStatus exitStatus) {
             lookupProc->deleteLater();
 
             const auto output = QString::fromLocal8Bit(lookupProc->readLine(lineMaxLength).simplified());
@@ -106,18 +106,18 @@ namespace
             }
             else if ((output == u"nautilus.desktop") || (output == u"org.gnome.Nautilus.desktop") || (output == u"nautilus-folder-handler.desktop"))
             {
-                auto deProcess = new QProcess;
+                auto* const deProcess = new QProcess;
                 deProcess->setProcessChannelMode(QProcess::ForwardedErrorChannel);
                 deProcess->setUnixProcessParameters(QProcess::UnixProcessFlag::CloseFileDescriptors);
-                QObject::connect(deProcess, &QProcess::finished, deProcess, [deProcess, path](int, QProcess::ExitStatus) {
+                QObject::connect(deProcess, &QProcess::finished, deProcess, [deProcess, path]([[maybe_unused]] const int exitCode, [[maybe_unused]] const QProcess::ExitStatus exitStatus) {
                     deProcess->deleteLater();
 
                     const auto nautilusVerStr = QString::fromLocal8Bit(deProcess->readLine(lineMaxLength))
-                                                    .remove(QRegularExpression(u"[^0-9.]"_s));
+                                                    .remove(QRegularExpression{ u"[^0-9.]"_s });
                     using NautilusVersion = Utils::Version<3>;
                     const QString pathParam = (Utils::Fs::isDir(path) ? path.parentPath() : path).toString();
 
-                    if (NautilusVersion::fromString(nautilusVerStr, NautilusVersion{ 1, 0, 0 }) > NautilusVersion(3, 28, 0))
+                    if (NautilusVersion::fromString(nautilusVerStr, NautilusVersion{ 1, 0, 0 }) > NautilusVersion{ 3, 28, 0 })
                     {
                         startDetached(u"nautilus"_s, { pathParam });
                     }
@@ -159,7 +159,7 @@ QPixmap Utils::Gui::scaledPixmap(const Path& path, const int height)
     return (height == 0) ? pixmap : pixmap.scaledToHeight(height, Qt::SmoothTransformation);
 }
 
-QSize Utils::Gui::smallIconSize(const QWidget* widget)
+QSize Utils::Gui::smallIconSize(const QWidget* const widget)
 {
     // Get DPI scaled icon size (device-dependent), see QT source
     // under a 1080p screen is usually 16x16
@@ -167,13 +167,13 @@ QSize Utils::Gui::smallIconSize(const QWidget* widget)
     return { s, s };
 }
 
-QSize Utils::Gui::mediumIconSize(const QWidget* widget)
+QSize Utils::Gui::mediumIconSize(const QWidget* const widget)
 {
     // under a 1080p screen is usually 24x24
     return ((smallIconSize(widget) + largeIconSize(widget)) / 2);
 }
 
-QSize Utils::Gui::largeIconSize(const QWidget* widget)
+QSize Utils::Gui::largeIconSize(const QWidget* const widget)
 {
     // Get DPI scaled icon size (device-dependent), see QT source
     // under a 1080p screen is usually 32x32
@@ -181,7 +181,7 @@ QSize Utils::Gui::largeIconSize(const QWidget* widget)
     return { s, s };
 }
 
-QPoint Utils::Gui::screenCenter(const QWidget* w)
+QPoint Utils::Gui::screenCenter(const QWidget* const w)
 {
     // Returns the QPoint which the widget will be placed center on screen (where parent resides)
 
@@ -190,22 +190,22 @@ QPoint Utils::Gui::screenCenter(const QWidget* w)
         return {};
     }
 
-    QRect r = QGuiApplication::primaryScreen()->availableGeometry();
+    const QRect r = QGuiApplication::primaryScreen()->availableGeometry();
     const QPoint primaryScreenCenter{ (r.x() + (r.width() - w->frameSize().width()) / 2), (r.y() + (r.height() - w->frameSize().height()) / 2) };
 
-    const QWidget* parent = w->parentWidget();
+    const QWidget* const parent = w->parentWidget();
     if (!parent)
     {
         return primaryScreenCenter;
     }
 
-    const QWindow* window = parent->window()->windowHandle();
+    const QWindow* const window = parent->window()->windowHandle();
     if (!window)
     {
         return primaryScreenCenter;
     }
 
-    const QScreen* screen = window->screen();
+    const QScreen* const screen = window->screen();
     if (!screen)
     {
         return primaryScreenCenter;
@@ -221,7 +221,7 @@ void Utils::Gui::openPath(const Path& path)
     const QUrl url = toURL(path);
 
 #ifdef Q_OS_WIN
-    auto* thread = QThread::create([path]() {
+    auto* const thread = QThread::create([path]() {
         if (SUCCEEDED(::CoInitializeEx(nullptr, (COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE))))
         {
             const std::wstring pathWStr = path.toString().toStdWString();
@@ -251,7 +251,7 @@ void Utils::Gui::openFolderSelect(const Path& path)
     }
 
 #ifdef Q_OS_WIN
-    auto* thread = QThread::create([path]() {
+    auto* const thread = QThread::create([path]() {
         if (SUCCEEDED(::CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE)))
         {
             const std::wstring pathWStr = path.toString().toStdWString();
@@ -275,9 +275,9 @@ void Utils::Gui::openFolderSelect(const Path& path)
     if (fmInterface.isValid())
     {
         const QStringList params = { toURL(path).toString() };
-        const QDBusPendingCall pcall = fmInterface.asyncCall(u"ShowItems"_s, params, QString());
-        auto watcher = new QDBusPendingCallWatcher(pcall);
-        QObject::connect(watcher, &QDBusPendingCallWatcher::finished, watcher, [path](QDBusPendingCallWatcher* watcher) {
+        const QDBusPendingCall pcall = fmInterface.asyncCall(u"ShowItems"_s, params, QString{});
+        auto* const watcher = new QDBusPendingCallWatcher{ pcall };
+        QObject::connect(watcher, &QDBusPendingCallWatcher::finished, watcher, [path](QDBusPendingCallWatcher* const watcher) {
             watcher->deleteLater();
 
             const QDBusPendingReply reply = *watcher;
@@ -320,5 +320,5 @@ Tag Utils::Gui::widgetTextToTag(const QString& text)
         cleanedText.append(c);
     }
 
-    return Tag(cleanedText);
+    return Tag{ cleanedText };
 }

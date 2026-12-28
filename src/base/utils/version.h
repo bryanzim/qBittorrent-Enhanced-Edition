@@ -52,7 +52,7 @@ namespace Utils
     public:
         using ThisType = Version<N, Mandatory>;
 
-        constexpr Version() = default;
+        explicit constexpr Version() = default;
 
         explicit Version(const QStringView string)
         {
@@ -138,17 +138,17 @@ namespace Utils
             return res;
         }
 
-        friend constexpr bool operator==(const ThisType& left, const ThisType& right)
+        [[nodiscard]] friend constexpr bool operator==(const ThisType& left, const ThisType& right)
         {
             return (left.m_components == right.m_components);
         }
 
-        friend constexpr bool operator<(const ThisType& left, const ThisType& right)
+        [[nodiscard]] friend constexpr bool operator<(const ThisType& left, const ThisType& right)
         {
             return (left.m_components < right.m_components);
         }
 
-        static Version fromString(const QStringView string, const Version& defaultVersion = {})
+        [[nodiscard]] static Version fromString(const QStringView string, const Version& defaultVersion = Version{})
         {
             const QList<QStringView> stringParts = string.split(u'.');
             const qsizetype count = stringParts.size();
@@ -177,19 +177,19 @@ namespace Utils
     };
 
     template <int N, int Mandatory>
-    constexpr bool operator>(const Version<N, Mandatory>& left, const Version<N, Mandatory>& right)
+    [[nodiscard]] constexpr bool operator>(const Version<N, Mandatory>& left, const Version<N, Mandatory>& right)
     {
         return (right < left);
     }
 
     template <int N, int Mandatory>
-    constexpr bool operator<=(const Version<N, Mandatory>& left, const Version<N, Mandatory>& right)
+    [[nodiscard]] constexpr bool operator<=(const Version<N, Mandatory>& left, const Version<N, Mandatory>& right)
     {
         return !(left > right);
     }
 
     template <int N, int Mandatory>
-    constexpr bool operator>=(const Version<N, Mandatory>& left, const Version<N, Mandatory>& right)
+    [[nodiscard]] constexpr bool operator>=(const Version<N, Mandatory>& left, const Version<N, Mandatory>& right)
     {
         return !(left < right);
     }

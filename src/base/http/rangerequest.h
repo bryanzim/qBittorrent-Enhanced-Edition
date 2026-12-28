@@ -47,5 +47,5 @@ namespace Http
     // - qint64: suffix length
     using RangeRequest = std::variant<Range, qint64>;
 
-    std::optional<RangeRequest> parseRangeHeader(QStringView rangeHeader);
+    [[nodiscard]] std::optional<RangeRequest> parseRangeHeader(const QStringView rangeHeader);
 }

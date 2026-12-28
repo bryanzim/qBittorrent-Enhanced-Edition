@@ -60,30 +60,30 @@ namespace Utils::Misc
         Minutes
     };
 
-    QString parseHtmlLinks(const QString& rawText);
+    [[nodiscard]] QString parseHtmlLinks(const QString& rawText);
 
-    QString osName();
-    QString boostVersionString();
-    QString libtorrentVersionString();
-    QString opensslVersionString();
-    QString qtVersionString();
-    QString zlibVersionString();
+    [[nodiscard]] QString osName();
+    [[nodiscard]] QString boostVersionString();
+    [[nodiscard]] QString libtorrentVersionString();
+    [[nodiscard]] QString opensslVersionString();
+    [[nodiscard]] QString qtVersionString();
+    [[nodiscard]] QString zlibVersionString();
 
-    QString unitString(SizeUnit unit, bool isSpeed = false);
+    [[nodiscard]] QString unitString(const SizeUnit unit, const bool isSpeed = false);
 
     // return the best user-friendly storage unit (B, KiB, MiB, GiB, TiB)
     // value must be given in bytes
-    QString friendlyUnit(qint64 bytes, bool isSpeed = false, int precision = -1);
-    QString friendlyUnitCompact(qint64 bytes);
-    int friendlyUnitPrecision(SizeUnit unit);
-    qint64 sizeInBytes(qreal size, SizeUnit unit);
+    [[nodiscard]] QString friendlyUnit(const qint64 bytes, const bool isSpeed = false, const int precision = -1);
+    [[nodiscard]] QString friendlyUnitCompact(const qint64 bytes);
+    [[nodiscard]] constexpr int friendlyUnitPrecision(const SizeUnit unit);
+    [[nodiscard]] qint64 sizeInBytes(qreal size, const SizeUnit unit);
 
-    bool isPreviewable(const Path& filePath);
-    bool isTorrentLink(const QStringView str);
+    [[nodiscard]] bool isPreviewable(const Path& filePath);
+    [[nodiscard]] bool isTorrentLink(const QStringView str);
 
     // Take a number of seconds and return a user-friendly
     // time duration like "1d 2h 10m".
-    QString userFriendlyDuration(qlonglong seconds, qlonglong maxCap = -1, TimeResolution resolution = TimeResolution::Minutes);
+    [[nodiscard]] QString userFriendlyDuration(const qlonglong seconds, const qlonglong maxCap = -1, const TimeResolution resolution = TimeResolution::Minutes);
 
-    QString languageToLocalizedString(QStringView localeStr);
+    [[nodiscard]] QString languageToLocalizedString(const QStringView localeStr);
 }

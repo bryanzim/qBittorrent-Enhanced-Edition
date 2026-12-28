@@ -85,7 +85,7 @@ bool SettingsStorage::save()
 {
     // return `true` only when settings is different AND is saved successfully
 
-    const QWriteLocker locker(&m_lock); // guard for `m_dirty` too
+    const QWriteLocker locker{ &m_lock }; // guard for `m_dirty` too
     if (!m_dirty)
     {
         return false;
@@ -103,13 +103,13 @@ bool SettingsStorage::save()
 
 QVariant SettingsStorage::loadValueImpl(const QString& key, const QVariant& defaultValue) const
 {
-    const QReadLocker locker(&m_lock);
+    const QReadLocker locker{ &m_lock };
     return m_data.value(key, defaultValue);
 }
 
 void SettingsStorage::storeValueImpl(const QString& key, const QVariant& value)
 {
-    const QWriteLocker locker(&m_lock);
+    const QWriteLocker locker{ &m_lock };
     QVariant& currentValue = m_data[key];
     if (currentValue != value)
     {
@@ -143,7 +143,7 @@ void SettingsStorage::readNativeSettings()
             }
         }
 
-        return Path(nativeSettings->fileName());
+        return Path{ nativeSettings->fileName() };
     };
 
     const Path newPath = deserialize(m_data, (m_nativeSettingsName + u"_new"));
@@ -176,10 +176,10 @@ void SettingsStorage::readNativeSettings()
 
 bool SettingsStorage::writeNativeSettings() const
 {
-    const auto* profile = Profile::instance();
+    const auto* const profile = Profile::instance();
 
     // No-op when it has no write permission
-    if (const auto confPath = Path(profile->applicationSettings(m_nativeSettingsName)->fileName());
+    if (const auto confPath = Path{ profile->applicationSettings(m_nativeSettingsName)->fileName() };
         confPath.exists() && !Utils::Fs::isWritable(confPath))
     {
         return true; // no need to retry saving
@@ -235,7 +235,7 @@ bool SettingsStorage::writeNativeSettings() const
 
 void SettingsStorage::removeValue(const QString& key)
 {
-    const QWriteLocker locker(&m_lock);
+    const QWriteLocker locker{ &m_lock };
     if (m_data.remove(key))
     {
         m_dirty = true;

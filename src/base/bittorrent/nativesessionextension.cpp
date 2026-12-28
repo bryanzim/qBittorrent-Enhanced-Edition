@@ -35,7 +35,7 @@
 
 namespace
 {
-    void handleFastresumeRejectedAlert(const lt::fastresume_rejected_alert* alert)
+    void handleFastresumeRejectedAlert(const lt::fastresume_rejected_alert* const alert)
     {
         alert->handle.unset_flags(lt::torrent_flags::auto_managed);
         alert->handle.pause();
@@ -58,12 +58,12 @@ lt::feature_flags_t NativeSessionExtension::implemented_features()
     return alert_feature;
 }
 
-std::shared_ptr<lt::torrent_plugin> NativeSessionExtension::new_torrent(const lt::torrent_handle& torrentHandle, LTClientData clientData)
+std::shared_ptr<lt::torrent_plugin> NativeSessionExtension::new_torrent(const lt::torrent_handle& torrentHandle, const LTClientData clientData)
 {
     return std::make_shared<NativeTorrentExtension>(torrentHandle, static_cast<ExtensionData*>(clientData));
 }
 
-void NativeSessionExtension::on_alert(const lt::alert* alert)
+void NativeSessionExtension::on_alert(const lt::alert* const alert)
 {
     switch (alert->type())
     {
@@ -78,7 +78,7 @@ void NativeSessionExtension::on_alert(const lt::alert* alert)
     }
 }
 
-void NativeSessionExtension::handleSessionStatsAlert([[maybe_unused]] const lt::session_stats_alert* alert)
+void NativeSessionExtension::handleSessionStatsAlert([[maybe_unused]] const lt::session_stats_alert* const alert)
 {
     const QWriteLocker locker{ &m_lock };
     m_isSessionListening = m_nativeSession.is_listening();

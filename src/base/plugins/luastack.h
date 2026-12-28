@@ -33,13 +33,13 @@
 #include "base/bittorrent/trackerentrystatus.h"
 #include "base/path.h"
 #include "base/tag.h"
-#include <lua/lua.hpp>
 
 #include <LuaBridge/LuaBridge.h>
 #include <QHash>
 #include <QList>
 #include <QString>
 #include <QUrl>
+#include <lua/lua.hpp>
 
 namespace luabridge
 {
@@ -47,7 +47,7 @@ namespace luabridge
     template <>
     struct Stack<QString>
     {
-        [[nodiscard]] static Result push(lua_State* luaState, const QString& str)
+        [[nodiscard]] static Result push(lua_State* const luaState, const QString& str)
         {
 #if LUABRIDGE_SAFE_STACK_CHECKS
             if (!lua_checkstack(luaState, 1))
@@ -61,7 +61,7 @@ namespace luabridge
             return {};
         }
 
-        [[nodiscard]] static TypeResult<QString> get(lua_State* luaState, const int index)
+        [[nodiscard]] static TypeResult<QString> get(lua_State* const luaState, const int index)
         {
             std::size_t len = 0U;
             const char* str = nullptr;
@@ -100,7 +100,7 @@ namespace luabridge
             return QString::fromUtf8(str, len);
         }
 
-        [[nodiscard]] static bool isInstance(lua_State* luaState, const int index)
+        [[nodiscard]] static bool isInstance(lua_State* const luaState, const int index)
         {
             return lua_type(luaState, index) == LUA_TSTRING;
         }
@@ -110,17 +110,17 @@ namespace luabridge
     template <>
     struct Stack<QUrl>
     {
-        [[nodiscard]] static Result push(lua_State* luaState, const QUrl& url)
+        [[nodiscard]] static Result push(lua_State* const luaState, const QUrl& url)
         {
             return Stack<QString>::push(luaState, url.toString());
         }
 
-        [[nodiscard]] static TypeResult<QUrl> get(lua_State* luaState, const int index)
+        [[nodiscard]] static TypeResult<QUrl> get(lua_State* const luaState, const int index)
         {
-            return QUrl(Stack<QString>::get(luaState, index).valueOr(QString()));
+            return QUrl{ Stack<QString>::get(luaState, index).valueOr(QString{}) };
         }
 
-        [[nodiscard]] static bool isInstance(lua_State* luaState, const int index)
+        [[nodiscard]] static bool isInstance(lua_State* const luaState, const int index)
         {
             return lua_type(luaState, index) == LUA_TSTRING;
         }
@@ -130,17 +130,17 @@ namespace luabridge
     template <>
     struct Stack<Path>
     {
-        [[nodiscard]] static Result push(lua_State* luaState, const Path& path)
+        [[nodiscard]] static Result push(lua_State* const luaState, const Path& path)
         {
             return Stack<QString>::push(luaState, path.toString());
         }
 
-        [[nodiscard]] static TypeResult<Path> get(lua_State* luaState, const int index)
+        [[nodiscard]] static TypeResult<Path> get(lua_State* const luaState, const int index)
         {
-            return Path(Stack<QString>::get(luaState, index).valueOr(QString()));
+            return Path{ Stack<QString>::get(luaState, index).valueOr(QString{}) };
         }
 
-        [[nodiscard]] static bool isInstance(lua_State* luaState, const int index)
+        [[nodiscard]] static bool isInstance(lua_State* const luaState, const int index)
         {
             return lua_type(luaState, index) == LUA_TSTRING;
         }
@@ -150,17 +150,17 @@ namespace luabridge
     template <>
     struct Stack<Tag>
     {
-        [[nodiscard]] static Result push(lua_State* luaState, const Tag& tag)
+        [[nodiscard]] static Result push(lua_State* const luaState, const Tag& tag)
         {
             return Stack<QString>::push(luaState, tag.toString());
         }
 
-        [[nodiscard]] static TypeResult<Tag> get(lua_State* luaState, const int index)
+        [[nodiscard]] static TypeResult<Tag> get(lua_State* const luaState, const int index)
         {
-            return Tag(Stack<QString>::get(luaState, index).valueOr(QString()));
+            return Tag{ Stack<QString>::get(luaState, index).valueOr(QString{}) };
         }
 
-        [[nodiscard]] static bool isInstance(lua_State* luaState, const int index)
+        [[nodiscard]] static bool isInstance(lua_State* const luaState, const int index)
         {
             return lua_type(luaState, index) == LUA_TSTRING;
         }
@@ -172,7 +172,7 @@ namespace luabridge
     {
         using Type = QList<T>;
 
-        [[nodiscard]] static Result push(lua_State* luaState, const Type& list)
+        [[nodiscard]] static Result push(lua_State* const luaState, const Type& list)
         {
 #if LUABRIDGE_SAFE_STACK_CHECKS
             if (!lua_checkstack(luaState, 3))
@@ -190,7 +190,7 @@ namespace luabridge
             {
                 lua_pushinteger(luaState, static_cast<lua_Integer>(i + 1));
 
-                auto result = Stack<T>::push(luaState, list[i]);
+                const auto result = Stack<T>::push(luaState, list[i]);
                 if (!result)
                 {
                     return result;
@@ -203,7 +203,7 @@ namespace luabridge
             return {};
         }
 
-        [[nodiscard]] static TypeResult<Type> get(lua_State* luaState, const int index)
+        [[nodiscard]] static TypeResult<Type> get(lua_State* const luaState, const int index)
         {
             if (!lua_istable(luaState, index))
             {
@@ -220,7 +220,7 @@ namespace luabridge
 
             while (lua_next(luaState, absIndex) != 0)
             {
-                auto item = Stack<T>::get(luaState, -1);
+                const auto item = Stack<T>::get(luaState, -1);
                 if (!item)
                 {
                     return makeErrorCode(ErrorCode::InvalidTypeCast);
@@ -233,7 +233,7 @@ namespace luabridge
             return list;
         }
 
-        [[nodiscard]] static bool isInstance(lua_State* luaState, const int index)
+        [[nodiscard]] static bool isInstance(lua_State* const luaState, const int index)
         {
             return lua_istable(luaState, index);
         }
@@ -245,7 +245,7 @@ namespace luabridge
     {
         using Type = QHash<K, V>;
 
-        [[nodiscard]] static Result push(lua_State* luaState, const Type& hashTable)
+        [[nodiscard]] static Result push(lua_State* const luaState, const Type& hashTable)
         {
 #if LUABRIDGE_SAFE_STACK_CHECKS
             if (!lua_checkstack(luaState, 3))
@@ -278,7 +278,7 @@ namespace luabridge
             return {};
         }
 
-        [[nodiscard]] static TypeResult<Type> get(lua_State* luaState, const int index)
+        [[nodiscard]] static TypeResult<Type> get(lua_State* const luaState, const int index)
         {
             if (!lua_istable(luaState, index))
             {
@@ -313,7 +313,7 @@ namespace luabridge
             return hashTable;
         }
 
-        [[nodiscard]] static bool isInstance(lua_State* luaState, const int index)
+        [[nodiscard]] static bool isInstance(lua_State* const luaState, const int index)
         {
             return lua_istable(luaState, index);
         }

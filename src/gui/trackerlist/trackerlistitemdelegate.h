@@ -40,9 +40,9 @@ class TrackerListItemDelegate final : public QStyledItemDelegate
     Q_DISABLE_COPY_MOVE(TrackerListItemDelegate)
 
 public:
-    explicit TrackerListItemDelegate(TrackerListWidget* view);
+    explicit TrackerListItemDelegate(TrackerListWidget* const view);
 
-    void initStyleOption(QStyleOptionViewItem* option, const QModelIndex& index) const override;
+    void initStyleOption(QStyleOptionViewItem* const option, const QModelIndex& index) const override;
 
 private:
     TrackerListWidget* m_view = nullptr;

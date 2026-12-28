@@ -61,28 +61,28 @@ class CustomDiskIOThread final : public lt::disk_interface
 public:
     explicit CustomDiskIOThread(std::unique_ptr<libtorrent::disk_interface> nativeDiskIOThread);
 
-    lt::storage_holder new_torrent(const lt::storage_params& storageParams, const std::shared_ptr<void>& torrent) override;
-    void remove_torrent(lt::storage_index_t storageIndex) override;
-    void async_read(lt::storage_index_t storageIndex, const lt::peer_request& peerRequest, std::function<void(lt::disk_buffer_holder, const lt::storage_error&)> handler, lt::disk_job_flags_t flags) override;
-    bool async_write(lt::storage_index_t storageIndex, const lt::peer_request& peerRequest, const char* buf, std::shared_ptr<lt::disk_observer> diskObserver, std::function<void(const lt::storage_error&)> handler, lt::disk_job_flags_t flags) override;
-    void async_hash(lt::storage_index_t storageIndex, lt::piece_index_t piece, lt::span<lt::sha256_hash> hash, lt::disk_job_flags_t flags, std::function<void(lt::piece_index_t, const lt::sha1_hash&, const lt::storage_error&)> handler) override;
-    void async_hash2(lt::storage_index_t storage, lt::piece_index_t piece, int offset, lt::disk_job_flags_t flags, std::function<void(lt::piece_index_t, const lt::sha256_hash&, const lt::storage_error&)> handler) override;
-    void async_move_storage(lt::storage_index_t storage, std::string path, lt::move_flags_t flags, std::function<void(lt::status_t, const std::string&, const lt::storage_error&)> handler) override;
-    void async_release_files(lt::storage_index_t storage, std::function<void()> handler) override;
-    void async_check_files(lt::storage_index_t storage, const lt::add_torrent_params* resume_data, lt::aux::vector<std::string, lt::file_index_t> links, std::function<void(lt::status_t, const lt::storage_error&)> handler) override;
-    void async_stop_torrent(lt::storage_index_t storage, std::function<void()> handler) override;
-    void async_rename_file(lt::storage_index_t storage, lt::file_index_t index, std::string name, std::function<void(const std::string&, lt::file_index_t, const lt::storage_error&)> handler) override;
-    void async_delete_files(lt::storage_index_t storage, lt::remove_flags_t options, std::function<void(const lt::storage_error&)> handler) override;
-    void async_set_file_priority(lt::storage_index_t storage, lt::aux::vector<lt::download_priority_t, lt::file_index_t> priorities, std::function<void(const lt::storage_error&, lt::aux::vector<lt::download_priority_t, lt::file_index_t>)> handler) override;
-    void async_clear_piece(lt::storage_index_t storage, lt::piece_index_t index, std::function<void(lt::piece_index_t)> handler) override;
+    [[nodiscard]] lt::storage_holder new_torrent(const lt::storage_params& storageParams, const std::shared_ptr<void>& torrent) override;
+    void remove_torrent(const lt::storage_index_t storageIndex) override;
+    void async_read(const lt::storage_index_t storageIndex, const lt::peer_request& peerRequest, std::function<void(lt::disk_buffer_holder, const lt::storage_error&)> handler, const lt::disk_job_flags_t flags) override;
+    [[nodiscard]] bool async_write(const lt::storage_index_t storageIndex, const lt::peer_request& peerRequest, const char* const buf, std::shared_ptr<lt::disk_observer> diskObserver, std::function<void(const lt::storage_error&)> handler, const lt::disk_job_flags_t flags) override;
+    void async_hash(const lt::storage_index_t storageIndex, const lt::piece_index_t piece, const lt::span<lt::sha256_hash> hash, const lt::disk_job_flags_t flags, std::function<void(lt::piece_index_t, const lt::sha1_hash&, const lt::storage_error&)> handler) override;
+    void async_hash2(const lt::storage_index_t storage, const lt::piece_index_t piece, const int offset, const lt::disk_job_flags_t flags, std::function<void(lt::piece_index_t, const lt::sha256_hash&, const lt::storage_error&)> handler) override;
+    void async_move_storage(const lt::storage_index_t storage, const std::string path, const lt::move_flags_t flags, std::function<void(lt::status_t, const std::string&, const lt::storage_error&)> handler) override;
+    void async_release_files(const lt::storage_index_t storage, std::function<void()> handler) override;
+    void async_check_files(const lt::storage_index_t storage, const lt::add_torrent_params* const resume_data, lt::aux::vector<std::string, lt::file_index_t> links, std::function<void(lt::status_t, const lt::storage_error&)> handler) override;
+    void async_stop_torrent(const lt::storage_index_t storage, std::function<void()> handler) override;
+    void async_rename_file(const lt::storage_index_t storage, const lt::file_index_t index, const std::string name, std::function<void(const std::string&, lt::file_index_t, const lt::storage_error&)> handler) override;
+    void async_delete_files(const lt::storage_index_t storage, const lt::remove_flags_t options, std::function<void(const lt::storage_error&)> handler) override;
+    void async_set_file_priority(const lt::storage_index_t storage, lt::aux::vector<lt::download_priority_t, lt::file_index_t> priorities, std::function<void(const lt::storage_error&, lt::aux::vector<lt::download_priority_t, lt::file_index_t>)> handler) override;
+    void async_clear_piece(const lt::storage_index_t storage, const lt::piece_index_t index, std::function<void(lt::piece_index_t)> handler) override;
     void update_stats_counters(lt::counters& counters) const override;
-    [[nodiscard]] std::vector<lt::open_file_state> get_status(lt::storage_index_t index) const override;
-    void abort(bool wait) override;
+    [[nodiscard]] std::vector<lt::open_file_state> get_status(const lt::storage_index_t index) const override;
+    void abort(const bool wait) override;
     void submit_jobs() override;
     void settings_updated() override;
 
 private:
-    void handleCompleteFiles(libtorrent::storage_index_t storage, const Path& savePath);
+    void handleCompleteFiles(const libtorrent::storage_index_t storage, const Path& savePath);
 
     std::unique_ptr<lt::disk_interface> m_nativeDiskIO;
 
@@ -100,16 +100,16 @@ private:
 
 #else
 
-lt::storage_interface* customStorageConstructor(const lt::storage_params& params, lt::file_pool& pool);
+[[nodiscard]] lt::storage_interface* customStorageConstructor(const lt::storage_params& params, lt::file_pool& pool);
 
 class CustomStorage final : public lt::default_storage
 {
 public:
     explicit CustomStorage(const lt::storage_params& params, lt::file_pool& filePool);
 
-    bool verify_resume_data(const lt::add_torrent_params& rd, const lt::aux::vector<std::string, lt::file_index_t>& links, lt::storage_error& ec) override;
+    [[nodiscard]] bool verify_resume_data(const lt::add_torrent_params& rd, const lt::aux::vector<std::string, lt::file_index_t>& links, lt::storage_error& ec) override;
     void set_file_priority(lt::aux::vector<lt::download_priority_t, lt::file_index_t>& priorities, lt::storage_error& ec) override;
-    lt::status_t move_storage(const std::string& savePath, lt::move_flags_t flags, lt::storage_error& ec) override;
+    [[nodiscard]] lt::status_t move_storage(const std::string& savePath, const lt::move_flags_t flags, lt::storage_error& ec) override;
 
 private:
     void handleCompleteFiles(const Path& savePath);

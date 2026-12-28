@@ -49,7 +49,7 @@ namespace BitTorrent
     class TorrentInfo
     {
     public:
-        TorrentInfo() = default;
+        explicit TorrentInfo() = default;
         TorrentInfo(const TorrentInfo& other) = default;
 
         explicit TorrentInfo(const lt::torrent_info& nativeInfo);
@@ -63,21 +63,21 @@ namespace BitTorrent
         [[nodiscard]] qlonglong totalSize() const;
         [[nodiscard]] int filesCount() const;
         [[nodiscard]] int pieceLength() const;
-        [[nodiscard]] int pieceLength(int index) const;
+        [[nodiscard]] int pieceLength(const int index) const;
         [[nodiscard]] int piecesCount() const;
-        [[nodiscard]] Path filePath(int index) const;
+        [[nodiscard]] Path filePath(const int index) const;
         [[nodiscard]] PathList filePaths() const;
-        [[nodiscard]] qlonglong fileSize(int index) const;
-        [[nodiscard]] qlonglong fileOffset(int index) const;
-        [[nodiscard]] PathList filesForPiece(int pieceIndex) const;
-        [[nodiscard]] QList<int> fileIndicesForPiece(int pieceIndex) const;
+        [[nodiscard]] qlonglong fileSize(const int index) const;
+        [[nodiscard]] qlonglong fileOffset(const int index) const;
+        [[nodiscard]] PathList filesForPiece(const int pieceIndex) const;
+        [[nodiscard]] QList<int> fileIndicesForPiece(const int pieceIndex) const;
         [[nodiscard]] QList<QByteArray> pieceHashes() const;
 
         using PieceRange = IndexRange<int>;
         // returns pair of the first and the last pieces into which
         // the given file extends (maybe partially).
         [[nodiscard]] PieceRange filePieces(const Path& filePath) const;
-        [[nodiscard]] PieceRange filePieces(int fileIndex) const;
+        [[nodiscard]] PieceRange filePieces(const int fileIndex) const;
 
         [[nodiscard]] QByteArray rawData() const;
 

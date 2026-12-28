@@ -30,7 +30,7 @@
 
 namespace BitTorrent
 {
-    bool isValidDownloadPriority(const DownloadPriority priority)
+    [[nodiscard]] constexpr bool isValidDownloadPriority(const DownloadPriority priority)
     {
         switch (priority)
         {

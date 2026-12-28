@@ -53,13 +53,13 @@ public:
         YEARS
     };
 
-    FileLogger(const Path& path, bool backup, int maxSize, bool deleteOld, int age, FileLogAgeType ageType);
+    FileLogger(const Path& path, const bool backup, const int maxSize, const bool deleteOld, const int age, const FileLogAgeType ageType);
     ~FileLogger() override;
 
     void setPath(const Path& newPath);
-    void deleteOld(int age, FileLogAgeType ageType);
-    void setBackup(bool value);
-    void setMaxSize(int value);
+    void deleteOld(const int age, const FileLogAgeType ageType);
+    void setBackup(const bool value);
+    void setMaxSize(const int value);
 
 private slots:
     void addLogMessage(const Log::Msg& msg);

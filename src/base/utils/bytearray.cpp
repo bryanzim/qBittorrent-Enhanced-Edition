@@ -33,6 +33,8 @@
 #include <QByteArrayMatcher>
 #include <QList>
 
+#include <array>
+
 QList<QByteArrayView> Utils::ByteArray::splitToViews(const QByteArrayView in, const QByteArrayView sep, const Qt::SplitBehavior behavior)
 {
     if (sep.isEmpty()) [[unlikely]]
@@ -107,14 +109,14 @@ QByteArray Utils::ByteArray::asQByteArray(const QByteArrayView view)
 
 QByteArray Utils::ByteArray::toBase32(const QByteArray& in)
 {
-    const char alphabet[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+    constexpr auto alphabet = std::to_array("ABCDEFGHIJKLMNOPQRSTUVWXYZ234567");
     const char padchar = '=';
 
     const qsizetype inSize = in.size();
 
     auto tmp = QByteArray((inSize + 4) / 5 * 8, Qt::Uninitialized);
     qsizetype inIndex = 0;
-    char* out = tmp.data();
+    char* const out = tmp.data();
     while (inIndex < inSize)
     {
         // encode 5 bytes at a time
@@ -129,7 +131,7 @@ QByteArray Utils::ByteArray::toBase32(const QByteArray& in)
             }
         }
 
-        const int outCharCounts[] = { 8, 7, 5, 4, 2 };
+        constexpr std::array outCharCounts{ 8, 7, 5, 4, 2 };
         for (int i = 7; i >= 0; --i)
         {
             if (i >= (8 - outCharCounts[inPadLen]))

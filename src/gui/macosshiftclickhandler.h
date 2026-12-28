@@ -40,10 +40,10 @@ class MacOSShiftClickHandler final : public QObject
     Q_DISABLE_COPY_MOVE(MacOSShiftClickHandler)
 
 public:
-    explicit MacOSShiftClickHandler(QTreeView* treeView);
+    explicit MacOSShiftClickHandler(QTreeView* const treeView);
 
 private:
-    bool eventFilter(QObject* watched, QEvent* event) override;
+    [[nodiscard]] bool eventFilter(QObject* const watched, QEvent* const event) override;
 
     QTreeView* m_treeView = nullptr;
     QPersistentModelIndex m_lastClickedIndex;

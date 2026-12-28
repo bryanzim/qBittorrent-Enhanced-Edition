@@ -48,7 +48,7 @@ public slots:
     void check();
 
 signals:
-    void checked(qint64 freeSpaceSize);
+    void checked(const qint64 freeSpaceSize);
 
 private:
     Path m_pathToCheck;

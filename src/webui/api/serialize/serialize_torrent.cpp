@@ -41,7 +41,7 @@
 
 namespace
 {
-    QString torrentStateToString(const BitTorrent::TorrentState state)
+    [[nodiscard]] QString torrentStateToString(const BitTorrent::TorrentState state)
     {
         switch (state)
         {
@@ -87,7 +87,7 @@ namespace
     }
 }
 
-QVariantMap serialize(const BitTorrent::Torrent& torrent)
+[[nodiscard]] QVariantMap serialize(const BitTorrent::Torrent& torrent)
 {
     const auto adjustQueuePosition = [](const int position) -> int {
         return (position < 0) ? 0 : (position + 1);
@@ -117,7 +117,7 @@ QVariantMap serialize(const BitTorrent::Torrent& torrent)
         { KEY_TORRENT_HAS_METADATA, hasMetadata },
         { KEY_TORRENT_CREATED_BY, torrent.creator() },
         { KEY_TORRENT_CREATION_DATE, Utils::DateTime::toSecsSinceEpoch(torrent.creationDate()) },
-        { KEY_TORRENT_PRIVATE, (hasMetadata ? torrent.isPrivate() : QVariant()) },
+        { KEY_TORRENT_PRIVATE, (hasMetadata ? torrent.isPrivate() : QVariant{}) },
         { KEY_TORRENT_TOTAL_SIZE, torrent.totalSize() },
         { KEY_TORRENT_PIECES_NUM, torrent.piecesCount() },
         { KEY_TORRENT_PIECE_SIZE, torrent.pieceLength() },

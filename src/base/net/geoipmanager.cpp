@@ -88,7 +88,7 @@ void GeoIPManager::loadDatabase()
     delete m_geoIPDatabase;
     m_geoIPDatabase = nullptr;
 
-    const Path filepath = specialFolderLocation(SpecialFolder::Data) / Path(GEODB_FOLDER) / Path(GEODB_FILENAME);
+    const Path filepath = specialFolderLocation(SpecialFolder::Data) / Path{ GEODB_FOLDER } / Path{ GEODB_FILENAME };
 
     QString error;
     m_geoIPDatabase = GeoIPDatabase::load(filepath, error);
@@ -447,7 +447,7 @@ void GeoIPManager::downloadFinished(const DownloadResult& result)
     }
 
     QString error;
-    GeoIPDatabase* geoIPDatabase = GeoIPDatabase::load(data, error);
+    GeoIPDatabase* const geoIPDatabase = GeoIPDatabase::load(data, error);
     if (geoIPDatabase)
     {
         if (!m_geoIPDatabase || (geoIPDatabase->buildEpoch() > m_geoIPDatabase->buildEpoch()))
@@ -457,13 +457,13 @@ void GeoIPManager::downloadFinished(const DownloadResult& result)
             LogMsg(tr("IP geolocation database loaded. Type: %1. Build time: %2.")
                        .arg(m_geoIPDatabase->type(), m_geoIPDatabase->buildEpoch().toString()),
                    Log::INFO);
-            const Path targetPath = specialFolderLocation(SpecialFolder::Data) / Path(GEODB_FOLDER);
+            const Path targetPath = specialFolderLocation(SpecialFolder::Data) / Path{ GEODB_FOLDER };
             if (!targetPath.exists())
             {
                 Utils::Fs::mkpath(targetPath);
             }
 
-            const auto path = targetPath / Path(GEODB_FILENAME);
+            const auto path = targetPath / Path{ GEODB_FILENAME };
             const nonstd::expected<void, QString> saveResult = Utils::IO::saveToFile(path, data);
             if (saveResult)
             {

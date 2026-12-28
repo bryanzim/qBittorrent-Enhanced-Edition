@@ -53,5 +53,5 @@ namespace Utils::ForeignApps
         inline static const Version MINIMUM_SUPPORTED_VERSION{ 3, 13, 0 };
     };
 
-    PythonInfo pythonInfo();
+    [[nodiscard]] PythonInfo pythonInfo();
 }

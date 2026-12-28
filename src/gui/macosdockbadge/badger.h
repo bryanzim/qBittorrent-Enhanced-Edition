@@ -36,10 +36,10 @@ namespace MacUtils
     class Badger final
     {
     public:
-        Badger();
+        explicit Badger();
         ~Badger();
 
-        void updateSpeed(std::int64_t dlRate, std::int64_t ulRate);
+        void updateSpeed(const std::int64_t dlRate, const std::int64_t ulRate);
 
     private:
         struct Impl;

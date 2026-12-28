@@ -54,12 +54,12 @@ class TorrentCreatorDialog final : public QDialog
     Q_DISABLE_COPY_MOVE(TorrentCreatorDialog)
 
 public:
-    explicit TorrentCreatorDialog(QWidget* parent = nullptr, const Path& defaultPath = {});
+    explicit TorrentCreatorDialog(QWidget* const parent = nullptr, const Path& defaultPath = Path{});
     ~TorrentCreatorDialog() override;
     void updateInputPath(const Path& path);
 
 private slots:
-    void updateProgressBar(int progress);
+    void updateProgressBar(const int progress);
     void onCalculatePiecesButtonClicked();
     void onCreateButtonClicked();
     void onAddFileButtonClicked();
@@ -68,18 +68,18 @@ private slots:
     void handleCreationSuccess(const BitTorrent::TorrentCreatorResult& result);
 
 private:
-    void dropEvent(QDropEvent* event) override;
-    void dragEnterEvent(QDragEnterEvent* event) override;
+    void dropEvent(QDropEvent* const event) override;
+    void dragEnterEvent(QDragEnterEvent* const event) override;
 
     void saveSettings();
     void loadSettings();
-    void setInteractionEnabled(bool enabled) const;
+    void setInteractionEnabled(const bool enabled) const;
 
     [[nodiscard]] int getPieceSize() const;
 #ifdef QBT_USES_LIBTORRENT2
     [[nodiscard]] BitTorrent::TorrentFormat getTorrentFormat() const;
 #else
-    int getPaddedFileSizeLimit() const;
+    [[nodiscard]] int getPaddedFileSizeLimit() const;
 #endif
 
     Ui::TorrentCreatorDialog* m_ui = nullptr;

@@ -40,7 +40,7 @@
 
 namespace
 {
-    QString getCategoryFilter(const CategoryFilterProxyModel* const model, const QModelIndex& index)
+    [[nodiscard]] QString getCategoryFilter(const CategoryFilterProxyModel* const model, const QModelIndex& index)
     {
         QString categoryFilter; // Defaults to All
         if (index.isValid())
@@ -59,12 +59,12 @@ namespace
     }
 }
 
-CategoryFilterWidget::CategoryFilterWidget(QWidget* parent)
-    : QTreeView(parent)
+CategoryFilterWidget::CategoryFilterWidget(QWidget* const parent)
+    : QTreeView{ parent }
 {
-    auto* proxyModel = new CategoryFilterProxyModel(this);
+    auto* const proxyModel = new CategoryFilterProxyModel{ this };
     proxyModel->setSortCaseSensitivity(Qt::CaseInsensitive);
-    proxyModel->setSourceModel(new CategoryFilterModel(this));
+    proxyModel->setSourceModel(new CategoryFilterModel{ this });
     setModel(proxyModel);
     setFrameShape(QFrame::NoFrame);
     setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
@@ -115,7 +115,7 @@ void CategoryFilterWidget::onCurrentRowChanged(const QModelIndex& current, [[may
 
 void CategoryFilterWidget::showMenu()
 {
-    QMenu* menu = new QMenu(this);
+    QMenu* const menu = new QMenu{ this };
     menu->setAttribute(Qt::WA_DeleteOnClose);
 
     menu->addAction(UIThemeManager::instance()->getIcon(u"list-add"_s), tr("Add category..."), this, &CategoryFilterWidget::addCategory);
@@ -239,7 +239,7 @@ void CategoryFilterWidget::removeCategory()
 
 void CategoryFilterWidget::removeUnusedCategories()
 {
-    auto* session = BitTorrent::Session::instance();
+    auto* const session = BitTorrent::Session::instance();
     for (const QString& category : asConst(session->categories()))
     {
         if (model()->data(static_cast<CategoryFilterProxyModel*>(model())->index(category), Qt::UserRole) == 0)

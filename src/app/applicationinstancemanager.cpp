@@ -30,6 +30,9 @@
 
 #include <QtSystemDetection>
 
+#include "base/path.h"
+#include "localpeer.h"
+
 #ifdef Q_OS_WIN
 #include <QDebug>
 #include <QSharedMemory>
@@ -37,18 +40,15 @@
 #include <Windows.h>
 #endif
 
-#include "base/path.h"
-#include "localpeer.h"
-
-ApplicationInstanceManager::ApplicationInstanceManager(const Path& instancePath, QObject* parent)
-    : QObject(parent), m_peer{ new LocalPeer(instancePath.data(), this) }, m_isFirstInstance{ !m_peer->isClient() }
+ApplicationInstanceManager::ApplicationInstanceManager(const Path& instancePath, QObject* const parent)
+    : QObject{ parent }, m_peer{ new LocalPeer{ instancePath.data(), this } }, m_isFirstInstance{ !m_peer->isClient() }
 {
     // use `Qt::QueuedConnection` to shift the heavy work to the receiver side
     connect(m_peer, &LocalPeer::messageReceived, this, &ApplicationInstanceManager::messageReceived, Qt::QueuedConnection);
 
 #ifdef Q_OS_WIN
     const QString sharedMemoryKey = instancePath.data() + u"/shared-memory";
-    auto sharedMem = new QSharedMemory(sharedMemoryKey, this);
+    auto* const sharedMem = new QSharedMemory{ sharedMemoryKey, this };
     if (m_isFirstInstance)
     {
         // First instance creates shared memory and store PID

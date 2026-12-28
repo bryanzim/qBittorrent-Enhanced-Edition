@@ -29,16 +29,6 @@
 
 #include "desktopintegration.h"
 
-#include <QMenu>
-#include <QTimer>
-#include <QtEnvironmentVariables>
-
-#include <chrono>
-
-#ifndef Q_OS_MACOS
-#include <QSystemTrayIcon>
-#endif
-
 #include "base/preferences.h"
 #include "uithememanager.h"
 
@@ -50,12 +40,22 @@
 #include "notifications/dbusnotifier.h"
 #endif
 
+#include <QMenu>
+#include <QTimer>
+#include <QtEnvironmentVariables>
+
+#ifndef Q_OS_MACOS
+#include <QSystemTrayIcon>
+#endif
+
+#include <chrono>
+
 namespace
 {
 #ifdef Q_OS_MACOS
     DesktopIntegration* desktopIntegrationInstance = nullptr;
 
-    bool handleDockClicked([[maybe_unused]] id self, [[maybe_unused]] SEL cmd, ...)
+    [[nodiscard]] bool handleDockClicked([[maybe_unused]] id self, [[maybe_unused]] SEL cmd, ...)
     {
         Q_ASSERT(desktopIntegrationInstance);
         emit desktopIntegrationInstance->activationRequested();
@@ -70,8 +70,8 @@ using namespace std::chrono_literals;
 #define SETTINGS_KEY(name) u"GUI/" name
 #define NOTIFICATIONS_SETTINGS_KEY(name) (SETTINGS_KEY(u"Notifications/"_s) name)
 
-DesktopIntegration::DesktopIntegration(QObject* parent)
-    : QObject(parent), m_storeNotificationEnabled{ NOTIFICATIONS_SETTINGS_KEY(u"Enabled"_s), true }, m_menu{ new QMenu }
+DesktopIntegration::DesktopIntegration(QObject* const parent)
+    : QObject{ parent }, m_storeNotificationEnabled{ NOTIFICATIONS_SETTINGS_KEY(u"Enabled"_s), true }, m_menu{ new QMenu }
 #ifdef QBT_USES_DBUS
       ,
       m_storeNotificationTimeOut{ NOTIFICATIONS_SETTINGS_KEY(u"Timeout"_s), -1 }
@@ -91,7 +91,7 @@ DesktopIntegration::DesktopIntegration(QObject* parent)
 #ifdef QBT_USES_DBUS
     if (isNotificationsEnabled())
     {
-        m_notifier = new DBusNotifier(this);
+        m_notifier = new DBusNotifier{ this };
         connect(m_notifier, &DBusNotifier::messageClicked, this, &DesktopIntegration::notificationClicked);
     }
 #endif
@@ -165,7 +165,7 @@ void DesktopIntegration::setNotificationsEnabled(const bool value)
 #ifdef QBT_USES_DBUS
     if (value)
     {
-        m_notifier = new DBusNotifier(this);
+        m_notifier = new DBusNotifier{ this };
         connect(m_notifier, &DBusNotifier::messageClicked, this, &DesktopIntegration::notificationClicked);
     }
     else
@@ -242,7 +242,7 @@ void DesktopIntegration::createTrayIcon()
 {
     Q_ASSERT(!m_systrayIcon);
 
-    m_systrayIcon = new QSystemTrayIcon(getSystrayIcon(), this);
+    m_systrayIcon = new QSystemTrayIcon{ getSystrayIcon(), this };
 
     m_systrayIcon->setToolTip(m_toolTip);
 

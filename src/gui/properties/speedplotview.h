@@ -29,16 +29,16 @@
 
 #pragma once
 
-#include <array>
-#include <chrono>
+#include <QElapsedTimer>
+#include <QGraphicsView>
+#include <QMap>
 
 #ifndef Q_MOC_RUN
 #include <boost/circular_buffer.hpp>
 #endif
 
-#include <QElapsedTimer>
-#include <QGraphicsView>
-#include <QMap>
+#include <array>
+#include <chrono>
 
 class QPen;
 
@@ -80,15 +80,15 @@ public:
 
     using SampleData = std::array<quint64, NB_GRAPHS>;
 
-    explicit SpeedPlotView(QWidget* parent = nullptr);
+    explicit SpeedPlotView(QWidget* const parent = nullptr);
 
-    void setGraphEnable(GraphID id, bool enable);
-    void setPeriod(TimePeriod period);
+    void setGraphEnable(const GraphID id, const bool enable);
+    void setPeriod(const TimePeriod period);
 
     void pushPoint(const SampleData& point);
 
 protected:
-    void paintEvent(QPaintEvent* event) override;
+    void paintEvent(QPaintEvent* const event) override;
 
 private:
     struct Sample
@@ -102,7 +102,7 @@ private:
     class Averager
     {
     public:
-        Averager(milliseconds duration, milliseconds resolution);
+        Averager(const milliseconds duration, const milliseconds resolution);
 
         bool push(const SampleData& sampleData); // returns true if there is new data to display
 
@@ -120,8 +120,8 @@ private:
 
     struct GraphProperties
     {
-        GraphProperties();
-        GraphProperties(const QString& graphName, const QPen& graphPen, bool graphEnabled = false);
+        explicit GraphProperties();
+        GraphProperties(const QString& graphName, const QPen& graphPen, const bool graphEnabled = false);
 
         QString name;
         QPen pen;

@@ -77,7 +77,7 @@ class OptionsDialog final : public GUIApplicationComponent<QDialog>
     };
 
 public:
-    explicit OptionsDialog(IGUIApplication* app, QWidget* parent = nullptr);
+    explicit OptionsDialog(IGUIApplication* const app, QWidget* const parent = nullptr);
     ~OptionsDialog() override;
 
 public slots:
@@ -92,12 +92,12 @@ private slots:
     void on_buttonBox_rejected();
     void enableApplyButton();
     void toggleComboRatioLimitAct();
-    void changePage(QListWidgetItem*, QListWidgetItem*);
+    void changePage(QListWidgetItem* current, QListWidgetItem* const previous);
     void loadSplitterState();
     void handleWatchedFolderViewSelectionChanged();
     void editWatchedFolderOptions(const QModelIndex& index);
     void on_IpFilterRefreshBtn_clicked();
-    void handleIPFilterParsed(bool error, int ruleCount);
+    void handleIPFilterParsed(const bool error, const int ruleCount);
     void on_banListButton_clicked();
     void on_shadowBanListButton_clicked();
     void on_IPSubnetWhitelistButton_clicked();
@@ -118,10 +118,10 @@ private slots:
 #endif
 
 private:
-    void showEvent(QShowEvent* e) override;
+    void showEvent(QShowEvent* const e) override;
 
     // Methods
-    bool applySettings();
+    [[nodiscard]] bool applySettings();
     void saveOptions() const;
 
     void loadBehaviorTabOptions();
@@ -198,11 +198,11 @@ private:
     [[nodiscard]] bool isWebUIEnabled() const;
     [[nodiscard]] QString webUIUsername() const;
     [[nodiscard]] QString webUIPassword() const;
-    bool webUIAuthenticationOk();
-    bool isAlternativeWebUIPathValid();
+    [[nodiscard]] bool webUIAuthenticationOk();
+    [[nodiscard]] bool isAlternativeWebUIPathValid();
 #endif
 
-    bool schedTimesOk();
+    [[nodiscard]] bool schedTimesOk();
 
     Ui::OptionsDialog* m_ui = nullptr;
     SettingValue<QStringList> m_storeHSplitterSize;

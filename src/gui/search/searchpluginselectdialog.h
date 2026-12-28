@@ -53,25 +53,25 @@ class SearchPluginSelectDialog final : public QDialog
     Q_DISABLE_COPY_MOVE(SearchPluginSelectDialog)
 
 public:
-    explicit SearchPluginSelectDialog(SearchPluginManager* pluginManager, QWidget* parent = nullptr);
+    explicit SearchPluginSelectDialog(SearchPluginManager* const pluginManager, QWidget* const parent = nullptr);
     ~SearchPluginSelectDialog() override;
 
-    QList<QTreeWidgetItem*> findItemsWithUrl(const QString& url);
-    QTreeWidgetItem* findItemWithID(const QString& id);
+    [[nodiscard]] QList<QTreeWidgetItem*> findItemsWithUrl(const QString& url);
+    [[nodiscard]] QTreeWidgetItem* findItemWithID(const QString& id);
 
 protected:
-    void dropEvent(QDropEvent* event) override;
-    void dragEnterEvent(QDragEnterEvent* event) override;
+    void dropEvent(QDropEvent* const event) override;
+    void dragEnterEvent(QDragEnterEvent* const event) override;
 
 private slots:
     void on_actionUninstall_triggered();
     void on_updateButton_clicked();
     void on_installButton_clicked();
     void on_closeButton_clicked();
-    void togglePluginState(QTreeWidgetItem*, int);
-    void setRowColor(int row, const QString& color);
+    void togglePluginState(QTreeWidgetItem* const item, const int column);
+    void setRowColor(const int row, const QString& color);
     void displayContextMenu();
-    void enableSelection(bool enable);
+    void enableSelection(const bool enable);
     void askForLocalPlugin();
     void askForPluginUrl();
     void iconDownloadFinished(const Net::DownloadResult& result);

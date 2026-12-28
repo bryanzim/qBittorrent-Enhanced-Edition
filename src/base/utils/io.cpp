@@ -100,7 +100,7 @@ nonstd::expected<QByteArray, Utils::IO::ReadError> Utils::IO::readFile(const Pat
         return nonstd::make_unexpected(ReadError{ ReadError::ExceedSize, message });
     }
 
-    QByteArray ret{ static_cast<qsizetype>(fileSize), Qt::Uninitialized };
+    QByteArray ret(static_cast<qsizetype>(fileSize), Qt::Uninitialized);
     const qint64 actualSize = file.read(ret.data(), fileSize);
 
     if (actualSize < 0)
@@ -113,7 +113,7 @@ nonstd::expected<QByteArray, Utils::IO::ReadError> Utils::IO::readFile(const Pat
     if (actualSize < fileSize)
     {
         // `QIODevice::Text` will convert CRLF to LF on-the-fly and affects return value
-        // of `qint64 QIODevice::read(char *data, qint64 maxSize)`
+        // of `qint64 QIODevice::read(char *data, const qint64 maxSize)`
         if (additionalMode.testFlag(QIODevice::Text))
         {
             ret.truncate(actualSize);
@@ -167,19 +167,19 @@ nonstd::expected<void, QString> Utils::IO::saveToFile(const Path& path, const lt
 
 nonstd::expected<Path, QString> Utils::IO::saveToTempFile(const QByteArray& data)
 {
-    QTemporaryFile file{ (Utils::Fs::tempPath() / Path(u"file_"_s)).data() };
+    QTemporaryFile file{ (Utils::Fs::tempPath() / Path{ u"file_"_s }).data() };
     if (!file.open() || (file.write(data) != data.length()) || !file.flush())
     {
         return nonstd::make_unexpected(file.errorString());
     }
 
     file.setAutoRemove(false);
-    return Path(file.fileName());
+    return Path{ file.fileName() };
 }
 
 nonstd::expected<Path, QString> Utils::IO::saveToTempFile(const lt::entry& data)
 {
-    QTemporaryFile file{ (Utils::Fs::tempPath() / Path(u"file_"_s)).data() };
+    QTemporaryFile file{ (Utils::Fs::tempPath() / Path{ u"file_"_s }).data() };
     if (!file.open())
     {
         return nonstd::make_unexpected(file.errorString());
@@ -192,5 +192,5 @@ nonstd::expected<Path, QString> Utils::IO::saveToTempFile(const lt::entry& data)
     }
 
     file.setAutoRemove(false);
-    return Path(file.fileName());
+    return Path{ file.fileName() };
 }

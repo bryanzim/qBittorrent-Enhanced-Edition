@@ -43,12 +43,12 @@ public:
         Q_ASSERT(first <= last);
     }
 
-    constexpr IndexType first() const
+    [[nodiscard]] constexpr IndexType first() const
     {
         return m_first;
     }
 
-    constexpr IndexType last() const
+    [[nodiscard]] constexpr IndexType last() const
     {
         return m_last;
     }
@@ -59,7 +59,7 @@ private:
 };
 
 template <typename T>
-constexpr IndexInterval<T> makeInterval(const T first, const T last)
+[[nodiscard]] constexpr IndexInterval<T> makeInterval(const T first, const T last)
 {
     return { first, last };
 }
@@ -82,7 +82,7 @@ public:
 
         constexpr Iterator(const Iterator&) = default;
 
-        constexpr IndexType operator*() const
+        [[nodiscard]] constexpr IndexType operator*() const
         {
             return m_index;
         }
@@ -93,7 +93,7 @@ public:
             return *this;
         }
 
-        constexpr Iterator operator++(int)
+        [[nodiscard]] constexpr Iterator operator++([[maybe_unused]] const int unused)
         {
             const Iterator iter{ *this };
             ++(*this);
@@ -101,7 +101,7 @@ public:
         }
 
         // comparing iterators from different containers is undefined behavior in C++ standard library
-        friend constexpr bool operator==(const Iterator& left, const Iterator& right)
+        [[nodiscard]] friend constexpr bool operator==(const Iterator& left, const Iterator& right)
         {
             return (*left == *right);
         }
@@ -110,7 +110,7 @@ public:
         IndexType m_index;
     };
 
-    constexpr IndexRange()
+    explicit constexpr IndexRange()
         : m_first{ 0 }, m_size{ 0 }
     {
     }
@@ -120,37 +120,37 @@ public:
     {
     }
 
-    constexpr IndexRange(const IndexInterval<IndexType>& interval)
+    explicit constexpr IndexRange(const IndexInterval<IndexType>& interval)
         : m_first{ interval.first() }, m_size{ interval.last() - interval.first() + 1 }
     {
     }
 
-    constexpr Iterator begin() const
+    [[nodiscard]] constexpr Iterator begin() const
     {
         return Iterator{ m_first };
     }
 
-    constexpr Iterator end() const
+    [[nodiscard]] constexpr Iterator end() const
     {
         return Iterator{ m_first + m_size };
     }
 
-    constexpr IndexDiffType size() const
+    [[nodiscard]] constexpr IndexDiffType size() const
     {
         return m_size;
     }
 
-    constexpr IndexType first() const
+    [[nodiscard]] constexpr IndexType first() const
     {
         return m_first;
     }
 
-    constexpr IndexType last() const
+    [[nodiscard]] constexpr IndexType last() const
     {
         return (m_first + m_size - 1);
     }
 
-    constexpr bool isEmpty() const
+    [[nodiscard]] constexpr bool isEmpty() const
     {
         return (m_size == 0);
     }

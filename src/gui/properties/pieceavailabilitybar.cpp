@@ -36,12 +36,12 @@
 #include <algorithm>
 #include <cmath>
 
-PieceAvailabilityBar::PieceAvailabilityBar(QWidget* parent)
+PieceAvailabilityBar::PieceAvailabilityBar(QWidget* const parent)
     : base{ parent }
 {
 }
 
-QList<float> PieceAvailabilityBar::intToFloatVector(const QList<int>& vecin, int reqSize)
+QList<float> PieceAvailabilityBar::intToFloatVector(const QList<int>& vecin, const int reqSize)
 {
     QList<float> result(reqSize, 0.0);
     if (vecin.isEmpty())

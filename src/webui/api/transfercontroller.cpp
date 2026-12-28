@@ -69,7 +69,7 @@ const QString KEY_TRANSFER_ALT_DL_LIMIT = u"alt_dl_limit"_s;
 //   - "connection_status": Connection status
 void TransferController::infoAction()
 {
-    const auto* btSession = BitTorrent::Session::instance();
+    const auto* const btSession = BitTorrent::Session::instance();
     const BitTorrent::SessionStatus& sessionStatus = btSession->status();
 
     QJsonObject dict;
@@ -116,7 +116,7 @@ void TransferController::setUploadLimitAction()
 
     BitTorrent::Session::instance()->setUploadSpeedLimit(limit);
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void TransferController::setDownloadLimitAction()
@@ -130,12 +130,12 @@ void TransferController::setDownloadLimitAction()
 
     BitTorrent::Session::instance()->setDownloadSpeedLimit(limit);
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void TransferController::getSpeedLimitsAction()
 {
-    const auto* session = BitTorrent::Session::instance();
+    const auto* const session = BitTorrent::Session::instance();
 
     const QJsonObject dict{
         {     KEY_TRANSFER_UP_LIMIT,      session->globalUploadSpeedLimit() },
@@ -164,7 +164,7 @@ void TransferController::toggleSpeedLimitsModeAction()
     BitTorrent::Session* const session = BitTorrent::Session::instance();
     session->setAltGlobalSpeedLimitEnabled(!session->isAltGlobalSpeedLimitEnabled());
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void TransferController::speedLimitsModeAction()
@@ -179,13 +179,13 @@ void TransferController::setSpeedLimitsModeAction()
     const std::optional<int> mode = Utils::String::parseInt(params().value(u"mode"_s));
     if (!mode)
     {
-        throw APIError(APIErrorType::BadParams, tr("'mode': invalid argument"));
+        throw APIError{ APIErrorType::BadParams, tr("'mode': invalid argument") };
     }
 
     // Any non-zero values are considered as alternative mode
     BitTorrent::Session::instance()->setAltGlobalSpeedLimitEnabled(mode != 0);
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void TransferController::banPeersAction()
@@ -208,7 +208,7 @@ void TransferController::banPeersAction()
         }
     }
 
-    setResult(QString());
+    setResult(QString{});
 }
 
 void TransferController::shadowbanPeersAction()

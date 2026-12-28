@@ -36,8 +36,8 @@
 #include "base/net/downloadmanager.h"
 #include "base/preferences.h"
 
-AddTorrentManager::AddTorrentManager(IApplication* app, BitTorrent::Session* btSession, QObject* parent)
-    : ApplicationComponent(app, parent), m_btSession{ btSession }
+AddTorrentManager::AddTorrentManager(IApplication* const app, BitTorrent::Session* const btSession, QObject* const parent)
+    : ApplicationComponent{ app, parent }, m_btSession{ btSession }
 {
     Q_ASSERT(btSession);
     connect(btSession, &BitTorrent::Session::torrentAdded, this, &AddTorrentManager::onSessionTorrentAdded);
@@ -67,9 +67,9 @@ bool AddTorrentManager::addTorrent(const QString& source, const BitTorrent::AddT
         }
 
         LogMsg(tr("Downloading torrent... Source: \"%1\"").arg(source));
-        const auto* pref = Preferences::instance();
+        const auto* const pref = Preferences::instance();
         // Launch downloader
-        Net::DownloadManager::instance()->download(Net::DownloadRequest(source).limit(pref->getTorrentFileSizeLimit()), pref->useProxyForGeneralPurposes(), this, &AddTorrentManager::onDownloadFinished);
+        Net::DownloadManager::instance()->download(Net::DownloadRequest{ source }.limit(pref->getTorrentFileSizeLimit()), pref->useProxyForGeneralPurposes(), this, &AddTorrentManager::onDownloadFinished);
         m_downloadedTorrents[source] = params;
         return true;
     }
@@ -87,7 +87,7 @@ bool AddTorrentManager::addTorrent(const QString& source, const BitTorrent::AddT
     const Path decodedPath{ source.startsWith(u"file://", Qt::CaseInsensitive)
                                 ? QUrl::fromEncoded(source.toLocal8Bit()).toLocalFile()
                                 : source };
-    auto torrentFileGuard = std::make_shared<TorrentFileGuard>(decodedPath);
+    const auto torrentFileGuard = std::make_shared<TorrentFileGuard>(decodedPath);
     if (const auto loadResult = BitTorrent::TorrentDescriptor::loadFromFile(decodedPath))
     {
         setTorrentFileGuard(source, torrentFileGuard);
@@ -145,11 +145,11 @@ void AddTorrentManager::onDownloadFinished(const Net::DownloadResult& result)
     }
 }
 
-void AddTorrentManager::onSessionTorrentAdded(BitTorrent::Torrent* torrent)
+void AddTorrentManager::onSessionTorrentAdded(BitTorrent::Torrent* const torrent)
 {
     if (const QString source = m_sourcesByInfoHash.take(torrent->infoHash()); !source.isEmpty())
     {
-        auto torrentFileGuard = m_guardedTorrentFiles.take(source);
+        const auto torrentFileGuard = m_guardedTorrentFiles.take(source);
         if (torrentFileGuard)
         {
             torrentFileGuard->markAsAddedToSession();
@@ -158,7 +158,7 @@ void AddTorrentManager::onSessionTorrentAdded(BitTorrent::Torrent* torrent)
     }
 }
 
-void AddTorrentManager::onSessionDuplicateTorrentDetected(const BitTorrent::InfoHash& infoHash, BitTorrent::Torrent* torrent, const QString& message)
+void AddTorrentManager::onSessionDuplicateTorrentDetected(const BitTorrent::InfoHash& infoHash, BitTorrent::Torrent* const torrent, const QString& message)
 {
     const QString source = m_sourcesByInfoHash.take(infoHash);
     if (source.isEmpty())
@@ -178,7 +178,7 @@ void AddTorrentManager::onSessionAddTorrentFailed(const BitTorrent::InfoHash& in
 {
     if (const QString source = m_sourcesByInfoHash.take(infoHash); !source.isEmpty())
     {
-        auto torrentFileGuard = m_guardedTorrentFiles.take(source);
+        const auto torrentFileGuard = m_guardedTorrentFiles.take(source);
         if (torrentFileGuard)
         {
             torrentFileGuard->setAutoRemove(false);
@@ -193,7 +193,7 @@ void AddTorrentManager::handleAddTorrentFailed(const QString& source, const QStr
     emit addTorrentFailed(source, reason);
 }
 
-void AddTorrentManager::handleDuplicateTorrent(const QString& source, const BitTorrent::TorrentDescriptor& torrentDescr, BitTorrent::Torrent* existingTorrent)
+void AddTorrentManager::handleDuplicateTorrent(const QString& source, const BitTorrent::TorrentDescriptor& torrentDescr, BitTorrent::Torrent* const existingTorrent)
 {
     const bool hasMetadata = torrentDescr.info().has_value();
     if (hasMetadata)
@@ -239,7 +239,7 @@ bool AddTorrentManager::processTorrent(const QString& source, const BitTorrent::
 {
     const BitTorrent::InfoHash infoHash = torrentDescr.infoHash();
 
-    if (BitTorrent::Torrent* torrent = btSession()->findTorrent(infoHash))
+    if (BitTorrent::Torrent* const torrent = btSession()->findTorrent(infoHash))
     {
         // a duplicate torrent is being added
         handleDuplicateTorrent(source, torrentDescr, torrent);

@@ -43,19 +43,19 @@ class TorrentContentFilterModel final : public QSortFilterProxyModel
     Q_DISABLE_COPY_MOVE(TorrentContentFilterModel)
 
 public:
-    explicit TorrentContentFilterModel(QObject* parent = nullptr);
+    explicit TorrentContentFilterModel(QObject* const parent = nullptr);
 
-    void setSourceModel(TorrentContentModel* model);
-    TorrentContentModelItem::ItemType itemType(const QModelIndex& index) const;
-    int getFileIndex(const QModelIndex& index) const;
-    QSet<int> getFileIndexes(const QModelIndex& itemIndex) const;
-    QModelIndex parent(const QModelIndex& child) const override;
+    void setSourceModel(TorrentContentModel* const model);
+    [[nodiscard]] TorrentContentModelItem::ItemType itemType(const QModelIndex& index) const;
+    [[nodiscard]] int getFileIndex(const QModelIndex& index) const;
+    [[nodiscard]] QSet<int> getFileIndexes(const QModelIndex& itemIndex) const;
+    [[nodiscard]] QModelIndex parent(const QModelIndex& child) const override;
 
 private:
     using QSortFilterProxyModel::setSourceModel;
-    bool filterAcceptsRow(int sourceRow, const QModelIndex& sourceParent) const override;
-    bool lessThan(const QModelIndex& left, const QModelIndex& right) const override;
-    bool hasFiltered(const QModelIndex& folder) const;
+    [[nodiscard]] bool filterAcceptsRow(const int sourceRow, const QModelIndex& sourceParent) const override;
+    [[nodiscard]] bool lessThan(const QModelIndex& left, const QModelIndex& right) const override;
+    [[nodiscard]] bool hasFiltered(const QModelIndex& folder) const;
 
     TorrentContentModel* m_model = nullptr;
     Utils::Compare::NaturalLessThan<Qt::CaseInsensitive> m_naturalLessThan;

@@ -60,7 +60,7 @@ namespace
         MatchAllModeIndex
     };
 
-    QString shareLimitActionName(const BitTorrent::ShareLimitAction shareLimitAction)
+    [[nodiscard]] QString shareLimitActionName(const BitTorrent::ShareLimitAction shareLimitAction)
     {
         switch (shareLimitAction)
         {
@@ -83,7 +83,7 @@ namespace
         return {};
     }
 
-    QString shareLimitsModeName(const BitTorrent::ShareLimitsMode shareLimitsMode)
+    [[nodiscard]] QString shareLimitsModeName(const BitTorrent::ShareLimitsMode shareLimitsMode)
     {
         switch (shareLimitsMode)
         {
@@ -101,8 +101,8 @@ namespace
     }
 }
 
-TorrentShareLimitsWidget::TorrentShareLimitsWidget(QWidget* parent)
-    : QWidget(parent), m_ui{ new Ui::TorrentShareLimitsWidget }
+TorrentShareLimitsWidget::TorrentShareLimitsWidget(QWidget* const parent)
+    : QWidget{ parent }, m_ui{ new Ui::TorrentShareLimitsWidget }
 {
     m_ui->setupUi(this);
 
@@ -257,7 +257,7 @@ void TorrentShareLimitsWidget::setShareLimitsMode(const BitTorrent::ShareLimitsM
     }
 }
 
-void TorrentShareLimitsWidget::setDefaults(UsedDefaults usedDefaults, const BitTorrent::ShareLimits& shareLimits)
+void TorrentShareLimitsWidget::setDefaults(const UsedDefaults usedDefaults, const BitTorrent::ShareLimits& shareLimits)
 {
     m_defaultRatioLimit = shareLimits.ratioLimit;
     if (m_ui->comboBoxRatioMode->currentIndex() == DefaultComboModeIndex)

@@ -74,17 +74,17 @@ const QString KEY_RESULT_PUB_DATE = u"PubDate"_s;
 
 namespace
 {
-    Path makeDataFilePath(const QString& fileName)
+    [[nodiscard]] Path makeDataFilePath(const QString& fileName)
     {
-        return specialFolderLocation(SpecialFolder::Data) / DATA_FOLDER / Path(fileName);
+        return specialFolderLocation(SpecialFolder::Data) / DATA_FOLDER / Path{ fileName };
     }
 
-    Path makeResultsFilePath(const int searchId)
+    [[nodiscard]] Path makeResultsFilePath(const int searchId)
     {
         return makeDataFilePath(QString::number(searchId).rightJustified(4, u'0') + u".json"_s);
     }
 
-    QList<SearchResult> loadSearchResults(const int searchId)
+    [[nodiscard]] QList<SearchResult> loadSearchResults(const int searchId)
     {
         const Path resultsFilePath = makeResultsFilePath(searchId);
         const auto readResult = Utils::IO::readFile(resultsFilePath, RESULTS_FILE_MAX_SIZE);
@@ -124,8 +124,8 @@ namespace
     }
 }
 
-SearchJobManager::SearchJobManager(QObject* parent)
-    : QObject(parent), m_storeSearchJobs{ Preferences::instance()->storeSearchJobs() }, m_storeSearchJobResults{ Preferences::instance()->storeSearchJobResults() }
+SearchJobManager::SearchJobManager(QObject* const parent)
+    : QObject{ parent }, m_storeSearchJobs{ Preferences::instance()->storeSearchJobs() }, m_storeSearchJobResults{ Preferences::instance()->storeSearchJobResults() }
 {
     connect(Preferences::instance(), &Preferences::changed, this, &SearchJobManager::onPreferencesChanged);
     loadSession();
@@ -358,7 +358,7 @@ void SearchJobManager::saveSession() const
     // Ensure directory exists
     Utils::Fs::mkpath(sessionFilePath.parentPath());
 
-    const auto saveResult = Utils::IO::saveToFile(sessionFilePath, QJsonDocument(sessionObj).toJson());
+    const auto saveResult = Utils::IO::saveToFile(sessionFilePath, QJsonDocument{ sessionObj }.toJson());
     if (!saveResult)
     {
         LogMsg(tr("Failed to save WebUI search session. File: \"%1\". Error: \"%2\"")
@@ -397,7 +397,7 @@ void SearchJobManager::saveSearchResults(const int searchId) const
     // Ensure directory exists
     Utils::Fs::mkpath(resultsFilePath.parentPath());
 
-    const auto saveResult = Utils::IO::saveToFile(resultsFilePath, QJsonDocument(resultsArray).toJson());
+    const auto saveResult = Utils::IO::saveToFile(resultsFilePath, QJsonDocument{ resultsArray }.toJson());
     if (!saveResult)
     {
         LogMsg(tr("Failed to save WebUI search results. File: \"%1\". Error: \"%2\"")
@@ -422,19 +422,19 @@ void SearchJobManager::removeAllResultFiles() const
 {
     const Path dataFolderPath = specialFolderLocation(SpecialFolder::Data) / DATA_FOLDER;
     // Remove all .json files except Session.json
-    const QStringList entries = QDir(dataFolderPath.data()).entryList({ u"*.json"_s }, QDir::Files);
+    const QStringList entries = QDir{ dataFolderPath.data() }.entryList({ u"*.json"_s }, QDir::Files);
     for (const QString& entry : entries)
     {
         if (entry != SESSION_FILE_NAME)
         {
-            std::ignore = Utils::Fs::removeFile(dataFolderPath / Path(entry));
+            std::ignore = Utils::Fs::removeFile(dataFolderPath / Path{ entry });
         }
     }
 }
 
 void SearchJobManager::onPreferencesChanged()
 {
-    const auto* pref = Preferences::instance();
+    const auto* const pref = Preferences::instance();
 
     const bool storeSearchJobs = pref->storeSearchJobs();
     if (storeSearchJobs != m_storeSearchJobs)

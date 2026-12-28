@@ -39,18 +39,18 @@
 #include "uithememanager.h"
 #include "utils.h"
 
-#include <QClipboard>
-
 #ifdef ENABLE_PLUGINS
 #include "base/plugins/pluginsengine.h"
 #endif
+
+#include <QClipboard>
 
 using namespace Qt::Literals::StringLiterals;
 
 #define SETTINGS_KEY(name) u"AboutDialog/" name
 
-AboutDialog::AboutDialog(QWidget* parent)
-    : QDialog(parent), m_ui{ new Ui::AboutDialog }
+AboutDialog::AboutDialog(QWidget* const parent)
+    : QDialog{ parent }, m_ui{ new Ui::AboutDialog }
 {
     m_ui->setupUi(this);
 
@@ -78,22 +78,22 @@ AboutDialog::AboutDialog(QWidget* parent)
                  tr("Copyright %1 2006-2026 The qBittorrent project").arg(C_COPYRIGHT), tr("Home Page:"), tr("Forum:"), tr("Bug Tracker:"), tr("Enhanced Edition:"), tr("Maintainer:"));
     m_ui->labelAbout->setText(aboutText);
 
-    m_ui->labelMascot->setPixmap(Utils::Gui::scaledPixmap(Path(u":/icons/mascot.png"_s)));
+    m_ui->labelMascot->setPixmap(Utils::Gui::scaledPixmap(Path{ u":/icons/mascot.png"_s }));
 
     // Thanks
-    if (const auto readResult = Utils::IO::readFile(Path(u":/thanks.html"_s), -1, QIODevice::Text))
+    if (const auto readResult = Utils::IO::readFile(Path{ u":/thanks.html"_s }, -1, QIODevice::Text))
     {
         m_ui->textBrowserThanks->setHtml(QString::fromUtf8(readResult.value()));
     }
 
     // Translation
-    if (const auto readResult = Utils::IO::readFile(Path(u":/translators.html"_s), -1, QIODevice::Text))
+    if (const auto readResult = Utils::IO::readFile(Path{ u":/translators.html"_s }, -1, QIODevice::Text))
     {
         m_ui->textBrowserTranslation->setHtml(QString::fromUtf8(readResult.value()));
     }
 
     // License
-    if (const auto readResult = Utils::IO::readFile(Path(u":/gpl.html"_s), -1, QIODevice::Text))
+    if (const auto readResult = Utils::IO::readFile(Path{ u":/gpl.html"_s }, -1, QIODevice::Text))
     {
         m_ui->textBrowserLicense->setHtml(QString::fromUtf8(readResult.value()));
     }
@@ -110,24 +110,24 @@ AboutDialog::AboutDialog(QWidget* parent)
     const Qt::TextInteractionFlags interactionFlags = m_ui->labelZlibVer->textInteractionFlags();
 
     const int luaRow = m_ui->gridLayout->rowCount();
-    auto* labelLua = new QLabel(m_ui->SoftwareUsedTab);
+    auto* const labelLua = new QLabel{ m_ui->SoftwareUsedTab };
     labelLua->setObjectName("labelLua");
     labelLua->setAlignment(alignment);
     labelLua->setText(tr("Lua:"));
     m_ui->gridLayout->addWidget(labelLua, luaRow, 1);
-    auto* labelLuaVer = new QLabel(m_ui->SoftwareUsedTab);
+    auto* const labelLuaVer = new QLabel{ m_ui->SoftwareUsedTab };
     labelLuaVer->setObjectName("labelLuaVer");
     labelLuaVer->setTextInteractionFlags(interactionFlags);
     labelLuaVer->setText(PluginsEngine::luaVersion().toString());
     m_ui->gridLayout->addWidget(labelLuaVer, luaRow, 2);
 
     const int luaBridgeRow = m_ui->gridLayout->rowCount();
-    auto* labelLuaBridge = new QLabel(m_ui->SoftwareUsedTab);
+    auto* const labelLuaBridge = new QLabel{ m_ui->SoftwareUsedTab };
     labelLuaBridge->setObjectName("labelLuaBridge");
     labelLuaBridge->setAlignment(alignment);
     labelLuaBridge->setText(tr("LuaBridge:"));
     m_ui->gridLayout->addWidget(labelLuaBridge, luaBridgeRow, 1);
-    auto* labelLuaBridgeVer = new QLabel(m_ui->SoftwareUsedTab);
+    auto* const labelLuaBridgeVer = new QLabel{ m_ui->SoftwareUsedTab };
     labelLuaBridgeVer->setObjectName("labelLuaBridgeVer");
     labelLuaBridgeVer->setTextInteractionFlags(interactionFlags);
     labelLuaBridgeVer->setText(PluginsEngine::luaBridgeVersion().toString());

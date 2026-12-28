@@ -62,18 +62,18 @@ const QString DEPRECATED_PARAM_SKIP_CHECKING = u"skip_checking"_s;
 
 namespace
 {
-    TagSet parseTagSet(const QJsonArray& jsonArr)
+    [[nodiscard]] TagSet parseTagSet(const QJsonArray& jsonArr)
     {
         TagSet tags;
         for (const QJsonValue& jsonVal : jsonArr)
         {
-            tags.insert(Tag(jsonVal.toString()));
+            tags.insert(Tag{ jsonVal.toString() });
         }
 
         return tags;
     }
 
-    QJsonArray serializeTagSet(const TagSet& tags)
+    [[nodiscard]] QJsonArray serializeTagSet(const TagSet& tags)
     {
         QJsonArray arr;
         for (const Tag& tag : tags)
@@ -84,7 +84,7 @@ namespace
         return arr;
     }
 
-    std::optional<bool> getOptionalBool(const QJsonObject& jsonObj, const QString& key)
+    [[nodiscard]] std::optional<bool> getOptionalBool(const QJsonObject& jsonObj, const QString& key)
     {
         const QJsonValue jsonVal = jsonObj.value(key);
         if (jsonVal.isUndefined() || jsonVal.isNull())
@@ -96,7 +96,7 @@ namespace
     }
 
     template <typename Enum>
-    std::optional<Enum> getOptionalEnum(const QJsonObject& jsonObj, const QString& key)
+    [[nodiscard]] std::optional<Enum> getOptionalEnum(const QJsonObject& jsonObj, const QString& key)
     {
         const QJsonValue jsonVal = jsonObj.value(key);
         if (jsonVal.isUndefined() || jsonVal.isNull())
@@ -108,7 +108,7 @@ namespace
     }
 
     template <typename Enum>
-    Enum getEnum(const QJsonObject& jsonObj, const QString& key, const Enum defaultValue = {})
+    [[nodiscard]] Enum getEnum(const QJsonObject& jsonObj, const QString& key, const Enum defaultValue = {})
     {
         const QJsonValue jsonVal = jsonObj.value(key);
         return Utils::String::toEnum<Enum>(jsonVal.toString(), defaultValue);
@@ -123,9 +123,9 @@ BitTorrent::AddTorrentParams BitTorrent::parseAddTorrentParams(const QJsonObject
         .name = {},
         .category = jsonObj.value(PARAM_CATEGORY).toString(),
         .tags = parseTagSet(jsonObj.value(PARAM_TAGS).toArray()),
-        .savePath = Path(jsonObj.value(PARAM_SAVEPATH).toString()),
+        .savePath = Path{ jsonObj.value(PARAM_SAVEPATH).toString() },
         .useDownloadPath = getOptionalBool(jsonObj, PARAM_USEDOWNLOADPATH),
-        .downloadPath = Path(jsonObj.value(PARAM_DOWNLOADPATH).toString()),
+        .downloadPath = Path{ jsonObj.value(PARAM_DOWNLOADPATH).toString() },
         .addForced = (getEnum<TorrentOperatingMode>(jsonObj, PARAM_OPERATINGMODE) == TorrentOperatingMode::Forced),
         .addToQueueTop = getOptionalBool(jsonObj, PARAM_QUEUETOP),
         .addStopped = getOptionalBool(jsonObj, PARAM_STOPPED),
@@ -143,7 +143,7 @@ BitTorrent::AddTorrentParams BitTorrent::parseAddTorrentParams(const QJsonObject
                  .inactiveSeedingTimeLimit = jsonObj.value(PARAM_INACTIVESEEDINGTIMELIMIT).toInt(DEFAULT_SEEDING_TIME_LIMIT),
                  .mode = getEnum<ShareLimitsMode>(jsonObj, PARAM_SHARELIMITSMODE, ShareLimitsMode::Default),
                  .action = getEnum<ShareLimitAction>(jsonObj, PARAM_SHARELIMITACTION, ShareLimitAction::Default) },
-        .sslParameters = { .certificate = QSslCertificate(jsonObj.value(PARAM_SSL_CERTIFICATE).toString().toLatin1()), .privateKey = Utils::SSLKey::load(jsonObj.value(PARAM_SSL_PRIVATEKEY).toString().toLatin1()), .dhParams = jsonObj.value(PARAM_SSL_DHPARAMS).toString().toLatin1() }
+        .sslParameters = { .certificate = QSslCertificate{ jsonObj.value(PARAM_SSL_CERTIFICATE).toString().toLatin1() }, .privateKey = Utils::SSLKey::load(jsonObj.value(PARAM_SSL_PRIVATEKEY).toString().toLatin1()), .dhParams = jsonObj.value(PARAM_SSL_DHPARAMS).toString().toLatin1() }
     };
     return params;
 }

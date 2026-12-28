@@ -45,6 +45,8 @@
 #include <libtorrent/bencode.hpp>
 #include <libtorrent/entry.hpp>
 
+#include <array>
+
 namespace
 {
     // static limits
@@ -75,17 +77,17 @@ namespace
     const QString ANNOUNCE_REQUEST_EVENT_STOPPED = u"stopped"_s;
     const QString ANNOUNCE_REQUEST_EVENT_PAUSED = u"paused"_s;
 
-    const char ANNOUNCE_RESPONSE_COMPLETE[] = "complete";
-    const char ANNOUNCE_RESPONSE_EXTERNAL_IP[] = "external ip";
-    const char ANNOUNCE_RESPONSE_FAILURE_REASON[] = "failure reason";
-    const char ANNOUNCE_RESPONSE_INCOMPLETE[] = "incomplete";
-    const char ANNOUNCE_RESPONSE_INTERVAL[] = "interval";
-    const char ANNOUNCE_RESPONSE_PEERS6[] = "peers6";
-    const char ANNOUNCE_RESPONSE_PEERS[] = "peers";
+    constexpr auto ANNOUNCE_RESPONSE_COMPLETE = std::to_array("complete");
+    constexpr auto ANNOUNCE_RESPONSE_EXTERNAL_IP = std::to_array("external ip");
+    constexpr auto ANNOUNCE_RESPONSE_FAILURE_REASON = std::to_array("failure reason");
+    constexpr auto ANNOUNCE_RESPONSE_INCOMPLETE = std::to_array("incomplete");
+    constexpr auto ANNOUNCE_RESPONSE_INTERVAL = std::to_array("interval");
+    constexpr auto ANNOUNCE_RESPONSE_PEERS6 = std::to_array("peers6");
+    constexpr auto ANNOUNCE_RESPONSE_PEERS = std::to_array("peers");
 
-    const char ANNOUNCE_RESPONSE_PEERS_IP[] = "ip";
-    const char ANNOUNCE_RESPONSE_PEERS_PEER_ID[] = "peer id";
-    const char ANNOUNCE_RESPONSE_PEERS_PORT[] = "port";
+    constexpr auto ANNOUNCE_RESPONSE_PEERS_IP = std::to_array("ip");
+    constexpr auto ANNOUNCE_RESPONSE_PEERS_PEER_ID = std::to_array("peer id");
+    constexpr auto ANNOUNCE_RESPONSE_PEERS_PORT = std::to_array("port");
 
     class TrackerError : public RuntimeError
     {
@@ -93,7 +95,7 @@ namespace
         using RuntimeError::RuntimeError;
     };
 
-    QByteArray toBigEndianByteArray(const QHostAddress& addr)
+    [[nodiscard]] QByteArray toBigEndianByteArray(const QHostAddress& addr)
     {
         // translate IP address to a sequence of bytes in big-endian order
         switch (addr.protocol())
@@ -128,7 +130,7 @@ namespace
         Q_UNREACHABLE_RETURN({});
     }
 
-    lt::entry::string_type toEntryString(const QByteArrayView array)
+    [[nodiscard]] lt::entry::string_type toEntryString(const QByteArrayView array)
     {
         using SizeType = lt::entry::string_type::size_type;
         return { array.constData(), static_cast<SizeType>(array.size()) };
@@ -148,7 +150,7 @@ namespace BitTorrent
         return (left.uniqueID() == right.uniqueID());
     }
 
-    std::size_t qHash(const Peer& key, const std::size_t seed)
+    [[nodiscard]] std::size_t qHash(const Peer& key, const std::size_t seed)
     {
         return qHash(key.uniqueID(), seed);
     }
@@ -207,8 +209,8 @@ bool Tracker::TorrentStats::removePeer(const Peer& peer)
 }
 
 // Tracker
-Tracker::Tracker(QObject* parent)
-    : QObject(parent), m_server(new Http::Server(this, this))
+Tracker::Tracker(QObject* const parent)
+    : QObject{ parent }, m_server{ new Http::Server{ this, this } }
 {
 }
 
@@ -258,7 +260,7 @@ void Tracker::processRequest(const Http::Request& request, const Http::Environme
         // Is it a GET request?
         if (request.method != Http::HEADER_REQUEST_METHOD_GET)
         {
-            throw MethodNotAllowedHTTPError();
+            throw MethodNotAllowedHTTPError{};
         }
 
         if (request.path.startsWith(ANNOUNCE_REQUEST_PATH, Qt::CaseInsensitive))
@@ -267,7 +269,7 @@ void Tracker::processRequest(const Http::Request& request, const Http::Environme
         }
         else
         {
-            throw NotFoundHTTPError();
+            throw NotFoundHTTPError{};
         }
     }
     catch (const HTTPError& error)
@@ -284,7 +286,7 @@ void Tracker::processRequest(const Http::Request& request, const Http::Environme
         m_response = {}; // clear response
 
         const lt::entry::dictionary_type bencodedEntry = {
-            { ANNOUNCE_RESPONSE_FAILURE_REASON, { error.message().toStdString() } }
+            { ANNOUNCE_RESPONSE_FAILURE_REASON.data(), { error.message().toStdString() } }
         };
         QByteArray reply;
         lt::bencode(std::back_inserter(reply), bencodedEntry);
@@ -306,7 +308,7 @@ void Tracker::processAnnounceRequest()
     announceReq.claimedAddress = queryParams.value(ANNOUNCE_REQUEST_IP);
     if (announceReq.claimedAddress.size() > MAX_CLAIMED_ADDRESS_SIZE)
     {
-        throw TrackerError(u"Invalid \"ip\" parameter"_s);
+        throw TrackerError{ u"Invalid \"ip\" parameter"_s };
     }
 
     // Enforce using IPv4 if address is indeed IPv4 or if it is an IPv4-mapped IPv6 address
@@ -314,20 +316,20 @@ void Tracker::processAnnounceRequest()
     const qint32 decimalIPv4 = announceReq.socketAddress.toIPv4Address(&ok);
     if (ok)
     {
-        announceReq.socketAddress = QHostAddress(decimalIPv4);
+        announceReq.socketAddress = QHostAddress{ decimalIPv4 };
     }
 
     // 1. info_hash
     const auto infoHashIter = queryParams.find(ANNOUNCE_REQUEST_INFO_HASH);
     if (infoHashIter == queryParams.end())
     {
-        throw TrackerError(u"Missing \"info_hash\" parameter"_s);
+        throw TrackerError{ u"Missing \"info_hash\" parameter"_s };
     }
 
     const auto torrentID = TorrentID::fromString(QString::fromLatin1(infoHashIter->toHex()));
     if (!torrentID.isValid())
     {
-        throw TrackerError(u"Invalid \"info_hash\" parameter"_s);
+        throw TrackerError{ u"Invalid \"info_hash\" parameter"_s };
     }
 
     announceReq.torrentID = torrentID;
@@ -336,12 +338,12 @@ void Tracker::processAnnounceRequest()
     const auto peerIdIter = queryParams.find(ANNOUNCE_REQUEST_PEER_ID);
     if (peerIdIter == queryParams.end())
     {
-        throw TrackerError(u"Missing \"peer_id\" parameter"_s);
+        throw TrackerError{ u"Missing \"peer_id\" parameter"_s };
     }
 
     if (peerIdIter->size() > PEER_ID_SIZE)
     {
-        throw TrackerError(u"Invalid \"peer_id\" parameter"_s);
+        throw TrackerError{ u"Invalid \"peer_id\" parameter"_s };
     }
 
     announceReq.peer.peerId = *peerIdIter;
@@ -350,13 +352,13 @@ void Tracker::processAnnounceRequest()
     const auto portIter = queryParams.find(ANNOUNCE_REQUEST_PORT);
     if (portIter == queryParams.end())
     {
-        throw TrackerError(u"Missing \"port\" parameter"_s);
+        throw TrackerError{ u"Missing \"port\" parameter"_s };
     }
 
     const ushort portNum = portIter->toUShort();
     if (portNum == 0)
     {
-        throw TrackerError(u"Invalid \"port\" parameter"_s);
+        throw TrackerError{ u"Invalid \"port\" parameter"_s };
     }
 
     announceReq.peer.port = portNum;
@@ -368,7 +370,7 @@ void Tracker::processAnnounceRequest()
         const int num = numWantIter->toInt();
         if (num < 0)
         {
-            throw TrackerError(u"Invalid \"numwant\" parameter"_s);
+            throw TrackerError{ u"Invalid \"numwant\" parameter"_s };
         }
         announceReq.numwant = num;
     }
@@ -410,7 +412,7 @@ void Tracker::processAnnounceRequest()
     }
     else
     {
-        throw TrackerError(u"Invalid \"event\" parameter"_s);
+        throw TrackerError{ u"Invalid \"event\" parameter"_s };
     }
 
     prepareAnnounceResponse(announceReq);
@@ -452,12 +454,12 @@ void Tracker::prepareAnnounceResponse(const TrackerAnnounceRequest& announceReq)
     const TorrentStats& torrentStats = m_torrents.value(announceReq.torrentID);
 
     lt::entry::dictionary_type replyDict{
-        {    ANNOUNCE_RESPONSE_INTERVAL,                                             ANNOUNCE_INTERVAL },
-        {    ANNOUNCE_RESPONSE_COMPLETE,                                          torrentStats.seeders },
-        {  ANNOUNCE_RESPONSE_INCOMPLETE,            (torrentStats.peers.size() - torrentStats.seeders) },
+        {    ANNOUNCE_RESPONSE_INTERVAL.data(),                                             ANNOUNCE_INTERVAL },
+        {    ANNOUNCE_RESPONSE_COMPLETE.data(),                                          torrentStats.seeders },
+        {  ANNOUNCE_RESPONSE_INCOMPLETE.data(),            (torrentStats.peers.size() - torrentStats.seeders) },
 
         // [BEP-24] Tracker Returns External IP (partial support - might not work properly for all IPv6 cases)
-        { ANNOUNCE_RESPONSE_EXTERNAL_IP, toBigEndianByteArray(announceReq.socketAddress).toStdString() }
+        { ANNOUNCE_RESPONSE_EXTERNAL_IP.data(), toBigEndianByteArray(announceReq.socketAddress).toStdString() }
     };
 
     // peer list
@@ -489,10 +491,10 @@ void Tracker::prepareAnnounceResponse(const TrackerAnnounceRequest& announceReq)
             }
         }
 
-        replyDict[ANNOUNCE_RESPONSE_PEERS] = peers; // required, even it's empty
+        replyDict[ANNOUNCE_RESPONSE_PEERS.data()] = peers; // required, even it's empty
         if (!peers6.empty())
         {
-            replyDict[ANNOUNCE_RESPONSE_PEERS6] = peers6;
+            replyDict[ANNOUNCE_RESPONSE_PEERS6.data()] = peers6;
         }
     }
     else
@@ -510,20 +512,20 @@ void Tracker::prepareAnnounceResponse(const TrackerAnnounceRequest& announceReq)
                 }
 
                 lt::entry::dictionary_type peerDict = {
-                    {   ANNOUNCE_RESPONSE_PEERS_IP, peer.address },
-                    { ANNOUNCE_RESPONSE_PEERS_PORT,    peer.port }
+                    {   ANNOUNCE_RESPONSE_PEERS_IP.data(), peer.address },
+                    { ANNOUNCE_RESPONSE_PEERS_PORT.data(),    peer.port }
                 };
 
                 if (!announceReq.noPeerId)
                 {
-                    peerDict[ANNOUNCE_RESPONSE_PEERS_PEER_ID] = toEntryString(peer.peerId);
+                    peerDict[ANNOUNCE_RESPONSE_PEERS_PEER_ID.data()] = toEntryString(peer.peerId);
                 }
 
                 peerList.emplace_back(peerDict);
             }
         }
 
-        replyDict[ANNOUNCE_RESPONSE_PEERS] = peerList;
+        replyDict[ANNOUNCE_RESPONSE_PEERS.data()] = peerList;
     }
 
     // bencode

@@ -47,16 +47,16 @@ namespace Http
         Q_DISABLE_COPY_MOVE(Connection)
 
     public:
-        Connection(QTcpSocket* socket, IRequestHandler* requestHandler, QObject* parent = nullptr);
+        Connection(QTcpSocket* const socket, IRequestHandler* const requestHandler, QObject* const parent = nullptr);
 
-        [[nodiscard]] bool hasExpired(qint64 timeout) const;
+        [[nodiscard]] bool hasExpired(const qint64 timeout) const;
 
     signals:
         void closed();
 
     private:
         void abort(const ResponseStatus& responseStatus);
-        bool processRequest();
+        [[nodiscard]] bool processRequest();
         void read();
 
         QTcpSocket* m_socket = nullptr;

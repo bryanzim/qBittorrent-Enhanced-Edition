@@ -39,13 +39,11 @@
 
 #include <algorithm>
 
-
-
 #define SETTINGS_KEY(name) u"SpeedLimitDialog/" name
 
 namespace
 {
-    void updateSliderValue(QSlider* slider, const int value)
+    void updateSliderValue(QSlider* const slider, const int value)
     {
         if (value > slider->maximum())
         {
@@ -55,7 +53,7 @@ namespace
     }
 }
 
-SpeedLimitDialog::SpeedLimitDialog(QWidget* parent)
+SpeedLimitDialog::SpeedLimitDialog(QWidget* const parent)
     : QDialog{ parent }, m_ui{ new Ui::SpeedLimitDialog }
 {
     m_ui->setupUi(this);
@@ -68,11 +66,11 @@ SpeedLimitDialog::SpeedLimitDialog(QWidget* parent)
     m_ui->labelAltGlobalSpeedIcon->setPixmap(
         UIThemeManager::instance()->getScaledPixmap(u"slow"_s, Utils::Gui::mediumIconSize(this).height()));
 
-    const auto initSlider = [](QSlider* slider, const int value, const int maximum) {
+    const auto initSlider = [](QSlider* const slider, const int value, const int maximum) {
         slider->setMaximum(maximum);
         slider->setValue(value);
     };
-    const auto* session = BitTorrent::Session::instance();
+    const auto* const session = BitTorrent::Session::instance();
     const int uploadVal = std::max(0, (session->globalUploadSpeedLimit() / 1024));
     const int downloadVal = std::max(0, (session->globalDownloadSpeedLimit() / 1024));
     const int maxUpload = std::max(10000, (session->globalUploadSpeedLimit() / 1024));
@@ -120,7 +118,7 @@ SpeedLimitDialog::~SpeedLimitDialog()
 
 void SpeedLimitDialog::accept()
 {
-    auto* session = BitTorrent::Session::instance();
+    auto* const session = BitTorrent::Session::instance();
     const int uploadLimit = (m_ui->spinUploadLimit->value() * 1024);
     if (m_initialValues.uploadSpeedLimit != m_ui->spinUploadLimit->value())
     {

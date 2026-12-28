@@ -93,178 +93,178 @@ namespace BitTorrent
         Q_DISABLE_COPY_MOVE(TorrentImpl)
 
     public:
-        TorrentImpl(SessionImpl* session, const lt::torrent_handle& nativeHandle, LoadTorrentParams params);
+        TorrentImpl(SessionImpl* const session, const lt::torrent_handle& nativeHandle, LoadTorrentParams params);
         ~TorrentImpl() override;
 
-        bool isValid() const;
+        [[nodiscard]] bool isValid() const;
 
-        Session* session() const override;
+        [[nodiscard]] Session* session() const override;
 
-        InfoHash infoHash() const override;
-        QString name() const override;
-        QDateTime creationDate() const override;
-        QString creator() const override;
-        QString comment() const override;
+        [[nodiscard]] InfoHash infoHash() const override;
+        [[nodiscard]] QString name() const override;
+        [[nodiscard]] QDateTime creationDate() const override;
+        [[nodiscard]] QString creator() const override;
+        [[nodiscard]] QString comment() const override;
         void setComment(const QString& comment) override;
-        bool isPrivate() const override;
-        qlonglong totalSize() const override;
-        qlonglong wantedSize() const override;
-        qlonglong completedSize() const override;
-        qlonglong pieceLength() const override;
-        qlonglong wastedSize() const override;
-        QString currentTracker() const override;
+        [[nodiscard]] bool isPrivate() const override;
+        [[nodiscard]] qlonglong totalSize() const override;
+        [[nodiscard]] qlonglong wantedSize() const override;
+        [[nodiscard]] qlonglong completedSize() const override;
+        [[nodiscard]] qlonglong pieceLength() const override;
+        [[nodiscard]] qlonglong wastedSize() const override;
+        [[nodiscard]] QString currentTracker() const override;
 
-        bool isAutoTMMEnabled() const override;
-        void setAutoTMMEnabled(bool enabled) override;
-        Path savePath() const override;
+        [[nodiscard]] bool isAutoTMMEnabled() const override;
+        void setAutoTMMEnabled(const bool enabled) override;
+        [[nodiscard]] Path savePath() const override;
         void setSavePath(const Path& path) override;
-        Path downloadPath() const override;
+        [[nodiscard]] Path downloadPath() const override;
         void setDownloadPath(const Path& path) override;
-        Path actualStorageLocation() const override;
-        Path rootPath() const override;
-        Path contentPath() const override;
-        QString category() const override;
-        bool belongsToCategory(const QString& category) const override;
-        bool setCategory(const QString& category) override;
+        [[nodiscard]] Path actualStorageLocation() const override;
+        [[nodiscard]] Path rootPath() const override;
+        [[nodiscard]] Path contentPath() const override;
+        [[nodiscard]] QString category() const override;
+        [[nodiscard]] bool belongsToCategory(const QString& category) const override;
+        [[nodiscard]] bool setCategory(const QString& category) override;
 
-        TagSet tags() const override;
-        bool hasTag(const Tag& tag) const override;
-        bool addTag(const Tag& tag) override;
-        bool removeTag(const Tag& tag) override;
+        [[nodiscard]] TagSet tags() const override;
+        [[nodiscard]] bool hasTag(const Tag& tag) const override;
+        [[nodiscard]] bool addTag(const Tag& tag) override;
+        [[nodiscard]] bool removeTag(const Tag& tag) override;
         void clearTags() override;
 
-        int filesCount() const override;
-        int piecesCount() const override;
-        int piecesHave() const override;
-        qreal progress() const override;
+        [[nodiscard]] int filesCount() const override;
+        [[nodiscard]] int piecesCount() const override;
+        [[nodiscard]] int piecesHave() const override;
+        [[nodiscard]] qreal progress() const override;
 
-        QDateTime addedTime() const override;
-        QDateTime completedTime() const override;
-        QDateTime lastSeenComplete() const override;
-        qlonglong activeTime() const override;
-        qlonglong finishedTime() const override;
-        qlonglong timeSinceUpload() const override;
-        qlonglong timeSinceDownload() const override;
-        qlonglong timeSinceActivity() const override;
+        [[nodiscard]] QDateTime addedTime() const override;
+        [[nodiscard]] QDateTime completedTime() const override;
+        [[nodiscard]] QDateTime lastSeenComplete() const override;
+        [[nodiscard]] qlonglong activeTime() const override;
+        [[nodiscard]] qlonglong finishedTime() const override;
+        [[nodiscard]] qlonglong timeSinceUpload() const override;
+        [[nodiscard]] qlonglong timeSinceDownload() const override;
+        [[nodiscard]] qlonglong timeSinceActivity() const override;
 
-        const ShareLimits& shareLimits() const override;
+        [[nodiscard]] const ShareLimits& shareLimits() const override;
         void setShareLimits(ShareLimits shareLimits) override;
-        ShareLimits effectiveShareLimits() const override;
+        [[nodiscard]] ShareLimits effectiveShareLimits() const override;
 
-        Path filePath(int index) const override;
-        Path actualFilePath(int index) const override;
-        qlonglong fileSize(int index) const override;
-        PathList filePaths() const override;
-        PathList actualFilePaths() const override;
-        QList<DownloadPriority> filePriorities() const override;
+        [[nodiscard]] Path filePath(const int index) const override;
+        [[nodiscard]] Path actualFilePath(const int index) const override;
+        [[nodiscard]] qlonglong fileSize(const int index) const override;
+        [[nodiscard]] PathList filePaths() const override;
+        [[nodiscard]] PathList actualFilePaths() const override;
+        [[nodiscard]] QList<DownloadPriority> filePriorities() const override;
 
-        TorrentInfo info() const override;
-        bool isFinished() const override;
-        bool isStopped() const override;
-        bool isQueued() const override;
-        bool isForced() const override;
-        bool isChecking() const override;
-        bool isDownloading() const override;
-        bool isMoving() const override;
-        bool isUploading() const override;
-        bool isCompleted() const override;
-        bool isActive() const override;
-        bool isInactive() const override;
-        bool isErrored() const override;
-        bool isSequentialDownload() const override;
-        bool hasFirstLastPiecePriority() const override;
-        TorrentState state() const override;
-        bool hasMetadata() const override;
-        bool hasMissingFiles() const override;
-        bool hasError() const override;
-        int queuePosition() const override;
-        QList<TrackerEntryStatus> trackers() const override;
-        QList<QUrl> urlSeeds() const override;
-        QString error() const override;
-        qlonglong totalDownload() const override;
-        qlonglong totalUpload() const override;
-        qlonglong eta() const override;
-        QList<qreal> filesProgress() const override;
-        int seedsCount() const override;
-        int peersCount() const override;
-        int leechsCount() const override;
-        int totalSeedsCount() const override;
-        int totalPeersCount() const override;
-        int totalLeechersCount() const override;
-        int downloadLimit() const override;
-        int uploadLimit() const override;
-        bool superSeeding() const override;
-        bool isDHTDisabled() const override;
-        bool isPEXDisabled() const override;
-        bool isLSDDisabled() const override;
-        QBitArray pieces() const override;
-        qreal distributedCopies() const override;
-        qreal realRatio() const override;
-        qreal popularity() const override;
-        int uploadPayloadRate() const override;
-        int downloadPayloadRate() const override;
-        qlonglong totalPayloadUpload() const override;
-        qlonglong totalPayloadDownload() const override;
-        int connectionsCount() const override;
-        int connectionsLimit() const override;
-        qlonglong nextAnnounce() const override;
-        TorrentAnnounceStatus announceStatus() const override;
+        [[nodiscard]] TorrentInfo info() const override;
+        [[nodiscard]] bool isFinished() const override;
+        [[nodiscard]] bool isStopped() const override;
+        [[nodiscard]] bool isQueued() const override;
+        [[nodiscard]] bool isForced() const override;
+        [[nodiscard]] bool isChecking() const override;
+        [[nodiscard]] bool isDownloading() const override;
+        [[nodiscard]] bool isMoving() const override;
+        [[nodiscard]] bool isUploading() const override;
+        [[nodiscard]] bool isCompleted() const override;
+        [[nodiscard]] bool isActive() const override;
+        [[nodiscard]] bool isInactive() const override;
+        [[nodiscard]] bool isErrored() const override;
+        [[nodiscard]] bool isSequentialDownload() const override;
+        [[nodiscard]] bool hasFirstLastPiecePriority() const override;
+        [[nodiscard]] TorrentState state() const override;
+        [[nodiscard]] bool hasMetadata() const override;
+        [[nodiscard]] bool hasMissingFiles() const override;
+        [[nodiscard]] bool hasError() const override;
+        [[nodiscard]] int queuePosition() const override;
+        [[nodiscard]] QList<TrackerEntryStatus> trackers() const override;
+        [[nodiscard]] QList<QUrl> urlSeeds() const override;
+        [[nodiscard]] QString error() const override;
+        [[nodiscard]] qlonglong totalDownload() const override;
+        [[nodiscard]] qlonglong totalUpload() const override;
+        [[nodiscard]] qlonglong eta() const override;
+        [[nodiscard]] QList<qreal> filesProgress() const override;
+        [[nodiscard]] int seedsCount() const override;
+        [[nodiscard]] int peersCount() const override;
+        [[nodiscard]] int leechsCount() const override;
+        [[nodiscard]] int totalSeedsCount() const override;
+        [[nodiscard]] int totalPeersCount() const override;
+        [[nodiscard]] int totalLeechersCount() const override;
+        [[nodiscard]] int downloadLimit() const override;
+        [[nodiscard]] int uploadLimit() const override;
+        [[nodiscard]] bool superSeeding() const override;
+        [[nodiscard]] bool isDHTDisabled() const override;
+        [[nodiscard]] bool isPEXDisabled() const override;
+        [[nodiscard]] bool isLSDDisabled() const override;
+        [[nodiscard]] QBitArray pieces() const override;
+        [[nodiscard]] qreal distributedCopies() const override;
+        [[nodiscard]] qreal realRatio() const override;
+        [[nodiscard]] qreal popularity() const override;
+        [[nodiscard]] int uploadPayloadRate() const override;
+        [[nodiscard]] int downloadPayloadRate() const override;
+        [[nodiscard]] qlonglong totalPayloadUpload() const override;
+        [[nodiscard]] qlonglong totalPayloadDownload() const override;
+        [[nodiscard]] int connectionsCount() const override;
+        [[nodiscard]] int connectionsLimit() const override;
+        [[nodiscard]] qlonglong nextAnnounce() const override;
+        [[nodiscard]] TorrentAnnounceStatus announceStatus() const override;
 
         void setName(const QString& name) override;
-        void setSequentialDownload(bool enable) override;
-        void setFirstLastPiecePriority(bool enabled) override;
+        void setSequentialDownload(const bool enable) override;
+        void setFirstLastPiecePriority(const bool enabled) override;
         void stop() override;
-        void start(TorrentOperatingMode mode = TorrentOperatingMode::AutoManaged) override;
-        void forceReannounce(int index = -1) override;
+        void start(const TorrentOperatingMode mode = TorrentOperatingMode::AutoManaged) override;
+        void forceReannounce(const int index = -1) override;
         void forceDHTAnnounce() override;
         void forceRecheck() override;
-        void renameFile(int index, const Path& path) override;
+        void renameFile(const int index, const Path& path) override;
         void prioritizeFiles(const QList<DownloadPriority>& priorities) override;
-        void setUploadLimit(int limit) override;
-        void setDownloadLimit(int limit) override;
-        void setSuperSeeding(bool enable) override;
-        void setDHTDisabled(bool disable) override;
-        void setPEXDisabled(bool disable) override;
-        void setLSDDisabled(bool disable) override;
+        void setUploadLimit(const int limit) override;
+        void setDownloadLimit(const int limit) override;
+        void setSuperSeeding(const bool enable) override;
+        void setDHTDisabled(const bool disable) override;
+        void setPEXDisabled(const bool disable) override;
+        void setLSDDisabled(const bool disable) override;
         void flushCache() const override;
         void addTrackers(QList<TrackerEntry> trackers) override;
         void removeTrackers(const QStringList& trackers) override;
         void replaceTrackers(QList<TrackerEntry> trackers) override;
         void addUrlSeeds(const QList<QUrl>& urlSeeds) override;
         void removeUrlSeeds(const QList<QUrl>& urlSeeds) override;
-        bool connectPeer(const PeerAddress& peerAddress) override;
+        [[nodiscard]] bool connectPeer(const PeerAddress& peerAddress) override;
         void clearPeers() override;
         void setMetadata(const TorrentInfo& torrentInfo) override;
 
-        StopCondition stopCondition() const override;
-        void setStopCondition(StopCondition stopCondition) override;
-        SSLParameters getSSLParameters() const override;
+        [[nodiscard]] StopCondition stopCondition() const override;
+        void setStopCondition(const StopCondition stopCondition) override;
+        [[nodiscard]] SSLParameters getSSLParameters() const override;
         void setSSLParameters(const SSLParameters& sslParams) override;
-        bool applySSLParameters();
+        [[nodiscard]] bool applySSLParameters();
 
-        QString createMagnetURI() const override;
-        nonstd::expected<QByteArray, QString> exportToBuffer() const override;
-        nonstd::expected<void, QString> exportToFile(const Path& path) const override;
+        [[nodiscard]] QString createMagnetURI() const override;
+        [[nodiscard]] nonstd::expected<QByteArray, QString> exportToBuffer() const override;
+        [[nodiscard]] nonstd::expected<void, QString> exportToFile(const Path& path) const override;
 
-        QFuture<QList<PeerInfo>> fetchPeerInfo() const override;
-        QFuture<QList<QUrl>> fetchURLSeeds() const override;
-        QFuture<QList<int>> fetchPieceAvailability() const override;
-        QFuture<QBitArray> fetchDownloadingPieces() const override;
-        QFuture<QList<qreal>> fetchAvailableFileFractions() const override;
+        [[nodiscard]] QFuture<QList<PeerInfo>> fetchPeerInfo() const override;
+        [[nodiscard]] QFuture<QList<QUrl>> fetchURLSeeds() const override;
+        [[nodiscard]] QFuture<QList<int>> fetchPieceAvailability() const override;
+        [[nodiscard]] QFuture<QBitArray> fetchDownloadingPieces() const override;
+        [[nodiscard]] QFuture<QList<qreal>> fetchAvailableFileFractions() const override;
 
-        bool needSaveResumeData() const;
+        [[nodiscard]] bool needSaveResumeData() const;
 
         // Session interface
-        lt::torrent_handle nativeHandle() const;
+        [[nodiscard]] lt::torrent_handle nativeHandle() const;
 
-        int fileIndexFromNative(lt::file_index_t nativeFileIndex) const;
+        [[nodiscard]] int fileIndexFromNative(const lt::file_index_t nativeFileIndex) const;
 
         void handleStateUpdate(const lt::torrent_status& nativeStatus);
         void handleFastResumeRejected();
-        void handleFileCompleted(lt::file_index_t nativeFileIndex);
+        void handleFileCompleted(const lt::file_index_t nativeFileIndex);
         void handleFileError(FileErrorInfo fileError);
-        void handleFileRenamed(lt::file_index_t nativeFileIndex, const Path& newActualFilePath, const Path& oldActualFilePath);
-        void handleFileRenameFailed(lt::file_index_t nativeFileIndex);
+        void handleFileRenamed(const lt::file_index_t nativeFileIndex, const Path& newActualFilePath, const Path& oldActualFilePath);
+        void handleFileRenameFailed(const lt::file_index_t nativeFileIndex);
         void handleMetadataReceived();
         void handleSaveResumeData(lt::add_torrent_params params);
         void handleTorrentChecked();
@@ -273,10 +273,10 @@ namespace BitTorrent
         void handleCategoryOptionsChanged();
         void handleAppendExtensionToggled();
         void handleUnwantedFolderToggled();
-        void requestResumeData(lt::resume_data_flags_t flags = {});
+        void requestResumeData(const lt::resume_data_flags_t flags = {});
         void deferredRequestResumeData();
-        void handleMoveStorageJobFinished(const Path& path, MoveStorageContext context, bool hasOutstandingJob);
-        TrackerEntryStatus updateTrackerEntryStatus(const lt::announce_entry& announceEntry, const QHash<lt::tcp::endpoint, QMap<int, int>>& updateInfo);
+        void handleMoveStorageJobFinished(const Path& path, const MoveStorageContext context, const bool hasOutstandingJob);
+        [[nodiscard]] TrackerEntryStatus updateTrackerEntryStatus(const lt::announce_entry& announceEntry, const QHash<lt::tcp::endpoint, QMap<int, int>>& updateInfo);
         void resetTrackerEntryStatuses();
 
     private:
@@ -297,34 +297,34 @@ namespace BitTorrent
             QList<int> failedFileIndexes{};
         };
 
-        std::shared_ptr<const lt::torrent_info> nativeTorrentInfo() const;
+        [[nodiscard]] std::shared_ptr<const lt::torrent_info> nativeTorrentInfo() const;
 
         void updateStatus(const lt::torrent_status& nativeStatus);
         void updateProgress();
         void updateState();
 
-        bool isMoveInProgress() const;
+        [[nodiscard]] bool isMoveInProgress() const;
 
-        void setAutoManaged(bool enable);
+        void setAutoManaged(const bool enable);
 
-        void doRenameFile(int index, const Path& path, int folderRenameJobID = -1);
+        void doRenameFile(const int index, const Path& path, const int folderRenameJobID = -1);
         void doRenameFolder(const Path& oldFolderPath, const Path& newFolderPath) override;
 
-        Path makeActualPath(int index, const Path& path) const;
-        Path makeUserPath(const Path& path) const;
+        [[nodiscard]] Path makeActualPath(const int index, const Path& path) const;
+        [[nodiscard]] Path makeUserPath(const Path& path) const;
         void adjustStorageLocation();
-        void moveStorage(const Path& newPath, MoveStorageContext context);
+        void moveStorage(const Path& newPath, const MoveStorageContext context);
         void manageActualFilePaths();
-        void applyFirstLastPiecePriority(bool enabled);
+        void applyFirstLastPiecePriority(const bool enabled);
 
         void prepareResumeData(lt::add_torrent_params resumeData);
         void endReceivedMetadataHandling(const Path& savePath, const PathList& fileNames);
         void reload();
 
-        nonstd::expected<lt::entry, QString> exportTorrent() const;
+        [[nodiscard]] nonstd::expected<lt::entry, QString> exportTorrent() const;
 
         template <typename Func>
-        QFuture<std::invoke_result_t<Func>> invokeAsync(Func&& func) const;
+        [[nodiscard]] QFuture<std::invoke_result_t<Func>> invokeAsync(Func&& func) const;
 
         SessionImpl* const m_session = nullptr;
         lt::torrent_handle m_nativeHandle;

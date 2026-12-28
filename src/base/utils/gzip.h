@@ -33,6 +33,6 @@ class QByteArray;
 
 namespace Utils::Gzip
 {
-    QByteArray compress(const QByteArray& data, int level = 6, bool* ok = nullptr);
-    QByteArray decompress(const QByteArray& data, bool* ok = nullptr);
+    [[nodiscard]] QByteArray compress(const QByteArray& data, const int level = 6, bool* const ok = nullptr);
+    [[nodiscard]] QByteArray decompress(const QByteArray& data, bool* const ok = nullptr);
 }

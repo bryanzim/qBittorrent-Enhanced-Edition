@@ -61,8 +61,8 @@ enum PluginColumns
     PLUGIN_ID
 };
 
-SearchPluginSelectDialog::SearchPluginSelectDialog(SearchPluginManager* pluginManager, QWidget* parent)
-    : QDialog(parent), m_ui{ new Ui::SearchPluginSelectDialog }, m_pluginManager{ pluginManager }
+SearchPluginSelectDialog::SearchPluginSelectDialog(SearchPluginManager* const pluginManager, QWidget* const parent)
+    : QDialog{ parent }, m_ui{ new Ui::SearchPluginSelectDialog }, m_pluginManager{ pluginManager }
 {
     m_ui->setupUi(this);
 
@@ -95,7 +95,7 @@ SearchPluginSelectDialog::~SearchPluginSelectDialog()
     delete m_ui;
 }
 
-void SearchPluginSelectDialog::dropEvent(QDropEvent* event)
+void SearchPluginSelectDialog::dropEvent(QDropEvent* const event)
 {
     event->acceptProposedAction();
 
@@ -136,7 +136,7 @@ void SearchPluginSelectDialog::dropEvent(QDropEvent* event)
 }
 
 // Decode if we accept drag 'n drop or not
-void SearchPluginSelectDialog::dragEnterEvent(QDragEnterEvent* event)
+void SearchPluginSelectDialog::dragEnterEvent(QDragEnterEvent* const event)
 {
     for (const QString& mime : asConst(event->mimeData()->formats()))
     {
@@ -155,9 +155,9 @@ void SearchPluginSelectDialog::on_updateButton_clicked()
     m_pluginManager->checkForUpdates();
 }
 
-void SearchPluginSelectDialog::togglePluginState(QTreeWidgetItem* item, int)
+void SearchPluginSelectDialog::togglePluginState(QTreeWidgetItem* const item, [[maybe_unused]] const int column)
 {
-    SearchPluginInfo* plugin = m_pluginManager->pluginInfo(item->text(PLUGIN_ID));
+    SearchPluginInfo* const plugin = m_pluginManager->pluginInfo(item->text(PLUGIN_ID));
     m_pluginManager->enablePlugin(plugin->name, !plugin->enabled);
     if (plugin->enabled)
     {
@@ -179,7 +179,7 @@ void SearchPluginSelectDialog::displayContextMenu()
         return;
     }
 
-    QMenu* myContextMenu = new QMenu(this);
+    QMenu* const myContextMenu = new QMenu{ this };
     myContextMenu->setAttribute(Qt::WA_DeleteOnClose);
 
     const QString firstID = items.first()->text(PLUGIN_ID);
@@ -199,7 +199,7 @@ void SearchPluginSelectDialog::on_closeButton_clicked()
 void SearchPluginSelectDialog::on_actionUninstall_triggered()
 {
     bool error = false;
-    for (QTreeWidgetItem* item : asConst(m_ui->pluginsTree->selectedItems()))
+    for (QTreeWidgetItem* const item : asConst(m_ui->pluginsTree->selectedItems()))
     {
         const int index = m_ui->pluginsTree->indexOfTopLevelItem(item);
         Q_ASSERT(index != -1);
@@ -228,9 +228,9 @@ void SearchPluginSelectDialog::on_actionUninstall_triggered()
     }
 }
 
-void SearchPluginSelectDialog::enableSelection(bool enable)
+void SearchPluginSelectDialog::enableSelection(const bool enable)
 {
-    for (QTreeWidgetItem* item : asConst(m_ui->pluginsTree->selectedItems()))
+    for (QTreeWidgetItem* const item : asConst(m_ui->pluginsTree->selectedItems()))
     {
         const int index = m_ui->pluginsTree->indexOfTopLevelItem(item);
         Q_ASSERT(index != -1);
@@ -252,10 +252,10 @@ void SearchPluginSelectDialog::enableSelection(bool enable)
 // Set the color of a row in data model
 void SearchPluginSelectDialog::setRowColor(const int row, const QString& color)
 {
-    QTreeWidgetItem* item = m_ui->pluginsTree->topLevelItem(row);
+    QTreeWidgetItem* const item = m_ui->pluginsTree->topLevelItem(row);
     for (int i = 0; i < m_ui->pluginsTree->columnCount(); ++i)
     {
-        item->setData(i, Qt::ForegroundRole, QColor(color));
+        item->setData(i, Qt::ForegroundRole, QColor{ color });
     }
 }
 
@@ -266,7 +266,7 @@ QList<QTreeWidgetItem*> SearchPluginSelectDialog::findItemsWithUrl(const QString
 
     for (int i = 0; i < m_ui->pluginsTree->topLevelItemCount(); ++i)
     {
-        QTreeWidgetItem* item = m_ui->pluginsTree->topLevelItem(i);
+        QTreeWidgetItem* const item = m_ui->pluginsTree->topLevelItem(i);
         if (url.startsWith(item->text(PLUGIN_URL), Qt::CaseInsensitive))
         {
             res << item;
@@ -280,7 +280,7 @@ QTreeWidgetItem* SearchPluginSelectDialog::findItemWithID(const QString& id)
 {
     for (int i = 0; i < m_ui->pluginsTree->topLevelItemCount(); ++i)
     {
-        QTreeWidgetItem* item = m_ui->pluginsTree->topLevelItem(i);
+        QTreeWidgetItem* const item = m_ui->pluginsTree->topLevelItem(i);
         if (id == item->text(PLUGIN_ID))
         {
             return item;
@@ -302,8 +302,8 @@ void SearchPluginSelectDialog::loadSupportedSearchPlugins()
 
 void SearchPluginSelectDialog::addNewPlugin(const QString& pluginName)
 {
-    auto* item = new QTreeWidgetItem(m_ui->pluginsTree);
-    SearchPluginInfo* plugin = m_pluginManager->pluginInfo(pluginName);
+    auto* const item = new QTreeWidgetItem{ m_ui->pluginsTree };
+    SearchPluginInfo* const plugin = m_pluginManager->pluginInfo(pluginName);
     item->setText(PLUGIN_NAME, plugin->fullName);
     item->setText(PLUGIN_URL, plugin->url);
     item->setText(PLUGIN_ID, plugin->name);
@@ -321,14 +321,14 @@ void SearchPluginSelectDialog::addNewPlugin(const QString& pluginName)
     if (plugin->iconPath.exists())
     {
         // Good, we already have the icon
-        item->setData(PLUGIN_NAME, Qt::DecorationRole, QIcon(plugin->iconPath.data()));
+        item->setData(PLUGIN_NAME, Qt::DecorationRole, QIcon{ plugin->iconPath.data() });
     }
     else
     {
         // Icon is missing, we must download it
         using namespace Net;
         DownloadManager::instance()->download(
-            DownloadRequest(plugin->url + u"/favicon.ico").saveToFile(true), Preferences::instance()->useProxyForGeneralPurposes(), this, &SearchPluginSelectDialog::iconDownloadFinished);
+            DownloadRequest{ plugin->url + u"/favicon.ico" }.saveToFile(true), Preferences::instance()->useProxyForGeneralPurposes(), this, &SearchPluginSelectDialog::iconDownloadFinished);
     }
     item->setText(PLUGIN_VERSION, plugin->version.toString());
 }
@@ -338,7 +338,7 @@ void SearchPluginSelectDialog::startAsyncOp()
     ++m_asyncOps;
     if (m_asyncOps == 1)
     {
-        setCursor(QCursor(Qt::WaitCursor));
+        setCursor(QCursor{ Qt::WaitCursor });
     }
 }
 
@@ -347,7 +347,7 @@ void SearchPluginSelectDialog::finishAsyncOp()
     --m_asyncOps;
     if (m_asyncOps == 0)
     {
-        setCursor(QCursor(Qt::ArrowCursor));
+        setCursor(QCursor{ Qt::ArrowCursor });
     }
 }
 
@@ -364,7 +364,7 @@ void SearchPluginSelectDialog::finishPluginUpdate()
 
 void SearchPluginSelectDialog::on_installButton_clicked()
 {
-    auto* dlg = new SearchPluginSourceDialog(this);
+    auto* const dlg = new SearchPluginSourceDialog{ this };
     dlg->setAttribute(Qt::WA_DeleteOnClose);
     connect(dlg, &SearchPluginSourceDialog::askForLocalFile, this, &SearchPluginSelectDialog::askForLocalPlugin);
     connect(dlg, &SearchPluginSourceDialog::askForUrl, this, &SearchPluginSelectDialog::askForPluginUrl);
@@ -424,28 +424,28 @@ void SearchPluginSelectDialog::iconDownloadFinished(const Net::DownloadResult& r
     // Icon downloaded
     const QIcon icon{ filePath.data() };
     // Detect a non-decodable icon
-    QList<QSize> sizes = icon.availableSizes();
+    const QList<QSize> sizes = icon.availableSizes();
     const bool invalid = (sizes.isEmpty() || icon.pixmap(sizes.first()).isNull());
     if (!invalid)
     {
-        for (QTreeWidgetItem* item : asConst(findItemsWithUrl(result.url)))
+        for (QTreeWidgetItem* const item : asConst(findItemsWithUrl(result.url)))
         {
-            QString id = item->text(PLUGIN_ID);
-            SearchPluginInfo* plugin = m_pluginManager->pluginInfo(id);
+            const QString id = item->text(PLUGIN_ID);
+            SearchPluginInfo* const plugin = m_pluginManager->pluginInfo(id);
             if (!plugin)
             {
                 continue;
             }
 
             const QString ext = result.url.endsWith(u".ico", Qt::CaseInsensitive) ? u".ico"_s : u".png"_s;
-            const Path iconPath = SearchPluginManager::pluginsLocation() / Path(id + ext);
+            const Path iconPath = SearchPluginManager::pluginsLocation() / Path{ id + ext };
             if (Utils::Fs::copyFile(filePath, iconPath))
             {
                 // This 2nd check is necessary. Some favicons (eg from piratebay)
                 // decode fine without an ext, but fail to do so when appending the ext
                 // from the url. Probably a Qt bug.
                 const QIcon iconWithExt{ iconPath.data() };
-                QList<QSize> sizesExt = iconWithExt.availableSizes();
+                const QList<QSize> sizesExt = iconWithExt.availableSizes();
                 const bool invalidExt = (sizesExt.isEmpty() || iconWithExt.pixmap(sizesExt.first()).isNull());
                 if (invalidExt)
                 {
@@ -504,7 +504,7 @@ void SearchPluginSelectDialog::pluginUpdated(const QString& name)
 {
     finishAsyncOp();
     const SearchPluginVersion version = m_pluginManager->pluginInfo(name)->version;
-    QTreeWidgetItem* item = findItemWithID(name);
+    QTreeWidgetItem* const item = findItemWithID(name);
     item->setText(PLUGIN_VERSION, version.toString());
     m_updatedPlugins.append(name);
     finishPluginUpdate();

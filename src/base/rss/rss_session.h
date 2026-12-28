@@ -92,35 +92,35 @@ namespace RSS
 
         friend class ::Application;
 
-        Session();
+        explicit Session();
         ~Session() override;
 
     public:
-        static Session* instance();
+        [[nodiscard]] static Session* instance();
 
         [[nodiscard]] bool isProcessingEnabled() const;
-        void setProcessingEnabled(bool enabled);
+        void setProcessingEnabled(const bool enabled);
 
         [[nodiscard]] QThread* workingThread() const;
         [[nodiscard]] AsyncFileStorage* confFileStorage() const;
         [[nodiscard]] AsyncFileStorage* dataFileStorage() const;
 
         [[nodiscard]] int maxArticlesPerFeed() const;
-        void setMaxArticlesPerFeed(int n);
+        void setMaxArticlesPerFeed(const int n);
 
         [[nodiscard]] int refreshInterval() const;
-        void setRefreshInterval(int refreshInterval);
+        void setRefreshInterval(const int refreshInterval);
 
         [[nodiscard]] std::chrono::seconds fetchDelay() const;
-        void setFetchDelay(std::chrono::seconds delay);
+        void setFetchDelay(const std::chrono::seconds delay);
 
-        nonstd::expected<Folder*, QString> addFolder(const QString& path);
-        nonstd::expected<Feed*, QString> addFeed(const QString& url, const QString& path, std::chrono::seconds refreshInterval = {});
-        nonstd::expected<void, QString> setFeedURL(const QString& path, const QString& url);
-        nonstd::expected<void, QString> setFeedURL(Feed* feed, const QString& url);
-        nonstd::expected<void, QString> moveItem(const QString& itemPath, const QString& destPath);
-        nonstd::expected<void, QString> moveItem(Item* item, const QString& destPath);
-        nonstd::expected<void, QString> removeItem(const QString& itemPath);
+        [[nodiscard]] nonstd::expected<Folder*, QString> addFolder(const QString& path);
+        [[nodiscard]] nonstd::expected<Feed*, QString> addFeed(const QString& url, const QString& path, const std::chrono::seconds refreshInterval = {});
+        [[nodiscard]] nonstd::expected<void, QString> setFeedURL(const QString& path, const QString& url);
+        [[nodiscard]] nonstd::expected<void, QString> setFeedURL(Feed* const feed, const QString& url);
+        [[nodiscard]] nonstd::expected<void, QString> moveItem(const QString& itemPath, const QString& destPath);
+        [[nodiscard]] nonstd::expected<void, QString> moveItem(Item* const item, const QString& destPath);
+        [[nodiscard]] nonstd::expected<void, QString> removeItem(const QString& itemPath);
 
         [[nodiscard]] QList<Item*> items() const;
         [[nodiscard]] Item* itemByPath(const QString& path) const;
@@ -130,31 +130,31 @@ namespace RSS
         [[nodiscard]] Folder* rootFolder() const;
 
     signals:
-        void processingStateChanged(bool enabled);
-        void maxArticlesPerFeedChanged(int n);
-        void itemAdded(Item* item);
-        void itemPathChanged(Item* item);
-        void itemAboutToBeRemoved(Item* item);
-        void feedIconLoaded(Feed* feed);
-        void feedStateChanged(Feed* feed);
-        void feedURLChanged(Feed* feed, const QString& oldURL);
+        void processingStateChanged(const bool enabled);
+        void maxArticlesPerFeedChanged(const int n);
+        void itemAdded(Item* const item);
+        void itemPathChanged(Item* const item);
+        void itemAboutToBeRemoved(Item* const item);
+        void feedIconLoaded(Feed* const feed);
+        void feedStateChanged(Feed* const feed);
+        void feedURLChanged(Feed* const feed, const QString& oldURL);
 
     private slots:
-        void handleItemAboutToBeDestroyed(Item* item);
-        void handleFeedTitleChanged(Feed* feed);
+        void handleItemAboutToBeDestroyed(Item* const item);
+        void handleFeedTitleChanged(Feed* const feed);
 
     private:
         [[nodiscard]] QUuid generateUID() const;
         void load();
-        bool loadFolder(const QJsonObject& jsonObj, Folder* folder);
+        [[nodiscard]] bool loadFolder(const QJsonObject& jsonObj, Folder* const folder);
         void loadLegacy();
         void store();
-        nonstd::expected<Folder*, QString> prepareItemDest(const QString& path);
-        Folder* addSubfolder(const QString& name, Folder* parentFolder);
-        Feed* addFeedToFolder(const QUuid& uid, const QString& url, const QString& name, Folder* parentFolder, std::chrono::seconds refreshInterval);
-        void addItem(Item* item, Folder* destFolder);
+        [[nodiscard]] nonstd::expected<Folder*, QString> prepareItemDest(const QString& path);
+        [[nodiscard]] Folder* addSubfolder(const QString& name, Folder* const parentFolder);
+        [[nodiscard]] Feed* addFeedToFolder(const QUuid& uid, const QString& url, const QString& name, Folder* const parentFolder, const std::chrono::seconds refreshInterval);
+        void addItem(Item* const item, Folder* const destFolder);
         void refresh();
-        std::chrono::system_clock::time_point refreshFeed(Feed* feed, const std::chrono::system_clock::time_point& currentTimepoint);
+        [[nodiscard]] std::chrono::system_clock::time_point refreshFeed(Feed* const feed, const std::chrono::system_clock::time_point& currentTimepoint);
 
         static QPointer<Session> m_instance;
 

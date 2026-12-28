@@ -39,8 +39,8 @@ using namespace Net;
 
 ProxyConfigurationManager* ProxyConfigurationManager::m_instance = nullptr;
 
-ProxyConfigurationManager::ProxyConfigurationManager(QObject* parent)
-    : QObject(parent), m_storeProxyType{ SETTINGS_KEY(u"Type"_s) }, m_storeProxyIP{ SETTINGS_KEY(u"IP"_s) }, m_storeProxyPort{ SETTINGS_KEY(u"Port"_s) }, m_storeProxyAuthEnabled{ SETTINGS_KEY(u"AuthEnabled"_s) }, m_storeProxyUsername{ SETTINGS_KEY(u"Username"_s) }, m_storeProxyPassword{ SETTINGS_KEY(u"Password"_s) }, m_storeProxyHostnameLookupEnabled{ SETTINGS_KEY(u"HostnameLookupEnabled"_s) }
+ProxyConfigurationManager::ProxyConfigurationManager(QObject* const parent)
+    : QObject{ parent }, m_storeProxyType{ SETTINGS_KEY(u"Type"_s) }, m_storeProxyIP{ SETTINGS_KEY(u"IP"_s) }, m_storeProxyPort{ SETTINGS_KEY(u"Port"_s) }, m_storeProxyAuthEnabled{ SETTINGS_KEY(u"AuthEnabled"_s) }, m_storeProxyUsername{ SETTINGS_KEY(u"Username"_s) }, m_storeProxyPassword{ SETTINGS_KEY(u"Password"_s) }, m_storeProxyHostnameLookupEnabled{ SETTINGS_KEY(u"HostnameLookupEnabled"_s) }
 {
     m_config.type = m_storeProxyType.get(ProxyType::None);
     if ((m_config.type < ProxyType::None) || (m_config.type > ProxyType::SOCKS4))

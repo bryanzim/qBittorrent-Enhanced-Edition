@@ -59,7 +59,7 @@ class AutomatedRssDownloader : public QDialog
     Q_DISABLE_COPY_MOVE(AutomatedRssDownloader)
 
 public:
-    explicit AutomatedRssDownloader(QWidget* parent = nullptr);
+    explicit AutomatedRssDownloader(QWidget* const parent = nullptr);
     ~AutomatedRssDownloader() override;
 
 private slots:
@@ -68,14 +68,14 @@ private slots:
     void onExportBtnClicked();
     void onImportBtnClicked();
     void onRenameRuleBtnClicked();
-    void handleRuleCheckStateChange(QListWidgetItem* ruleItem);
-    void handleFeedCheckStateChange(QListWidgetItem* feedItem);
+    void handleRuleCheckStateChange(QListWidgetItem* const ruleItem);
+    void handleFeedCheckStateChange(QListWidgetItem* const feedItem);
     void displayRulesListMenu();
     void cloneSelectedRule();
     void renameSelectedRule();
     void updateRuleDefinitionBox();
     void clearSelectedRuleDownloadedEpisodeList();
-    void updateFieldsToolTips(bool regex);
+    void updateFieldsToolTips(const bool regex);
     void updateMustLineValidity();
     void updateMustNotLineValidity();
     void updateEpisodeFilterValidity();
@@ -85,7 +85,7 @@ private slots:
     void handleRuleChanged(const QString& ruleName);
     void handleRuleAboutToBeRemoved(const QString& ruleName);
 
-    void handleProcessingStateChanged(bool enabled);
+    void handleProcessingStateChanged(const bool enabled);
 
 private:
     void loadSettings();
@@ -97,7 +97,7 @@ private:
     void saveEditedRule();
     void loadFeedList();
     void updateFeedList();
-    void addFeedArticlesToTree(RSS::Feed* feed, const QStringList& articles);
+    void addFeedArticlesToTree(RSS::Feed* const feed, const QStringList& articles);
 
     const QString m_formatFilterJSON;
     const QString m_formatFilterLegacy;

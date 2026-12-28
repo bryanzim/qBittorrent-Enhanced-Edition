@@ -35,12 +35,12 @@
 #include <QModelIndex>
 #include <QPainter>
 
-PreviewListDelegate::PreviewListDelegate(QObject* parent)
-    : QStyledItemDelegate(parent)
+PreviewListDelegate::PreviewListDelegate(QObject* const parent)
+    : QStyledItemDelegate{ parent }
 {
 }
 
-void PreviewListDelegate::paint(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const
+void PreviewListDelegate::paint(QPainter* const painter, const QStyleOptionViewItem& option, const QModelIndex& index) const
 {
     painter->save();
 
@@ -64,7 +64,7 @@ void PreviewListDelegate::paint(QPainter* painter, const QStyleOptionViewItem& o
     painter->restore();
 }
 
-QWidget* PreviewListDelegate::createEditor(QWidget*, const QStyleOptionViewItem&, const QModelIndex&) const
+QWidget* PreviewListDelegate::createEditor([[maybe_unused]] QWidget* const widget, [[maybe_unused]] const QStyleOptionViewItem& option, [[maybe_unused]] const QModelIndex& parent) const
 {
     // No editor here
     return nullptr;

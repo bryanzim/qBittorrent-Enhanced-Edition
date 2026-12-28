@@ -68,7 +68,7 @@ const QString RULES_FILE_NAME = u"download_rules.json"_s;
 
 namespace
 {
-    QList<RSS::AutoDownloadRule> rulesFromJSON(const QByteArray& jsonData)
+    [[nodiscard]] QList<RSS::AutoDownloadRule> rulesFromJSON(const QByteArray& jsonData)
     {
         QJsonParseError jsonError;
         const QJsonDocument jsonDoc = QJsonDocument::fromJson(jsonData, &jsonError);
@@ -103,18 +103,18 @@ using namespace RSS;
 
 QPointer<AutoDownloader> AutoDownloader::m_instance = nullptr;
 
-QString computeSmartFilterRegex(const QStringList& filters)
+[[nodiscard]] QString computeSmartFilterRegex(const QStringList& filters)
 {
     return u"(?:_|\\b)(?:%1)(?:_|\\b)"_s.arg(filters.join(u"|"));
 }
 
-AutoDownloader::AutoDownloader(IApplication* app)
-    : ApplicationComponent(app), m_storeProcessingEnabled{ u"RSS/AutoDownloader/EnableProcessing"_s, false }, m_storeSmartEpisodeFilter{ u"RSS/AutoDownloader/SmartEpisodeFilter"_s }, m_storeDownloadRepacks{ u"RSS/AutoDownloader/DownloadRepacks"_s }, m_processingTimer{ new QTimer(this) }, m_ioThread{ new QThread }
+AutoDownloader::AutoDownloader(IApplication* const app)
+    : ApplicationComponent{ app }, m_storeProcessingEnabled{ u"RSS/AutoDownloader/EnableProcessing"_s, false }, m_storeSmartEpisodeFilter{ u"RSS/AutoDownloader/SmartEpisodeFilter"_s }, m_storeDownloadRepacks{ u"RSS/AutoDownloader/DownloadRepacks"_s }, m_processingTimer{ new QTimer{ this } }, m_ioThread{ new QThread }
 {
     Q_ASSERT(!m_instance); // only one instance is allowed
     m_instance = this;
 
-    m_fileStorage = new AsyncFileStorage(specialFolderLocation(SpecialFolder::Config) / Path(CONF_FOLDER_NAME));
+    m_fileStorage = new AsyncFileStorage{ specialFolderLocation(SpecialFolder::Config) / Path{ CONF_FOLDER_NAME } };
 
     m_fileStorage->moveToThread(m_ioThread.get());
     connect(m_ioThread.get(), &QThread::finished, m_fileStorage, &AsyncFileStorage::deleteLater);
@@ -133,7 +133,7 @@ AutoDownloader::AutoDownloader(IApplication* app)
 
     // initialise the smart episode regex
     const QString regex = computeSmartFilterRegex(smartEpisodeFilters());
-    m_smartEpisodeRegex = QRegularExpression(regex, QRegularExpression::CaseInsensitiveOption | QRegularExpression::ExtendedPatternSyntaxOption | QRegularExpression::UseUnicodePropertiesOption);
+    m_smartEpisodeRegex = QRegularExpression{ regex, QRegularExpression::CaseInsensitiveOption | QRegularExpression::ExtendedPatternSyntaxOption | QRegularExpression::UseUnicodePropertiesOption };
 
     load();
 
@@ -142,7 +142,7 @@ AutoDownloader::AutoDownloader(IApplication* app)
     m_processingTimer->setSingleShot(true);
     connect(m_processingTimer, &QTimer::timeout, this, &AutoDownloader::process);
 
-    const auto* btSession = BitTorrent::Session::instance();
+    const auto* const btSession = BitTorrent::Session::instance();
     if (btSession->isRestored())
     {
         if (isProcessingEnabled())
@@ -179,7 +179,7 @@ bool AutoDownloader::hasRule(const QString& ruleName) const
 AutoDownloadRule AutoDownloader::ruleByName(const QString& ruleName) const
 {
     const auto index = m_rulesByName.value(ruleName, -1);
-    return m_rules.value(index, AutoDownloadRule(u"Unknown Rule"_s));
+    return m_rules.value(index, AutoDownloadRule{ u"Unknown Rule"_s });
 }
 
 QList<AutoDownloadRule> AutoDownloader::rules() const
@@ -268,7 +268,7 @@ void AutoDownloader::removeRule(const QString& ruleName)
     store();
 }
 
-QByteArray AutoDownloader::exportRules(AutoDownloader::RulesFileFormat format) const
+QByteArray AutoDownloader::exportRules(const AutoDownloader::RulesFileFormat format) const
 {
     switch (format)
     {
@@ -299,7 +299,7 @@ QByteArray AutoDownloader::exportRulesToJSONFormat() const
         jsonObj.insert(rule.name(), rule.toJsonObject());
     }
 
-    return QJsonDocument(jsonObj).toJson();
+    return QJsonDocument{ jsonObj }.toJson();
 }
 
 void AutoDownloader::importRulesFromJSONFormat(const QByteArray& data)
@@ -319,7 +319,7 @@ QByteArray AutoDownloader::exportRulesToLegacyFormat() const
     }
 
     QByteArray data;
-    QDataStream out(&data, QIODevice::WriteOnly);
+    QDataStream out{ &data, QIODevice::WriteOnly };
     out.setVersion(QDataStream::Qt_4_5);
     out << dict;
 
@@ -328,13 +328,13 @@ QByteArray AutoDownloader::exportRulesToLegacyFormat() const
 
 void AutoDownloader::importRulesFromLegacyFormat(const QByteArray& data)
 {
-    QDataStream in(data);
+    QDataStream in{ data };
     in.setVersion(QDataStream::Qt_4_5);
     QVariantHash dict;
     in >> dict;
     if (in.status() != QDataStream::Ok)
     {
-        throw ParsingError(tr("Invalid data format"));
+        throw ParsingError{ tr("Invalid data format") };
     }
 
     for (const QVariant& val : asConst(dict))
@@ -405,9 +405,9 @@ void AutoDownloader::handleTorrentAdded(const QString& source)
         return;
     }
 
-    if (Feed* feed = Session::instance()->feedByURL(job->feedURL))
+    if (Feed* const feed = Session::instance()->feedByURL(job->feedURL))
     {
-        if (Article* article = feed->articleByGUID(job->articleData.value(Article::KeyId).toString()))
+        if (Article* const article = feed->articleByGUID(job->articleData.value(Article::KeyId).toString()))
         {
             article->markAsRead();
         }
@@ -425,7 +425,7 @@ void AutoDownloader::handleAddTorrentFailed(const QString& source, [[maybe_unuse
     // TODO: Re-schedule job here.
 }
 
-void AutoDownloader::handleNewArticle(const Article* article)
+void AutoDownloader::handleNewArticle(const Article* const article)
 {
     if (!article->isRead() && !article->torrentUrl().isEmpty())
     {
@@ -433,7 +433,7 @@ void AutoDownloader::handleNewArticle(const Article* article)
     }
 }
 
-void AutoDownloader::handleFeedURLChanged(Feed* feed, const QString& oldURL)
+void AutoDownloader::handleFeedURLChanged(Feed* const feed, const QString& oldURL)
 {
     for (AutoDownloadRule& rule : m_rules)
     {
@@ -493,7 +493,7 @@ void AutoDownloader::sortRules()
     }
 }
 
-void AutoDownloader::addJobForArticle(const Article* article)
+void AutoDownloader::addJobForArticle(const Article* const article)
 {
     const QString torrentURL = article->torrentUrl();
     if (m_waitingJobs.contains(torrentURL))
@@ -501,7 +501,7 @@ void AutoDownloader::addJobForArticle(const Article* article)
         return;
     }
 
-    auto job = QSharedPointer<ProcessingJob>::create();
+    const auto job = QSharedPointer<ProcessingJob>::create();
     job->feedURL = article->feed()->url();
     job->articleData = article->data();
     m_processingQueue.append(job);
@@ -549,9 +549,9 @@ void AutoDownloader::processJob(const QSharedPointer<ProcessingJob>& job)
 
         if (BitTorrent::TorrentDescriptor::parse(torrentURL))
         {
-            if (Feed* feed = Session::instance()->feedByURL(job->feedURL))
+            if (Feed* const feed = Session::instance()->feedByURL(job->feedURL))
             {
-                if (Article* article = feed->articleByGUID(job->articleData.value(Article::KeyId).toString()))
+                if (Article* const article = feed->articleByGUID(job->articleData.value(Article::KeyId).toString()))
                 {
                     article->markAsRead();
                 }
@@ -570,7 +570,7 @@ void AutoDownloader::processJob(const QSharedPointer<ProcessingJob>& job)
 void AutoDownloader::load()
 {
     const qint64 maxFileSize = 10 * 1024 * 1024;
-    const auto readResult = Utils::IO::readFile((m_fileStorage->storageDir() / Path(RULES_FILE_NAME)), maxFileSize);
+    const auto readResult = Utils::IO::readFile((m_fileStorage->storageDir() / Path{ RULES_FILE_NAME }), maxFileSize);
     if (!readResult)
     {
         if (readResult.error().status == Utils::IO::ReadError::NotExist)
@@ -635,7 +635,7 @@ void AutoDownloader::store()
         jsonObj.insert(rule.name(), rule.toJsonObject());
     }
 
-    m_fileStorage->store(Path(RULES_FILE_NAME), QJsonDocument(jsonObj).toJson());
+    m_fileStorage->store(Path{ RULES_FILE_NAME }, QJsonDocument{ jsonObj }.toJson());
 }
 
 void AutoDownloader::storeDeferred()
@@ -659,7 +659,7 @@ void AutoDownloader::resetProcessingQueue()
         return;
     }
 
-    for (Article* article : asConst(Session::instance()->rootFolder()->articles()))
+    for (Article* const article : asConst(Session::instance()->rootFolder()->articles()))
     {
         if (!article->isRead() && !article->torrentUrl().isEmpty())
         {
@@ -672,8 +672,8 @@ void AutoDownloader::startProcessing()
 {
     resetProcessingQueue();
 
-    const RSS::Folder* rootFolder = Session::instance()->rootFolder();
-    for (const Article* article : asConst(rootFolder->articles()))
+    const RSS::Folder* const rootFolder = Session::instance()->rootFolder();
+    for (const Article* const article : asConst(rootFolder->articles()))
     {
         handleNewArticle(article);
     }
@@ -703,7 +703,7 @@ void AutoDownloader::setProcessingEnabled(const bool enabled)
     }
 }
 
-void AutoDownloader::timerEvent([[maybe_unused]] QTimerEvent* event)
+void AutoDownloader::timerEvent([[maybe_unused]] QTimerEvent* const event)
 {
     store();
 }

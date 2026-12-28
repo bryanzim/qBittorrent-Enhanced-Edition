@@ -30,25 +30,6 @@
 
 #include "optionsdialog.h"
 
-#include <QApplication>
-#include <QClipboard>
-#include <QDebug>
-#include <QDesktopServices>
-#include <QDialogButtonBox>
-#include <QEvent>
-#include <QFileDialog>
-#include <QMessageBox>
-#include <QStyleFactory>
-#include <QSystemTrayIcon>
-
-#include <algorithm>
-#include <chrono>
-#include <limits>
-
-#ifdef Q_OS_WIN
-#include <QProcess>
-#endif
-
 #include "advancedsettings.h"
 #include "banlistoptionsdialog.h"
 #include "base/bittorrent/session.h"
@@ -98,6 +79,25 @@
 #include "base/utils/os.h"
 #endif
 
+#include <QApplication>
+#include <QClipboard>
+#include <QDebug>
+#include <QDesktopServices>
+#include <QDialogButtonBox>
+#include <QEvent>
+#include <QFileDialog>
+#include <QMessageBox>
+#include <QStyleFactory>
+#include <QSystemTrayIcon>
+
+#ifdef Q_OS_WIN
+#include <QProcess>
+#endif
+
+#include <algorithm>
+#include <chrono>
+#include <limits>
+
 #define SETTINGS_KEY(name) u"OptionsDialog/" name
 
 const int WEBUI_MIN_USERNAME_LENGTH = 3;
@@ -105,7 +105,7 @@ const int WEBUI_MIN_PASSWORD_LENGTH = 6;
 
 namespace
 {
-    QStringList translatedWeekdayNames()
+    [[nodiscard]] QStringList translatedWeekdayNames()
     {
         // return translated strings from Monday to Sunday in user selected locale
 
@@ -125,28 +125,28 @@ namespace
         using QObject::QObject;
 
     private:
-        bool eventFilter(QObject*, QEvent* event) override
+        [[nodiscard]] bool eventFilter([[maybe_unused]] QObject* const watched, QEvent* const event) override
         {
             return (event->type() == QEvent::Wheel);
         }
     };
 
-    bool isValidWebUIUsernameLength(const QString& username)
+    [[nodiscard]] bool isValidWebUIUsernameLength(const QString& username)
     {
         return (username.length() >= WEBUI_MIN_USERNAME_LENGTH);
     }
 
-    bool isValidWebUIUsernameCharacterSet(const QString& username)
+    [[nodiscard]] bool isValidWebUIUsernameCharacterSet(const QString& username)
     {
         return !username.contains(u":");
     }
 
-    bool isValidWebUIPasswordLength(const QString& password)
+    [[nodiscard]] bool isValidWebUIPasswordLength(const QString& password)
     {
         return (password.length() >= WEBUI_MIN_PASSWORD_LENGTH);
     }
 
-    QString maskAPIKey(const QString& key)
+    [[nodiscard]] QString maskAPIKey(const QString& key)
     {
         Q_ASSERT(Utils::APIKey::isValid(key));
         if (!Utils::APIKey::isValid(key))
@@ -154,7 +154,7 @@ namespace
             [[unlikely]] return {};
         }
 
-        return key.first(4) + QString((key.length() - 10), QChar(u'•')) + key.last(6);
+        return key.first(4) + QString((key.length() - 10), QChar{ u'•' }) + key.last(6);
     }
 
     // Shortcuts for frequently used signals that have more than one overload. They would require
@@ -164,8 +164,8 @@ namespace
 }
 
 // Constructor
-OptionsDialog::OptionsDialog(IGUIApplication* app, QWidget* parent)
-    : GUIApplicationComponent(app, parent)
+OptionsDialog::OptionsDialog(IGUIApplication* const app, QWidget* const parent)
+    : GUIApplicationComponent{ app, parent }
     , m_ui{ new Ui::OptionsDialog }
     , m_storeHSplitterSize{ SETTINGS_KEY(u"HorizontalSplitterSizes"_s) }
     , m_storeLastViewedPage{ SETTINGS_KEY(u"LastViewedPage"_s) }
@@ -203,7 +203,7 @@ OptionsDialog::OptionsDialog(IGUIApplication* app, QWidget* parent)
     }
     for (int i = 0; i < m_ui->tabSelection->count(); ++i)
     {
-        const QSize size(std::numeric_limits<int>::max(), static_cast<int>(maxHeight * 1.2));
+        const QSize size{ std::numeric_limits<int>::max(), static_cast<int>(maxHeight * 1.2) };
         m_ui->tabSelection->item(i)->setSizeHint(size);
     }
 
@@ -222,7 +222,7 @@ OptionsDialog::OptionsDialog(IGUIApplication* app, QWidget* parent)
 #endif
 
     // Load Advanced settings
-    m_advancedSettings = new AdvancedSettings(app, m_ui->tabAdvancedPage);
+    m_advancedSettings = new AdvancedSettings{ app, m_ui->tabAdvancedPage };
     m_ui->advPageLayout->addWidget(m_advancedSettings);
     connect(m_advancedSettings, &AdvancedSettings::settingsChanged, this, &ThisType::enableApplyButton);
 
@@ -236,12 +236,12 @@ OptionsDialog::OptionsDialog(IGUIApplication* app, QWidget* parent)
     });
 
     // disable mouse wheel event on widgets to avoid misselection
-    auto* wheelEventEater = new WheelEventEater(this);
-    for (QComboBox* widget : asConst(findChildren<QComboBox*>()))
+    auto* const wheelEventEater = new WheelEventEater{ this };
+    for (QComboBox* const widget : asConst(findChildren<QComboBox*>()))
     {
         widget->installEventFilter(wheelEventEater);
     }
-    for (QSpinBox* widget : asConst(findChildren<QSpinBox*>()))
+    for (QSpinBox* const widget : asConst(findChildren<QSpinBox*>()))
     {
         widget->installEventFilter(wheelEventEater);
     }
@@ -270,8 +270,8 @@ OptionsDialog::~OptionsDialog()
 
 void OptionsDialog::loadBehaviorTabOptions()
 {
-    const auto* pref = Preferences::instance();
-    const auto* session = BitTorrent::Session::instance();
+    const auto* const pref = Preferences::instance();
+    const auto* const session = BitTorrent::Session::instance();
 
     initializeLanguageCombo();
     setLocale(pref->getLocale());
@@ -363,8 +363,8 @@ void OptionsDialog::loadBehaviorTabOptions()
 #endif
 
 #if defined(Q_OS_WIN)
-    connect(m_ui->buttonOpenDefaultApps, &QPushButton::clicked, this, [](bool) {
-        const Path explorer = Utils::OS::windowsSystemPath().parentPath() / Path(u"explorer.exe"_s);
+    connect(m_ui->buttonOpenDefaultApps, &QPushButton::clicked, this, []([[maybe_unused]] const bool checked) {
+        const Path explorer = Utils::OS::windowsSystemPath().parentPath() / Path{ u"explorer.exe"_s };
         QProcess::startDetached(explorer.data(), { u"ms-settings:defaultapps"_s });
     });
 #elif defined(Q_OS_MACOS)
@@ -424,7 +424,7 @@ void OptionsDialog::loadBehaviorTabOptions()
         m_ui->buttonCustomizeUITheme->setEnabled(!m_ui->checkUseCustomTheme->isChecked());
     });
     connect(m_ui->buttonCustomizeUITheme, &QPushButton::clicked, this, [this] {
-        auto* dialog = new UIThemeDialog(this);
+        auto* const dialog = new UIThemeDialog{ this };
         dialog->setAttribute(Qt::WA_DeleteOnClose);
         dialog->open();
     });
@@ -495,8 +495,8 @@ void OptionsDialog::loadBehaviorTabOptions()
 
 void OptionsDialog::saveBehaviorTabOptions() const
 {
-    auto* pref = Preferences::instance();
-    auto* session = BitTorrent::Session::instance();
+    auto* const pref = Preferences::instance();
+    auto* const session = BitTorrent::Session::instance();
 
     // Load the translation
     if (const QString locale = getLocale(); locale != pref->getLocale())
@@ -542,7 +542,7 @@ void OptionsDialog::saveBehaviorTabOptions() const
 
 #ifndef Q_OS_MACOS
     pref->setSystemTrayEnabled(m_ui->checkShowSystray->isChecked());
-    UIThemeManager::instance()->setTrayIconStyle(TrayIconStyle(m_ui->comboTrayIcon->currentIndex()));
+    UIThemeManager::instance()->setTrayIconStyle(static_cast<TrayIconStyle>(m_ui->comboTrayIcon->currentIndex()));
     pref->setCloseToTray(m_ui->checkCloseToSystray->isChecked());
     pref->setMinimizeToTray(m_ui->checkMinimizeToSysTray->isChecked());
 #endif
@@ -586,8 +586,8 @@ void OptionsDialog::saveBehaviorTabOptions() const
 
 void OptionsDialog::loadDownloadsTabOptions()
 {
-    const auto* pref = Preferences::instance();
-    const auto* session = BitTorrent::Session::instance();
+    const auto* const pref = Preferences::instance();
+    const auto* const session = BitTorrent::Session::instance();
 
     m_ui->checkAdditionDialog->setChecked(pref->isAddNewTorrentDialogEnabled());
     m_ui->checkAdditionDialogFront->setChecked(pref->isAddNewTorrentDialogTopLevel());
@@ -673,7 +673,7 @@ void OptionsDialog::loadDownloadsTabOptions()
     m_ui->textDownloadPath->setMode(FileSystemPathEdit::Mode::DirectorySave);
     m_ui->textDownloadPath->setSelectedPath(session->downloadPath());
 
-    auto* watchedFoldersModel = new WatchedFoldersModel(TorrentFilesWatcher::instance(), this);
+    auto* const watchedFoldersModel = new WatchedFoldersModel{ TorrentFilesWatcher::instance(), this };
     connect(watchedFoldersModel, &QAbstractListModel::dataChanged, this, &ThisType::enableApplyButton);
     m_ui->scanFoldersView->header()->setSectionResizeMode(QHeaderView::ResizeToContents);
     m_ui->scanFoldersView->setModel(watchedFoldersModel);
@@ -790,8 +790,8 @@ void OptionsDialog::loadDownloadsTabOptions()
 
 void OptionsDialog::saveDownloadsTabOptions() const
 {
-    auto* pref = Preferences::instance();
-    auto* session = BitTorrent::Session::instance();
+    auto* const pref = Preferences::instance();
+    auto* const session = BitTorrent::Session::instance();
 
     pref->setAddNewTorrentDialogEnabled(useAdditionDialog());
     pref->setAddNewTorrentDialogTopLevel(m_ui->checkAdditionDialogFront->isChecked());
@@ -831,11 +831,11 @@ void OptionsDialog::saveDownloadsTabOptions() const
 
     session->setUseCategoryPathsInManualMode(m_ui->checkUseCategoryPaths->isChecked());
 
-    session->setSavePath(Path(m_ui->textSavePath->selectedPath()));
+    session->setSavePath(Path{ m_ui->textSavePath->selectedPath() });
     session->setDownloadPathEnabled(m_ui->checkUseDownloadPath->isChecked());
     session->setDownloadPath(m_ui->textDownloadPath->selectedPath());
 
-    auto* watchedFoldersModel = static_cast<WatchedFoldersModel*>(m_ui->scanFoldersView->model());
+    auto* const watchedFoldersModel = static_cast<WatchedFoldersModel*>(m_ui->scanFoldersView->model());
     watchedFoldersModel->apply();
 
     session->setExcludedFileNamesEnabled(m_ui->groupExcludedFileNames->isChecked());
@@ -861,7 +861,7 @@ void OptionsDialog::saveDownloadsTabOptions() const
 
 void OptionsDialog::loadConnectionTabOptions()
 {
-    const auto* session = BitTorrent::Session::instance();
+    const auto* const session = BitTorrent::Session::instance();
 
     m_ui->comboProtocol->setCurrentIndex(static_cast<int>(session->btProtocol()));
     m_ui->spinPort->setValue(session->port());
@@ -938,7 +938,7 @@ void OptionsDialog::loadConnectionTabOptions()
     m_ui->groupI2P->hide();
 #endif
 
-    const auto* proxyConfigManager = Net::ProxyConfigurationManager::instance();
+    const auto* const proxyConfigManager = Net::ProxyConfigurationManager::instance();
     const Net::ProxyConfiguration proxyConf = proxyConfigManager->proxyConfiguration();
 
     m_ui->comboProxyType->addItem(tr("(None)"), QVariant::fromValue(Net::ProxyType::None));
@@ -1025,7 +1025,7 @@ void OptionsDialog::loadConnectionTabOptions()
 
 void OptionsDialog::saveConnectionTabOptions() const
 {
-    auto* session = BitTorrent::Session::instance();
+    auto* const session = BitTorrent::Session::instance();
 
     session->setBTProtocol(static_cast<BitTorrent::BTProtocol>(m_ui->comboProtocol->currentIndex()));
     session->setPort(getPort());
@@ -1046,7 +1046,7 @@ void OptionsDialog::saveConnectionTabOptions() const
 #endif // LIBTORRENT_VERSION_NUM >= 20100
 #endif
 
-    auto* proxyConfigManager = Net::ProxyConfigurationManager::instance();
+    auto* const proxyConfigManager = Net::ProxyConfigurationManager::instance();
     Net::ProxyConfiguration proxyConf;
     proxyConf.type = getProxyType();
     proxyConf.ip = getProxyIp();
@@ -1074,8 +1074,8 @@ void OptionsDialog::saveConnectionTabOptions() const
 
 void OptionsDialog::loadSpeedTabOptions()
 {
-    const auto* pref = Preferences::instance();
-    const auto* session = BitTorrent::Session::instance();
+    const auto* const pref = Preferences::instance();
+    const auto* const session = BitTorrent::Session::instance();
 
     m_ui->labelGlobalRate->setPixmap(UIThemeManager::instance()->getScaledPixmap(u"slow_off"_s, Utils::Gui::mediumIconSize(this).height()));
     m_ui->spinUploadLimit->setValue(session->globalUploadSpeedLimit() / 1024);
@@ -1127,8 +1127,8 @@ void OptionsDialog::loadSpeedTabOptions()
 
 void OptionsDialog::saveSpeedTabOptions() const
 {
-    auto* pref = Preferences::instance();
-    auto* session = BitTorrent::Session::instance();
+    auto* const pref = Preferences::instance();
+    auto* const session = BitTorrent::Session::instance();
 
     session->setGlobalUploadSpeedLimit(m_ui->spinUploadLimit->value() * 1024);
     session->setGlobalDownloadSpeedLimit(m_ui->spinDownloadLimit->value() * 1024);
@@ -1153,7 +1153,7 @@ void OptionsDialog::saveSpeedTabOptions() const
 
 void OptionsDialog::loadBittorrentTabOptions()
 {
-    const auto* session = BitTorrent::Session::instance();
+    const auto* const session = BitTorrent::Session::instance();
 
     m_ui->checkDHT->setChecked(session->isDHTEnabled());
     m_ui->checkPeX->setChecked(session->isPeXEnabled());
@@ -1286,7 +1286,7 @@ void OptionsDialog::loadBittorrentTabOptions()
 
 void OptionsDialog::saveBittorrentTabOptions() const
 {
-    auto* session = BitTorrent::Session::instance();
+    auto* const session = BitTorrent::Session::instance();
 
     session->setDHTEnabled(isDHTEnabled());
     session->setPeXEnabled(m_ui->checkPeX->isChecked());
@@ -1326,8 +1326,8 @@ void OptionsDialog::saveBittorrentTabOptions() const
 
 void OptionsDialog::loadRSSTabOptions()
 {
-    const auto* rssSession = RSS::Session::instance();
-    const auto* autoDownloader = RSS::AutoDownloader::instance();
+    const auto* const rssSession = RSS::Session::instance();
+    const auto* const autoDownloader = RSS::AutoDownloader::instance();
 
     m_ui->checkRSSEnable->setChecked(rssSession->isProcessingEnabled());
     m_ui->spinRSSRefreshInterval->setValue(rssSession->refreshInterval());
@@ -1340,7 +1340,7 @@ void OptionsDialog::loadRSSTabOptions()
     connect(m_ui->checkRSSEnable, &QCheckBox::toggled, this, &OptionsDialog::enableApplyButton);
     connect(m_ui->checkRSSAutoDownloaderEnable, &QCheckBox::toggled, this, &OptionsDialog::enableApplyButton);
     connect(m_ui->btnEditRules, &QPushButton::clicked, this, [this]() {
-        auto* downloader = new AutomatedRssDownloader(this);
+        auto* const downloader = new AutomatedRssDownloader{ this };
         downloader->setAttribute(Qt::WA_DeleteOnClose);
         downloader->open();
     });
@@ -1353,8 +1353,8 @@ void OptionsDialog::loadRSSTabOptions()
 
 void OptionsDialog::saveRSSTabOptions() const
 {
-    auto* rssSession = RSS::Session::instance();
-    auto* autoDownloader = RSS::AutoDownloader::instance();
+    auto* const rssSession = RSS::Session::instance();
+    auto* const autoDownloader = RSS::AutoDownloader::instance();
 
     rssSession->setProcessingEnabled(m_ui->checkRSSEnable->isChecked());
     rssSession->setRefreshInterval(m_ui->spinRSSRefreshInterval->value());
@@ -1367,7 +1367,7 @@ void OptionsDialog::saveRSSTabOptions() const
 
 void OptionsDialog::loadSearchTabOptions()
 {
-    const auto* pref = Preferences::instance();
+    const auto* const pref = Preferences::instance();
 
     m_ui->groupStoreSearchJobs->setChecked(pref->storeSearchJobs());
     m_ui->checkStoreSearchJobResults->setChecked(pref->storeSearchJobResults());
@@ -1382,7 +1382,7 @@ void OptionsDialog::loadSearchTabOptions()
 
 void OptionsDialog::saveSearchTabOptions() const
 {
-    auto* pref = Preferences::instance();
+    auto* const pref = Preferences::instance();
 
     pref->setStoreSearchJobs(m_ui->groupStoreSearchJobs->isChecked());
     pref->setStoreSearchJobResults(m_ui->checkStoreSearchJobResults->isChecked());
@@ -1393,7 +1393,7 @@ void OptionsDialog::saveSearchTabOptions() const
 #ifndef DISABLE_WEBUI
 void OptionsDialog::loadWebUITabOptions()
 {
-    const auto* pref = Preferences::instance();
+    const auto* const pref = Preferences::instance();
 
     m_ui->textWebUIHttpsCert->setMode(FileSystemPathEdit::Mode::FileOpen);
     m_ui->textWebUIHttpsCert->setFileNameFilter(tr("Certificate") + u" (*.cer *.crt *.pem)");
@@ -1512,7 +1512,7 @@ void OptionsDialog::loadWebUITabOptions()
 
 void OptionsDialog::saveWebUITabOptions() const
 {
-    auto* pref = Preferences::instance();
+    auto* const pref = Preferences::instance();
 
     const bool webUIEnabled = isWebUIEnabled();
 
@@ -1587,7 +1587,7 @@ void OptionsDialog::onBtnWebUIAPIKeyRotateClicked()
         m_currentAPIKey = Utils::APIKey::generate();
         setupWebUIAPIKey();
 
-        auto* preferences = Preferences::instance();
+        auto* const preferences = Preferences::instance();
         preferences->setWebUIApiKey(m_currentAPIKey);
         preferences->apply();
     }
@@ -1605,7 +1605,7 @@ void OptionsDialog::onBtnWebUIAPIKeyDeleteClicked()
         m_currentAPIKey.clear();
         setupWebUIAPIKey();
 
-        auto* preferences = Preferences::instance();
+        auto* const preferences = Preferences::instance();
         preferences->setWebUIApiKey(m_currentAPIKey);
         preferences->apply();
     }
@@ -1635,15 +1635,15 @@ void OptionsDialog::setupWebUIAPIKey()
 void OptionsDialog::initializeLanguageCombo()
 {
     // List language files
-    const QStringList langFiles = QDir(u":/lang"_s).entryList({ u"qbittorrent_*.qm"_s }, QDir::Files, QDir::Name);
+    const QStringList langFiles = QDir{ u":/lang"_s }.entryList({ u"qbittorrent_*.qm"_s }, QDir::Files, QDir::Name);
     for (const QString& langFile : langFiles)
     {
-        const QString langCode = QStringView(langFile).sliced(12).chopped(3).toString(); // remove "qbittorrent_" and ".qm"
+        const QString langCode = QStringView{ langFile }.sliced(12).chopped(3).toString(); // remove "qbittorrent_" and ".qm"
         m_ui->comboLanguage->addItem(Utils::Misc::languageToLocalizedString(langCode), langCode);
     }
 }
 
-void OptionsDialog::changePage(QListWidgetItem* current, QListWidgetItem* previous)
+void OptionsDialog::changePage(QListWidgetItem* current, QListWidgetItem* const previous)
 {
     if (!current)
     {
@@ -1667,7 +1667,7 @@ void OptionsDialog::loadSplitterState()
     m_ui->hsplitter->setSizes(splitterSizes);
 }
 
-void OptionsDialog::showEvent(QShowEvent* e)
+void OptionsDialog::showEvent(QShowEvent* const e)
 {
     QDialog::showEvent(e);
 
@@ -1676,7 +1676,7 @@ void OptionsDialog::showEvent(QShowEvent* e)
 
 void OptionsDialog::saveOptions() const
 {
-    auto* pref = Preferences::instance();
+    auto* const pref = Preferences::instance();
 
     saveBehaviorTabOptions();
     saveDownloadsTabOptions();
@@ -2043,7 +2043,7 @@ unsigned short OptionsDialog::getProxyPort() const
 
 QString OptionsDialog::getProxyUsername() const
 {
-    QString username = m_ui->textProxyUsername->text().trimmed();
+    const QString username = m_ui->textProxyUsername->text().trimmed();
     return username;
 }
 
@@ -2073,7 +2073,7 @@ void OptionsDialog::setLocale(const QString& localeStr)
     }
     else
     {
-        const QLocale locale(localeStr);
+        const QLocale locale{ localeStr };
         if (locale.language() == QLocale::Uzbek)
         {
             name = u"uz@Latn"_s;
@@ -2122,12 +2122,12 @@ void OptionsDialog::on_addWatchedFolderButton_clicked()
         return;
     }
 
-    auto* dialog = new WatchedFolderOptionsDialog({}, this);
+    auto* const dialog = new WatchedFolderOptionsDialog{ {}, this };
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     connect(dialog, &QDialog::accepted, this, [this, dialog, dir, pref]() {
         try
         {
-            auto* watchedFoldersModel = static_cast<WatchedFoldersModel*>(m_ui->scanFoldersView->model());
+            auto* const watchedFoldersModel = static_cast<WatchedFoldersModel*>(m_ui->scanFoldersView->model());
             watchedFoldersModel->addFolder(dir, dialog->watchedFolderOptions());
 
             pref->setScanDirsLastPath(dir);
@@ -2179,8 +2179,8 @@ void OptionsDialog::editWatchedFolderOptions(const QModelIndex& index)
         return;
     }
 
-    auto* watchedFoldersModel = static_cast<WatchedFoldersModel*>(m_ui->scanFoldersView->model());
-    auto* dialog = new WatchedFolderOptionsDialog(watchedFoldersModel->folderOptions(index.row()), this);
+    auto* const watchedFoldersModel = static_cast<WatchedFoldersModel*>(m_ui->scanFoldersView->model());
+    auto* const dialog = new WatchedFolderOptionsDialog{ watchedFoldersModel->folderOptions(index.row()), this };
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     connect(dialog, &QDialog::accepted, this, [this, dialog, index, watchedFoldersModel]() {
         if (index.isValid())
@@ -2205,7 +2205,7 @@ Path OptionsDialog::getFilter() const
 void OptionsDialog::webUIHttpsCertChanged(const Path& path)
 {
     const auto readResult = Utils::IO::readFile(path, Utils::Net::MAX_SSL_FILE_SIZE);
-    const bool isCertValid = Utils::Net::isSSLCertificatesValid(readResult.value_or(QByteArray()));
+    const bool isCertValid = Utils::Net::isSSLCertificatesValid(readResult.value_or(QByteArray{}));
 
     m_ui->textWebUIHttpsCert->setSelectedPath(path);
     m_ui->lblSslCertStatus->setPixmap(UIThemeManager::instance()->getScaledPixmap(
@@ -2215,7 +2215,7 @@ void OptionsDialog::webUIHttpsCertChanged(const Path& path)
 void OptionsDialog::webUIHttpsKeyChanged(const Path& path)
 {
     const auto readResult = Utils::IO::readFile(path, Utils::Net::MAX_SSL_FILE_SIZE);
-    const bool isKeyValid = !Utils::SSLKey::load(readResult.value_or(QByteArray())).isNull();
+    const bool isKeyValid = !Utils::SSLKey::load(readResult.value_or(QByteArray{})).isNull();
 
     m_ui->textWebUIHttpsKey->setSelectedPath(path);
     m_ui->lblSslKeyStatus->setPixmap(UIThemeManager::instance()->getScaledPixmap(
@@ -2308,12 +2308,12 @@ void OptionsDialog::on_IpFilterRefreshBtn_clicked()
     session->setIPFilterFile({}); // forcing Session reload filter file
     session->setIPFilterFile(getFilter());
     connect(session, &BitTorrent::Session::IPFilterParsed, this, &OptionsDialog::handleIPFilterParsed);
-    setCursor(QCursor(Qt::WaitCursor));
+    setCursor(QCursor{ Qt::WaitCursor });
 }
 
-void OptionsDialog::handleIPFilterParsed(bool error, int ruleCount)
+void OptionsDialog::handleIPFilterParsed(const bool error, const int ruleCount)
 {
-    setCursor(QCursor(Qt::ArrowCursor));
+    setCursor(QCursor{ Qt::ArrowCursor });
     if (error)
     {
         QMessageBox::warning(this, tr("Parsing error"), tr("Failed to parse the provided IP filter"));
@@ -2338,7 +2338,7 @@ bool OptionsDialog::schedTimesOk()
 
 void OptionsDialog::on_banListButton_clicked()
 {
-    auto* dialog = new BanListOptionsDialog(this);
+    auto* const dialog = new BanListOptionsDialog{ this };
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     connect(dialog, &QDialog::accepted, this, &OptionsDialog::enableApplyButton);
     dialog->open();
@@ -2346,7 +2346,7 @@ void OptionsDialog::on_banListButton_clicked()
 
 void OptionsDialog::on_shadowBanListButton_clicked()
 {
-    auto* dialog = new ShadowBanListOptionsDialog(this);
+    auto* const dialog = new ShadowBanListOptionsDialog{ this };
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     connect(dialog, &QDialog::accepted, this, &OptionsDialog::enableApplyButton);
     dialog->open();
@@ -2354,7 +2354,7 @@ void OptionsDialog::on_shadowBanListButton_clicked()
 
 void OptionsDialog::on_IPSubnetWhitelistButton_clicked()
 {
-    auto* dialog = new IPSubnetWhitelistOptionsDialog(this);
+    auto* const dialog = new IPSubnetWhitelistOptionsDialog{ this };
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     connect(dialog, &QDialog::accepted, this, &OptionsDialog::enableApplyButton);
     dialog->open();

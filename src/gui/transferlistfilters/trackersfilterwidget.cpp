@@ -63,9 +63,9 @@ namespace
 
     const QString NULL_HOST = u""_s;
 
-    QString getScheme(const QString& tracker)
+    [[nodiscard]] QString getScheme(const QString& tracker)
     {
-        const QString scheme = QUrl(tracker).scheme();
+        const QString scheme = QUrl{ tracker }.scheme();
         return !scheme.isEmpty() ? scheme : u"http"_s;
     }
 
@@ -73,13 +73,13 @@ namespace
     concept HasUrlMember = requires(T t) { { t.url } -> std::convertible_to<QString>; };
 
     template <HasUrlMember T>
-    QString getTrackerHost(const T& t)
+    [[nodiscard]] QString getTrackerHost(const T& t)
     {
         return getTrackerHost(t.url);
     }
 
     template <typename T>
-    QSet<QString> extractTrackerHosts(const T& trackerEntries)
+    [[nodiscard]] QSet<QString> extractTrackerHosts(const T& trackerEntries)
     {
         QSet<QString> trackerHosts;
         trackerHosts.reserve(trackerEntries.size());
@@ -92,7 +92,7 @@ namespace
     }
 
     template <typename T>
-    QSet<QString> extractTrackerURLs(const T& trackerEntries)
+    [[nodiscard]] QSet<QString> extractTrackerURLs(const T& trackerEntries)
     {
         QSet<QString> trackerURLs;
         trackerURLs.reserve(trackerEntries.size());
@@ -104,9 +104,9 @@ namespace
         return trackerURLs;
     }
 
-    QString getFaviconHost(const QString& trackerHost)
+    [[nodiscard]] QString getFaviconHost(const QString& trackerHost)
     {
-        if (!QHostAddress(trackerHost).isNull())
+        if (!QHostAddress{ trackerHost }.isNull())
         {
             return trackerHost;
         }
@@ -114,7 +114,7 @@ namespace
         return trackerHost.section(u'.', -2, -1);
     }
 
-    QString getFormatStringForRow(const int row)
+    [[nodiscard]] QString getFormatStringForRow(const int row)
     {
         switch (row)
         {
@@ -133,12 +133,12 @@ namespace
         }
     }
 
-    QString formatItemText(const int row, const int torrentsCount)
+    [[nodiscard]] QString formatItemText(const int row, const int torrentsCount)
     {
         return getFormatStringForRow(row).arg(torrentsCount);
     }
 
-    QString formatItemText(const QString& host, const int torrentsCount)
+    [[nodiscard]] QString formatItemText(const QString& host, const int torrentsCount)
     {
         return (host == NULL_HOST)
                    ? formatItemText(TRACKERLESS_ROW, torrentsCount)
@@ -146,19 +146,19 @@ namespace
     }
 }
 
-TrackersFilterWidget::TrackersFilterWidget(QWidget* parent, TransferListWidget* transferList, const bool downloadFavicon)
-    : BaseFilterWidget(parent, transferList), m_downloadTrackerFavicon{ downloadFavicon }
+TrackersFilterWidget::TrackersFilterWidget(QWidget* const parent, TransferListWidget* const transferList, const bool downloadFavicon)
+    : BaseFilterWidget{ parent, transferList }, m_downloadTrackerFavicon{ downloadFavicon }
 {
-    auto* allTrackersItem = new QListWidgetItem(this);
+    auto* const allTrackersItem = new QListWidgetItem{ this };
     allTrackersItem->setData(Qt::DisplayRole, formatItemText(ALL_ROW, 0));
     allTrackersItem->setData(Qt::DecorationRole, UIThemeManager::instance()->getIcon(u"trackers"_s, u"network-server"_s));
-    auto* trackerlessItem = new QListWidgetItem(this);
+    auto* const trackerlessItem = new QListWidgetItem{ this };
     trackerlessItem->setData(Qt::DisplayRole, formatItemText(TRACKERLESS_ROW, 0));
     trackerlessItem->setData(Qt::DecorationRole, UIThemeManager::instance()->getIcon(u"trackerless"_s, u"network-server"_s));
 
     m_trackers[NULL_HOST] = { 0, trackerlessItem };
 
-    const auto* pref = Preferences::instance();
+    const auto* const pref = Preferences::instance();
     const bool useSeparateTrackerStatusFilter = pref->useSeparateTrackerStatusFilter();
     if (useSeparateTrackerStatusFilter == m_handleTrackerStatuses)
     {
@@ -177,7 +177,7 @@ TrackersFilterWidget::TrackersFilterWidget(QWidget* parent, TransferListWidget* 
         }
     });
 
-    const auto* btSession = BitTorrent::Session::instance();
+    const auto* const btSession = BitTorrent::Session::instance();
     handleTorrentsLoaded(btSession->torrents());
 
     connect(btSession, &BitTorrent::Session::trackersAdded, this, &TrackersFilterWidget::handleTorrentTrackersAdded);
@@ -196,7 +196,7 @@ TrackersFilterWidget::~TrackersFilterWidget()
     }
 }
 
-void TrackersFilterWidget::handleTorrentTrackersAdded(const BitTorrent::Torrent* torrent, const QList<BitTorrent::TrackerEntry>& trackers)
+void TrackersFilterWidget::handleTorrentTrackersAdded(const BitTorrent::Torrent* const torrent, const QList<BitTorrent::TrackerEntry>& trackers)
 {
     const QSet<QString> prevTrackerURLs = extractTrackerURLs(torrent->trackers()).subtract(extractTrackerURLs(trackers));
     const QSet<QString> addedTrackerHosts = extractTrackerHosts(trackers).subtract(extractTrackerHosts(prevTrackerURLs));
@@ -212,7 +212,7 @@ void TrackersFilterWidget::handleTorrentTrackersAdded(const BitTorrent::Torrent*
     }
 }
 
-void TrackersFilterWidget::handleTorrentTrackersRemoved(const BitTorrent::Torrent* torrent, const QStringList& trackers)
+void TrackersFilterWidget::handleTorrentTrackersRemoved(const BitTorrent::Torrent* const torrent, const QStringList& trackers)
 {
     const QList<BitTorrent::TrackerEntryStatus> currentTrackerEntries = torrent->trackers();
     const QSet<QString> removedTrackerHosts = extractTrackerHosts(trackers).subtract(extractTrackerHosts(currentTrackerEntries));
@@ -232,7 +232,7 @@ void TrackersFilterWidget::handleTorrentTrackersRemoved(const BitTorrent::Torren
     }
 }
 
-void TrackersFilterWidget::handleTorrentTrackersReset(const BitTorrent::Torrent* torrent, const QList<BitTorrent::TrackerEntryStatus>& oldEntries, const QList<BitTorrent::TrackerEntry>& newEntries)
+void TrackersFilterWidget::handleTorrentTrackersReset(const BitTorrent::Torrent* const torrent, const QList<BitTorrent::TrackerEntryStatus>& oldEntries, const QList<BitTorrent::TrackerEntry>& newEntries)
 {
     if (oldEntries.isEmpty())
     {
@@ -278,7 +278,7 @@ void TrackersFilterWidget::increaseTorrentsCount(const QString& trackerHost, con
     }
     else
     {
-        trackerItem = new QListWidgetItem();
+        trackerItem = new QListWidgetItem{};
         trackerItem->setData(Qt::DecorationRole, UIThemeManager::instance()->getIcon(u"trackers"_s, u"network-server"_s));
 
         const TrackerData trackerData{ 0, trackerItem };
@@ -356,7 +356,7 @@ void TrackersFilterWidget::decreaseTorrentsCount(const QString& trackerHost)
     }
 }
 
-void TrackersFilterWidget::refreshStatusItems(const BitTorrent::Torrent* torrent)
+void TrackersFilterWidget::refreshStatusItems(const BitTorrent::Torrent* const torrent)
 {
     const BitTorrent::TorrentAnnounceStatus announceStatus = torrent->announceStatus();
 
@@ -415,7 +415,7 @@ void TrackersFilterWidget::setDownloadTrackerFavicon(const bool value)
     }
 }
 
-void TrackersFilterWidget::handleTorrentTrackerStatusesUpdated(const BitTorrent::Torrent* torrent, [[maybe_unused]] const QHash<QString, BitTorrent::TrackerEntryStatus>& updatedTrackers)
+void TrackersFilterWidget::handleTorrentTrackerStatusesUpdated(const BitTorrent::Torrent* const torrent, [[maybe_unused]] const QHash<QString, BitTorrent::TrackerEntryStatus>& updatedTrackers)
 {
     if (m_handleTrackerStatuses)
     {
@@ -434,7 +434,7 @@ void TrackersFilterWidget::downloadFavicon(const QString& trackerHost, const QSt
     if (downloadingFaviconNode.isEmpty())
     {
         Net::DownloadManager::instance()->download(
-            Net::DownloadRequest(faviconURL).saveToFile(true), Preferences::instance()->useProxyForGeneralPurposes(), this, &TrackersFilterWidget::handleFavicoDownloadFinished);
+            Net::DownloadRequest{ faviconURL }.saveToFile(true), Preferences::instance()->useProxyForGeneralPurposes(), this, &TrackersFilterWidget::handleFavicoDownloadFinished);
     }
 
     downloadingFaviconNode.insert(trackerHost);
@@ -442,7 +442,7 @@ void TrackersFilterWidget::downloadFavicon(const QString& trackerHost, const QSt
 
 void TrackersFilterWidget::removeTracker(const QString& trackerHost)
 {
-    for (BitTorrent::Torrent* torrent : asConst(BitTorrent::Session::instance()->torrents()))
+    for (BitTorrent::Torrent* const torrent : asConst(BitTorrent::Session::instance()->torrents()))
     {
         QStringList trackersToRemove;
         for (const BitTorrent::TrackerEntryStatus& trackerEntryStatus : asConst(torrent->trackers()))
@@ -464,23 +464,23 @@ void TrackersFilterWidget::enableTrackerStatusItems(const bool value)
     m_handleTrackerStatuses = value;
     if (m_handleTrackerStatuses)
     {
-        auto* trackerErrorItem = new QListWidgetItem;
+        auto* const trackerErrorItem = new QListWidgetItem;
         trackerErrorItem->setData(Qt::DisplayRole, formatItemText(TRACKERERROR_ROW, 0));
         trackerErrorItem->setData(Qt::DecorationRole, UIThemeManager::instance()->getIcon(u"tracker-error"_s, u"dialog-error"_s));
         insertItem(TRACKERERROR_ROW, trackerErrorItem);
 
-        auto* otherErrorItem = new QListWidgetItem;
+        auto* const otherErrorItem = new QListWidgetItem;
         otherErrorItem->setData(Qt::DisplayRole, formatItemText(OTHERERROR_ROW, 0));
         otherErrorItem->setData(Qt::DecorationRole, UIThemeManager::instance()->getIcon(u"tracker-error"_s, u"dialog-error"_s));
         insertItem(OTHERERROR_ROW, otherErrorItem);
 
-        auto* warningItem = new QListWidgetItem;
+        auto* const warningItem = new QListWidgetItem;
         warningItem->setData(Qt::DisplayRole, formatItemText(WARNING_ROW, 0));
         warningItem->setData(Qt::DecorationRole, UIThemeManager::instance()->getIcon(u"tracker-warning"_s, u"dialog-warning"_s));
         insertItem(WARNING_ROW, warningItem);
 
         const QList<BitTorrent::Torrent*> torrents = BitTorrent::Session::instance()->torrents();
-        for (const BitTorrent::Torrent* torrent : torrents)
+        for (const BitTorrent::Torrent* const torrent : torrents)
         {
             const BitTorrent::TorrentAnnounceStatus announceStatus = torrent->announceStatus();
 
@@ -550,9 +550,9 @@ void TrackersFilterWidget::handleFavicoDownloadFinished(const Net::DownloadResul
     }
     else
     {
-        icon = QIcon(result.filePath.data());
+        icon = QIcon{ result.filePath.data() };
         // Detect a non-decodable icon
-        QList<QSize> sizes = icon.availableSizes();
+        const QList<QSize> sizes = icon.availableSizes();
         const bool invalid = (sizes.isEmpty() || icon.pixmap(sizes.first()).isNull());
         if (invalid)
         {
@@ -565,7 +565,7 @@ void TrackersFilterWidget::handleFavicoDownloadFinished(const Net::DownloadResul
     {
         if (result.url.endsWith(u".ico", Qt::CaseInsensitive))
         {
-            const QString faviconURL = QStringView(result.url).chopped(4) + u".png";
+            const QString faviconURL = QStringView{ result.url }.chopped(4) + u".png";
             for (const auto& trackerHost : trackerHosts)
             {
                 if (m_trackers.contains(trackerHost))
@@ -588,7 +588,7 @@ void TrackersFilterWidget::handleFavicoDownloadFinished(const Net::DownloadResul
 
         matchedTrackerFound = true;
 
-        QListWidgetItem* trackerItem = item(rowFromTracker(trackerHost));
+        QListWidgetItem* const trackerItem = item(rowFromTracker(trackerHost));
         Q_ASSERT(trackerItem);
         if (!trackerItem)
         {
@@ -610,7 +610,7 @@ void TrackersFilterWidget::handleFavicoDownloadFinished(const Net::DownloadResul
 
 void TrackersFilterWidget::showMenu()
 {
-    QMenu* menu = new QMenu(this);
+    QMenu* const menu = new QMenu{ this };
     menu->setAttribute(Qt::WA_DeleteOnClose);
 
     if (currentRow() >= numSpecialRows())
@@ -686,7 +686,7 @@ void TrackersFilterWidget::applyFilter(const int row)
 void TrackersFilterWidget::handleTorrentsLoaded(const QList<BitTorrent::Torrent*>& torrents)
 {
     QHash<QString, qsizetype> torrentsPerTrackerHost;
-    for (const BitTorrent::Torrent* torrent : torrents)
+    for (const BitTorrent::Torrent* const torrent : torrents)
     {
         // Check for trackerless torrent
         if (const QList<BitTorrent::TrackerEntryStatus> trackers = torrent->trackers(); trackers.isEmpty())
@@ -755,8 +755,8 @@ void TrackersFilterWidget::onRemoveTrackerTriggered()
         return;
     }
 
-    auto* confirmBox = new QMessageBox(QMessageBox::Question, tr("Removal confirmation"), tr("Are you sure you want to remove tracker \"%1\" from all torrents?").arg(tracker), (QMessageBox::Yes | QMessageBox::No), this);
-    confirmBox->setCheckBox(new QCheckBox(tr("Don't ask me again.")));
+    auto* const confirmBox = new QMessageBox{ QMessageBox::Question, tr("Removal confirmation"), tr("Are you sure you want to remove tracker \"%1\" from all torrents?").arg(tracker), (QMessageBox::Yes | QMessageBox::No), this };
+    confirmBox->setCheckBox(new QCheckBox{ tr("Don't ask me again.") });
     confirmBox->setAttribute(Qt::WA_DeleteOnClose);
     connect(confirmBox, &QDialog::accepted, this, [this, confirmBox, tracker] {
         removeTracker(tracker);
@@ -769,7 +769,7 @@ void TrackersFilterWidget::onRemoveTrackerTriggered()
     confirmBox->open();
 }
 
-QString TrackersFilterWidget::trackerFromRow(int row) const
+QString TrackersFilterWidget::trackerFromRow(const int row) const
 {
     Q_ASSERT(row > 1);
     const QString tracker = item(row)->text();

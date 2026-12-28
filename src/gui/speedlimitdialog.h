@@ -41,7 +41,7 @@ class SpeedLimitDialog final : public QDialog
     Q_DISABLE_COPY_MOVE(SpeedLimitDialog)
 
 public:
-    explicit SpeedLimitDialog(QWidget* parent);
+    explicit SpeedLimitDialog(QWidget* const parent);
     ~SpeedLimitDialog() override;
 
 public slots:

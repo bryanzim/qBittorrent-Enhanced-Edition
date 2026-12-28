@@ -9,79 +9,79 @@ using client_data = lt::client_data_t;
 using client_data = void*;
 #endif
 
-using filter_function = std::function<bool(const lt::peer_info&, bool, bool*)>;
-using action_function = std::function<void(lt::peer_connection_handle)>;
+using filter_function = std::function<bool(const lt::peer_info& peer, const bool handshake, bool* const stopFiltering)>;
+using action_function = std::function<void(lt::peer_connection_handle connection)>;
 
 class peer_filter_plugin final : public lt::peer_plugin
 {
 public:
-    peer_filter_plugin(lt::peer_connection_handle p, filter_function filter, action_function action)
-        : m_peer_connection(p), m_filter(std::move(filter)), m_action(std::move(action))
+    peer_filter_plugin(const lt::peer_connection_handle p, filter_function filter, action_function action)
+        : m_peer_connection{ p }, m_filter{ std::move(filter) }, m_action{ std::move(action) }
     {
     }
 
-    bool on_handshake(lt::span<const char> d) override
+    [[nodiscard]] bool on_handshake(const lt::span<const char> d) override
     {
         handle_peer(true);
         return peer_plugin::on_handshake(d);
     }
 
-    bool on_extension_handshake(const lt::bdecode_node& d) override
+    [[nodiscard]] bool on_extension_handshake(const lt::bdecode_node& d) override
     {
         handle_peer(true);
         return peer_plugin::on_extension_handshake(d);
     }
 
-    bool on_interested() override
+    [[nodiscard]] bool on_interested() override
     {
         handle_peer();
         return peer_plugin::on_interested();
     }
 
-    bool on_not_interested() override
+    [[nodiscard]] bool on_not_interested() override
     {
         handle_peer();
         return peer_plugin::on_not_interested();
     }
 
-    bool on_have(lt::piece_index_t p) override
+    [[nodiscard]] bool on_have(const lt::piece_index_t p) override
     {
         handle_peer();
         return peer_plugin::on_have(p);
     }
 
-    bool on_dont_have(lt::piece_index_t p) override
+    [[nodiscard]] bool on_dont_have(const lt::piece_index_t p) override
     {
         handle_peer();
         return peer_plugin::on_dont_have(p);
     }
 
-    bool on_bitfield(const lt::bitfield& bitfield) override
+    [[nodiscard]] bool on_bitfield(const lt::bitfield& bitfield) override
     {
         handle_peer();
         return peer_plugin::on_bitfield(bitfield);
     }
 
-    bool on_have_all() override
+    [[nodiscard]] bool on_have_all() override
     {
         handle_peer();
         return peer_plugin::on_have_all();
     }
 
-    bool on_have_none() override
+    [[nodiscard]] bool on_have_none() override
     {
         handle_peer();
         return peer_plugin::on_have_none();
     }
 
-    bool on_request(const lt::peer_request& r) override
+    [[nodiscard]] bool on_request(const lt::peer_request& r) override
     {
         handle_peer();
         return peer_plugin::on_request(r);
     }
 
 protected:
-    void handle_peer(bool handshake = false)
+    void handle_peer(const bool handshake = false)
     {
         if (m_stop_filtering)
         {
@@ -111,11 +111,11 @@ class peer_action_plugin : public lt::torrent_plugin
 {
 public:
     peer_action_plugin(filter_function filter, action_function action)
-        : m_filter(std::move(filter)), m_action(std::move(action))
+        : m_filter{ std::move(filter) }, m_action{ std::move(action) }
     {
     }
 
-    std::shared_ptr<lt::peer_plugin> new_connection(const lt::peer_connection_handle& p) override
+    [[nodiscard]] std::shared_ptr<lt::peer_plugin> new_connection(const lt::peer_connection_handle& p) override
     {
         return std::make_shared<peer_filter_plugin>(p, m_filter, m_action);
     }

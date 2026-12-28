@@ -47,9 +47,9 @@ namespace BitTorrent
 
         ShareLimits shareLimits;
 
-        static CategoryOptions fromJSON(const QJsonObject& jsonObj);
+        [[nodiscard]] static CategoryOptions fromJSON(const QJsonObject& jsonObj);
         [[nodiscard]] QJsonObject toJSON() const;
 
-        friend bool operator==(const CategoryOptions&, const CategoryOptions&) = default;
+        [[nodiscard]] friend bool operator==(const CategoryOptions& left, const CategoryOptions& right) = default;
     };
 }

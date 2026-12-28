@@ -40,26 +40,26 @@ namespace Net
     {
         ProxyType type = ProxyType::None;
         QString ip;
-        ushort port = 8080;
+        ushort port = 8080U;
         bool authEnabled = false;
         QString username;
         QString password;
         bool hostnameLookupEnabled = true;
     };
-    bool operator==(const ProxyConfiguration& left, const ProxyConfiguration& right);
+    [[nodiscard]] bool operator==(const ProxyConfiguration& left, const ProxyConfiguration& right);
 
     class ProxyConfigurationManager final : public QObject
     {
         Q_OBJECT
         Q_DISABLE_COPY_MOVE(ProxyConfigurationManager)
 
-        explicit ProxyConfigurationManager(QObject* parent = nullptr);
+        explicit ProxyConfigurationManager(QObject* const parent = nullptr);
         ~ProxyConfigurationManager() = default;
 
     public:
         static void initInstance();
         static void freeInstance();
-        static ProxyConfigurationManager* instance();
+        [[nodiscard]] static ProxyConfigurationManager* instance();
 
         [[nodiscard]] ProxyConfiguration proxyConfiguration() const;
         void setProxyConfiguration(const ProxyConfiguration& config);

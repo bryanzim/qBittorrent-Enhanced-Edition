@@ -54,16 +54,16 @@ class RSSWidget final : public GUIApplicationComponent<QWidget>
     Q_DISABLE_COPY_MOVE(RSSWidget)
 
 public:
-    explicit RSSWidget(IGUIApplication* app, QWidget* parent = nullptr);
+    explicit RSSWidget(IGUIApplication* const app, QWidget* const parent = nullptr);
     ~RSSWidget() override;
 
 public slots:
     void deleteSelectedItems();
-    void updateRefreshInterval(int val) const;
+    void updateRefreshInterval(const int val) const;
 
 signals:
     void openRSSSettingsLinkActivated();
-    void unreadCountUpdated(int count);
+    void unreadCountUpdated(const int count);
 
 private slots:
     void on_newFeedButton_clicked();
@@ -75,8 +75,8 @@ private slots:
     void editSelectedRSSFeed();
     void refreshSelectedItems();
     void copySelectedFeedsURL();
-    void handleCurrentFeedItemChanged(QTreeWidgetItem* currentItem);
-    void handleCurrentArticleItemChanged(QListWidgetItem* currentItem, QListWidgetItem* previousItem);
+    void handleCurrentFeedItemChanged(QTreeWidgetItem* const currentItem);
+    void handleCurrentArticleItemChanged(QListWidgetItem* const currentItem, QListWidgetItem* const previousItem);
     void openSelectedArticlesUrls();
     void downloadSelectedTorrents();
     void saveSlidersPosition();
@@ -86,13 +86,13 @@ private slots:
     void saveFoldersOpenState();
     void loadFoldersOpenState();
     void on_rssDownloaderBtn_clicked();
-    void handleSessionProcessingStateChanged(bool enabled);
+    void handleSessionProcessingStateChanged(const bool enabled);
     void handleUnreadCountChanged();
     void handleRSSFilterTextChanged(const QString& newFilter);
 
 private:
-    bool eventFilter(QObject* obj, QEvent* event) override;
-    void renderArticle(const RSS::Article* article) const;
+    [[nodiscard]] bool eventFilter(QObject* const obj, QEvent* const event) override;
+    void renderArticle(const RSS::Article* const article) const;
 
     Ui::RSSWidget* m_ui = nullptr;
     LineEdit* m_rssFilter = nullptr;

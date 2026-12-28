@@ -71,11 +71,11 @@ namespace BitTorrent
         ShareLimits shareLimits;
         SSLParameters sslParameters;
 
-        friend bool operator==(const AddTorrentParams& lhs, const AddTorrentParams& rhs) = default;
+        [[nodiscard]] friend bool operator==(const AddTorrentParams& lhs, const AddTorrentParams& rhs) = default;
     };
 
-    AddTorrentParams parseAddTorrentParams(const QJsonObject& jsonObj);
-    QJsonObject serializeAddTorrentParams(const AddTorrentParams& params);
+    [[nodiscard]] AddTorrentParams parseAddTorrentParams(const QJsonObject& jsonObj);
+    [[nodiscard]] QJsonObject serializeAddTorrentParams(const AddTorrentParams& params);
 }
 
 Q_DECLARE_METATYPE(BitTorrent::AddTorrentParams)

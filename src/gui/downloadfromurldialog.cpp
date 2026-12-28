@@ -43,23 +43,24 @@
 #include <QString>
 #include <QStringList>
 #include <QStringView>
+
 #define SETTINGS_KEY(name) u"DownloadFromURLDialog/" name
 
 namespace
 {
-    bool isDownloadable(const QString& str)
+    [[nodiscard]] bool isDownloadable(const QString& str)
     {
         return (Net::DownloadManager::hasSupportedScheme(str) || str.startsWith(u"magnet:", Qt::CaseInsensitive)
 #ifdef QBT_USES_LIBTORRENT2
-                || ((str.size() == 64) && !str.contains(QRegularExpression(u"[^0-9A-Fa-f]"_s))) // v2 hex-encoded SHA-256 info-hash
+                || ((str.size() == 64) && !str.contains(QRegularExpression{ u"[^0-9A-Fa-f]"_s })) // v2 hex-encoded SHA-256 info-hash
 #endif
-                || ((str.size() == 40) && !str.contains(QRegularExpression(u"[^0-9A-Fa-f]"_s)))   // v1 hex-encoded SHA-1 info-hash
-                || ((str.size() == 32) && !str.contains(QRegularExpression(u"[^2-7A-Za-z]"_s)))); // v1 Base32 encoded SHA-1 info-hash
+                || ((str.size() == 40) && !str.contains(QRegularExpression{ u"[^0-9A-Fa-f]"_s }))   // v1 hex-encoded SHA-1 info-hash
+                || ((str.size() == 32) && !str.contains(QRegularExpression{ u"[^2-7A-Za-z]"_s }))); // v1 Base32 encoded SHA-1 info-hash
     }
 }
 
-DownloadFromURLDialog::DownloadFromURLDialog(QWidget* parent)
-    : QDialog(parent), m_ui(new Ui::DownloadFromURLDialog)
+DownloadFromURLDialog::DownloadFromURLDialog(QWidget* const parent)
+    : QDialog{ parent }, m_ui{ new Ui::DownloadFromURLDialog }
 {
     m_ui->setupUi(this);
 
@@ -71,7 +72,7 @@ DownloadFromURLDialog::DownloadFromURLDialog(QWidget* parent)
 
     // Paste clipboard if there is an URL in it
     const QString clipboardText = qApp->clipboard()->text();
-    const QList<QStringView> clipboardList = QStringView(clipboardText).split(u'\n');
+    const QList<QStringView> clipboardList = QStringView{ clipboardText }.split(u'\n');
 
     // show urls in the original order as from the clipboard
     QStringList urls;
@@ -111,7 +112,7 @@ DownloadFromURLDialog::~DownloadFromURLDialog()
 void DownloadFromURLDialog::onSubmit()
 {
     const QString plainText = m_ui->textUrls->toPlainText();
-    const QList<QStringView> urls = QStringView(plainText).split(u'\n');
+    const QList<QStringView> urls = QStringView{ plainText }.split(u'\n');
 
     // process urls in the original order as from the widget
     QSet<QStringView> uniqueURLs;
@@ -144,7 +145,7 @@ void DownloadFromURLDialog::onSubmit()
     accept();
 }
 
-void DownloadFromURLDialog::keyPressEvent(QKeyEvent* event)
+void DownloadFromURLDialog::keyPressEvent(QKeyEvent* const event)
 {
     if ((event->modifiers() == Qt::ControlModifier) && (event->key() == Qt::Key_Return))
     {

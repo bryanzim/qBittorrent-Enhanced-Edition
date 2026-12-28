@@ -44,11 +44,13 @@
 #include <QDateTime>
 #include <QDebug>
 
+#include <array>
+
 using namespace Qt::Literals::StringLiterals;
 
 namespace
 {
-    QHash<BitTorrent::TorrentState, QColor> torrentStateColorsFromUITheme()
+    [[nodiscard]] QHash<BitTorrent::TorrentState, QColor> torrentStateColorsFromUITheme()
     {
         struct TorrentStateColorDescriptor
         {
@@ -56,7 +58,7 @@ namespace
             const QString id;
         };
 
-        const TorrentStateColorDescriptor colorDescriptors[] = {
+        const auto colorDescriptors = std::to_array<TorrentStateColorDescriptor>({
             {               BitTorrent::TorrentState::Downloading,               u"TransferList.Downloading"_s },
             {        BitTorrent::TorrentState::StalledDownloading,        u"TransferList.StalledDownloading"_s },
             {       BitTorrent::TorrentState::DownloadingMetadata,       u"TransferList.DownloadingMetadata"_s },
@@ -75,7 +77,7 @@ namespace
             {                    BitTorrent::TorrentState::Moving,                    u"TransferList.Moving"_s },
             {              BitTorrent::TorrentState::MissingFiles,              u"TransferList.MissingFiles"_s },
             {                     BitTorrent::TorrentState::Error,                     u"TransferList.Error"_s }
-        };
+        });
 
         QHash<BitTorrent::TorrentState, QColor> colors;
         for (const TorrentStateColorDescriptor& colorDescriptor : colorDescriptors)
@@ -89,7 +91,7 @@ namespace
 
 // TransferListModel
 
-TransferListModel::TransferListModel(QObject* parent)
+TransferListModel::TransferListModel(QObject* const parent)
     : QAbstractListModel{
           parent
 },
@@ -144,12 +146,12 @@ TransferListModel::TransferListModel(QObject* parent)
     connect(Session::instance(), &Session::trackerEntryStatusesUpdated, this, &TransferListModel::handleTorrentStatusUpdated);
 }
 
-int TransferListModel::rowCount(const QModelIndex&) const
+int TransferListModel::rowCount([[maybe_unused]] const QModelIndex& parent) const
 {
     return m_torrents.size();
 }
 
-int TransferListModel::columnCount(const QModelIndex&) const
+int TransferListModel::columnCount([[maybe_unused]] const QModelIndex& parent) const
 {
     return NB_COLUMNS;
 }
@@ -163,7 +165,7 @@ QVariant TransferListModel::headerData(const int section, const Qt::Orientation 
             switch (section)
             {
             case TR_QUEUE_POSITION:
-                return QChar(u'#');
+                return QChar{ u'#' };
             case TR_NAME:
                 return tr("Name", "i.e: torrent name");
             case TR_SIZE:
@@ -288,7 +290,7 @@ QVariant TransferListModel::headerData(const int section, const Qt::Orientation 
     return QAbstractListModel::headerData(section, orientation, role);
 }
 
-QString TransferListModel::displayValue(const BitTorrent::Torrent* torrent, const int column) const
+QString TransferListModel::displayValue(const BitTorrent::Torrent* const torrent, const int column) const
 {
     bool hideValues = false;
     if (m_hideZeroValuesMode == HideZeroValuesMode::Always)
@@ -462,11 +464,11 @@ QString TransferListModel::displayValue(const BitTorrent::Torrent* torrent, cons
     case TR_TAGS:
         return Utils::String::joinIntoString(torrent->tags(), u", "_s);
     case TR_CREATE_DATE:
-        return QLocale().toString(torrent->creationDate().toLocalTime(), QLocale::ShortFormat);
+        return QLocale{}.toString(torrent->creationDate().toLocalTime(), QLocale::ShortFormat);
     case TR_ADD_DATE:
-        return QLocale().toString(torrent->addedTime().toLocalTime(), QLocale::ShortFormat);
+        return QLocale{}.toString(torrent->addedTime().toLocalTime(), QLocale::ShortFormat);
     case TR_SEED_DATE:
-        return QLocale().toString(torrent->completedTime().toLocalTime(), QLocale::ShortFormat);
+        return QLocale{}.toString(torrent->completedTime().toLocalTime(), QLocale::ShortFormat);
     case TR_TRACKER:
         return torrent->currentTracker();
     case TR_DLLIMIT:
@@ -492,7 +494,7 @@ QString TransferListModel::displayValue(const BitTorrent::Torrent* torrent, cons
     case TR_COMPLETED:
         return unitString(torrent->completedSize());
     case TR_SEEN_COMPLETE_DATE:
-        return QLocale().toString(torrent->lastSeenComplete().toLocalTime(), QLocale::ShortFormat);
+        return QLocale{}.toString(torrent->lastSeenComplete().toLocalTime(), QLocale::ShortFormat);
     case TR_LAST_ACTIVITY:
         return lastActivityString(torrent->timeSinceActivity());
     case TR_AVAILABILITY:
@@ -512,7 +514,7 @@ QString TransferListModel::displayValue(const BitTorrent::Torrent* torrent, cons
     return {};
 }
 
-QVariant TransferListModel::internalValue(const BitTorrent::Torrent* torrent, const int column, const bool alt) const
+QVariant TransferListModel::internalValue(const BitTorrent::Torrent* const torrent, const int column, const bool alt) const
 {
     switch (column)
     {
@@ -591,7 +593,7 @@ QVariant TransferListModel::internalValue(const BitTorrent::Torrent* torrent, co
     case TR_REANNOUNCE:
         return torrent->nextAnnounce();
     case TR_PRIVATE:
-        return (torrent->hasMetadata() ? torrent->isPrivate() : QVariant());
+        return (torrent->hasMetadata() ? torrent->isPrivate() : QVariant{});
     }
 
     return {};
@@ -604,7 +606,7 @@ QVariant TransferListModel::data(const QModelIndex& index, const int role) const
         return {};
     }
 
-    const BitTorrent::Torrent* torrent = torrentHandle(index);
+    const BitTorrent::Torrent* const torrent = torrentHandle(index);
     if (!torrent)
     {
         return {};
@@ -680,7 +682,7 @@ QVariant TransferListModel::data(const QModelIndex& index, const int role) const
     return {};
 }
 
-bool TransferListModel::setData(const QModelIndex& index, const QVariant& value, int role)
+bool TransferListModel::setData(const QModelIndex& index, const QVariant& value, const int role)
 {
     if (!index.isValid() || (role != Qt::DisplayRole))
     {
@@ -722,7 +724,7 @@ void TransferListModel::addTorrents(const QList<BitTorrent::Torrent*>& torrents)
     beginInsertRows({}, row, (total - 1));
     m_torrents.get<ByIndex>().reserve(total);
     m_torrents.get<ByHandle>().reserve(total);
-    for (BitTorrent::Torrent* torrent : torrents)
+    for (BitTorrent::Torrent* const torrent : torrents)
     {
         Q_ASSERT(m_torrents.get<ByHandle>().find(torrent) == m_torrents.get<ByHandle>().end()); // TODO: use `contains()` with boost >= 1.84
         m_torrents.get<ByIndex>().emplace_back(torrent);
@@ -801,7 +803,7 @@ int TransferListModel::getTorrentRow(BitTorrent::Torrent* const torrent) const
 
 void TransferListModel::configure()
 {
-    const Preferences* pref = Preferences::instance();
+    const Preferences* const pref = Preferences::instance();
 
     HideZeroValuesMode hideZeroValuesMode = HideZeroValuesMode::Never;
     if (pref->getHideZeroValues())
@@ -843,7 +845,7 @@ void TransferListModel::loadUIThemeResources()
 {
     m_stateThemeColors = torrentStateColorsFromUITheme();
 
-    const auto* themeManager = UIThemeManager::instance();
+    const auto* const themeManager = UIThemeManager::instance();
     m_checkingIcon = themeManager->getIcon(u"force-recheck"_s, u"checking"_s);
     m_completedIcon = themeManager->getIcon(u"checked-completed"_s, u"completed"_s);
     m_downloadingIcon = themeManager->getIcon(u"downloading"_s);

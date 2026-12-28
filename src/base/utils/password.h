@@ -38,16 +38,16 @@ namespace Utils::Password
 {
     // Implements constant-time comparison to protect against timing attacks
     // Taken from https://crackstation.net/hashing-security.htm
-    bool slowEquals(QByteArrayView left, QByteArrayView right);
+    [[nodiscard]] bool slowEquals(const QByteArrayView left, const QByteArrayView right);
 
-    QString generate(int passwordLength);
+    [[nodiscard]] QString generate(const int passwordLength);
 
     namespace PBKDF2
     {
-        QByteArray generate(const QString& password);
-        QByteArray generate(const QByteArray& password);
+        [[nodiscard]] QByteArray generate(const QString& password);
+        [[nodiscard]] QByteArray generate(const QByteArray& password);
 
-        bool verify(const QByteArray& secret, QStringView password);
-        bool verify(const QByteArray& secret, const QByteArray& password);
+        [[nodiscard]] bool verify(const QByteArray& secret, const QStringView password);
+        [[nodiscard]] bool verify(const QByteArray& secret, const QByteArray& password);
     }
 }

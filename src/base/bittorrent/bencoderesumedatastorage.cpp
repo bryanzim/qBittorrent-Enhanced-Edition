@@ -28,21 +28,6 @@
 
 #include "bencoderesumedatastorage.h"
 
-#include <libtorrent/bdecode.hpp>
-#include <libtorrent/entry.hpp>
-#include <libtorrent/read_resume_data.hpp>
-#include <libtorrent/torrent_info.hpp>
-#include <libtorrent/version.hpp>
-#include <libtorrent/write_resume_data.hpp>
-
-#include <algorithm>
-#include <memory>
-#include <queue>
-#include <vector>
-#if LIBTORRENT_VERSION_NUM >= 20100
-#include <libtorrent/load_torrent.hpp>
-#endif
-
 #include "base/exceptions.h"
 #include "base/global.h"
 #include "base/logger.h"
@@ -66,6 +51,22 @@
 #include <QThread>
 #include <QThreadPool>
 #include <QWaitCondition>
+
+#include <libtorrent/bdecode.hpp>
+#include <libtorrent/entry.hpp>
+#include <libtorrent/read_resume_data.hpp>
+#include <libtorrent/torrent_info.hpp>
+#include <libtorrent/version.hpp>
+#include <libtorrent/write_resume_data.hpp>
+#if LIBTORRENT_VERSION_NUM >= 20100
+#include <libtorrent/load_torrent.hpp>
+#endif
+
+#include <algorithm>
+#include <array>
+#include <memory>
+#include <queue>
+#include <vector>
 
 using namespace Qt::Literals::StringLiterals;
 
@@ -125,7 +126,7 @@ namespace BitTorrent
         Q_DISABLE_COPY_MOVE(Worker)
 
     public:
-        Worker(const Path& resumeDataDir, QObject* parent = nullptr);
+        explicit Worker(const Path& resumeDataDir, QObject* const parent = nullptr);
 
         void run() override;
         void requestInterruption();
@@ -149,25 +150,25 @@ namespace BitTorrent
 
 namespace
 {
-    const char KEY_SSL_CERTIFICATE[] = "qBt-sslCertificate";
-    const char KEY_SSL_PRIVATE_KEY[] = "qBt-sslPrivateKey";
-    const char KEY_SSL_DH_PARAMS[] = "qBt-sslDhParams";
+    constexpr auto KEY_SSL_CERTIFICATE = std::to_array("qBt-sslCertificate");
+    constexpr auto KEY_SSL_PRIVATE_KEY = std::to_array("qBt-sslPrivateKey");
+    constexpr auto KEY_SSL_DH_PARAMS = std::to_array("qBt-sslDhParams");
 
     template <typename LTStr>
-    QString fromLTString(const LTStr& str)
+    [[nodiscard]] QString fromLTString(const LTStr& str)
     {
         return QString::fromUtf8(str.data(), static_cast<qsizetype>(str.size()));
     }
 
     template <typename LTStr>
-    QByteArray toByteArray(const LTStr& str)
+    [[nodiscard]] QByteArray toByteArray(const LTStr& str)
     {
         return { str.data(), static_cast<qsizetype>(str.size()) };
     }
 
     using ListType = lt::entry::list_type;
 
-    ListType setToEntryList(const TagSet& input)
+    [[nodiscard]] ListType setToEntryList(const TagSet& input)
     {
         ListType entryList;
         entryList.reserve(input.size());
@@ -179,19 +180,19 @@ namespace
     }
 }
 
-BitTorrent::BencodeResumeDataStorage::BencodeResumeDataStorage(const Path& path, QObject* parent)
-    : ResumeDataStorage(path, parent)
+BitTorrent::BencodeResumeDataStorage::BencodeResumeDataStorage(const Path& path, QObject* const parent)
+    : ResumeDataStorage{ path, parent }
 {
     Q_ASSERT(path.isAbsolute());
 
     if (!path.exists() && !Utils::Fs::mkpath(path))
     {
-        throw RuntimeError(tr("Cannot create torrent resume folder: \"%1\"")
-                               .arg(path.toString()));
+        throw RuntimeError{ tr("Cannot create torrent resume folder: \"%1\"")
+                               .arg(path.toString()) };
     }
 
     const QRegularExpression filenamePattern{ u"^([A-Fa-f0-9]{40})\\.fastresume$"_s };
-    const QStringList filenames = QDir(path.data()).entryList({ u"*.fastresume"_s }, QDir::Files);
+    const QStringList filenames = QDir{ path.data() }.entryList({ u"*.fastresume"_s }, QDir::Files);
 
     m_registeredTorrents.reserve(filenames.size());
     for (const QString& filename : filenames)
@@ -203,11 +204,11 @@ BitTorrent::BencodeResumeDataStorage::BencodeResumeDataStorage(const Path& path,
         }
     }
 
-    loadQueue(path / Path(u"queue"_s));
+    loadQueue(path / Path{ u"queue"_s });
 
     qDebug() << "Registered torrents count: " << m_registeredTorrents.size();
 
-    m_asyncWorker = new Worker(path, this);
+    m_asyncWorker = new Worker{ path, this };
     m_asyncWorker->start();
 }
 
@@ -230,8 +231,8 @@ QList<BitTorrent::TorrentID> BitTorrent::BencodeResumeDataStorage::registeredTor
 BitTorrent::LoadResumeDataResult BitTorrent::BencodeResumeDataStorage::load(const TorrentID& id) const
 {
     const QString idString = id.toString();
-    const Path fastresumePath = path() / Path(idString + u".fastresume");
-    const Path torrentFilePath = path() / Path(idString + u".torrent");
+    const Path fastresumePath = path() / Path{ idString + u".fastresume" };
+    const Path torrentFilePath = path() / Path{ idString + u".torrent" };
     const qint64 torrentSizeLimit = Preferences::instance()->getTorrentFileSizeLimit();
 
     const auto resumeDataReadResult = Utils::IO::readFile(fastresumePath, -1);
@@ -250,7 +251,7 @@ BitTorrent::LoadResumeDataResult BitTorrent::BencodeResumeDataStorage::load(cons
     }
 
     const QByteArray data = resumeDataReadResult.value();
-    const QByteArray metadata = metadataReadResult.value_or(QByteArray());
+    const QByteArray metadata = metadataReadResult.value_or(QByteArray{});
     return loadTorrentResumeData(data, metadata);
 }
 
@@ -321,7 +322,7 @@ void BitTorrent::BencodeResumeDataStorage::loadQueue(const Path& queueFilename)
 
 BitTorrent::LoadResumeDataResult BitTorrent::BencodeResumeDataStorage::loadTorrentResumeData(const QByteArray& data, const QByteArray& metadata) const
 {
-    const auto* pref = Preferences::instance();
+    const auto* const pref = Preferences::instance();
 
     lt::error_code ec;
     const lt::bdecode_node resumeDataRoot = lt::bdecode(data, ec, nullptr, pref->getBdecodeDepthLimit(), pref->getBdecodeTokenLimit());
@@ -354,12 +355,12 @@ BitTorrent::LoadResumeDataResult BitTorrent::BencodeResumeDataStorage::loadTorre
     };
 
     torrentParams.savePath = Profile::instance()->fromPortablePath(
-        Path(fromLTString(resumeDataRoot.dict_find_string_value("qBt-savePath"))));
+        Path{ fromLTString(resumeDataRoot.dict_find_string_value("qBt-savePath")) });
     torrentParams.useAutoTMM = torrentParams.savePath.isEmpty();
     if (!torrentParams.useAutoTMM)
     {
         torrentParams.downloadPath = Profile::instance()->fromPortablePath(
-            Path(fromLTString(resumeDataRoot.dict_find_string_value("qBt-downloadPath"))));
+            Path{ fromLTString(resumeDataRoot.dict_find_string_value("qBt-downloadPath")) });
     }
 
     // TODO: The following code is deprecated. Replace with the commented one after several releases in 4.4.x.
@@ -384,9 +385,9 @@ BitTorrent::LoadResumeDataResult BitTorrent::BencodeResumeDataStorage::loadTorre
     torrentParams.stopCondition = Utils::String::toEnum(
         fromLTString(resumeDataRoot.dict_find_string_value("qBt-stopCondition")), Torrent::StopCondition::None);
     torrentParams.sslParameters = {
-        .certificate = QSslCertificate(toByteArray(resumeDataRoot.dict_find_string_value(KEY_SSL_CERTIFICATE))),
-        .privateKey = Utils::SSLKey::load(toByteArray(resumeDataRoot.dict_find_string_value(KEY_SSL_PRIVATE_KEY))),
-        .dhParams = toByteArray(resumeDataRoot.dict_find_string_value(KEY_SSL_DH_PARAMS))
+        .certificate = QSslCertificate{ toByteArray(resumeDataRoot.dict_find_string_value(KEY_SSL_CERTIFICATE.data())) },
+        .privateKey = Utils::SSLKey::load(toByteArray(resumeDataRoot.dict_find_string_value(KEY_SSL_PRIVATE_KEY.data()))),
+        .dhParams = toByteArray(resumeDataRoot.dict_find_string_value(KEY_SSL_DH_PARAMS.data()))
     };
 
     const lt::bdecode_node tagsNode = resumeDataRoot.dict_find("qBt-tags");
@@ -457,7 +458,7 @@ BitTorrent::LoadResumeDataResult BitTorrent::BencodeResumeDataStorage::loadTorre
     }
 
     p.save_path = Profile::instance()->fromPortablePath(
-                                         Path(fromLTString(p.save_path)))
+                                         Path{ fromLTString(p.save_path) })
                       .toString()
                       .toStdString();
     if (p.save_path.empty())
@@ -546,8 +547,8 @@ namespace
     }
 }
 
-BitTorrent::BencodeResumeDataStorage::Worker::Worker(const Path& resumeDataDir, QObject* parent)
-    : QThread(parent), m_resumeDataDir{ resumeDataDir }
+BitTorrent::BencodeResumeDataStorage::Worker::Worker(const Path& resumeDataDir, QObject* const parent)
+    : QThread{ parent }, m_resumeDataDir{ resumeDataDir }
 {
 }
 
@@ -662,7 +663,7 @@ namespace
     {
         // We need to adjust native libtorrent resume data
         lt::add_torrent_params p = m_resumeData.ltAddTorrentParams;
-        p.save_path = Profile::instance()->toPortablePath(Path(p.save_path)).toString().toStdString();
+        p.save_path = Profile::instance()->toPortablePath(Path{ p.save_path }).toString().toStdString();
         if (m_resumeData.stopped)
         {
             p.flags |= lt::torrent_flags::paused;
@@ -696,7 +697,7 @@ namespace
             metadataDict.insert(dataDict.extract("created by"));
             metadataDict.insert(dataDict.extract("comment"));
 
-            const Path torrentFilepath = resumeDataDir / Path(u"%1.torrent"_s.arg(m_torrentID.toString()));
+            const Path torrentFilepath = resumeDataDir / Path{ u"%1.torrent"_s.arg(m_torrentID.toString()) };
             const nonstd::expected<void, QString> result = Utils::IO::saveToFile(torrentFilepath, metadata);
             if (!result)
             {
@@ -724,15 +725,15 @@ namespace
 
         if (!m_resumeData.sslParameters.certificate.isNull())
         {
-            data[KEY_SSL_CERTIFICATE] = m_resumeData.sslParameters.certificate.toPem().toStdString();
+            data[KEY_SSL_CERTIFICATE.data()] = m_resumeData.sslParameters.certificate.toPem().toStdString();
         }
         if (!m_resumeData.sslParameters.privateKey.isNull())
         {
-            data[KEY_SSL_PRIVATE_KEY] = m_resumeData.sslParameters.privateKey.toPem().toStdString();
+            data[KEY_SSL_PRIVATE_KEY.data()] = m_resumeData.sslParameters.privateKey.toPem().toStdString();
         }
         if (!m_resumeData.sslParameters.dhParams.isEmpty())
         {
-            data[KEY_SSL_DH_PARAMS] = m_resumeData.sslParameters.dhParams.toStdString();
+            data[KEY_SSL_DH_PARAMS.data()] = m_resumeData.sslParameters.dhParams.toStdString();
         }
 
         if (!m_resumeData.useAutoTMM)
@@ -741,7 +742,7 @@ namespace
             data["qBt-downloadPath"] = Profile::instance()->toPortablePath(m_resumeData.downloadPath).data().toStdString();
         }
 
-        const Path resumeFilepath = resumeDataDir / Path(u"%1.fastresume"_s.arg(m_torrentID.toString()));
+        const Path resumeFilepath = resumeDataDir / Path{ u"%1.fastresume"_s.arg(m_torrentID.toString()) };
         const nonstd::expected<void, QString> result = Utils::IO::saveToFile(resumeFilepath, data);
         if (!result)
         {
@@ -789,7 +790,7 @@ namespace
             data += (torrentID.toString().toLatin1() + '\n');
         }
 
-        const Path filepath = resumeDataDir / Path(u"queue"_s);
+        const Path filepath = resumeDataDir / Path{ u"queue"_s };
         const nonstd::expected<void, QString> result = Utils::IO::saveToFile(filepath, data);
         if (!result)
         {

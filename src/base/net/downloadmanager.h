@@ -55,11 +55,11 @@ namespace Net
         QString hostName;
         int port;
 
-        static ServiceID fromURL(const QUrl& url);
+        [[nodiscard]] static ServiceID fromURL(const QUrl& url);
     };
 
-    std::size_t qHash(const ServiceID& serviceID, std::size_t seed = 0U);
-    bool operator==(const ServiceID& lhs, const ServiceID& rhs);
+    [[nodiscard]] std::size_t qHash(const ServiceID& serviceID, const std::size_t seed = 0U);
+    [[nodiscard]] bool operator==(const ServiceID& lhs, const ServiceID& rhs);
 
     enum class DownloadStatus
     {
@@ -75,29 +75,29 @@ namespace Net
         DownloadRequest(const DownloadRequest& other) = default;
 
         [[nodiscard]] QString url() const;
-        DownloadRequest& url(const QString& value);
+        [[nodiscard]] DownloadRequest& url(const QString& value);
 
         [[nodiscard]] QString userAgent() const;
-        DownloadRequest& userAgent(const QString& value);
+        [[nodiscard]] DownloadRequest& userAgent(const QString& value);
 
         [[nodiscard]] qint64 limit() const;
-        DownloadRequest& limit(qint64 value);
+        [[nodiscard]] DownloadRequest& limit(const qint64 value);
 
         [[nodiscard]] bool saveToFile() const;
-        DownloadRequest& saveToFile(bool value);
+        [[nodiscard]] DownloadRequest& saveToFile(const bool value);
 
         // if saveToFile is set, the file is saved in destFileName
         // (deprecated) if destFileName is not provided, the file will be saved
         // in a temporary file, the name of file is set in DownloadResult::filePath
         [[nodiscard]] Path destFileName() const;
-        DownloadRequest& destFileName(const Path& value);
+        [[nodiscard]] DownloadRequest& destFileName(const Path& value);
 
         // when disabled, a redirection that downgrades HTTPS to a non-HTTPS scheme
         // makes the request fail instead of being followed, matching the policy
         // Qt applies by default (QNetworkRequest::NoLessSafeRedirectPolicy) but
         // that we opt out of by handling redirections manually
         [[nodiscard]] bool allowInsecureRedirect() const;
-        DownloadRequest& allowInsecureRedirect(bool value);
+        [[nodiscard]] DownloadRequest& allowInsecureRedirect(const bool value);
 
     private:
         QString m_url;
@@ -142,31 +142,31 @@ namespace Net
     public:
         static void initInstance();
         static void freeInstance();
-        static DownloadManager* instance();
+        [[nodiscard]] static DownloadManager* instance();
 
-        DownloadHandler* download(const DownloadRequest& downloadRequest, bool useProxy);
+        [[nodiscard]] DownloadHandler* download(const DownloadRequest& downloadRequest, const bool useProxy);
 
         template <typename Context, typename Func>
-        void download(const DownloadRequest& downloadRequest, bool useProxy, Context context, Func&& slot);
+        void download(const DownloadRequest& downloadRequest, const bool useProxy, const Context context, Func&& slot);
 
-        void registerSequentialService(const ServiceID& serviceID, std::chrono::seconds delay = std::chrono::seconds(0));
+        void registerSequentialService(const ServiceID& serviceID, const std::chrono::seconds delay = std::chrono::seconds(0));
 
         [[nodiscard]] QList<QNetworkCookie> cookiesForUrl(const QUrl& url) const;
-        bool setCookiesFromUrl(const QList<QNetworkCookie>& cookieList, const QUrl& url);
+        [[nodiscard]] bool setCookiesFromUrl(const QList<QNetworkCookie>& cookieList, const QUrl& url);
         [[nodiscard]] QList<QNetworkCookie> allCookies() const;
         void setAllCookies(const QList<QNetworkCookie>& cookieList);
-        bool deleteCookie(const QNetworkCookie& cookie);
+        [[nodiscard]] bool deleteCookie(const QNetworkCookie& cookie);
 
-        static bool hasSupportedScheme(const QStringView url);
+        [[nodiscard]] static bool hasSupportedScheme(const QStringView url);
 
     private:
         class NetworkCookieJar;
 
-        explicit DownloadManager(QObject* parent = nullptr);
+        explicit DownloadManager(QObject* const parent = nullptr);
 
         void applyProxySettings();
         void processWaitingJobs(const ServiceID& serviceID);
-        void processRequest(DownloadHandlerImpl* downloadHandler);
+        void processRequest(DownloadHandlerImpl* const downloadHandler);
 
         static DownloadManager* m_instance;
         NetworkCookieJar* m_networkCookieJar = nullptr;
@@ -180,9 +180,9 @@ namespace Net
     };
 
     template <typename Context, typename Func>
-    void DownloadManager::download(const DownloadRequest& downloadRequest, bool useProxy, Context context, Func&& slot)
+    void DownloadManager::download(const DownloadRequest& downloadRequest, const bool useProxy, const Context context, Func&& slot)
     {
-        const DownloadHandler* handler = download(downloadRequest, useProxy);
+        const DownloadHandler* const handler = download(downloadRequest, useProxy);
         connect(handler, &DownloadHandler::finished, context, slot);
     }
 }

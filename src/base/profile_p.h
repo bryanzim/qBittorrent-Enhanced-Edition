@@ -92,7 +92,7 @@ namespace Private
          * @param location location kind
          * @return QStandardPaths::writableLocation(location) / configurationName()
          */
-        [[nodiscard]] Path locationWithConfigurationName(QStandardPaths::StandardLocation location) const;
+        [[nodiscard]] Path locationWithConfigurationName(const QStandardPaths::StandardLocation location) const;
     };
 
     /// Custom tree: creates directories under the specified root directory

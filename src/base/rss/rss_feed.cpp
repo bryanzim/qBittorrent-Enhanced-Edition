@@ -67,11 +67,11 @@ const QString KEY_ARTICLES = u"articles"_s;
 using namespace std::chrono_literals;
 using namespace RSS;
 
-Feed::Feed(Session* session, const QUuid& uid, const QString& url, const QString& path, const std::chrono::seconds refreshInterval)
-    : Item(path), m_session{ session }, m_uid{ uid }, m_url{ url }, m_refreshInterval{ refreshInterval }
+Feed::Feed(Session* const session, const QUuid& uid, const QString& url, const QString& path, const std::chrono::seconds refreshInterval)
+    : Item{ path }, m_session{ session }, m_uid{ uid }, m_url{ url }, m_refreshInterval{ refreshInterval }
 {
     const auto uidHex = QString::fromLatin1(m_uid.toRfc4122().toHex());
-    m_dataFileName = Path(uidHex + u".json");
+    m_dataFileName = Path{ uidHex + u".json" };
 
     // Move to new file naming scheme (since v4.1.2)
     const QString legacyFilename = Utils::Fs::toValidFileName(m_url, u"_"_s) + u".json";
@@ -79,17 +79,17 @@ Feed::Feed(Session* session, const QUuid& uid, const QString& url, const QString
     const Path dataFilePath = storageDir / m_dataFileName;
     if (!dataFilePath.exists())
     {
-        Utils::Fs::renameFile((storageDir / Path(legacyFilename)), dataFilePath);
+        Utils::Fs::renameFile((storageDir / Path{ legacyFilename }), dataFilePath);
     }
 
-    m_iconPath = storageDir / Path(uidHex + u".ico");
+    m_iconPath = storageDir / Path{ uidHex + u".ico" };
 
     m_serializer = new Private::FeedSerializer;
     m_serializer->moveToThread(m_session->workingThread());
     connect(this, &Feed::destroyed, m_serializer, &Private::FeedSerializer::deleteLater);
     connect(m_serializer, &Private::FeedSerializer::loadingFinished, this, &Feed::handleArticleLoadFinished);
 
-    m_parser = new Private::Parser(m_lastBuildDate);
+    m_parser = new Private::Parser{ m_lastBuildDate };
     m_parser->moveToThread(m_session->workingThread());
     connect(this, &Feed::destroyed, m_parser, &Private::Parser::deleteLater);
     connect(m_parser, &Private::Parser::finished, this, &Feed::handleParsingFinished);
@@ -124,7 +124,7 @@ QList<Article*> Feed::articles() const
 void Feed::markAsRead()
 {
     const int oldUnreadCount = m_unreadCount;
-    for (Article* article : asConst(m_articles))
+    for (Article* const article : asConst(m_articles))
     {
         if (!article->isRead())
         {
@@ -316,7 +316,7 @@ void Feed::store()
     QList<QVariantHash> articlesData;
     articlesData.reserve(m_articles.size());
 
-    for (Article* article : asConst(m_articles))
+    for (Article* const article : asConst(m_articles))
     {
         articlesData.push_back(article->data());
     }
@@ -346,7 +346,7 @@ bool Feed::addArticle(const QVariantHash& articleData)
         return false; // we reach max articles
     }
 
-    auto* article = new Article(this, articleData);
+    auto* const article = new Article{ this, articleData };
     m_articles[article->guid()] = article;
     m_articlesByDate.insert(lowerBound, article);
     if (!article->isRead())
@@ -370,7 +370,7 @@ void Feed::removeOldestArticle()
 {
     Q_ASSERT(!m_articlesByDate.isEmpty());
 
-    auto* oldestArticle = m_articlesByDate.last();
+    auto* const oldestArticle = m_articlesByDate.last();
     emit articleAboutToBeRemoved(oldestArticle);
 
     m_articles.remove(oldestArticle->guid());
@@ -402,10 +402,10 @@ void Feed::downloadIcon()
 {
     // Download the RSS Feed icon
     // XXX: This works for most sites but it is not perfect
-    const QUrl url(m_url);
+    const QUrl url{ m_url };
     const auto iconUrl = u"%1://%2/favicon.ico"_s.arg(url.scheme(), url.host());
     Net::DownloadManager::instance()->download(
-        Net::DownloadRequest(iconUrl).saveToFile(true).destFileName(m_iconPath), Preferences::instance()->useProxyForRSS(), this, &Feed::handleIconDownloadFinished);
+        Net::DownloadRequest{ iconUrl }.saveToFile(true).destFileName(m_iconPath), Preferences::instance()->useProxyForRSS(), this, &Feed::handleIconDownloadFinished);
 }
 
 int Feed::updateArticles(const QList<QVariantHash>& loadedArticles)
@@ -423,7 +423,7 @@ int Feed::updateArticles(const QList<QVariantHash>& loadedArticles)
         // If article has no publication date we use feed update time as a fallback.
         // To prevent processing of "out-of-limit" articles we must not assign dates
         // that are earlier than the dates of existing articles.
-        const Article* existingArticle = articleByGUID(article[Article::KeyId].toString());
+        const Article* const existingArticle = articleByGUID(article[Article::KeyId].toString());
         if (existingArticle)
         {
             dummyPubDate = existingArticle->date().addMSecs(-1);
@@ -448,7 +448,7 @@ int Feed::updateArticles(const QList<QVariantHash>& loadedArticles)
     std::vector<ArticleSortAdaptor> sortData;
     const QList<Article*> existingArticles = articles();
     sortData.reserve(existingArticles.size() + newArticles.size());
-    for (const Article* article : existingArticles)
+    for (const Article* const article : existingArticles)
     {
         sortData.push_back(std::make_pair(article->date(), nullptr));
     }
@@ -526,7 +526,7 @@ QJsonValue Feed::toJsonValue(const bool withData) const
         jsonObj.insert(KEY_HASERROR, hasError());
 
         QJsonArray jsonArr;
-        for (Article* article : asConst(m_articles))
+        for (Article* const article : asConst(m_articles))
         {
             auto articleObj = QJsonObject::fromVariantHash(article->data());
             // JSON object doesn't support DateTime so we need to convert it
@@ -548,7 +548,7 @@ void Feed::handleSessionProcessingEnabledChanged(const bool enabled)
     }
 }
 
-void Feed::handleArticleRead(Article* article)
+void Feed::handleArticleRead(Article* const article)
 {
     article->disconnect(this);
     decreaseUnreadCount();
@@ -580,7 +580,7 @@ void Feed::handleArticleLoadFinished(QList<QVariantHash> articles)
             [[unlikely]] continue;
         }
 
-        auto* article = new Article(this, articleData);
+        auto* const article = new Article{ this, articleData };
         m_articles[articleID] = article;
         m_articlesByDate.append(article);
         if (!article->isRead())
@@ -615,7 +615,7 @@ void Feed::cleanup()
     std::ignore = Utils::Fs::removeFile(m_iconPath);
 }
 
-void Feed::timerEvent([[maybe_unused]] QTimerEvent* event)
+void Feed::timerEvent([[maybe_unused]] QTimerEvent* const event)
 {
     store();
 }

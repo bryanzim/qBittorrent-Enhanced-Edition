@@ -33,8 +33,8 @@
 
 #include <QMetaType>
 
-PeerListSortModel::PeerListSortModel(QObject* parent)
-    : QSortFilterProxyModel(parent)
+PeerListSortModel::PeerListSortModel(QObject* const parent)
+    : QSortFilterProxyModel{ parent }
 {
     setSortRole(UnderlyingDataRole);
 }

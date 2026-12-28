@@ -28,13 +28,15 @@
 
 #include "base/global.h"
 
+// only test qbt own implementation, not QCollator
+#define QBT_USE_QCOLLATOR 0
+#include "base/utils/compare.h"
+
 #include <QLocale>
 #include <QObject>
 #include <QTest>
 
-// only test qbt own implementation, not QCollator
-#define QBT_USE_QCOLLATOR 0
-#include "base/utils/compare.h"
+#include <array>
 
 namespace
 {
@@ -53,7 +55,7 @@ namespace
         CompareResult caseSensitiveResult = CompareResult::Equal;
     };
 
-    const TestData testData[] = {
+    const auto testData = std::to_array<TestData>({
         {          u""_s,          u""_s,   CompareResult::Equal,   CompareResult::Equal },
         {          u""_s,         u"a"_s,    CompareResult::Less,    CompareResult::Less },
         {         u"a"_s,          u""_s, CompareResult::Greater, CompareResult::Greater },
@@ -91,7 +93,7 @@ namespace
 
         {  u"😀😀😀99"_s, u"😀😀😀100"_s,    CompareResult::Less,    CompareResult::Less },
         { u"😀😀😀100"_s,  u"😀😀😀99"_s, CompareResult::Greater, CompareResult::Greater }
-    };
+    });
 
     void testCompare(const TestData& data, const int actual, const CompareResult expected)
     {
@@ -142,7 +144,7 @@ class TestUtilsCompare final : public QObject
     Q_DISABLE_COPY_MOVE(TestUtilsCompare)
 
 public:
-    TestUtilsCompare() = default;
+    explicit TestUtilsCompare() = default;
 
 private slots:
     void initTestCase() const

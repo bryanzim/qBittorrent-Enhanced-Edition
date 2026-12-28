@@ -30,8 +30,6 @@
 
 #include <QtSystemDetection>
 
-#include <random>
-
 #if defined(Q_OS_LINUX) && defined(QBT_USES_GETRANDOM)
 #include "randomlayer_linux.cpp"
 #elif defined(Q_OS_WIN)
@@ -40,12 +38,14 @@
 #include "randomlayer_other.cpp"
 #endif
 
+#include <random>
+
 std::uint32_t Utils::Random::rand(const std::uint32_t min, const std::uint32_t max)
 {
     static const RandomLayer layer;
 
     // new distribution is cheap: https://stackoverflow.com/a/19036349
-    std::uniform_int_distribution<std::uint32_t> uniform(min, max);
+    std::uniform_int_distribution<std::uint32_t> uniform{ min, max };
 
     return uniform(layer);
 }

@@ -49,23 +49,23 @@ public:
         NB_COLUMNS
     };
 
-    explicit CookiesModel(const QList<QNetworkCookie>& cookies, QObject* parent = nullptr);
+    explicit CookiesModel(const QList<QNetworkCookie>& cookies, QObject* const parent = nullptr);
 
-    QList<QNetworkCookie> cookies() const;
+    [[nodiscard]] QList<QNetworkCookie> cookies() const;
 
-    QVariant headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const override;
-    QModelIndex index(int row, int column, const QModelIndex& parent = {}) const override;
-    QModelIndex parent(const QModelIndex& index) const override;
+    [[nodiscard]] QVariant headerData(const int section, const Qt::Orientation orientation, const int role = Qt::DisplayRole) const override;
+    [[nodiscard]] QModelIndex index(const int row, const int column, const QModelIndex& parent = {}) const override;
+    [[nodiscard]] QModelIndex parent(const QModelIndex& index) const override;
 
-    int rowCount(const QModelIndex& parent = {}) const override;
-    int columnCount(const QModelIndex& parent = {}) const override;
+    [[nodiscard]] int rowCount(const QModelIndex& parent = {}) const override;
+    [[nodiscard]] int columnCount(const QModelIndex& parent = {}) const override;
 
-    Qt::ItemFlags flags(const QModelIndex& index) const override;
-    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
+    [[nodiscard]] Qt::ItemFlags flags(const QModelIndex& index) const override;
+    [[nodiscard]] QVariant data(const QModelIndex& index, const int role = Qt::DisplayRole) const override;
 
-    bool setData(const QModelIndex& index, const QVariant& value, int role) override;
-    bool insertRows(int row, int count, const QModelIndex& parent = {}) override;
-    bool removeRows(int row, int count, const QModelIndex& parent = {}) override;
+    [[nodiscard]] bool setData(const QModelIndex& index, const QVariant& value, const int role) override;
+    [[nodiscard]] bool insertRows(const int row, int count, const QModelIndex& parent = {}) override;
+    [[nodiscard]] bool removeRows(const int row, int count, const QModelIndex& parent = {}) override;
 
 private:
     mutable QList<QNetworkCookie> m_cookies;

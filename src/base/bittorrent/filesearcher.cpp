@@ -34,7 +34,7 @@
 
 namespace
 {
-    bool findInDir(const Path& dirPath, PathList& fileNames, const bool forceAppendExt)
+    [[nodiscard]] bool findInDir(const Path& dirPath, PathList& fileNames, const bool forceAppendExt)
     {
         bool found = false;
         for (Path& fileName : fileNames)

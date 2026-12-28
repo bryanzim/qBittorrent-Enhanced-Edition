@@ -57,20 +57,20 @@ class WebSession : public QObject, public ISession
     Q_DISABLE_COPY_MOVE(WebSession)
 
 public:
-    static WebSession* create(WebSessionType type, const QString& sid);
+    [[nodiscard]] static WebSession* create(const WebSessionType type, const QString& sid);
 
     explicit WebSession(const QString& sid);
 
-    QString id() const override;
+    [[nodiscard]] QString id() const override;
 
-    virtual WebSessionType type() const = 0;
-    virtual bool hasExpired(std::chrono::milliseconds duration) const = 0;
+    [[nodiscard]] virtual WebSessionType type() const = 0;
+    [[nodiscard]] virtual bool hasExpired(const std::chrono::milliseconds duration) const = 0;
 
-    QElapsedTimer timestamp() const;
+    [[nodiscard]] QElapsedTimer timestamp() const;
     void updateTimestamp();
 
     void registerAPIController(const QString& scope, CreateAPIControllerFunc createAPIController);
-    APIController* getAPIController(const QString& scope) const;
+    [[nodiscard]] APIController* getAPIController(const QString& scope) const;
 
 private:
     struct APIControllerEntry
@@ -92,11 +92,11 @@ class CookieBasedWebSession final : public WebSession
 public:
     using WebSession::WebSession;
 
-    WebSessionType type() const override;
-    bool hasExpired(std::chrono::milliseconds duration) const override;
+    [[nodiscard]] WebSessionType type() const override;
+    [[nodiscard]] bool hasExpired(const std::chrono::milliseconds duration) const override;
 
-    bool shouldRefreshCookie() const;
-    void setCookieRefreshTime(std::chrono::seconds timeout);
+    [[nodiscard]] bool shouldRefreshCookie() const;
+    void setCookieRefreshTime(const std::chrono::seconds timeout);
 
 private:
     QDeadlineTimer m_cookieRefreshTimer;
@@ -110,6 +110,6 @@ class APIKeyBasedWebSession final : public WebSession
 public:
     using WebSession::WebSession;
 
-    WebSessionType type() const override;
-    bool hasExpired(std::chrono::milliseconds duration) const override;
+    [[nodiscard]] WebSessionType type() const override;
+    [[nodiscard]] bool hasExpired(const std::chrono::milliseconds duration) const override;
 };

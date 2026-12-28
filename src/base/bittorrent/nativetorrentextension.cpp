@@ -30,7 +30,7 @@
 
 #include <libtorrent/torrent_status.hpp>
 
-NativeTorrentExtension::NativeTorrentExtension(const lt::torrent_handle& torrentHandle, ExtensionData* data)
+NativeTorrentExtension::NativeTorrentExtension(const lt::torrent_handle& torrentHandle, ExtensionData* const data)
     : m_torrentHandle{ torrentHandle }, m_data{ data }
 {
     // NOTE: `data` may not exist if a torrent is added behind the scenes to download metadata

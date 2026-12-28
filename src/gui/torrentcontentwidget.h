@@ -75,41 +75,41 @@ public:
         Locked
     };
 
-    explicit TorrentContentWidget(QWidget* parent = nullptr);
+    explicit TorrentContentWidget(QWidget* const parent = nullptr);
 
-    void setContentHandler(BitTorrent::TorrentContentHandler* contentHandler);
+    void setContentHandler(BitTorrent::TorrentContentHandler* const contentHandler);
     [[nodiscard]] BitTorrent::TorrentContentHandler* contentHandler() const;
     void refresh();
 
     [[nodiscard]] bool openByEnterKey() const;
-    void setOpenByEnterKey(bool value);
+    void setOpenByEnterKey(const bool value);
 
     [[nodiscard]] DoubleClickAction doubleClickAction() const;
-    void setDoubleClickAction(DoubleClickAction action);
+    void setDoubleClickAction(const DoubleClickAction action);
 
     [[nodiscard]] ColumnsVisibilityMode columnsVisibilityMode() const;
-    void setColumnsVisibilityMode(ColumnsVisibilityMode mode);
+    void setColumnsVisibilityMode(const ColumnsVisibilityMode mode);
 
     [[nodiscard]] int getFileIndex(const QModelIndex& index) const;
     [[nodiscard]] Path getItemPath(const QModelIndex& index) const;
 
-    void setFilterPattern(const QString& patternText, FilterPatternFormat format = FilterPatternFormat::Wildcards);
+    void setFilterPattern(const QString& patternText, const FilterPatternFormat format = FilterPatternFormat::Wildcards);
 
     void checkAll();
     void checkNone();
 
-    void setContentDragAllowed(bool allowed);
-    void setContentDragEnabled(bool enabled);
+    void setContentDragAllowed(const bool allowed);
+    void setContentDragEnabled(const bool enabled);
 
 signals:
     void stateChanged();
 
 private:
-    void setModel(QAbstractItemModel* model) override;
-    void mousePressEvent(QMouseEvent* event) override;
-    void keyPressEvent(QKeyEvent* event) override;
-    void wheelEvent(QWheelEvent* event) override;
-    void rowsInserted(const QModelIndex& parent, int start, int end) override;
+    void setModel(QAbstractItemModel* const model) override;
+    void mousePressEvent(QMouseEvent* const event) override;
+    void keyPressEvent(QKeyEvent* const event) override;
+    void wheelEvent(QWheelEvent* const event) override;
+    void rowsInserted(const QModelIndex& parent, const int start, const int end) override;
 
     [[nodiscard]] QModelIndex currentNameCell() const;
     void displayColumnHeaderMenu();
@@ -120,7 +120,7 @@ private:
     void openSelectedFile();
     void renameSelectedFile();
     void batchRenameFiles();
-    void applyPriorities(BitTorrent::DownloadPriority priority);
+    void applyPriorities(const BitTorrent::DownloadPriority priority);
     void applyPrioritiesByOrder();
     [[nodiscard]] Path getFullPath(const QModelIndex& index) const;
     void onItemDoubleClicked(const QModelIndex& index);

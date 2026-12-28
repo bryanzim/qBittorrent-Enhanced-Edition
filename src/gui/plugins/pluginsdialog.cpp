@@ -55,8 +55,8 @@ enum PluginColumns
     PLUGIN_STATE
 };
 
-PluginsDialog::PluginsDialog(PluginsEngine* pluginsEngine, QWidget* parent)
-    : QDialog(parent), m_ui{ new Ui::PluginsDialog }, m_pluginsEngine{ pluginsEngine }, m_storeDialogSize{ SETTINGS_KEY(u"Size"_s) }, m_storeHeaderState{ SETTINGS_KEY(u"HeaderState"_s) }, m_storeLastPath{ SETTINGS_KEY(u"LastUsedPath"_s) }
+PluginsDialog::PluginsDialog(PluginsEngine* const pluginsEngine, QWidget* const parent)
+    : QDialog{ parent }, m_ui{ new Ui::PluginsDialog }, m_pluginsEngine{ pluginsEngine }, m_storeDialogSize{ SETTINGS_KEY(u"Size"_s) }, m_storeHeaderState{ SETTINGS_KEY(u"HeaderState"_s) }, m_storeLastPath{ SETTINGS_KEY(u"LastUsedPath"_s) }
 {
     m_ui->setupUi(this);
 
@@ -102,7 +102,7 @@ PluginsDialog::~PluginsDialog()
     delete m_ui;
 }
 
-void PluginsDialog::dragEnterEvent(QDragEnterEvent* event)
+void PluginsDialog::dragEnterEvent(QDragEnterEvent* const event)
 {
     if (event->mimeData()->hasText() || event->mimeData()->hasUrls())
     {
@@ -111,23 +111,23 @@ void PluginsDialog::dragEnterEvent(QDragEnterEvent* event)
     }
 }
 
-void PluginsDialog::dragMoveEvent(QDragMoveEvent* event)
+void PluginsDialog::dragMoveEvent(QDragMoveEvent* const event)
 {
     event->acceptProposedAction();
 }
 
-void PluginsDialog::dropEvent(QDropEvent* event)
+void PluginsDialog::dropEvent(QDropEvent* const event)
 {
     event->acceptProposedAction();
 
-    const QMimeData* mimeData = event->mimeData();
+    const QMimeData* const mimeData = event->mimeData();
     if (mimeData->hasUrls())
     {
         for (const QUrl& url : asConst(mimeData->urls()))
         {
             if (url.isLocalFile())
             {
-                installPlugin(Path(url.toLocalFile()));
+                installPlugin(Path{ url.toLocalFile() });
             }
         }
     }
@@ -135,7 +135,7 @@ void PluginsDialog::dropEvent(QDropEvent* event)
     {
         for (const QString& pathStr : asConst(mimeData->text().split(u'\n')))
         {
-            installPlugin(Path(pathStr));
+            installPlugin(Path{ pathStr });
         }
     }
 }
@@ -147,18 +147,18 @@ void PluginsDialog::onActionInstallTriggered()
 
     for (const QString& pathStr : pathsList)
     {
-        installPlugin(Path(pathStr));
+        installPlugin(Path{ pathStr });
     }
 
     if (!pathsList.isEmpty())
     {
-        m_storeLastPath = Path(pathsList.at(0)).parentPath().data();
+        m_storeLastPath = Path{ pathsList.at(0) }.parentPath().data();
     }
 }
 
 void PluginsDialog::onActionUninstallTriggered()
 {
-    for (QTreeWidgetItem* item : asConst(m_ui->pluginsTree->selectedItems()))
+    for (QTreeWidgetItem* const item : asConst(m_ui->pluginsTree->selectedItems()))
     {
         const int index = m_ui->pluginsTree->indexOfTopLevelItem(item);
         Q_ASSERT(index != -1);
@@ -176,7 +176,7 @@ void PluginsDialog::onActionUninstallTriggered()
     }
 }
 
-void PluginsDialog::togglePluginState(QTreeWidgetItem* item)
+void PluginsDialog::togglePluginState(QTreeWidgetItem* const item)
 {
     const QString pluginID = item->text(PLUGIN_ID);
     const bool isEnabled = item->data(PLUGIN_STATE, Qt::UserRole).toBool();
@@ -191,10 +191,10 @@ void PluginsDialog::displayContextMenu()
         return;
     }
 
-    QMenu* myContextMenu = new QMenu(this);
+    QMenu* const myContextMenu = new QMenu{ this };
     myContextMenu->setAttribute(Qt::WA_DeleteOnClose);
 
-    const QTreeWidgetItem* firstItem = items.first();
+    const QTreeWidgetItem* const firstItem = items.first();
     const bool isEnabled = firstItem->data(PLUGIN_STATE, Qt::UserRole).toBool();
 
     myContextMenu->addAction(m_ui->actionEnable);
@@ -209,7 +209,7 @@ void PluginsDialog::displayContextMenu()
 
 void PluginsDialog::enableSelection(const bool enable)
 {
-    for (QTreeWidgetItem* item : asConst(m_ui->pluginsTree->selectedItems()))
+    for (QTreeWidgetItem* const item : asConst(m_ui->pluginsTree->selectedItems()))
     {
         const int index = m_ui->pluginsTree->indexOfTopLevelItem(item);
         Q_ASSERT(index != -1);
@@ -235,10 +235,10 @@ void PluginsDialog::enableSelection(const bool enable)
 
 void PluginsDialog::setRowColor(const int row, const QString& color)
 {
-    QTreeWidgetItem* item = m_ui->pluginsTree->topLevelItem(row);
+    QTreeWidgetItem* const item = m_ui->pluginsTree->topLevelItem(row);
     for (int i = 0; i < m_ui->pluginsTree->columnCount(); ++i)
     {
-        item->setData(i, Qt::ForegroundRole, QColor(color));
+        item->setData(i, Qt::ForegroundRole, QColor{ color });
     }
 }
 
@@ -246,7 +246,7 @@ QTreeWidgetItem* PluginsDialog::findItem(const QString& pluginID)
 {
     for (int i = 0; i < m_ui->pluginsTree->topLevelItemCount(); ++i)
     {
-        QTreeWidgetItem* item = m_ui->pluginsTree->topLevelItem(i);
+        QTreeWidgetItem* const item = m_ui->pluginsTree->topLevelItem(i);
         if (pluginID == item->text(PLUGIN_ID))
         {
             return item;
@@ -268,7 +268,7 @@ void PluginsDialog::loadPlugins()
 
 void PluginsDialog::addNewPlugin(const PluginInfo& pluginInfo)
 {
-    auto* item = new QTreeWidgetItem(m_ui->pluginsTree);
+    auto* const item = new QTreeWidgetItem{ m_ui->pluginsTree };
     item->setText(PLUGIN_ID, pluginInfo.id);
     item->setText(PLUGIN_NAME, pluginInfo.name);
     item->setText(PLUGIN_INVOCABLE, (pluginInfo.invocable ? tr("Yes") : tr("No")));
@@ -289,7 +289,7 @@ void PluginsDialog::addNewPlugin(const PluginInfo& pluginInfo)
 
 void PluginsDialog::updatePlugin(const PluginInfo& pluginInfo)
 {
-    QTreeWidgetItem* item = findItem(pluginInfo.id);
+    QTreeWidgetItem* const item = findItem(pluginInfo.id);
     if (!item)
     {
         return;
@@ -314,7 +314,7 @@ void PluginsDialog::startAsyncOp()
     ++m_asyncOps;
     if (m_asyncOps == 1)
     {
-        setCursor(QCursor(Qt::WaitCursor));
+        setCursor(QCursor{ Qt::WaitCursor });
     }
 }
 
@@ -323,7 +323,7 @@ void PluginsDialog::finishAsyncOp()
     --m_asyncOps;
     if (m_asyncOps == 0)
     {
-        setCursor(QCursor(Qt::ArrowCursor));
+        setCursor(QCursor{ Qt::ArrowCursor });
     }
 }
 
@@ -346,7 +346,7 @@ void PluginsDialog::pluginInstallationFailed(const Path& pluginPath, const QStri
     }
 }
 
-void PluginsDialog::pluginUpdated(const Path& pluginPath, const PluginInfo&, const PluginInfo& newPluginInfo)
+void PluginsDialog::pluginUpdated(const Path& pluginPath, [[maybe_unused]] const PluginInfo& pluginInfo, const PluginInfo& newPluginInfo)
 {
     updatePlugin(newPluginInfo);
     if (m_installingPlugins.remove(pluginPath))
@@ -356,7 +356,7 @@ void PluginsDialog::pluginUpdated(const Path& pluginPath, const PluginInfo&, con
     }
 }
 
-void PluginsDialog::pluginUpdateFailed(const Path& pluginPath, const PluginInfo& currentPluginInfo, const PluginInfo&, const QString& reason)
+void PluginsDialog::pluginUpdateFailed(const Path& pluginPath, const PluginInfo& currentPluginInfo, [[maybe_unused]] const PluginInfo& pluginInfo, const QString& reason)
 {
     if (m_installingPlugins.remove(pluginPath))
     {
@@ -367,7 +367,7 @@ void PluginsDialog::pluginUpdateFailed(const Path& pluginPath, const PluginInfo&
 
 void PluginsDialog::pluginUninstalled(const QString& pluginID)
 {
-    const QTreeWidgetItem* item = findItem(pluginID);
+    const QTreeWidgetItem* const item = findItem(pluginID);
     if (!item)
     {
         return;
@@ -383,7 +383,7 @@ void PluginsDialog::pluginUninstalled(const QString& pluginID)
 
 void PluginsDialog::pluginUninstallationFailed(const QString& pluginID, const QString& reason)
 {
-    const QTreeWidgetItem* item = findItem(pluginID);
+    const QTreeWidgetItem* const item = findItem(pluginID);
     if (!item)
     {
         return;
@@ -398,9 +398,9 @@ void PluginsDialog::pluginUninstallationFailed(const QString& pluginID, const QS
     }
 }
 
-void PluginsDialog::pluginEnabledChanged(const QString& pluginID, bool isEnabled)
+void PluginsDialog::pluginEnabledChanged(const QString& pluginID, const bool isEnabled)
 {
-    QTreeWidgetItem* item = findItem(pluginID);
+    QTreeWidgetItem* const item = findItem(pluginID);
     if (!item)
     {
         return;

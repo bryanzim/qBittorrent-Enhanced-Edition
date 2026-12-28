@@ -50,22 +50,24 @@
 #include <openssl/opensslv.h>
 #include <zlib.h>
 
+#include <array>
 #include <optional>
 
 namespace
 {
-    const struct
+    struct UnitString
     {
         const char* source;
         const char* comment;
-    } units[] = {
-        QT_TRANSLATE_NOOP3("misc", "B", "bytes"),
-        QT_TRANSLATE_NOOP3("misc", "KiB", "kibibytes (1024 bytes)"),
-        QT_TRANSLATE_NOOP3("misc", "MiB", "mebibytes (1024 kibibytes)"),
-        QT_TRANSLATE_NOOP3("misc", "GiB", "gibibytes (1024 mibibytes)"),
-        QT_TRANSLATE_NOOP3("misc", "TiB", "tebibytes (1024 gibibytes)"),
-        QT_TRANSLATE_NOOP3("misc", "PiB", "pebibytes (1024 tebibytes)"),
-        QT_TRANSLATE_NOOP3("misc", "EiB", "exbibytes (1024 pebibytes)")
+    };
+    constexpr std::array units{
+        UnitString{ QT_TRANSLATE_NOOP3("misc", "B", "bytes") },
+        UnitString{ QT_TRANSLATE_NOOP3("misc", "KiB", "kibibytes (1024 bytes)") },
+        UnitString{ QT_TRANSLATE_NOOP3("misc", "MiB", "mebibytes (1024 kibibytes)") },
+        UnitString{ QT_TRANSLATE_NOOP3("misc", "GiB", "gibibytes (1024 mibibytes)") },
+        UnitString{ QT_TRANSLATE_NOOP3("misc", "TiB", "tebibytes (1024 gibibytes)") },
+        UnitString{ QT_TRANSLATE_NOOP3("misc", "PiB", "pebibytes (1024 tebibytes)") },
+        UnitString{ QT_TRANSLATE_NOOP3("misc", "EiB", "exbibytes (1024 pebibytes)") }
     };
 
     // return best user-friendly storage unit (B, KiB, MiB, GiB, TiB, ...)
@@ -79,7 +81,7 @@ namespace
         Utils::Misc::SizeUnit unit;
     };
 
-    std::optional<SplitToFriendlyUnitResult> splitToFriendlyUnit(const qint64 bytes, const int unitThreshold = 1024)
+    [[nodiscard]] std::optional<SplitToFriendlyUnitResult> splitToFriendlyUnit(const qint64 bytes, const int unitThreshold = 1024)
     {
         if (bytes < 0)
         {
@@ -147,7 +149,7 @@ QString Utils::Misc::friendlyUnitCompact(const qint64 bytes)
            + QChar::Nbsp + unitString(result->unit, false)[0];
 }
 
-int Utils::Misc::friendlyUnitPrecision(const SizeUnit unit)
+constexpr int Utils::Misc::friendlyUnitPrecision(const SizeUnit unit)
 {
     // friendlyUnit's number of digits after the decimal point
     switch (unit)
@@ -175,7 +177,7 @@ qlonglong Utils::Misc::sizeInBytes(qreal size, const Utils::Misc::SizeUnit unit)
 
 bool Utils::Misc::isPreviewable(const Path& filePath)
 {
-    const QString mime = QMimeDatabase().mimeTypeForFile(filePath.data(), QMimeDatabase::MatchExtension).name();
+    const QString mime = QMimeDatabase{}.mimeTypeForFile(filePath.data(), QMimeDatabase::MatchExtension).name();
 
     if (mime.startsWith(u"audio", Qt::CaseInsensitive) || mime.startsWith(u"video", Qt::CaseInsensitive))
     {

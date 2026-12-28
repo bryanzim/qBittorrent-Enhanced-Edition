@@ -44,7 +44,7 @@
 
 namespace
 {
-    void adjustDialogGeometry(QWidget* dialog, const QWidget* parentWindow)
+    void adjustDialogGeometry(QWidget* const dialog, const QWidget* const parentWindow)
     {
         // It is preferable to place the dialog in the center of the parent window.
         // However, if it goes beyond the current screen, then move it so that it fits there
@@ -84,15 +84,15 @@ namespace
     }
 }
 
-GUIAddTorrentManager::GUIAddTorrentManager(IGUIApplication* app, BitTorrent::Session* session, QObject* parent)
-    : GUIApplicationComponent(app, session, parent)
+GUIAddTorrentManager::GUIAddTorrentManager(IGUIApplication* const app, BitTorrent::Session* const session, QObject* const parent)
+    : GUIApplicationComponent{ app, session, parent }
 {
     connect(btSession(), &BitTorrent::Session::metadataDownloaded, this, &GUIAddTorrentManager::onMetadataDownloaded);
 }
 
 GUIAddTorrentManager::~GUIAddTorrentManager()
 {
-    for (AddNewTorrentDialog* dialog : asConst(m_dialogs))
+    for (AddNewTorrentDialog* const dialog : asConst(m_dialogs))
     {
         dialog->disconnect(this);
         dialog->reject();
@@ -111,7 +111,7 @@ bool GUIAddTorrentManager::addTorrent(const QString& source, const BitTorrent::A
         return false;
     }
 
-    const auto* pref = Preferences::instance();
+    const auto* const pref = Preferences::instance();
 
     if ((option == AddTorrentOption::SkipDialog) || ((option == AddTorrentOption::Default) && !pref->isAddNewTorrentDialogEnabled()))
     {
@@ -127,7 +127,7 @@ bool GUIAddTorrentManager::addTorrent(const QString& source, const BitTorrent::A
 
         LogMsg(tr("Downloading torrent... Source: \"%1\"").arg(source));
         // Launch downloader
-        Net::DownloadManager::instance()->download(Net::DownloadRequest(source).limit(pref->getTorrentFileSizeLimit()), pref->useProxyForGeneralPurposes(), this, &GUIAddTorrentManager::onDownloadFinished);
+        Net::DownloadManager::instance()->download(Net::DownloadRequest{ source }.limit(pref->getTorrentFileSizeLimit()), pref->useProxyForGeneralPurposes(), this, &GUIAddTorrentManager::onDownloadFinished);
         m_downloadedTorrents[source] = params;
 
         return true;
@@ -146,7 +146,7 @@ bool GUIAddTorrentManager::addTorrent(const QString& source, const BitTorrent::A
     const Path decodedPath{ source.startsWith(u"file://", Qt::CaseInsensitive)
                                 ? QUrl::fromEncoded(source.toLocal8Bit()).toLocalFile()
                                 : source };
-    auto torrentFileGuard = std::make_shared<TorrentFileGuard>(decodedPath);
+    const auto torrentFileGuard = std::make_shared<TorrentFileGuard>(decodedPath);
     if (const auto loadResult = BitTorrent::TorrentDescriptor::loadFromFile(decodedPath))
     {
         const BitTorrent::TorrentDescriptor& torrentDescriptor = loadResult.value();
@@ -218,7 +218,7 @@ bool GUIAddTorrentManager::processTorrent(const QString& source, const BitTorren
     const bool hasMetadata = torrentDescr.info().has_value();
     const BitTorrent::InfoHash infoHash = torrentDescr.infoHash();
 
-    if (AddNewTorrentDialog* dialog = m_dialogs.value(infoHash))
+    if (AddNewTorrentDialog* const dialog = m_dialogs.value(infoHash))
     {
         if (hasMetadata)
         {
@@ -284,7 +284,7 @@ bool GUIAddTorrentManager::processTorrent(const QString& source, const BitTorren
 
     // By not setting a parent to the "AddNewTorrentDialog", all those dialogs
     // will be displayed on top and will not overlap with the main window.
-    auto* dlg = new AddNewTorrentDialog(torrentDescr, params, (attached ? app()->mainWindow() : nullptr));
+    auto* const dlg = new AddNewTorrentDialog{ torrentDescr, params, (attached ? app()->mainWindow() : nullptr) };
     // Qt::Window is required to avoid showing only two dialog on top (see #12852).
     // Also improves the general convenience of adding multiple torrents.
     // NOTE: The `Qt::Window` flag is now set inside the dialog's constructor, before

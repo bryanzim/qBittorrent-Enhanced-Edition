@@ -40,8 +40,8 @@
 
 using namespace Qt::Literals::StringLiterals;
 
-APIController::APIController(IApplication* app, QObject* parent)
-    : ApplicationComponent(app, parent)
+APIController::APIController(IApplication* const app, QObject* const parent)
+    : ApplicationComponent{ app, parent }
 {
 }
 
@@ -57,7 +57,7 @@ APIResult APIController::run(const QString& action, const StringMap& params, con
     const QByteArray methodName = action.toLatin1() + "Action";
     if (!QMetaObject::invokeMethod(this, methodName.constData()))
     {
-        throw APIError(APIErrorType::NotFound, tr("Endpoint does not exist"));
+        throw APIError{ APIErrorType::NotFound, tr("Endpoint does not exist") };
     }
 
     return std::exchange(m_result, {});
@@ -88,7 +88,7 @@ void APIController::requireParams(const QList<QString>& requiredParams) const
 
     if (!missingParams.isEmpty())
     {
-        throw APIError(APIErrorType::BadParams, tr("Missing required parameters: %1").arg(missingParams.join(u", ")));
+        throw APIError{ APIErrorType::BadParams, tr("Missing required parameters: %1").arg(missingParams.join(u", ")) };
     }
 }
 
@@ -99,12 +99,12 @@ void APIController::setResult(const QString& result)
 
 void APIController::setResult(const QJsonArray& result)
 {
-    m_result = RegularAPIResult{ .data = QJsonDocument(result) };
+    m_result = RegularAPIResult{ .data = QJsonDocument{ result } };
 }
 
 void APIController::setResult(const QJsonObject& result)
 {
-    m_result = RegularAPIResult{ .data = QJsonDocument(result) };
+    m_result = RegularAPIResult{ .data = QJsonDocument{ result } };
 }
 
 void APIController::setResult(const QByteArray& result, const QString& mimeType, const QString& filename)

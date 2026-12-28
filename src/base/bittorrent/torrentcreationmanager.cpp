@@ -53,8 +53,8 @@ namespace BitTorrent
     };
 }
 
-BitTorrent::TorrentCreationManager::TorrentCreationManager(IApplication* app, QObject* parent)
-    : ApplicationComponent(app, parent), m_maxTasks{ SETTINGS_KEY(u"MaxTasks"_s), 256 }, m_numThreads{ SETTINGS_KEY(u"NumThreads"_s), 1 }, m_tasks{ std::make_unique<TaskSet>() }, m_threadPool(this)
+BitTorrent::TorrentCreationManager::TorrentCreationManager(IApplication* const app, QObject* const parent)
+    : ApplicationComponent{ app, parent }, m_maxTasks{ SETTINGS_KEY(u"MaxTasks"_s), 256 }, m_numThreads{ SETTINGS_KEY(u"NumThreads"_s), 1 }, m_tasks{ std::make_unique<TaskSet>() }, m_threadPool{ this }
 {
     m_threadPool.setObjectName("TorrentCreationManager m_threadPool");
 
@@ -85,8 +85,8 @@ std::shared_ptr<BitTorrent::TorrentCreationTask> BitTorrent::TorrentCreationMana
 
     const QString taskID = generateTaskID();
 
-    auto* torrentCreator = new TorrentCreator(params, this);
-    auto creationTask = std::make_shared<TorrentCreationTask>(app(), taskID, torrentCreator, startSeeding);
+    auto* const torrentCreator = new TorrentCreator{ params, this };
+    const auto creationTask = std::make_shared<TorrentCreationTask>(app(), taskID, torrentCreator, startSeeding);
     connect(creationTask.get(), &QObject::destroyed, torrentCreator, &BitTorrent::TorrentCreator::requestInterruption);
 
     m_tasks->get<ByID>().insert(creationTask);

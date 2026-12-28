@@ -40,10 +40,10 @@ public:
         Idle
     };
 
-    PowerManagement();
+    explicit PowerManagement();
     ~PowerManagement();
 
-    void setActivityState(ActivityState state);
+    void setActivityState(const ActivityState state);
 
 private:
     void setBusy();

@@ -40,19 +40,18 @@
 #include <QSortFilterProxyModel>
 #include <QStringListModel>
 
-
 #define SETTINGS_KEY(name) u"BanListOptionsDialog/" name
 
-BanListOptionsDialog::BanListOptionsDialog(QWidget* parent)
-    : QDialog(parent)
-    , m_ui(new Ui::BanListOptionsDialog)
-    , m_model(new QStringListModel(this))
+BanListOptionsDialog::BanListOptionsDialog(QWidget* const parent)
+    : QDialog{ parent }
+    , m_ui{ new Ui::BanListOptionsDialog }
+    , m_model{ new QStringListModel{ this } }
 {
     m_ui->setupUi(this);
 
     connect(m_ui->buttonBox, &QDialogButtonBox::rejected, this, &QDialog::reject);
 
-    m_sortFilter = new QSortFilterProxyModel(this);
+    m_sortFilter = new QSortFilterProxyModel{ this };
     m_sortFilter->setDynamicSortFilter(true);
     m_sortFilter->setSourceModel(m_model);
 
@@ -111,7 +110,7 @@ void BanListOptionsDialog::on_buttonBanIP_clicked()
     // thus we avoid duplicate entries pointing to the same address
     if (Utils::Net::isValidIP(ip))
     {
-        ip = QHostAddress(ip).toString();
+        ip = QHostAddress{ ip }.toString();
     }
     for (int i = 0; i < m_sortFilter->rowCount(); ++i)
     {

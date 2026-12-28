@@ -41,7 +41,7 @@
 #include <QJsonObject>
 #include <QList>
 
-const int ARTICLEDATALIST_TYPEID = qRegisterMetaType<QList<QVariantHash>>();
+const int ARTICLEDATALIST_TYPEID = qRegisterMetaType<QList<QVariantHash>>{};
 
 void RSS::Private::FeedSerializer::load(const Path& dataFileName, const QString& url)
 {
@@ -73,7 +73,7 @@ void RSS::Private::FeedSerializer::store(const Path& dataFileName, const QList<Q
         arr << jsonObj;
     }
 
-    const nonstd::expected<void, QString> result = Utils::IO::saveToFile(dataFileName, QJsonDocument(arr).toJson(QJsonDocument::Compact));
+    const nonstd::expected<void, QString> result = Utils::IO::saveToFile(dataFileName, QJsonDocument{ arr }.toJson(QJsonDocument::Compact));
     if (!result)
     {
         LogMsg(tr("Failed to save RSS feed in '%1', Reason: %2").arg(dataFileName.toString(), result.error()), Log::WARNING);

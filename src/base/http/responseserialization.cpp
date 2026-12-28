@@ -44,7 +44,7 @@ using namespace Qt::StringLiterals;
 
 namespace
 {
-    QString httpDate()
+    [[nodiscard]] QString httpDate()
     {
         // [RFC 7231] 7.1.1.1. Date/Time Formats
         // example: "Sun, 06 Nov 1994 08:49:37 GMT"
@@ -52,7 +52,7 @@ namespace
         return QLocale::c().toString(QDateTime::currentDateTimeUtc(), u"ddd, dd MMM yyyy HH:mm:ss"_s).append(u" GMT");
     }
 
-    bool acceptsGzipEncoding(const QStringView encodings)
+    [[nodiscard]] bool acceptsGzipEncoding(const QStringView encodings)
     {
         // [rfc7231] 5.3.4. Accept-Encoding
 
@@ -91,7 +91,7 @@ namespace
         });
     }
 
-    bool needCompressContent(const Http::Response& response, const Http::Request& request)
+    [[nodiscard]] bool needCompressContent(const Http::Response& response, const Http::Request& request)
     {
         if (!acceptsGzipEncoding(request.headers.value(u"accept-encoding"_s)))
         {

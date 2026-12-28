@@ -57,7 +57,7 @@ namespace
     const int CONNECTIONS_LIMIT = 500;
     const std::chrono::seconds CONNECTIONS_SCAN_INTERVAL{ 2 };
 
-    QList<QSslCipher> safeCipherList()
+    [[nodiscard]] QList<QSslCipher> safeCipherList()
     {
         const QStringList badCiphers{ u"idea"_s, u"rc4"_s };
         // Contains Ciphersuites that use RSA for the Key Exchange but they don't mention it in their name
@@ -97,15 +97,15 @@ namespace
 
 using namespace Http;
 
-Server::Server(IRequestHandler* requestHandler, QObject* parent)
-    : QTcpServer(parent), m_requestHandler(requestHandler), m_sslConfig{ QSslConfiguration::defaultConfiguration() }
+Server::Server(IRequestHandler* const requestHandler, QObject* const parent)
+    : QTcpServer{ parent }, m_requestHandler{ requestHandler }, m_sslConfig{ QSslConfiguration::defaultConfiguration() }
 {
     setProxy(QNetworkProxy::NoProxy);
 
     m_sslConfig.setCiphers(safeCipherList());
     m_sslConfig.setPeerVerifyMode(QSslSocket::VerifyNone);
 
-    auto* dropConnectionTimer = new QTimer(this);
+    auto* const dropConnectionTimer = new QTimer{ this };
     connect(dropConnectionTimer, &QTimer::timeout, this, &Server::dropTimedOutConnection);
     dropConnectionTimer->start(CONNECTIONS_SCAN_INTERVAL);
 }
@@ -128,12 +128,12 @@ void Server::incomingConnection(const qintptr socketDescriptor)
     {
         if (isHttps())
         {
-            auto* sslSocket = static_cast<QSslSocket*>(serverSocket.get());
+            auto* const sslSocket = static_cast<QSslSocket*>(serverSocket.get());
             sslSocket->setSslConfiguration(m_sslConfig);
             sslSocket->startServerEncryption();
         }
 
-        auto* connection = new Connection(serverSocket.release(), m_requestHandler, this);
+        auto* const connection = new Connection{ serverSocket.release(), m_requestHandler, this };
         m_connections.insert(connection);
         connect(connection, &Connection::closed, this, [this, connection] { removeConnection(connection); });
     }
@@ -145,7 +145,7 @@ void Server::incomingConnection(const qintptr socketDescriptor)
     }
 }
 
-void Server::removeConnection(Connection* connection)
+void Server::removeConnection(Connection* const connection)
 {
     m_connections.remove(connection);
     connection->deleteLater();
@@ -153,7 +153,7 @@ void Server::removeConnection(Connection* connection)
 
 void Server::dropTimedOutConnection()
 {
-    m_connections.removeIf([](Connection* connection) {
+    m_connections.removeIf([](Connection* const connection) {
         if (!connection->hasExpired(KEEP_ALIVE_DURATION))
         {
             return false;

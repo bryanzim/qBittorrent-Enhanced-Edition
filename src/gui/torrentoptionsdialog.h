@@ -37,6 +37,7 @@
 #include <QDialog>
 
 #include <optional>
+
 class QAbstractButton;
 
 namespace BitTorrent
@@ -56,7 +57,7 @@ class TorrentOptionsDialog final : public QDialog
     Q_DISABLE_COPY_MOVE(TorrentOptionsDialog)
 
 public:
-    explicit TorrentOptionsDialog(QWidget* parent, const QList<BitTorrent::Torrent*>& torrents);
+    explicit TorrentOptionsDialog(QWidget* const parent, const QList<BitTorrent::Torrent*>& torrents);
     ~TorrentOptionsDialog() override;
 
     [[nodiscard]] QSize sizeHint() const override;
@@ -65,7 +66,7 @@ public slots:
     void accept() override;
 
 private slots:
-    void handleCategoryChanged(int index);
+    void handleCategoryChanged(const int index);
     void handleTMMChanged();
     void handleUseDownloadPathChanged();
 

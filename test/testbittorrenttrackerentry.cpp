@@ -41,7 +41,7 @@ class TestBittorrentTrackerEntry final : public QObject
     Q_DISABLE_COPY_MOVE(TestBittorrentTrackerEntry)
 
 public:
-    TestBittorrentTrackerEntry() = default;
+    explicit TestBittorrentTrackerEntry() = default;
 
 private slots:
     void testParseTrackerEntries() const

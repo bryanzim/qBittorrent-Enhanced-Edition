@@ -54,11 +54,11 @@ namespace Net
         Q_DISABLE_COPY_MOVE(SMTPClient)
 
     public:
-        static void sendMail(const QString& from, const QString& to, const QString& subject, const QString& body, QObject* context = nullptr);
+        static void sendMail(const QString& from, const QString& to, const QString& subject, const QString& body, QObject* const context = nullptr);
 
     private slots:
         void readyRead();
-        void error(QAbstractSocket::SocketError socketError);
+        void error(const QAbstractSocket::SocketError socketError);
 
     private:
         enum States
@@ -87,12 +87,12 @@ namespace Net
             AuthCramMD5
         };
 
-        SMTPClient(const QString& sender, const QStringList& recipients, const QString& subject, const QString& body, QObject* parent = nullptr);
+        SMTPClient(const QString& sender, const QStringList& recipients, const QString& subject, const QString& body, QObject* const parent = nullptr);
         ~SMTPClient() override;
 
         void ehlo();
         void helo();
-        void parseEhloResponse(const QByteArray& code, bool continued, const QString& line);
+        void parseEhloResponse(const QByteArray& code, const bool continued, const QString& line);
         void authenticate();
         void startTLS();
         void authCramMD5(const QByteArray& challenge = {});

@@ -49,9 +49,9 @@ namespace Net
     public:
         static void initInstance();
         static void freeInstance();
-        static ReverseResolution* instance();
+        [[nodiscard]] static ReverseResolution* instance();
 
-        QString resolve(const QHostAddress& ip);
+        [[nodiscard]] QString resolve(const QHostAddress& ip);
 
     signals:
         void ipResolved(const QHostAddress& ip, const QString& hostname);
@@ -60,7 +60,7 @@ namespace Net
         void hostResolved(const QHostInfo& host);
 
     private:
-        ReverseResolution();
+        explicit ReverseResolution();
         ~ReverseResolution() override;
 
         static ReverseResolution* m_instance;

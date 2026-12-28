@@ -84,10 +84,10 @@ class LocalPeer final : public QObject
     Q_DISABLE_COPY_MOVE(LocalPeer)
 
 public:
-    explicit LocalPeer(const QString& path, QObject* parent = nullptr);
+    explicit LocalPeer(const QString& path, QObject* const parent = nullptr);
 
-    bool isClient();
-    bool sendMessage(const QString& message, std::chrono::milliseconds timeout);
+    [[nodiscard]] bool isClient();
+    [[nodiscard]] bool sendMessage(const QString& message, const std::chrono::milliseconds timeout);
 
 signals:
     void messageReceived(const QString& message);

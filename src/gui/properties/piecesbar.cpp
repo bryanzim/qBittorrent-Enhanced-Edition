@@ -81,7 +81,7 @@ namespace
                 (pieces.last() * pieceLength + m_torrentInfo.pieceLength(pieces.last()) - 1) / m_bytesPerPixel);
         }
 
-        [[nodiscard]] int pieceIndex(int imagePos) const
+        [[nodiscard]] int pieceIndex(const int imagePos) const
         {
             return m_bytesPerPixel < 0 ? 0 : (imagePos * m_bytesPerPixel + m_bytesPerPixel / 2) / m_torrentInfo.pieceLength();
         }
@@ -95,7 +95,7 @@ namespace
     {
     public:
         DetailedTooltipRenderer(QString& string, const QString& header)
-            : m_string(string)
+            : m_string{ string }
         {
             m_string += header + uR"(<table style="width:100%; padding: 3px; vertical-align: middle;">)";
         }
@@ -115,14 +115,14 @@ namespace
     };
 }
 
-PiecesBar::PiecesBar(QWidget* parent)
-    : QWidget(parent)
+PiecesBar::PiecesBar(QWidget* const parent)
+    : QWidget{ parent }
 {
     setMouseTracking(true);
     updateColorsImpl();
 }
 
-void PiecesBar::setTorrent(const BitTorrent::Torrent* torrent)
+void PiecesBar::setTorrent(const BitTorrent::Torrent* const torrent)
 {
     m_torrent = torrent;
     if (!m_torrent)
@@ -133,11 +133,11 @@ void PiecesBar::setTorrent(const BitTorrent::Torrent* torrent)
 
 void PiecesBar::clear()
 {
-    m_image = QImage();
+    m_image = QImage{};
     update();
 }
 
-bool PiecesBar::event(QEvent* e)
+bool PiecesBar::event(QEvent* const e)
 {
     const QEvent::Type eventType = e->type();
     if (eventType == QEvent::ToolTip)
@@ -155,13 +155,13 @@ bool PiecesBar::event(QEvent* e)
     return base::event(e);
 }
 
-void PiecesBar::enterEvent(QEnterEvent* e)
+void PiecesBar::enterEvent(QEnterEvent* const e)
 {
     m_hovered = true;
     base::enterEvent(e);
 }
 
-void PiecesBar::leaveEvent(QEvent* e)
+void PiecesBar::leaveEvent(QEvent* const e)
 {
     m_hovered = false;
     m_highlightedRegion = {};
@@ -169,7 +169,7 @@ void PiecesBar::leaveEvent(QEvent* e)
     base::leaveEvent(e);
 }
 
-void PiecesBar::mouseMoveEvent(QMouseEvent* e)
+void PiecesBar::mouseMoveEvent(QMouseEvent* const e)
 {
     // if user pointed to a piece which is a part of a single large file,
     // we highlight the space, occupied by this file
@@ -177,10 +177,10 @@ void PiecesBar::mouseMoveEvent(QMouseEvent* e)
     base::mouseMoveEvent(e);
 }
 
-void PiecesBar::paintEvent(QPaintEvent*)
+void PiecesBar::paintEvent([[maybe_unused]] QPaintEvent* const event)
 {
-    QPainter painter(this);
-    const QRect imageRect(borderWidth, borderWidth, width() - 2 * borderWidth, height() - 2 * borderWidth);
+    QPainter painter{ this };
+    const QRect imageRect{ borderWidth, borderWidth, width() - 2 * borderWidth, height() - 2 * borderWidth };
     if (m_image.isNull())
     {
         painter.setBrush(backgroundColor());
@@ -254,7 +254,7 @@ const QList<QRgb>& PiecesBar::pieceColors() const
     return m_pieceColors;
 }
 
-QRgb PiecesBar::mixTwoColors(QRgb rgb1, QRgb rgb2, float ratio)
+QRgb PiecesBar::mixTwoColors(const QRgb rgb1, const QRgb rgb2, const float ratio)
 {
     const int r1 = qRed(rgb1);
     const int g1 = qGreen(rgb1);
@@ -272,7 +272,7 @@ QRgb PiecesBar::mixTwoColors(QRgb rgb1, QRgb rgb2, float ratio)
     return qRgb(r, g, b);
 }
 
-void PiecesBar::showToolTip(const QHelpEvent* e)
+void PiecesBar::showToolTip(const QHelpEvent* const e)
 {
     if (!m_torrent)
     {
@@ -335,7 +335,7 @@ void PiecesBar::showToolTip(const QHelpEvent* e)
     QToolTip::showText(e->globalPos(), toolTipText, this);
 }
 
-void PiecesBar::highlightFile(int imagePos)
+void PiecesBar::highlightFile(const int imagePos)
 {
     if (!m_torrent || !m_torrent->hasMetadata() || (imagePos < 0) || (imagePos >= m_image.width()))
     {
@@ -346,7 +346,7 @@ void PiecesBar::highlightFile(int imagePos)
     const PieceIndexToImagePos transform{ torrentInfo, m_image };
 
     const int pieceIndex = transform.pieceIndex(imagePos);
-    QList<int> fileIndices{ torrentInfo.fileIndicesForPiece(pieceIndex) };
+    const QList<int> fileIndices{ torrentInfo.fileIndicesForPiece(pieceIndex) };
     if (fileIndices.count() == 1)
     {
         const BitTorrent::TorrentInfo::PieceRange filePieces = torrentInfo.filePieces(fileIndices.first());

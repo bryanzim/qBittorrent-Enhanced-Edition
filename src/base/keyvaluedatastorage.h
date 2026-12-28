@@ -38,10 +38,10 @@ class KeyValueDataStorage final : public QObject
     Q_DISABLE_COPY_MOVE(KeyValueDataStorage)
 
 public:
-    explicit KeyValueDataStorage(const QString& storageName, QObject* parent = nullptr);
+    explicit KeyValueDataStorage(const QString& storageName, QObject* const parent = nullptr);
     ~KeyValueDataStorage() override;
 
-    QFuture<QVariant> fetchValue(const QString& key) const;
+    [[nodiscard]] QFuture<QVariant> fetchValue(const QString& key) const;
     void storeValue(const QString& key, const QVariant& value);
     void storeValue(const QString& key, QVariant&& value);
     void removeValue(const QString& key);

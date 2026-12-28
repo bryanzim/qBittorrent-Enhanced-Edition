@@ -57,9 +57,9 @@ const QString DB_COLUMN_VALUE = u"value"_s;
 
 namespace
 {
-    Path makeDBPath(const QString& storageName)
+    [[nodiscard]] Path makeDBPath(const QString& storageName)
     {
-        return specialFolderLocation(SpecialFolder::Data) / Path(storageName + u".db");
+        return specialFolderLocation(SpecialFolder::Data) / Path{ storageName + u".db" };
     }
 
     class Job
@@ -82,7 +82,7 @@ namespace
     {
     public:
         StoreValueJob(const QString& storageName, const QString& tableName, const QString& key, QVariant value)
-            : Job(storageName, tableName), m_key{ key }, m_value{ std::move(value) }
+            : Job{ storageName, tableName }, m_key{ key }, m_value{ std::move(value) }
         {
         }
 
@@ -96,7 +96,7 @@ namespace
             {
                 if (!query.prepare(insertStatement))
                 {
-                    throw RuntimeError(query.lastError().text());
+                    throw RuntimeError{ query.lastError().text() };
                 }
 
                 query.bindValue((u":" + DB_COLUMN_KEY), m_key);
@@ -104,7 +104,7 @@ namespace
 
                 if (!query.exec())
                 {
-                    throw RuntimeError(query.lastError().text());
+                    throw RuntimeError{ query.lastError().text() };
                 }
             }
             catch (const RuntimeError& err)
@@ -124,7 +124,7 @@ namespace
     {
     public:
         explicit FetchValueJob(const QString& storageName, const QString& tableName, const QString& key, QPromise<QVariant>&& promise)
-            : Job(storageName, tableName), m_key{ key }, m_promise{ std::move(promise) }
+            : Job{ storageName, tableName }, m_key{ key }, m_promise{ std::move(promise) }
         {
         }
 
@@ -138,13 +138,13 @@ namespace
             {
                 if (!query.prepare(selectStatement))
                 {
-                    throw RuntimeError(query.lastError().text());
+                    throw RuntimeError{ query.lastError().text() };
                 }
 
                 query.bindValue((u":" + DB_COLUMN_KEY), m_key);
                 if (!query.exec())
                 {
-                    throw RuntimeError(query.lastError().text());
+                    throw RuntimeError{ query.lastError().text() };
                 }
 
                 if (query.next())
@@ -176,7 +176,7 @@ namespace
     {
     public:
         explicit RemoveValueJob(const QString& storageName, const QString& tableName, const QString& key)
-            : Job(storageName, tableName), m_key{ key }
+            : Job{ storageName, tableName }, m_key{ key }
         {
         }
 
@@ -190,14 +190,14 @@ namespace
             {
                 if (!query.prepare(deleteStatement))
                 {
-                    throw RuntimeError(query.lastError().text());
+                    throw RuntimeError{ query.lastError().text() };
                 }
 
                 query.bindValue((u":" + DB_COLUMN_KEY), m_key);
 
                 if (!query.exec())
                 {
-                    throw RuntimeError(query.lastError().text());
+                    throw RuntimeError{ query.lastError().text() };
                 }
             }
             catch (const RuntimeError& err)
@@ -213,7 +213,7 @@ namespace
     };
 
     template <std::integral T>
-    QByteArray toHex(const T value)
+    [[nodiscard]] QByteArray toHex(const T value)
     {
         return QByteArray(reinterpret_cast<const char*>(&value), sizeof(value)).toHex();
     }
@@ -224,7 +224,7 @@ class KeyValueDataStorage::Worker final : public QThread
     Q_DISABLE_COPY_MOVE(Worker)
 
 public:
-    explicit Worker(const Path& dbPath, const QString& storageName, QObject* parent = nullptr);
+    explicit Worker(const Path& dbPath, const QString& storageName, QObject* const parent = nullptr);
 
     void run() override;
     void requestInterruption();
@@ -248,8 +248,8 @@ private:
     QWaitCondition m_waitCondition;
 };
 
-KeyValueDataStorage::KeyValueDataStorage(const QString& storageName, QObject* parent)
-    : QObject(parent), m_storageName{ storageName }
+KeyValueDataStorage::KeyValueDataStorage(const QString& storageName, QObject* const parent)
+    : QObject{ parent }, m_storageName{ storageName }
 {
 }
 
@@ -269,7 +269,7 @@ QFuture<QVariant> KeyValueDataStorage::fetchValue(const QString& key) const
         const Path dbPath = makeDBPath(m_storageName);
         if (dbPath.exists())
         {
-            m_asyncWorker = new Worker(dbPath, m_storageName, const_cast<KeyValueDataStorage*>(this));
+            m_asyncWorker = new Worker{ dbPath, m_storageName, const_cast<KeyValueDataStorage*>(this) };
             m_asyncWorker->start();
         }
     }
@@ -288,14 +288,14 @@ QFuture<QVariant> KeyValueDataStorage::fetchValue(const QString& key) const
 
 void KeyValueDataStorage::storeValue(const QString& key, const QVariant& value)
 {
-    storeValue(key, QVariant(value));
+    storeValue(key, QVariant{ value });
 }
 
 void KeyValueDataStorage::storeValue(const QString& key, QVariant&& value)
 {
     if (!m_asyncWorker)
     {
-        m_asyncWorker = new Worker(makeDBPath(m_storageName), m_storageName, this);
+        m_asyncWorker = new Worker{ makeDBPath(m_storageName), m_storageName, this };
         m_asyncWorker->start();
     }
 
@@ -309,7 +309,7 @@ void KeyValueDataStorage::removeValue(const QString& key)
         const Path dbPath = makeDBPath(m_storageName);
         if (dbPath.exists())
         {
-            m_asyncWorker = new Worker(dbPath, m_storageName, this);
+            m_asyncWorker = new Worker{ dbPath, m_storageName, this };
             m_asyncWorker->start();
         }
     }
@@ -320,8 +320,8 @@ void KeyValueDataStorage::removeValue(const QString& key)
     }
 }
 
-KeyValueDataStorage::Worker::Worker(const Path& dbPath, const QString& storageName, QObject* parent)
-    : QThread(parent), m_dbPath{ dbPath }, m_storageName{ storageName }, m_tableName{ DB_STORAGE_PREFIX + storageName }
+KeyValueDataStorage::Worker::Worker(const Path& dbPath, const QString& storageName, QObject* const parent)
+    : QThread{ parent }, m_dbPath{ dbPath }, m_storageName{ storageName }, m_tableName{ DB_STORAGE_PREFIX + storageName }
 {
 }
 

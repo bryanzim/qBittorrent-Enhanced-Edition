@@ -45,7 +45,7 @@ class CookiesDialog final : public QDialog
     Q_DISABLE_COPY_MOVE(CookiesDialog)
 
 public:
-    explicit CookiesDialog(QWidget* parent = nullptr);
+    explicit CookiesDialog(QWidget* const parent = nullptr);
     ~CookiesDialog();
 
 public slots:

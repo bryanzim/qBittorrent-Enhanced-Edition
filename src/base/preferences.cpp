@@ -51,7 +51,7 @@
 namespace
 {
     template <typename T>
-    T value(const QString& key, const T& defaultValue = {})
+    [[nodiscard]] T value(const QString& key, const T& defaultValue = T{})
     {
         return SettingsStorage::instance()->loadValue(key, defaultValue);
     }
@@ -63,7 +63,7 @@ namespace
     }
 
 #ifdef Q_OS_WIN
-    QString makeProfileID(const Path& profilePath, const QString& profileName)
+    [[nodiscard]] QString makeProfileID(const Path& profilePath, const QString& profileName)
     {
         return profilePath.isEmpty()
                    ? profileName
@@ -544,7 +544,7 @@ void Preferences::setWinStartup(const bool b)
         const QString configuration = Profile::instance()->configurationName();
 
         const auto cmd = uR"("%1" "--profile=%2" "--configuration=%3")"_s
-                             .arg(Path(qApp->applicationFilePath()).toString(), profilePath.toString(), configuration);
+                             .arg(Path{ qApp->applicationFilePath() }.toString(), profilePath.toString(), configuration);
         settings.setValue(profileID, cmd);
     }
     else
@@ -743,7 +743,7 @@ void Preferences::setActionOnDblClOnTorrentFn(const int act)
 
 QTime Preferences::getSchedulerStartTime() const
 {
-    return value(u"Preferences/Scheduler/start_time"_s, QTime(8, 0));
+    return value(u"Preferences/Scheduler/start_time"_s, QTime{ 8, 0 });
 }
 
 void Preferences::setSchedulerStartTime(const QTime& time)
@@ -758,7 +758,7 @@ void Preferences::setSchedulerStartTime(const QTime& time)
 
 QTime Preferences::getSchedulerEndTime() const
 {
-    return value(u"Preferences/Scheduler/end_time"_s, QTime(20, 0));
+    return value(u"Preferences/Scheduler/end_time"_s, QTime{ 20, 0 });
 }
 
 void Preferences::setSchedulerEndTime(const QTime& time)
@@ -1715,7 +1715,7 @@ void Preferences::setIgnoreSSLErrors(const bool enabled)
 
 Path Preferences::getPythonExecutablePath() const
 {
-    return value(u"Preferences/Search/pythonExecutablePath"_s, Path());
+    return value(u"Preferences/Search/pythonExecutablePath"_s, Path{});
 }
 
 void Preferences::setPythonExecutablePath(const Path& path)

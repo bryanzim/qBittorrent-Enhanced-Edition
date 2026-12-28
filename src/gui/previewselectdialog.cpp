@@ -47,6 +47,7 @@
 #include <QPushButton>
 #include <QShowEvent>
 #include <QStandardItemModel>
+
 #define SETTINGS_KEY(name) u"PreviewSelectDialog/" name
 
 enum Roles
@@ -54,8 +55,8 @@ enum Roles
     SortRole = Qt::UserRole
 };
 
-PreviewSelectDialog::PreviewSelectDialog(QWidget* parent, const BitTorrent::Torrent* torrent)
-    : QDialog(parent), m_ui{ new Ui::PreviewSelectDialog }, m_torrent{ torrent }, m_storeTreeHeaderState{ u"GUI/Qt6/" SETTINGS_KEY(u"HeaderState"_s) }
+PreviewSelectDialog::PreviewSelectDialog(QWidget* const parent, const BitTorrent::Torrent* const torrent)
+    : QDialog{ parent }, m_ui{ new Ui::PreviewSelectDialog }, m_torrent{ torrent }, m_storeTreeHeaderState{ u"GUI/Qt6/" SETTINGS_KEY(u"HeaderState"_s) }
 {
     m_ui->setupUi(this);
 
@@ -67,9 +68,9 @@ PreviewSelectDialog::PreviewSelectDialog(QWidget* parent, const BitTorrent::Torr
     connect(m_ui->buttonBox, &QDialogButtonBox::rejected, this, &QDialog::reject);
     connect(m_ui->previewList, &QAbstractItemView::doubleClicked, this, &PreviewSelectDialog::previewButtonClicked);
 
-    const Preferences* pref = Preferences::instance();
+    const Preferences* const pref = Preferences::instance();
     // Preview list
-    auto* previewListModel = new QStandardItemModel(0, NB_COLUMNS, this);
+    auto* const previewListModel = new QStandardItemModel{ 0, NB_COLUMNS, this };
     previewListModel->setHeaderData(NAME, Qt::Horizontal, tr("Name"));
     previewListModel->setHeaderData(SIZE, Qt::Horizontal, tr("Size"));
     previewListModel->setHeaderData(PROGRESS, Qt::Horizontal, tr("Progress"));
@@ -78,7 +79,7 @@ PreviewSelectDialog::PreviewSelectDialog(QWidget* parent, const BitTorrent::Torr
     m_ui->previewList->setUniformRowHeights(true);
     m_ui->previewList->setModel(previewListModel);
 
-    auto* listDelegate = new PreviewListDelegate(this);
+    auto* const listDelegate = new PreviewListDelegate{ this };
     m_ui->previewList->setItemDelegate(listDelegate);
 
     // Fill list in
@@ -141,7 +142,7 @@ void PreviewSelectDialog::previewButtonClicked()
     if (!path.exists())
     {
         const bool isSingleFile = (m_ui->previewList->model()->rowCount() == 1);
-        QWidget* parent = isSingleFile ? this->parentWidget() : this;
+        QWidget* const parent = isSingleFile ? this->parentWidget() : this;
         QMessageBox::critical(parent, tr("Preview impossible"), tr("Sorry, we can't preview this file: \"%1\".").arg(path.toString()));
         if (isSingleFile)
         {
@@ -156,11 +157,11 @@ void PreviewSelectDialog::previewButtonClicked()
 
 void PreviewSelectDialog::displayColumnHeaderMenu()
 {
-    auto* menu = new QMenu(this);
+    auto* const menu = new QMenu{ this };
     menu->setAttribute(Qt::WA_DeleteOnClose);
     menu->setToolTipsVisible(true);
 
-    QAction* resizeAction = menu->addAction(tr("Resize columns"), this, [this]() {
+    QAction* const resizeAction = menu->addAction(tr("Resize columns"), this, [this]() {
         for (int i = 0, count = m_ui->previewList->header()->count(); i < count; ++i)
         {
             if (!m_ui->previewList->isColumnHidden(i))
@@ -194,7 +195,7 @@ void PreviewSelectDialog::loadWindowState()
     }
 }
 
-void PreviewSelectDialog::showEvent(QShowEvent* event)
+void PreviewSelectDialog::showEvent(QShowEvent* const event)
 {
     // event originated from system
     if (event->spontaneous())

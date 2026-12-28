@@ -47,8 +47,8 @@ class TransferListFiltersWidget final : public QWidget
     Q_DISABLE_COPY_MOVE(TransferListFiltersWidget)
 
 public:
-    TransferListFiltersWidget(QWidget* parent, TransferListWidget* transferList, bool downloadFavicon);
-    void setDownloadTrackerFavicon(bool value);
+    TransferListFiltersWidget(QWidget* const parent, TransferListWidget* const transferList, const bool downloadFavicon);
+    void setDownloadTrackerFavicon(const bool value);
 
 private:
     TransferListWidget* m_transferList = nullptr;

@@ -32,7 +32,7 @@
 
 #include <utility>
 
-PortForwarderImpl::PortForwarderImpl(BitTorrent::SessionImpl* provider, QObject* parent)
+PortForwarderImpl::PortForwarderImpl(BitTorrent::SessionImpl* const provider, QObject* const parent)
     : Net::PortForwarder(parent), m_storeActive{ u"Network/PortForwardingEnabled"_s, true }, m_provider{ provider }
 {
     if (isEnabled())
@@ -71,10 +71,10 @@ void PortForwarderImpl::setEnabled(const bool enabled)
 
 void PortForwarderImpl::setPorts(const QString& profile, QSet<quint16> ports)
 {
-    const QSet<quint16> oldForwardedPorts = std::accumulate(m_portProfiles.cbegin(), m_portProfiles.cend(), QSet<quint16>());
+    const QSet<quint16> oldForwardedPorts = std::accumulate(m_portProfiles.cbegin(), m_portProfiles.cend(), QSet<quint16>{});
 
     m_portProfiles[profile] = std::move(ports);
-    const QSet<quint16> newForwardedPorts = std::accumulate(m_portProfiles.cbegin(), m_portProfiles.cend(), QSet<quint16>());
+    const QSet<quint16> newForwardedPorts = std::accumulate(m_portProfiles.cbegin(), m_portProfiles.cend(), QSet<quint16>{});
 
     m_provider->removeMappedPorts(oldForwardedPorts - newForwardedPorts);
     m_provider->addMappedPorts(newForwardedPorts - oldForwardedPorts);

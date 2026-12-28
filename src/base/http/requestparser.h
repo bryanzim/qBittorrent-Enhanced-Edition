@@ -53,19 +53,19 @@ namespace Http
             qsizetype frameSize = 0; // http request frame size (bytes)
         };
 
-        static ParseResult parse(const QByteArray& data);
+        [[nodiscard]] static ParseResult parse(const QByteArray& data);
 
         static const long MAX_CONTENT_SIZE = 64 * 1024 * 1024; // 64 MB
 
     private:
-        RequestParser() = default;
+        explicit RequestParser() = default;
 
-        ParseResult doParse(QByteArrayView data);
-        bool parseStartLines(QByteArrayView data);
-        bool parseRequestLine(QByteArrayView line);
+        [[nodiscard]] ParseResult doParse(const QByteArrayView data);
+        [[nodiscard]] bool parseStartLines(const QByteArrayView data);
+        [[nodiscard]] bool parseRequestLine(const QByteArrayView line);
 
-        bool parsePostMessage(QByteArrayView data);
-        bool parseFormData(QByteArrayView data);
+        [[nodiscard]] bool parsePostMessage(const QByteArrayView data);
+        [[nodiscard]] bool parseFormData(const QByteArrayView data);
 
         Request m_request;
     };

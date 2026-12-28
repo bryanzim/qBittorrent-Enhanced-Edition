@@ -29,44 +29,6 @@
 
 #include <QtSystemDetection>
 
-#include <chrono>
-#include <cstdlib>
-#include <memory>
-
-#ifdef Q_OS_UNIX
-#include <sys/resource.h>
-#endif
-
-#ifndef Q_OS_WIN
-#ifndef Q_OS_HAIKU
-#include <unistd.h>
-#endif // Q_OS_HAIKU
-#elif defined DISABLE_GUI
-#include <io.h>
-#endif
-
-#include <QCoreApplication>
-#include <QString>
-#include <QThread>
-
-#ifndef DISABLE_GUI
-// GUI-only includes
-#include <QFont>
-#include <QMessageBox>
-#include <QPainter>
-#include <QPen>
-#include <QSplashScreen>
-#include <QTimer>
-
-#ifdef QBT_STATIC_QT
-#include <QtPlugin>
-Q_IMPORT_PLUGIN(QICOPlugin)
-#endif // QBT_STATIC_QT
-
-#else // DISABLE_GUI
-#include <cstdio>
-#endif // DISABLE_GUI
-
 #include "application.h"
 #include "base/preferences.h"
 #include "base/profile.h"
@@ -84,6 +46,46 @@ Q_IMPORT_PLUGIN(QICOPlugin)
 #endif
 #endif
 
+#include <QCoreApplication>
+#include <QString>
+#include <QThread>
+
+#ifndef DISABLE_GUI
+
+// GUI-only includes
+#include <QFont>
+#include <QMessageBox>
+#include <QPainter>
+#include <QPen>
+#include <QSplashScreen>
+#include <QTimer>
+
+#ifdef QBT_STATIC_QT
+#include <QtPlugin>
+Q_IMPORT_PLUGIN(QICOPlugin)
+#endif // QBT_STATIC_QT
+#else // DISABLE_GUI
+#include <cstdio>
+#endif // DISABLE_GUI
+
+#ifdef Q_OS_UNIX
+#include <sys/resource.h>
+#endif
+
+#ifndef Q_OS_WIN
+#ifndef Q_OS_HAIKU
+#include <unistd.h>
+#endif // Q_OS_HAIKU
+#elif defined DISABLE_GUI
+#include <io.h>
+#endif
+
+#include <array>
+#include <chrono>
+#include <cstdlib>
+#include <cstring>
+#include <memory>
+
 using namespace std::chrono_literals;
 using namespace Qt::Literals::StringLiterals;
 
@@ -93,14 +95,14 @@ namespace
     {
         const QString help = QCoreApplication::translate("Main", "Run application with -h option to read about command line parameters.");
 #if defined(Q_OS_WIN) && !defined(DISABLE_GUI)
-        QMessageBox msgBox(QMessageBox::Critical, QCoreApplication::translate("Main", "Bad command line"),
-                           (message + u'\n' + help), QMessageBox::Ok);
+        QMessageBox msgBox{ QMessageBox::Critical, QCoreApplication::translate("Main", "Bad command line"),
+                           (message + u'\n' + help), QMessageBox::Ok };
         msgBox.show(); // Need to be shown or to moveToCenter does not work
         msgBox.move(Utils::Gui::screenCenter(&msgBox));
         msgBox.exec();
 #else
         const QString errMsg = QCoreApplication::translate("Main", "Bad command line: ") + u'\n' + message + u'\n' + help + u'\n';
-        fprintf(stderr, "%s", qUtf8Printable(errMsg));
+        std::fprintf(stderr, "%s", qUtf8Printable(errMsg));
 #endif
     }
 
@@ -120,31 +122,31 @@ namespace
         else
         {
             const QString errMsg = QCoreApplication::translate("Main", "qBittorrent has encountered an unrecoverable error.") + u'\n' + message + u'\n';
-            fprintf(stderr, "%s", qUtf8Printable(errMsg));
+            std::fprintf(stderr, "%s", qUtf8Printable(errMsg));
         }
 #else
         const QString errMsg = QCoreApplication::translate("Main", "qBittorrent has encountered an unrecoverable error.") + u'\n' + message + u'\n';
-        fprintf(stderr, "%s", qUtf8Printable(errMsg));
+        std::fprintf(stderr, "%s", qUtf8Printable(errMsg));
 #endif
     }
 
 #if !defined(Q_OS_WIN) || defined(DISABLE_GUI)
     void displayVersion()
     {
-        printf("%s %s\n", qUtf8Printable(qApp->applicationName()), QBT_VERSION);
+        std::printf("%s %s\n", qUtf8Printable(qApp->applicationName()), QBT_VERSION);
     }
 #endif
 
 #ifndef DISABLE_GUI
     void showSplashScreen()
     {
-        QPixmap splashImg(u":/icons/splash.png"_s);
-        QPainter painter(&splashImg);
+        QPixmap splashImg{ u":/icons/splash.png"_s };
+        QPainter painter{ &splashImg };
         const auto version = QStringLiteral(QBT_VERSION);
-        painter.setPen(QPen(Qt::white));
-        painter.setFont(QFont(u"Arial"_s, 22, QFont::Black));
+        painter.setPen(QPen{ Qt::white });
+        painter.setFont(QFont{ u"Arial"_s, 22, QFont::Black });
         painter.drawText(224 - painter.fontMetrics().horizontalAdvance(version), 270, version);
-        QSplashScreen* splash = new QSplashScreen(splashImg);
+        QSplashScreen* const splash = new QSplashScreen{ splashImg };
         splash->show();
         QTimer::singleShot(1500ms, Qt::CoarseTimer, splash, &QObject::deleteLater);
         qApp->processEvents();
@@ -199,15 +201,15 @@ int main(int argc, char* argv[])
 #ifdef Q_OS_WIN
         // QCoreApplication::applicationDirPath() needs an Application object instantiated first
         // Let's hope that there won't be a crash before this line
-        const char envName[] = "_NT_SYMBOL_PATH";
-        const QString envValue = qEnvironmentVariable(envName);
+        constexpr auto envName = std::to_array("_NT_SYMBOL_PATH");
+        const QString envValue = qEnvironmentVariable(envName.data());
         if (envValue.isEmpty())
         {
-            qputenv(envName, Application::applicationDirPath().toLocal8Bit());
+            qputenv(envName.data(), Application::applicationDirPath().toLocal8Bit());
         }
         else
         {
-            qputenv(envName, u"%1;%2"_s.arg(envValue, Application::applicationDirPath()).toLocal8Bit());
+            qputenv(envName.data(), u"%1;%2"_s.arg(envValue, Application::applicationDirPath()).toLocal8Bit());
         }
 #endif
 
@@ -229,9 +231,9 @@ int main(int argc, char* argv[])
 
         if (!params.unknownParameter.isEmpty())
         {
-            throw CommandLineParameterError(QCoreApplication::translate("Main", "%1 is an unknown command line parameter.",
+            throw CommandLineParameterError{ QCoreApplication::translate("Main", "%1 is an unknown command line parameter.",
                                                                         "--random-parameter is an unknown command line parameter.")
-                                                .arg(params.unknownParameter));
+                                                .arg(params.unknownParameter) };
         }
 
         // Check if qBittorrent is already running
@@ -240,15 +242,15 @@ int main(int argc, char* argv[])
 #if defined(DISABLE_GUI) && !defined(Q_OS_WIN)
             if (params.shouldDaemonize)
             {
-                throw CommandLineParameterError(QCoreApplication::translate("Main", "You cannot use %1: qBittorrent is already running.")
-                                                    .arg(u"-d (or --daemon)"_s));
+                throw CommandLineParameterError{ QCoreApplication::translate("Main", "You cannot use %1: qBittorrent is already running.")
+                                                    .arg(u"-d (or --daemon)"_s) };
             }
 
             // print friendly message if there are no other command line args
             if (argc == 1)
             {
                 const QString message = QCoreApplication::translate("Main", "Another qBittorrent instance is already running.");
-                printf("%s\n", qUtf8Printable(message));
+                std::printf("%s\n", qUtf8Printable(message));
             }
 #endif
 
@@ -318,7 +320,7 @@ int main(int argc, char* argv[])
             else
             {
                 const QString errorMessage = QCoreApplication::translate("Main", "Error when daemonizing. Reason: \"%1\". Error code: %2.")
-                                                 .arg(QString::fromLocal8Bit(strerror(errno)), QString::number(errno));
+                                                 .arg(QString::fromLocal8Bit(std::strerror(errno)), QString::number(errno));
                 LogMsg(errorMessage, Log::CRITICAL);
                 qCritical("%s", qUtf8Printable(errorMessage));
                 return EXIT_FAILURE;

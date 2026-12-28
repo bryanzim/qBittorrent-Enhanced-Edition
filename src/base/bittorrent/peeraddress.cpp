@@ -42,7 +42,7 @@ namespace BitTorrent
                    : (left.port < right.port);
     }
 
-    std::size_t qHash(const BitTorrent::PeerAddress& addr, const std::size_t seed)
+    [[nodiscard]] std::size_t qHash(const BitTorrent::PeerAddress& addr, const std::size_t seed)
     {
         return qHashMulti(seed, addr.ip, addr.port);
     }

@@ -51,18 +51,18 @@ public:
         TypeRole
     };
 
-    explicit BaseLogModel(QObject* parent = nullptr);
+    explicit BaseLogModel(QObject* const parent = nullptr);
 
     [[nodiscard]] int rowCount(const QModelIndex& parent = {}) const override;
     [[nodiscard]] int columnCount(const QModelIndex& parent = {}) const override;
-    [[nodiscard]] QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
+    [[nodiscard]] QVariant data(const QModelIndex& index, const int role = Qt::DisplayRole) const override;
     void reset();
 
 protected:
     class Message
     {
     public:
-        Message(const QString& time, const QString& message, Log::MsgType type);
+        Message(const QString& time, const QString& message, const Log::MsgType type);
 
         [[nodiscard]] QString time() const;
         [[nodiscard]] QString message() const;
@@ -91,7 +91,7 @@ class LogMessageModel : public BaseLogModel
     Q_DISABLE_COPY_MOVE(LogMessageModel)
 
 public:
-    explicit LogMessageModel(QObject* parent = nullptr);
+    explicit LogMessageModel(QObject* const parent = nullptr);
 
 private slots:
     void handleNewMessage(const Log::Msg& message);
@@ -110,7 +110,7 @@ class LogPeerModel : public BaseLogModel
     Q_DISABLE_COPY_MOVE(LogPeerModel)
 
 public:
-    explicit LogPeerModel(QObject* parent = nullptr);
+    explicit LogPeerModel(QObject* const parent = nullptr);
 
 private slots:
     void handleNewMessage(const Log::Peer& peer);

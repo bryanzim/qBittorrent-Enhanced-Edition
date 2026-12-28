@@ -34,8 +34,8 @@
 
 #include <QModelIndex>
 
-TransferListDelegate::TransferListDelegate(QObject* parent)
-    : QStyledItemDelegate(parent)
+TransferListDelegate::TransferListDelegate(QObject* const parent)
+    : QStyledItemDelegate{ parent }
 {
 }
 
@@ -57,7 +57,7 @@ QSize TransferListDelegate::sizeHint(const QStyleOptionViewItem& option, const Q
     return size;
 }
 
-void TransferListDelegate::paint(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const
+void TransferListDelegate::paint(QPainter* const painter, const QStyleOptionViewItem& option, const QModelIndex& index) const
 {
     switch (index.column())
     {
@@ -84,7 +84,7 @@ void TransferListDelegate::paint(QPainter* painter, const QStyleOptionViewItem& 
         QStyleOptionViewItem customOption{ option };
         customOption.state.setFlag(QStyle::State_Enabled, isEnableState(torrentState));
 
-        const QColor color = Preferences::instance()->getProgressBarFollowsTextColor() ? index.data(Qt::ForegroundRole).value<QColor>() : QColor();
+        const QColor color = Preferences::instance()->getProgressBarFollowsTextColor() ? index.data(Qt::ForegroundRole).value<QColor>() : QColor{};
 
         m_progressBarPainter.paint(painter, customOption, index.data().toString(), progress, color);
     }

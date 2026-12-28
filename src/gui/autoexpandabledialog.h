@@ -44,15 +44,15 @@ class AutoExpandableDialog final : public QDialog
     Q_DISABLE_COPY_MOVE(AutoExpandableDialog)
 
 public:
-    explicit AutoExpandableDialog(QWidget* parent);
+    explicit AutoExpandableDialog(QWidget* const parent);
     ~AutoExpandableDialog();
 
-    static QString getText(QWidget* parent, const QString& title, const QString& label,
-                           QLineEdit::EchoMode mode = QLineEdit::Normal, const QString& text = {},
-                           bool* ok = nullptr, bool excludeExtension = false, Qt::InputMethodHints inputMethodHints = Qt::ImhNone);
+    static QString getText(QWidget* const parent, const QString& title, const QString& label,
+                           const QLineEdit::EchoMode mode = QLineEdit::Normal, const QString& text = {},
+                           bool* ok = nullptr, const bool excludeExtension = false, const Qt::InputMethodHints inputMethodHints = Qt::ImhNone);
 
 protected:
-    void showEvent(QShowEvent* e) override;
+    void showEvent(QShowEvent* const e) override;
 
 private:
     Ui::AutoExpandableDialog* m_ui = nullptr;

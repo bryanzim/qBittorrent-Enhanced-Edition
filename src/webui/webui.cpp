@@ -40,8 +40,8 @@
 #include "base/utils/password.h"
 #include "webapplication.h"
 
-WebUI::WebUI(IApplication* app, const QByteArray& tempPasswordHash)
-    : ApplicationComponent(app), m_tempPasswordHash{ tempPasswordHash }
+WebUI::WebUI(IApplication* const app, const QByteArray& tempPasswordHash)
+    : ApplicationComponent{ app }, m_tempPasswordHash{ tempPasswordHash }
 {
     configure();
     connect(Preferences::instance(), &Preferences::changed, this, &WebUI::configure);
@@ -52,7 +52,7 @@ void WebUI::configure()
     m_isErrored = false; // clear previous error state
     m_errorMsg.clear();
 
-    const Preferences* pref = Preferences::instance();
+    const Preferences* const pref = Preferences::instance();
 
     m_isEnabled = pref->isWebUIEnabled();
     const QString username = pref->getWebUIUsername();
@@ -75,7 +75,7 @@ void WebUI::configure()
         const quint16 port = pref->getWebUIPort();
 
         // Port forwarding
-        auto* portForwarder = Net::PortForwarder::instance();
+        auto* const portForwarder = Net::PortForwarder::instance();
         if (pref->useUPnPForWebUIPort())
         {
             portForwarder->setPorts(portForwardingProfile, { port });
@@ -89,12 +89,12 @@ void WebUI::configure()
         const QString serverAddressString = pref->getWebUIAddress();
         const auto serverAddress = ((serverAddressString == u"*") || serverAddressString.isEmpty())
                                        ? QHostAddress::Any
-                                       : QHostAddress(serverAddressString);
+                                       : QHostAddress{ serverAddressString };
 
         if (!m_httpServer)
         {
-            m_webapp = new WebApplication(app(), this);
-            m_httpServer = new Http::Server(m_webapp, this);
+            m_webapp = new WebApplication{ app(), this };
+            m_httpServer = new Http::Server{ m_webapp, this };
         }
         else
         {
@@ -111,7 +111,7 @@ void WebUI::configure()
         {
             const auto readData = [](const Path& path) -> QByteArray {
                 const auto readResult = Utils::IO::readFile(path, Utils::Net::MAX_SSL_FILE_SIZE);
-                return readResult.value_or(QByteArray());
+                return readResult.value_or(QByteArray{});
             };
             const QByteArray cert = readData(pref->getWebUIHttpsCertificatePath());
             const QByteArray key = readData(pref->getWebUIHttpsKeyPath());
@@ -152,7 +152,7 @@ void WebUI::configure()
         {
             if (!m_dnsUpdater)
             {
-                m_dnsUpdater = new Net::DNSUpdater(this);
+                m_dnsUpdater = new Net::DNSUpdater{ this };
             }
             else
             {

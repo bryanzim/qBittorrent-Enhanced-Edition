@@ -30,10 +30,13 @@
 
 #include "foreignapps.h"
 
-#if defined(Q_OS_WIN)
-#include <Windows.h>
+#include "base/logger.h"
+#include "base/preferences.h"
+#include "base/utils/bytearray.h"
 
-#include <algorithm>
+#if defined(Q_OS_WIN)
+#include "base/utils/compare.h"
+#include "base/utils/reg.h"
 #endif
 
 #include <QCoreApplication>
@@ -46,20 +49,21 @@
 #include <QScopeGuard>
 #endif
 
-#include "base/logger.h"
-#include "base/preferences.h"
-#include "base/utils/bytearray.h"
+#if defined(Q_OS_WIN)
+#include <Windows.h>
+#endif
+
+#include <array>
 
 #if defined(Q_OS_WIN)
-#include "base/utils/compare.h"
-#include "base/utils/reg.h"
+#include <algorithm>
 #endif
 
 using namespace Utils::ForeignApps;
 
 namespace
 {
-    bool testPythonInstallation(const Path& exePath, PythonInfo& info)
+    [[nodiscard]] bool testPythonInstallation(const Path& exePath, PythonInfo& info)
     {
         info = {};
 
@@ -89,7 +93,7 @@ namespace
             // User reports: `python --version` -> "Python 3.6.6+"
             // So trim off unrelated characters
             const auto versionStr = QString::fromLocal8Bit(outputSplit[1]);
-            const qsizetype idx = versionStr.indexOf(QRegularExpression(u"[^\\.\\d]"_s));
+            const qsizetype idx = versionStr.indexOf(QRegularExpression{ u"[^\\.\\d]"_s });
             const auto version = PythonInfo::Version::fromString(versionStr.left(idx));
             if (!version.isValid())
             {
@@ -114,7 +118,7 @@ namespace
         SYSTEM_64BIT
     };
 
-    PathList pythonSearchReg(const REG_SEARCH_TYPE type)
+    [[nodiscard]] PathList pythonSearchReg(const REG_SEARCH_TYPE type)
     {
         const HKEY hkRoot = (type == USER) ? HKEY_CURRENT_USER : HKEY_LOCAL_MACHINE;
         const REGSAM samDesired = KEY_READ | ((type == SYSTEM_64BIT) ? KEY_WOW64_64KEY : KEY_WOW64_32KEY);
@@ -137,7 +141,7 @@ namespace
 
             while (!versions.empty())
             {
-                const std::wstring version = (Path(versions.takeLast()) / Path(u"InstallPath"_s)).toString().toStdWString();
+                const std::wstring version = (Path{ versions.takeLast() } / Path{ u"InstallPath"_s }).toString().toStdWString();
 
                 HKEY hkInstallPath{ nullptr };
                 if (::RegOpenKeyExW(hkPythonCore, version.c_str(), 0, samDesired, &hkInstallPath) == ERROR_SUCCESS)
@@ -150,11 +154,11 @@ namespace
                         continue;
                     }
 
-                    if (const Path path = (basePath / Path(u"python3.exe"_s)); path.exists())
+                    if (const Path path = (basePath / Path{ u"python3.exe"_s }); path.exists())
                     {
                         ret.append(path);
                     }
-                    if (const Path path = (basePath / Path(u"python.exe"_s)); path.exists())
+                    if (const Path path = (basePath / Path{ u"python.exe"_s }); path.exists())
                     {
                         ret.append(path);
                     }
@@ -165,22 +169,22 @@ namespace
         return ret;
     }
 
-    PathList searchPythonPaths()
+    [[nodiscard]] PathList searchPythonPaths()
     {
         // From registry
         PathList ret = pythonSearchReg(USER) + pythonSearchReg(SYSTEM_64BIT) + pythonSearchReg(SYSTEM_32BIT);
 
         // Fallback: Detect python from default locations
-        const QFileInfoList dirs = QDir(u"C:/"_s).entryInfoList({ u"Python*"_s }, QDir::Dirs, (QDir::Name | QDir::Reversed));
+        const QFileInfoList dirs = QDir{ u"C:/"_s }.entryInfoList({ u"Python*"_s }, QDir::Dirs, (QDir::Name | QDir::Reversed));
         for (const QFileInfo& info : dirs)
         {
             const Path absPath{ info.absoluteFilePath() };
 
-            if (const Path path = (absPath / Path(u"python3.exe"_s)); path.exists())
+            if (const Path path = (absPath / Path{ u"python3.exe"_s }); path.exists())
             {
                 ret.append(path);
             }
-            if (const Path path = (absPath / Path(u"python.exe"_s)); path.exists())
+            if (const Path path = (absPath / Path{ u"python.exe"_s }); path.exists())
             {
                 ret.append(path);
             }
@@ -238,10 +242,10 @@ PythonInfo Utils::ForeignApps::pythonInfo()
         if (!pyInfo.isValid())
         {
             // search in `PATH` environment variable
-            const QString exeNames[] = { u"python3"_s, u"python"_s };
+            const std::array exeNames{ u"python3"_s, u"python"_s };
             for (const QString& exeName : exeNames)
             {
-                if (testPythonInstallation(Path(exeName), pyInfo))
+                if (testPythonInstallation(Path{ exeName }, pyInfo))
                 {
                     if (pyInfo.isSupportedVersion())
                     {

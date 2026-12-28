@@ -132,7 +132,7 @@ namespace
     const QString KEY_TORRENT_HAS_TRACKER_ERROR = u"has_tracker_error"_s;
     const QString KEY_TORRENT_HAS_OTHER_ANNOUNCE_ERROR = u"has_other_announce_error"_s;
 
-    QStringList asStrings(const QSet<BitTorrent::TorrentID>& torrentIDs)
+    [[nodiscard]] QStringList asStrings(const QSet<BitTorrent::TorrentID>& torrentIDs)
     {
         QStringList result;
         result.reserve(torrentIDs.size());
@@ -144,7 +144,7 @@ namespace
         return result;
     }
 
-    bool hasWarningMessage(const BitTorrent::TrackerEntryStatus& status)
+    [[nodiscard]] bool hasWarningMessage(const BitTorrent::TrackerEntryStatus& status)
     {
         return std::ranges::any_of(status.endpoints, [](const BitTorrent::TrackerEndpointStatus& endpointEntry) {
             return (endpointEntry.state == BitTorrent::TrackerEndpointState::Working) && !endpointEntry.message.isEmpty();
@@ -154,12 +154,12 @@ namespace
     QVariantMap processMap(const QVariantMap& prevData, const QVariantMap& data, const QVariantMap& initialSyncData);
     std::pair<QVariantMap, QVariantList> processHash(QVariantHash prevData, const QVariantHash& data, const std::pair<QVariantMap, QVariantList>& initialSyncData);
     std::pair<QVariantList, QVariantList> processList(QVariantList prevData, const QVariantList& data, const std::pair<QVariantList, QVariantList>& initialSyncData);
-    QJsonObject generateSyncData(int acceptedResponseId, const QVariantMap& data, QVariantMap& lastAcceptedData, QVariantMap& lastData);
+    QJsonObject generateSyncData(const int acceptedResponseId, const QVariantMap& data, QVariantMap& lastAcceptedData, QVariantMap& lastData);
 
-    QVariantMap getTransferInfo()
+    [[nodiscard]] QVariantMap getTransferInfo()
     {
         QVariantMap map;
-        const auto* session = BitTorrent::Session::instance();
+        const auto* const session = BitTorrent::Session::instance();
 
         const BitTorrent::SessionStatus& sessionStatus = session->status();
         const BitTorrent::CacheStatus& cacheStatus = session->cacheStatus();
@@ -209,7 +209,7 @@ namespace
 
     // Compare two structures (prevData, data) and calculate difference (syncData).
     // Structures encoded as map.
-    QVariantMap processMap(const QVariantMap& prevData, const QVariantMap& data, const QVariantMap& initialSyncData)
+    [[nodiscard]] QVariantMap processMap(const QVariantMap& prevData, const QVariantMap& data, const QVariantMap& initialSyncData)
     {
         // initialize output variable
         QVariantMap syncData;
@@ -284,7 +284,7 @@ namespace
     // Compare two lists of structures (prevData, data) and calculate difference (items, removedItems).
     // Structures encoded as map.
     // Lists are encoded as hash table (indexed by structure key value) to improve ease of searching for removed items.
-    std::pair<QVariantMap, QVariantList> processHash(QVariantHash prevData, const QVariantHash& data, const std::pair<QVariantMap, QVariantList>& initialSyncData)
+    [[nodiscard]] std::pair<QVariantMap, QVariantList> processHash(QVariantHash prevData, const QVariantHash& data, const std::pair<QVariantMap, QVariantList>& initialSyncData)
     {
         // initialize output variables
         std::pair<QVariantMap, QVariantList> syncData = initialSyncData;
@@ -328,7 +328,7 @@ namespace
     }
 
     // Compare two lists of simple value (prevData, data) and calculate difference (items, removedItems).
-    std::pair<QVariantList, QVariantList> processList(QVariantList prevData, const QVariantList& data, const std::pair<QVariantList, QVariantList>& initialSyncData)
+    [[nodiscard]] std::pair<QVariantList, QVariantList> processList(QVariantList prevData, const QVariantList& data, const std::pair<QVariantList, QVariantList>& initialSyncData)
     {
         // initialize output variables
         std::pair<QVariantList, QVariantList> syncData = initialSyncData;
@@ -356,7 +356,7 @@ namespace
         return syncData;
     }
 
-    QJsonObject generateSyncData(int acceptedResponseId, const QVariantMap& data, QVariantMap& lastAcceptedData, QVariantMap& lastData)
+    [[nodiscard]] QJsonObject generateSyncData(const int acceptedResponseId, const QVariantMap& data, QVariantMap& lastAcceptedData, QVariantMap& lastData)
     {
         QVariantMap syncData;
         bool fullUpdate = true;
@@ -393,7 +393,7 @@ namespace
         return QJsonObject::fromVariantMap(syncData);
     }
 
-    void addAnnounceStats(QVariantMap& serializedTorrent, const BitTorrent::Torrent* torrent)
+    void addAnnounceStats(QVariantMap& serializedTorrent, const BitTorrent::Torrent* const torrent)
     {
         bool hasTrackerWarning = false;
         bool hasTrackerError = false;
@@ -511,7 +511,7 @@ void SyncController::maindataAction()
     {
         makeMaindataSnapshot();
 
-        const auto* btSession = BitTorrent::Session::instance();
+        const auto* const btSession = BitTorrent::Session::instance();
         connect(btSession, &BitTorrent::Session::categoryAdded, this, &SyncController::onCategoryAdded);
         connect(btSession, &BitTorrent::Session::categoryRemoved, this, &SyncController::onCategoryRemoved);
         connect(btSession, &BitTorrent::Session::categoryOptionsChanged, this, &SyncController::onCategoryOptionsChanged);
@@ -564,9 +564,9 @@ void SyncController::makeMaindataSnapshot()
     m_maindataAcceptedID = 0;
     m_maindataSnapshot = {};
 
-    const auto* session = BitTorrent::Session::instance();
+    const auto* const session = BitTorrent::Session::instance();
 
-    for (const BitTorrent::Torrent* torrent : asConst(session->torrents()))
+    for (const BitTorrent::Torrent* const torrent : asConst(session->torrents()))
     {
         const BitTorrent::TorrentID torrentID = torrent->id();
 
@@ -652,7 +652,7 @@ QJsonObject SyncController::generateMaindataSyncData(const int id, const bool fu
         m_maindataSyncBuf.trackers.remove(tracker);
     }
 
-    const auto* session = BitTorrent::Session::instance();
+    const auto* const session = BitTorrent::Session::instance();
 
     for (const QString& categoryName : asConst(m_updatedCategories))
     {
@@ -695,7 +695,7 @@ QJsonObject SyncController::generateMaindataSyncData(const int id, const bool fu
 
     for (const BitTorrent::TorrentID& torrentID : asConst(m_updatedTorrents))
     {
-        const BitTorrent::Torrent* torrent = session->getTorrent(torrentID);
+        const BitTorrent::Torrent* const torrent = session->getTorrent(torrentID);
         Q_ASSERT(torrent);
 
         QVariantMap serializedTorrent = serialize(*torrent);
@@ -730,7 +730,7 @@ QJsonObject SyncController::generateMaindataSyncData(const int id, const bool fu
             continue;
         }
 
-        const BitTorrent::Torrent* torrent = session->getTorrent(torrentID);
+        const BitTorrent::Torrent* const torrent = session->getTorrent(torrentID);
         Q_ASSERT(torrent);
 
         const QString torrentIDStr = torrentID.toString();
@@ -861,10 +861,10 @@ QJsonObject SyncController::generateMaindataSyncData(const int id, const bool fu
 void SyncController::torrentPeersAction()
 {
     const auto id = BitTorrent::TorrentID::fromString(params()[u"hash"_s]);
-    const BitTorrent::Torrent* torrent = BitTorrent::Session::instance()->getTorrent(id);
+    const BitTorrent::Torrent* const torrent = BitTorrent::Session::instance()->getTorrent(id);
     if (!torrent)
     {
-        throw APIError(APIErrorType::NotFound);
+        throw APIError{ APIErrorType::NotFound };
     }
 
     QVariantMap data;
@@ -872,7 +872,7 @@ void SyncController::torrentPeersAction()
 
     const QList<BitTorrent::PeerInfo> peersList = torrent->fetchPeerInfo().takeResult();
 
-    const auto* pref = Preferences::instance();
+    const auto* const pref = Preferences::instance();
     const bool resolvePeerHostNames = pref->resolvePeerHostNames();
     const bool resolvePeerCountries = pref->resolvePeerCountries();
 
@@ -940,7 +940,7 @@ void SyncController::torrentPeersAction()
 
             peer[KEY_PEER_HOST_NAME] = resolvePeerHostNames
                                            ? Net::ReverseResolution::instance()->resolve(address.ip)
-                                           : QString();
+                                           : QString{};
 
             if (resolvePeerCountries)
             {
@@ -1007,7 +1007,7 @@ void SyncController::onTagRemoved(const Tag& tag)
     m_removedTags.insert(tag.toString());
 }
 
-void SyncController::onTorrentAdded(const BitTorrent::Torrent* torrent)
+void SyncController::onTorrentAdded(const BitTorrent::Torrent* const torrent)
 {
     const BitTorrent::TorrentID torrentID = torrent->id();
 
@@ -1023,7 +1023,7 @@ void SyncController::onTorrentAdded(const BitTorrent::Torrent* torrent)
     }
 }
 
-void SyncController::onTorrentAboutToBeRemoved(const BitTorrent::Torrent* torrent)
+void SyncController::onTorrentAboutToBeRemoved(const BitTorrent::Torrent* const torrent)
 {
     const BitTorrent::TorrentID torrentID = torrent->id();
 
@@ -1055,48 +1055,48 @@ void SyncController::onTorrentAboutToBeRemoved(const BitTorrent::Torrent* torren
     }
 }
 
-void SyncController::onTorrentCategoryChanged(const BitTorrent::Torrent* torrent, [[maybe_unused]] const QString& oldCategory)
+void SyncController::onTorrentCategoryChanged(const BitTorrent::Torrent* const torrent, [[maybe_unused]] const QString& oldCategory)
 {
     m_updatedTorrents.insert(torrent->id());
 }
 
-void SyncController::onTorrentMetadataReceived(const BitTorrent::Torrent* torrent)
+void SyncController::onTorrentMetadataReceived(const BitTorrent::Torrent* const torrent)
 {
     m_updatedTorrents.insert(torrent->id());
 }
 
-void SyncController::onTorrentStopped(const BitTorrent::Torrent* torrent)
+void SyncController::onTorrentStopped(const BitTorrent::Torrent* const torrent)
 {
     m_updatedTorrents.insert(torrent->id());
     m_announcedTorrents.insert(torrent->id());
 }
 
-void SyncController::onTorrentStarted(const BitTorrent::Torrent* torrent)
+void SyncController::onTorrentStarted(const BitTorrent::Torrent* const torrent)
 {
     m_updatedTorrents.insert(torrent->id());
 }
 
-void SyncController::onTorrentSavePathChanged(const BitTorrent::Torrent* torrent)
+void SyncController::onTorrentSavePathChanged(const BitTorrent::Torrent* const torrent)
 {
     m_updatedTorrents.insert(torrent->id());
 }
 
-void SyncController::onTorrentSavingModeChanged(const BitTorrent::Torrent* torrent)
+void SyncController::onTorrentSavingModeChanged(const BitTorrent::Torrent* const torrent)
 {
     m_updatedTorrents.insert(torrent->id());
 }
 
-void SyncController::onTorrentTagAdded(const BitTorrent::Torrent* torrent, [[maybe_unused]] const Tag& tag)
+void SyncController::onTorrentTagAdded(const BitTorrent::Torrent* const torrent, [[maybe_unused]] const Tag& tag)
 {
     m_updatedTorrents.insert(torrent->id());
 }
 
-void SyncController::onTorrentTagRemoved(const BitTorrent::Torrent* torrent, [[maybe_unused]] const Tag& tag)
+void SyncController::onTorrentTagRemoved(const BitTorrent::Torrent* const torrent, [[maybe_unused]] const Tag& tag)
 {
     m_updatedTorrents.insert(torrent->id());
 }
 
-void SyncController::onTorrentInfoHashChanged(const BitTorrent::Torrent* torrent, const BitTorrent::InfoHash& prevInfoHash)
+void SyncController::onTorrentInfoHashChanged(const BitTorrent::Torrent* const torrent, const BitTorrent::InfoHash& prevInfoHash)
 {
     const BitTorrent::TorrentID prevTorrentID = prevInfoHash.toTorrentID();
 
@@ -1129,13 +1129,13 @@ void SyncController::onTorrentInfoHashChanged(const BitTorrent::Torrent* torrent
 
 void SyncController::onTorrentsUpdated(const QList<BitTorrent::Torrent*>& torrents)
 {
-    for (const BitTorrent::Torrent* torrent : torrents)
+    for (const BitTorrent::Torrent* const torrent : torrents)
     {
         m_updatedTorrents.insert(torrent->id());
     }
 }
 
-void SyncController::onTorrentTrackersChanged(BitTorrent::Torrent* torrent)
+void SyncController::onTorrentTrackersChanged(BitTorrent::Torrent* const torrent)
 {
     using namespace BitTorrent;
 
@@ -1187,7 +1187,7 @@ void SyncController::onTorrentTrackersChanged(BitTorrent::Torrent* torrent)
     m_announcedTorrents.insert(torrentID);
 }
 
-void SyncController::onTorrentTrackerEntryStatusesUpdated(const BitTorrent::Torrent* torrent, [[maybe_unused]] const QHash<QString, BitTorrent::TrackerEntryStatus>& updatedTrackers)
+void SyncController::onTorrentTrackerEntryStatusesUpdated(const BitTorrent::Torrent* const torrent, [[maybe_unused]] const QHash<QString, BitTorrent::TrackerEntryStatus>& updatedTrackers)
 {
     m_announcedTorrents.insert(torrent->id());
 }

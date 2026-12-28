@@ -44,10 +44,10 @@
 
 namespace Utils::String
 {
-    QString wildcardToRegexPattern(const QString& pattern);
+    [[nodiscard]] QString wildcardToRegexPattern(const QString& pattern);
 
     template <typename T>
-    T unquote(const T& str, const QString& quotes = u"\""_s)
+    [[nodiscard]] T unquote(const T& str, const QString& quotes = u"\""_s)
     {
         if (str.length() < 2)
         {
@@ -69,21 +69,21 @@ namespace Utils::String
         return str;
     }
 
-    std::optional<bool> parseBool(const QString& string);
-    std::optional<int> parseInt(const QString& string);
-    std::optional<double> parseDouble(const QString& string);
+    [[nodiscard]] std::optional<bool> parseBool(const QString& string);
+    [[nodiscard]] std::optional<int> parseInt(const QString& string);
+    [[nodiscard]] std::optional<double> parseDouble(const QString& string);
 
-    QStringList splitCommand(const QString& command);
+    [[nodiscard]] QStringList splitCommand(const QString& command);
 
-    QString fromDouble(double n, int precision);
-    QString fromLatin1(std::string_view string);
-    QString fromLocal8Bit(std::string_view string);
+    [[nodiscard]] QString fromDouble(const double n, const int precision);
+    [[nodiscard]] QString fromLatin1(const std::string_view string);
+    [[nodiscard]] QString fromLocal8Bit(const std::string_view string);
 
     template <typename Container>
-    QString joinIntoString(const Container& container, const QString& separator)
+    [[nodiscard]] QString joinIntoString(const Container& container, const QString& separator)
         requires ExplicitlyConvertibleTo<typename Container::value_type, QString>
     {
-        auto iter = container.cbegin();
+        const auto iter = container.cbegin();
         const auto end = container.cend();
         if (iter == end)
         {
@@ -93,17 +93,17 @@ namespace Utils::String
         }
 
         const qsizetype totalLength = std::accumulate(iter, end, (separator.size() * (container.size() - 1)), [](const qsizetype total, const typename Container::value_type& value) {
-            return total + QString(value).size();
+            return total + QString{ value }.size();
         });
 
         QString ret;
         ret.reserve(totalLength);
-        ret.append(QString(*iter));
+        ret.append(QString{ *iter });
         ++iter;
 
         while (iter != end)
         {
-            ret.append(separator + QString(*iter));
+            ret.append(separator + QString{ *iter });
             ++iter;
         }
 
@@ -111,7 +111,7 @@ namespace Utils::String
     }
 
     template <typename T>
-    QString fromEnum(const T& value)
+    [[nodiscard]] QString fromEnum(const T& value)
         requires std::is_enum_v<T>
     {
         static_assert(std::is_same_v<int, typename std::underlying_type_t<T>>,
@@ -122,7 +122,7 @@ namespace Utils::String
     }
 
     template <typename T>
-    T toEnum(const QString& serializedValue, const T& defaultValue)
+    [[nodiscard]] T toEnum(const QString& serializedValue, const T& defaultValue)
         requires std::is_enum_v<T>
     {
         static_assert(std::is_same_v<int, typename std::underlying_type_t<T>>,

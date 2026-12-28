@@ -50,10 +50,10 @@ public:
     static const Qt::CaseSensitivity CASE_SENSITIVITY = Qt::CaseSensitive;
 #endif
 
-    Path() = default;
+    explicit Path() = default;
 
     explicit Path(const QString& pathStr);
-    explicit Path(std::string_view pathStr);
+    explicit Path(const std::string_view pathStr);
 
     [[nodiscard]] bool isValid() const;
     [[nodiscard]] bool isEmpty() const;
@@ -68,13 +68,13 @@ public:
     [[nodiscard]] QString filename() const;
 
     [[nodiscard]] QString extension() const;
-    [[nodiscard]] bool hasExtension(QStringView ext) const;
+    [[nodiscard]] bool hasExtension(const QStringView ext) const;
     void removeExtension();
     [[nodiscard]] Path removedExtension() const;
-    void removeExtension(QStringView ext);
-    [[nodiscard]] Path removedExtension(QStringView ext) const;
+    void removeExtension(const QStringView ext);
+    [[nodiscard]] Path removedExtension(const QStringView ext) const;
 
-    [[nodiscard]] bool hasAncestor(const Path& other, Qt::CaseSensitivity caseSensitivity = CASE_SENSITIVITY) const;
+    [[nodiscard]] bool hasAncestor(const Path& other, const Qt::CaseSensitivity caseSensitivity = CASE_SENSITIVITY) const;
     [[nodiscard]] Path relativePathOf(const Path& childPath) const;
 
     [[nodiscard]] QString data() const;
@@ -87,19 +87,19 @@ public:
     [[nodiscard]] Iterator begin() const;
     [[nodiscard]] Iterator end() const;
 
-    static Path commonPath(const Path& left, const Path& right);
-    static Path commonPath(const PathList& filePaths);
+    [[nodiscard]] static Path commonPath(const Path& left, const Path& right);
+    [[nodiscard]] static Path commonPath(const PathList& filePaths);
 
-    static Path findRootFolder(const PathList& filePaths);
+    [[nodiscard]] static Path findRootFolder(const PathList& filePaths);
     static void stripRootFolder(PathList& filePaths);
     static void addRootFolder(PathList& filePaths, const Path& rootFolder);
 
-    friend Path operator/(const Path& lhs, const Path& rhs);
+    [[nodiscard]] friend Path operator/(const Path& lhs, const Path& rhs);
 
 private:
     // this constructor doesn't perform any checks
     // so it's intended for internal use only
-    static Path createUnchecked(const QString& pathStr);
+    [[nodiscard]] static Path createUnchecked(const QString& pathStr);
 
     QString m_pathStr;
 };
@@ -124,13 +124,13 @@ public:
     explicit Iterator(const Path& path);
     Iterator(const Path& path, EndIteratorTag);
 
-    reference operator*() const;
-    pointer operator->();
+    [[nodiscard]] reference operator*() const;
+    [[nodiscard]] pointer operator->();
     Iterator& operator++();
-    Iterator operator++(int);
+    [[nodiscard]] Iterator operator++([[maybe_unused]] const int unused);
 
-    friend bool operator==(const Iterator& a, const Iterator& b);
-    friend bool operator!=(const Iterator& a, const Iterator& b);
+    [[nodiscard]] friend bool operator==(const Iterator& a, const Iterator& b);
+    [[nodiscard]] friend bool operator!=(const Iterator& a, const Iterator& b);
 
 private:
     const Path& m_path;
@@ -139,10 +139,10 @@ private:
     Path m_currentPath;
 };
 
-bool operator==(const Path& lhs, const Path& rhs);
-Path operator+(const Path& lhs, QStringView rhs);
+[[nodiscard]] bool operator==(const Path& lhs, const Path& rhs);
+[[nodiscard]] Path operator+(const Path& lhs, const QStringView rhs);
 
 QDataStream& operator<<(QDataStream& out, const Path& path);
 QDataStream& operator>>(QDataStream& in, Path& path);
 
-std::size_t qHash(const Path& key, std::size_t seed = 0U);
+[[nodiscard]] std::size_t qHash(const Path& key, const std::size_t seed = 0U);

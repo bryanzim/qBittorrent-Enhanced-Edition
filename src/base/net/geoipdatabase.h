@@ -48,29 +48,29 @@ class GeoIPDatabase
     Q_DECLARE_TR_FUNCTIONS(GeoIPDatabase)
 
 public:
-    static GeoIPDatabase* load(const Path& filename, QString& error);
-    static GeoIPDatabase* load(const QByteArray& data, QString& error);
+    [[nodiscard]] static GeoIPDatabase* load(const Path& filename, QString& error);
+    [[nodiscard]] static GeoIPDatabase* load(const QByteArray& data, QString& error);
 
-    QString type() const;
-    quint16 ipVersion() const;
-    QDateTime buildEpoch() const;
-    QString lookup(const QHostAddress& hostAddr) const;
+    [[nodiscard]] QString type() const;
+    [[nodiscard]] quint16 ipVersion() const;
+    [[nodiscard]] QDateTime buildEpoch() const;
+    [[nodiscard]] QString lookup(const QHostAddress& hostAddr) const;
 
 private:
     explicit GeoIPDatabase(const QByteArray& data);
 
-    bool parseMetadata(const QVariantHash& metadata, QString& error);
-    bool loadDB(QString& error) const;
-    QVariantHash readMetadata() const;
+    [[nodiscard]] bool parseMetadata(const QVariantHash& metadata, QString& error);
+    [[nodiscard]] bool loadDB(QString& error) const;
+    [[nodiscard]] QVariantHash readMetadata() const;
 
-    QVariant readDataField(quint32& offset) const;
-    bool readDataFieldDescriptor(quint32& offset, DataFieldDescriptor& out) const;
-    void fromBigEndian(uchar* buf, quint32 len) const;
-    QVariant readMapValue(quint32& offset, quint32 count) const;
-    QVariant readArrayValue(quint32& offset, quint32 count) const;
+    [[nodiscard]] QVariant readDataField(quint32& offset) const;
+    [[nodiscard]] bool readDataFieldDescriptor(quint32& offset, DataFieldDescriptor& out) const;
+    void fromBigEndian(uchar* const buf, const quint32 len) const;
+    [[nodiscard]] QVariant readMapValue(quint32& offset, const quint32 count) const;
+    [[nodiscard]] QVariant readArrayValue(quint32& offset, const quint32 count) const;
 
     template <typename T>
-    QVariant readPlainValue(quint32& offset, quint8 len) const;
+    [[nodiscard]] QVariant readPlainValue(quint32& offset, const quint8 len) const;
 
     // Metadata
     quint16 m_ipVersion = 0U;

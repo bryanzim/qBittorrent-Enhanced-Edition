@@ -28,7 +28,7 @@
 
 #include "apierror.h"
 
-APIError::APIError(APIErrorType type, const QString& message)
+APIError::APIError(const APIErrorType type, const QString& message)
     : RuntimeError{ message }, m_type{ type }
 {
 }

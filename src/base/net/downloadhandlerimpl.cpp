@@ -29,13 +29,12 @@
 
 #include "downloadhandlerimpl.h"
 
+#include <QtSystemDetection>
+
 #include "base/3rdparty/expected.hpp"
 #include "base/utils/fs.h"
 #include "base/utils/io.h"
 #include "base/utils/misc.h"
-
-#include <QUrl>
-#include <QtSystemDetection>
 
 #ifdef QT_NO_COMPRESS
 #include "base/utils/gzip.h"
@@ -46,9 +45,11 @@
 #include "base/utils/os.h"
 #endif // Q_OS_MACOS || Q_OS_WIN
 
+#include <QUrl>
+
 const int MAX_REDIRECTIONS = 20; // the common value for web browsers
 
-Net::DownloadHandlerImpl::DownloadHandlerImpl(DownloadManager* manager, const DownloadRequest& downloadRequest, const bool useProxy)
+Net::DownloadHandlerImpl::DownloadHandlerImpl(DownloadManager* const manager, const DownloadRequest& downloadRequest, const bool useProxy)
     : DownloadHandler{ manager }, m_manager{ manager }, m_downloadRequest{ downloadRequest }, m_useProxy{ useProxy }
 {
     m_result.url = url();
@@ -77,7 +78,7 @@ void Net::DownloadHandlerImpl::cancel()
     }
 }
 
-void Net::DownloadHandlerImpl::assignNetworkReply(QNetworkReply* reply)
+void Net::DownloadHandlerImpl::assignNetworkReply(QNetworkReply* const reply)
 {
     Q_ASSERT(reply);
     Q_ASSERT(!m_reply);
@@ -249,7 +250,7 @@ void Net::DownloadHandlerImpl::handleRedirection(const QUrl& newUrl)
     }
 
     m_redirectionHandler = static_cast<DownloadHandlerImpl*>(
-        m_manager->download(DownloadRequest(m_downloadRequest).url(newUrlString), useProxy()));
+        m_manager->download(DownloadRequest{ m_downloadRequest }.url(newUrlString), useProxy()));
     m_redirectionHandler->m_redirectionCount = m_redirectionCount + 1;
     connect(m_redirectionHandler, &DownloadHandlerImpl::finished, this, [this](const DownloadResult& result) {
         m_result = result;

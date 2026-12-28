@@ -39,7 +39,7 @@ using namespace Net;
 
 namespace
 {
-    bool isUsefulHostName(const QString& hostname, const QHostAddress& ip)
+    [[nodiscard]] bool isUsefulHostName(const QString& hostname, const QHostAddress& ip)
     {
         return (!hostname.isEmpty() && (hostname != ip.toString()));
     }
@@ -82,7 +82,7 @@ ReverseResolution::~ReverseResolution()
 
 QString ReverseResolution::resolve(const QHostAddress& ip)
 {
-    const QString* hostname = m_cache.object(ip);
+    const QString* const hostname = m_cache.object(ip);
     if (hostname)
     {
         return *hostname;
@@ -113,7 +113,7 @@ void ReverseResolution::hostResolved(const QHostInfo& host)
 
     const QString hostname = isUsefulHostName(host.hostName(), ip)
                                  ? host.hostName()
-                                 : QString();
-    m_cache.insert(ip, new QString(hostname));
+                                 : QString{};
+    m_cache.insert(ip, new QString{ hostname });
     emit ipResolved(ip, hostname);
 }

@@ -52,7 +52,7 @@ namespace
 {
     QHash<lua_State*, QDeadlineTimer> LUA_DEADLINES_REGISTRY;
 
-    void checkLuaDeadline(lua_State* luaState, lua_Debug*)
+    void checkLuaDeadline(lua_State* const luaState, [[maybe_unused]] lua_Debug* const debug)
     {
         const QDeadlineTimer& deadlineTimer = LUA_DEADLINES_REGISTRY.value(luaState);
         if (deadlineTimer.hasExpired())
@@ -61,7 +61,7 @@ namespace
         }
     }
 
-    void resetLuaDeadline(lua_State* luaState)
+    void resetLuaDeadline(lua_State* const luaState)
     {
         QDeadlineTimer& deadlineTimer = LUA_DEADLINES_REGISTRY[luaState];
         deadlineTimer.setRemainingTime(LUA_TIMEOUT);
@@ -70,7 +70,7 @@ namespace
 
 nonstd::expected<std::shared_ptr<Plugin>, QString> Plugin::load(const Path& pluginPath)
 {
-    lua_State* luaState = luaL_newstate();
+    lua_State* const luaState = luaL_newstate();
     if (!luaState)
     {
         return nonstd::make_unexpected(tr("Failed to allocate Lua state."));
@@ -147,10 +147,10 @@ nonstd::expected<std::shared_ptr<Plugin>, QString> Plugin::load(const Path& plug
     }
 
     scopeGuard.dismiss();
-    return std::shared_ptr<Plugin>(new Plugin(luaState, pluginName, pluginVersion));
+    return std::shared_ptr<Plugin>(new Plugin{ luaState, pluginName, pluginVersion });
 }
 
-Plugin::Plugin(lua_State* luaState, const QString& name, const PluginVersion& version)
+Plugin::Plugin(lua_State* const luaState, const QString& name, const PluginVersion& version)
     : m_luaState{ luaState }, m_name{ name }, m_version{ version }
 {
     m_isInvocable = luabridge::getGlobal(luaState, "invoke").isFunction();

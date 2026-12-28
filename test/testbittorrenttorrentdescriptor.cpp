@@ -41,7 +41,7 @@ class TestBittorrentTorrentDescriptor final : public QObject
     Q_DISABLE_COPY_MOVE(TestBittorrentTorrentDescriptor)
 
 public:
-    TestBittorrentTorrentDescriptor() = default;
+    explicit TestBittorrentTorrentDescriptor() = default;
 
 private slots:
     void testParseMagnetFiltersUnsupportedTrackers() const

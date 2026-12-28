@@ -40,8 +40,8 @@
 const int CLIENT_DATA_FILE_MAX_SIZE = 1024 * 1024; // 1 MiB
 const QString CLIENT_DATA_FILE_NAME = u"web_clientdata.json"_s;
 
-ClientDataStorage::ClientDataStorage(QObject* parent)
-    : QObject(parent), m_clientDataFilePath(specialFolderLocation(SpecialFolder::Data) / Path(CLIENT_DATA_FILE_NAME))
+ClientDataStorage::ClientDataStorage(QObject* const parent)
+    : QObject{ parent }, m_clientDataFilePath{ specialFolderLocation(SpecialFolder::Data) / Path{ CLIENT_DATA_FILE_NAME } }
 {
     if (!m_clientDataFilePath.exists())
     {
@@ -111,7 +111,7 @@ nonstd::expected<void, QString> ClientDataStorage::storeData(const QJsonObject& 
 
     if (dataModified)
     {
-        const QByteArray json = QJsonDocument(clientData).toJson(QJsonDocument::Compact);
+        const QByteArray json = QJsonDocument{ clientData }.toJson(QJsonDocument::Compact);
         if (json.size() > CLIENT_DATA_FILE_MAX_SIZE)
         {
             return nonstd::make_unexpected(tr("Total web client data must not be larger than %1 bytes").arg(CLIENT_DATA_FILE_MAX_SIZE));

@@ -41,7 +41,7 @@ class TestOrderedSet final : public QObject
     Q_DISABLE_COPY_MOVE(TestOrderedSet)
 
 public:
-    TestOrderedSet() = default;
+    explicit TestOrderedSet() = default;
 
 private slots:
     void testCount() const

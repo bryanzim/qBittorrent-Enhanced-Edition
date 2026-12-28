@@ -1,14 +1,16 @@
 ---
 description: C++ style for first-party sources
 globs: "**/*.{h,hpp,ipp,cpp}"
-alwaysApply: false
+alwaysApply: true
 ---
 
 # C++ style
 
-Apply these rules to new and edited first-party C++. Do not restyle third-party code under `src/base/3rdparty`.
+Apply these rules to the entire first-party C++ tree, not only to new or edited lines. Do not restyle third-party code under `src/base/3rdparty`.
 
-- Brace-initialize objects: `Vector{ x, y }`, `std::size_t count{ 0U }`. Keep parentheses when braces change meaning, such as `std::vector<T>(count)` or a constructor that would be narrowed by braces.
+After merging or integrating upstream qBittorrent or qBittorrent Enhanced Edition, reapply every rule in this guide to incoming first-party C++ before treating the merge as complete. Upstream style does not override this guide. Reapply these rules only to C++ code. Leave the contents of string and character literals unchanged.
+
+- Brace-initialize objects: `Vector{ x, y }`, `std::size_t count{ 0U }`. Keep parentheses when braces change meaning, such as `std::vector<T>(count)` or a constructor that would be narrowed by braces. Keep constructor declarations as `Type()`, not `Type{}`. When a default constructor is `explicit`, write `Type{}` in `return` statements and default arguments instead of `{}`.
 - Suffix unsigned indices, sizes, and unsigned constants by value: `U` through 4294967295, `ULL` above that. Do not suffix signed, floating, or character literals.
 - Mark default constructors and constructors callable with zero or one argument `explicit`. Leave copy and move constructors implicit. Do not add a constructor to an aggregate.
 - Mark a function `constexpr` when its body is a constant expression.
@@ -26,7 +28,7 @@ Apply these rules to new and edited first-party C++. Do not restyle third-party 
 - Prefer `using` to `typedef`. Leave a `typedef` that is part of a C API.
 - Prefer `nullptr` to `NULL`.
 - Parenthesize each operand of `&&` and `||` when that operand is a comparison or another compound expression: `(index > 0U) && (index < count)`.
-- Group includes, with one blank line between groups, and sort each group lexicographically. An implementation file starts with its associated header. Then other project headers, then external non-OS headers, then OS headers, then C and C++ standard headers. Project headers use quotes. Every other header uses angle brackets. Keep every OS header in one guard chain: `#ifdef` for the first operating system and `#elif defined(...)` for each other operating system that has headers. Inside the Windows branch, include `<winsock2.h>` before `<Windows.h>`.
+- Group includes, with one blank line between groups, and sort each group lexicographically. An implementation file starts with its associated header. Then other project headers, then external non-OS headers, then OS headers, then C and C++ standard headers. Project headers use quotes. Every other header uses angle brackets. Put Qt detection headers such as `<QtSystemDetection>` after the associated header and before any `Q_OS_*` or `QT_VERSION` include conditional. Keep a one-group conditional at the bottom of its group. Keep a mixed-group conditional with the earliest group it needs. Keep every OS header in one guard chain: `#ifdef` for the first operating system and `#elif defined(...)` for each other operating system that has headers. Inside the Windows branch, include `<winsock2.h>` before `<Windows.h>`. Keep a trailing `.moc` include last.
 
 ```cpp
 #include "Widget.h"

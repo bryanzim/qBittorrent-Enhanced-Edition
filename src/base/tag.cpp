@@ -34,7 +34,7 @@
 
 namespace
 {
-    QString cleanTag(const QString& tag)
+    [[nodiscard]] QString cleanTag(const QString& tag)
     {
         return tag.trimmed();
     }
@@ -49,7 +49,7 @@ Tag::Tag(const QString& tagStr)
 }
 
 Tag::Tag(const std::string& tagStr)
-    : Tag(QString::fromStdString(tagStr))
+    : Tag{ QString::fromStdString(tagStr) }
 {
 }
 
@@ -88,6 +88,6 @@ QDataStream& operator>>(QDataStream& in, Tag& tag)
 {
     QString tagStr;
     in >> tagStr;
-    tag = Tag(tagStr);
+    tag = Tag{ tagStr };
     return in;
 }

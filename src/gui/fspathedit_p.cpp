@@ -43,8 +43,8 @@
 #include <QStyle>
 
 // -------------------- FileSystemPathValidator ----------------------------------------
-Private::FileSystemPathValidator::FileSystemPathValidator(QObject* parent)
-    : QValidator(parent)
+Private::FileSystemPathValidator::FileSystemPathValidator(QObject* const parent)
+    : QValidator{ parent }
 {
 }
 
@@ -162,7 +162,7 @@ QValidator::State Private::FileSystemPathValidator::validate(QString& input, [[m
 {
     // we ignore cursor position and validate the full path anyway
 
-    m_lastTestResult = testPath(Path(input));
+    m_lastTestResult = testPath(Path{ input });
     m_lastValidationState = (m_lastTestResult == TestResult::OK)
                                 ? QValidator::Acceptable
                                 : (strictMode() ? QValidator::Invalid : QValidator::Intermediate);
@@ -170,10 +170,10 @@ QValidator::State Private::FileSystemPathValidator::validate(QString& input, [[m
     return m_lastValidationState;
 }
 
-Private::FileLineEdit::FileLineEdit(QWidget* parent)
-    : QLineEdit(parent)
+Private::FileLineEdit::FileLineEdit(QWidget* const parent)
+    : QLineEdit{ parent }
 {
-    setCompleter(new QCompleter(this));
+    setCompleter(new QCompleter{ this });
     connect(this, &QLineEdit::textChanged, this, &FileLineEdit::validateText);
 }
 
@@ -202,12 +202,12 @@ void Private::FileLineEdit::setFilenameFilters(const QStringList& filters)
     }
 }
 
-void Private::FileLineEdit::setBrowseAction(QAction* action)
+void Private::FileLineEdit::setBrowseAction(QAction* const action)
 {
     m_browseAction = action;
 }
 
-void Private::FileLineEdit::setValidator(QValidator* validator)
+void Private::FileLineEdit::setValidator(QValidator* const validator)
 {
     QLineEdit::setValidator(validator);
 }
@@ -227,7 +227,7 @@ QWidget* Private::FileLineEdit::widget()
     return this;
 }
 
-void Private::FileLineEdit::keyPressEvent(QKeyEvent* e)
+void Private::FileLineEdit::keyPressEvent(QKeyEvent* const e)
 {
     QLineEdit::keyPressEvent(e);
 
@@ -238,7 +238,7 @@ void Private::FileLineEdit::keyPressEvent(QKeyEvent* e)
             m_iconProvider = new QFileIconProvider;
             m_iconProvider->setOptions(QFileIconProvider::DontUseCustomDirectoryIcons);
 
-            m_completerModel = new QFileSystemModel(this);
+            m_completerModel = new QFileSystemModel{ this };
             m_completerModel->setIconProvider(m_iconProvider);
             m_completerModel->setOptions(QFileSystemModel::DontWatchForChanges);
             m_completerModel->setNameFilters(m_filenameFilters);
@@ -248,14 +248,14 @@ void Private::FileLineEdit::keyPressEvent(QKeyEvent* e)
             completer()->setModel(m_completerModel);
         }
 
-        m_completerModel->setRootPath(Path(text()).data());
+        m_completerModel->setRootPath(Path{ text() }.data());
         showCompletionPopup();
     }
 }
 
-void Private::FileLineEdit::contextMenuEvent(QContextMenuEvent* event)
+void Private::FileLineEdit::contextMenuEvent(QContextMenuEvent* const event)
 {
-    QMenu* menu = createStandardContextMenu();
+    QMenu* const menu = createStandardContextMenu();
     menu->setAttribute(Qt::WA_DeleteOnClose);
 
     if (m_browseAction)
@@ -275,7 +275,7 @@ void Private::FileLineEdit::showCompletionPopup()
 
 void Private::FileLineEdit::validateText()
 {
-    const auto* validator = qobject_cast<const FileSystemPathValidator*>(this->validator());
+    const auto* const validator = qobject_cast<const FileSystemPathValidator*>(this->validator());
     if (!validator)
     {
         return;
@@ -293,7 +293,7 @@ void Private::FileLineEdit::validateText()
     {
         if (!m_warningAction)
         {
-            m_warningAction = new QAction(this);
+            m_warningAction = new QAction{ this };
             addAction(m_warningAction, QLineEdit::TrailingPosition);
         }
     }
@@ -333,24 +333,24 @@ QString Private::FileLineEdit::warningText(const FileSystemPathValidator::TestRe
     return {};
 }
 
-Private::FileComboEdit::FileComboEdit(QWidget* parent)
+Private::FileComboEdit::FileComboEdit(QWidget* const parent)
     : QComboBox{ parent }
 {
     setEditable(true);
-    setLineEdit(new FileLineEdit(this));
+    setLineEdit(new FileLineEdit{ this });
 }
 
-void Private::FileComboEdit::completeDirectoriesOnly(bool completeDirsOnly)
+void Private::FileComboEdit::completeDirectoriesOnly(const bool completeDirsOnly)
 {
     static_cast<FileLineEdit*>(lineEdit())->completeDirectoriesOnly(completeDirsOnly);
 }
 
-void Private::FileComboEdit::setBrowseAction(QAction* action)
+void Private::FileComboEdit::setBrowseAction(QAction* const action)
 {
     static_cast<FileLineEdit*>(lineEdit())->setBrowseAction(action);
 }
 
-void Private::FileComboEdit::setValidator(QValidator* validator)
+void Private::FileComboEdit::setValidator(QValidator* const validator)
 {
     lineEdit()->setValidator(validator);
 }

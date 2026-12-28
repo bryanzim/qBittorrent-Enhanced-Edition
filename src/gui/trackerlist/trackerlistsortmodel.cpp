@@ -30,8 +30,8 @@
 
 #include "trackerlistmodel.h"
 
-TrackerListSortModel::TrackerListSortModel(TrackerListModel* model, QObject* parent)
-    : QSortFilterProxyModel(parent)
+TrackerListSortModel::TrackerListSortModel(TrackerListModel* const model, QObject* const parent)
+    : QSortFilterProxyModel{ parent }
 {
     QSortFilterProxyModel::setSourceModel(model);
     setDynamicSortFilter(true);
@@ -39,7 +39,7 @@ TrackerListSortModel::TrackerListSortModel(TrackerListModel* model, QObject* par
     setSortRole(TrackerListModel::SortRole);
 }
 
-void TrackerListSortModel::setSourceModel(TrackerListModel* model)
+void TrackerListSortModel::setSourceModel(TrackerListModel* const model)
 {
     QSortFilterProxyModel::setSourceModel(model);
 }

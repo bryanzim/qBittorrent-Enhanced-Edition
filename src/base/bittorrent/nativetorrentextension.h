@@ -36,11 +36,11 @@
 class NativeTorrentExtension final : public lt::torrent_plugin
 {
 public:
-    NativeTorrentExtension(const lt::torrent_handle& torrentHandle, ExtensionData* data);
+    NativeTorrentExtension(const lt::torrent_handle& torrentHandle, ExtensionData* const data);
     ~NativeTorrentExtension();
 
 private:
-    void on_state(lt::torrent_status::state_t state) override;
+    void on_state(const lt::torrent_status::state_t state) override;
 
     lt::torrent_handle m_torrentHandle;
     lt::torrent_status::state_t m_state = lt::torrent_status::checking_resume_data;

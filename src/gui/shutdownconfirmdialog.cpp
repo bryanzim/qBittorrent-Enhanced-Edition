@@ -42,13 +42,13 @@
 
 using namespace std::chrono_literals;
 
-ShutdownConfirmDialog::ShutdownConfirmDialog(QWidget* parent, const ShutdownDialogAction& action)
-    : QDialog(parent), m_ui(new Ui::ShutdownConfirmDialog), m_action(action)
+ShutdownConfirmDialog::ShutdownConfirmDialog(QWidget* const parent, const ShutdownDialogAction& action)
+    : QDialog{ parent }, m_ui{ new Ui::ShutdownConfirmDialog }, m_action{ action }
 {
     m_ui->setupUi(this);
 
     initText();
-    const QIcon warningIcon(style()->standardIcon(QStyle::SP_MessageBoxWarning));
+    const QIcon warningIcon{ style()->standardIcon(QStyle::SP_MessageBoxWarning) };
     m_ui->warningLabel->setPixmap(warningIcon.pixmap(32));
 
     if (m_action == ShutdownDialogAction::Exit)
@@ -61,7 +61,7 @@ ShutdownConfirmDialog::ShutdownConfirmDialog(QWidget* parent, const ShutdownDial
     }
 
     // Cancel Button
-    QPushButton* cancelButton = m_ui->buttonBox->button(QDialogButtonBox::Cancel);
+    QPushButton* const cancelButton = m_ui->buttonBox->button(QDialogButtonBox::Cancel);
     cancelButton->setFocus();
     cancelButton->setDefault(true);
 
@@ -81,7 +81,7 @@ ShutdownConfirmDialog::~ShutdownConfirmDialog()
     delete m_ui;
 }
 
-void ShutdownConfirmDialog::showEvent(QShowEvent* event)
+void ShutdownConfirmDialog::showEvent(QShowEvent* const event)
 {
     QDialog::showEvent(event);
     m_timer.start();
@@ -106,7 +106,7 @@ void ShutdownConfirmDialog::accept()
 
 void ShutdownConfirmDialog::initText()
 {
-    QPushButton* okButton = m_ui->buttonBox->button(QDialogButtonBox::Ok);
+    QPushButton* const okButton = m_ui->buttonBox->button(QDialogButtonBox::Ok);
 
     switch (m_action)
     {
@@ -143,6 +143,6 @@ void ShutdownConfirmDialog::initText()
 
 void ShutdownConfirmDialog::updateText()
 {
-    QString t = tr("You can cancel the action within %1 seconds.").arg(QString::number(m_timeout)) + u'\n';
+    const QString t = tr("You can cancel the action within %1 seconds.").arg(QString::number(m_timeout)) + u'\n';
     m_ui->shutdownText->setText(m_msg + t);
 }

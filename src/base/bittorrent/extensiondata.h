@@ -31,16 +31,16 @@
 #include <libtorrent/announce_entry.hpp>
 #include <libtorrent/torrent_status.hpp>
 
-#include <set>
-#include <string>
-#include <vector>
-
 #ifdef QBT_USES_LIBTORRENT2
 #include <libtorrent/client_data.hpp>
 using LTClientData = lt::client_data_t;
 #else
 using LTClientData = void*;
 #endif
+
+#include <set>
+#include <string>
+#include <vector>
 
 struct ExtensionData
 {

@@ -63,12 +63,12 @@ using namespace RSS;
 QPointer<Session> Session::m_instance = nullptr;
 
 Session::Session()
-    : m_storeProcessingEnabled(u"RSS/Session/EnableProcessing"_s), m_storeRefreshInterval(u"RSS/Session/RefreshInterval"_s, 30), m_storeFetchDelay(u"RSS/Session/FetchDelay"_s, 2), m_storeMaxArticlesPerFeed(u"RSS/Session/MaxArticlesPerFeed"_s, 50, [](const int n) { return std::max(n, 0); }), m_workingThread(new QThread)
+    : m_storeProcessingEnabled{ u"RSS/Session/EnableProcessing"_s }, m_storeRefreshInterval{ u"RSS/Session/RefreshInterval"_s, 30 }, m_storeFetchDelay{ u"RSS/Session/FetchDelay"_s, 2 }, m_storeMaxArticlesPerFeed{ u"RSS/Session/MaxArticlesPerFeed"_s, 50, [](const int n) { return std::max(n, 0); } }, m_workingThread{ new QThread }
 {
     Q_ASSERT(!m_instance); // only one instance is allowed
     m_instance = this;
 
-    m_confFileStorage = new AsyncFileStorage(specialFolderLocation(SpecialFolder::Config) / Path(CONF_FOLDER_NAME));
+    m_confFileStorage = new AsyncFileStorage{ specialFolderLocation(SpecialFolder::Config) / Path{ CONF_FOLDER_NAME } };
     m_confFileStorage->moveToThread(m_workingThread.get());
     connect(m_workingThread.get(), &QThread::finished, m_confFileStorage, &AsyncFileStorage::deleteLater);
     connect(m_confFileStorage, &AsyncFileStorage::failed, this, [](const Path& fileName, const QString& errorString) {
@@ -77,7 +77,7 @@ Session::Session()
                Log::WARNING);
     });
 
-    m_dataFileStorage = new AsyncFileStorage(specialFolderLocation(SpecialFolder::Data) / Path(DATA_FOLDER_NAME));
+    m_dataFileStorage = new AsyncFileStorage{ specialFolderLocation(SpecialFolder::Data) / Path{ DATA_FOLDER_NAME } };
     m_dataFileStorage->moveToThread(m_workingThread.get());
     connect(m_workingThread.get(), &QThread::finished, m_dataFileStorage, &AsyncFileStorage::deleteLater);
     connect(m_dataFileStorage, &AsyncFileStorage::failed, this, [](const Path& fileName, const QString& errorString) {
@@ -102,7 +102,7 @@ Session::Session()
     // Remove legacy/corrupted settings
     // (at least on Windows, QSettings is case-insensitive and it can get
     // confused when asked about settings that differ only in their case)
-    auto* settingsStorage = SettingsStorage::instance();
+    auto* const settingsStorage = SettingsStorage::instance();
     settingsStorage->removeValue(u"Rss/streamList"_s);
     settingsStorage->removeValue(u"Rss/streamAlias"_s);
     settingsStorage->removeValue(u"Rss/open_folders"_s);
@@ -144,8 +144,8 @@ nonstd::expected<Folder*, QString> Session::addFolder(const QString& path)
         return nonstd::make_unexpected(result.error());
     }
 
-    auto* destFolder = result.value();
-    auto* folder = new Folder(path);
+    auto* const destFolder = result.value();
+    auto* const folder = new Folder{ path };
     addItem(folder, destFolder);
     store();
     return folder;
@@ -164,8 +164,8 @@ nonstd::expected<Feed*, QString> Session::addFeed(const QString& url, const QStr
         return nonstd::make_unexpected(result.error());
     }
 
-    auto* destFolder = result.value();
-    auto* feed = new Feed(this, generateUID(), url, path, refreshInterval);
+    auto* const destFolder = result.value();
+    auto* const feed = new Feed{ this, generateUID(), url, path, refreshInterval };
     addItem(feed, destFolder);
     store();
     if (isProcessingEnabled())
@@ -178,7 +178,7 @@ nonstd::expected<Feed*, QString> Session::addFeed(const QString& url, const QStr
 
 nonstd::expected<void, QString> Session::setFeedURL(const QString& path, const QString& url)
 {
-    auto* feed = qobject_cast<Feed*>(m_itemsByPath.value(path));
+    auto* const feed = qobject_cast<Feed*>(m_itemsByPath.value(path));
     if (!feed)
     {
         return nonstd::make_unexpected(tr("Feed doesn't exist: %1.").arg(path));
@@ -187,7 +187,7 @@ nonstd::expected<void, QString> Session::setFeedURL(const QString& path, const Q
     return setFeedURL(feed, url);
 }
 
-nonstd::expected<void, QString> Session::setFeedURL(Feed* feed, const QString& url)
+nonstd::expected<void, QString> Session::setFeedURL(Feed* const feed, const QString& url)
 {
     Q_ASSERT(feed);
 
@@ -219,7 +219,7 @@ nonstd::expected<void, QString> Session::moveItem(const QString& itemPath, const
         return nonstd::make_unexpected(tr("Cannot move root folder."));
     }
 
-    auto* item = m_itemsByPath.value(itemPath);
+    auto* const item = m_itemsByPath.value(itemPath);
     if (!item)
     {
         return nonstd::make_unexpected(tr("Item doesn't exist: %1.").arg(itemPath));
@@ -228,7 +228,7 @@ nonstd::expected<void, QString> Session::moveItem(const QString& itemPath, const
     return moveItem(item, destPath);
 }
 
-nonstd::expected<void, QString> Session::moveItem(Item* item, const QString& destPath)
+nonstd::expected<void, QString> Session::moveItem(Item* const item, const QString& destPath)
 {
     Q_ASSERT(item);
     Q_ASSERT(item != rootFolder());
@@ -238,7 +238,7 @@ nonstd::expected<void, QString> Session::moveItem(Item* item, const QString& des
         return {};
     }
 
-    if (auto* folder = static_cast<Folder*>(item)) // if `item` is a `Folder`
+    if (auto* const folder = static_cast<Folder*>(item)) // if `item` is a `Folder`
     {
         if (destPath.startsWith(folder->path() + Item::PathSeparator))
         {
@@ -252,8 +252,8 @@ nonstd::expected<void, QString> Session::moveItem(Item* item, const QString& des
         return nonstd::make_unexpected(result.error());
     }
 
-    auto* destFolder = result.value();
-    auto* srcFolder = static_cast<Folder*>(m_itemsByPath.value(Item::parentPath(item->path())));
+    auto* const destFolder = result.value();
+    auto* const srcFolder = static_cast<Folder*>(m_itemsByPath.value(Item::parentPath(item->path())));
     if (srcFolder != destFolder)
     {
         srcFolder->removeItem(item);
@@ -272,7 +272,7 @@ nonstd::expected<void, QString> Session::removeItem(const QString& itemPath)
         return nonstd::make_unexpected(tr("Cannot delete root folder."));
     }
 
-    auto* item = m_itemsByPath.value(itemPath);
+    auto* const item = m_itemsByPath.value(itemPath);
     if (!item)
     {
         return nonstd::make_unexpected(tr("Item doesn't exist: %1.").arg(itemPath));
@@ -281,7 +281,7 @@ nonstd::expected<void, QString> Session::removeItem(const QString& itemPath)
     emit itemAboutToBeRemoved(item);
     item->cleanup();
 
-    auto* folder = static_cast<Folder*>(m_itemsByPath.value(Item::parentPath(item->path())));
+    auto* const folder = static_cast<Folder*>(m_itemsByPath.value(Item::parentPath(item->path())));
     folder->removeItem(item);
     delete item;
     store();
@@ -301,7 +301,7 @@ Item* Session::itemByPath(const QString& path) const
 void Session::load()
 {
     const int fileMaxSize = 10 * 1024 * 1024;
-    const Path path = m_confFileStorage->storageDir() / Path(FEEDS_FILE_NAME);
+    const Path path = m_confFileStorage->storageDir() / Path{ FEEDS_FILE_NAME };
 
     const auto readResult = Utils::IO::readFile(path, fileMaxSize);
     if (!readResult)
@@ -341,7 +341,7 @@ void Session::load()
     }
 }
 
-bool Session::loadFolder(const QJsonObject& jsonObj, Folder* folder)
+bool Session::loadFolder(const QJsonObject& jsonObj, Folder* const folder)
 {
     bool updated = false;
     for (const QString& key : asConst(jsonObj.keys()))
@@ -431,7 +431,7 @@ void Session::loadLegacy()
         return;
     }
 
-    uint i = 0;
+    uint i = 0U;
     for (QString legacyPath : legacyFeedPaths)
     {
         if (legacyPath.startsWith(Item::PathSeparator))
@@ -466,7 +466,7 @@ void Session::loadLegacy()
 
 void Session::store()
 {
-    m_confFileStorage->store(Path(FEEDS_FILE_NAME), QJsonDocument(rootFolder()->toJsonValue().toObject()).toJson());
+    m_confFileStorage->store(Path{ FEEDS_FILE_NAME }, QJsonDocument{ rootFolder()->toJsonValue().toObject() }.toJson());
 }
 
 nonstd::expected<Folder*, QString> Session::prepareItemDest(const QString& path)
@@ -482,7 +482,7 @@ nonstd::expected<Folder*, QString> Session::prepareItemDest(const QString& path)
     }
 
     const QString destFolderPath = Item::parentPath(path);
-    auto* destFolder = qobject_cast<Folder*>(m_itemsByPath.value(destFolderPath));
+    auto* const destFolder = qobject_cast<Folder*>(m_itemsByPath.value(destFolderPath));
     if (!destFolder)
     {
         return nonstd::make_unexpected(tr("Parent folder doesn't exist: %1.").arg(destFolderPath));
@@ -491,23 +491,23 @@ nonstd::expected<Folder*, QString> Session::prepareItemDest(const QString& path)
     return destFolder;
 }
 
-Folder* Session::addSubfolder(const QString& name, Folder* parentFolder)
+Folder* Session::addSubfolder(const QString& name, Folder* const parentFolder)
 {
-    auto* folder = new Folder(Item::joinPath(parentFolder->path(), name));
+    auto* const folder = new Folder{ Item::joinPath(parentFolder->path(), name) };
     addItem(folder, parentFolder);
     return folder;
 }
 
-Feed* Session::addFeedToFolder(const QUuid& uid, const QString& url, const QString& name, Folder* parentFolder, const std::chrono::seconds refreshInterval)
+Feed* Session::addFeedToFolder(const QUuid& uid, const QString& url, const QString& name, Folder* const parentFolder, const std::chrono::seconds refreshInterval)
 {
-    auto* feed = new Feed(this, uid, url, Item::joinPath(parentFolder->path(), name), refreshInterval);
+    auto* const feed = new Feed{ this, uid, url, Item::joinPath(parentFolder->path(), name), refreshInterval };
     addItem(feed, parentFolder);
     return feed;
 }
 
-void Session::addItem(Item* item, Folder* destFolder)
+void Session::addItem(Item* const item, Folder* const destFolder)
 {
-    if (auto* feed = qobject_cast<Feed*>(item))
+    if (auto* const feed = qobject_cast<Feed*>(item))
     {
         connect(feed, &Feed::titleChanged, this, &Session::handleFeedTitleChanged);
         connect(feed, &Feed::iconLoaded, this, &Session::feedIconLoaded);
@@ -635,10 +635,10 @@ QThread* Session::workingThread() const
     return m_workingThread.get();
 }
 
-void Session::handleItemAboutToBeDestroyed(Item* item)
+void Session::handleItemAboutToBeDestroyed(Item* const item)
 {
     m_itemsByPath.remove(item->path());
-    auto* feed = qobject_cast<Feed*>(item);
+    auto* const feed = qobject_cast<Feed*>(item);
     if (feed)
     {
         m_feedsByUID.remove(feed->uid());
@@ -647,7 +647,7 @@ void Session::handleItemAboutToBeDestroyed(Item* item)
     }
 }
 
-void Session::handleFeedTitleChanged(Feed* feed)
+void Session::handleFeedTitleChanged(Feed* const feed)
 {
     if (feed->name() == feed->url())
     {
@@ -694,7 +694,7 @@ void Session::refresh()
     std::chrono::seconds nextRefreshInterval = 0s;
     for (auto it = m_refreshTimepoints.begin(); it != m_refreshTimepoints.end(); ++it)
     {
-        Feed* feed = it.key();
+        Feed* const feed = it.key();
         std::chrono::system_clock::time_point& timepoint = it.value();
 
         // Subtract 1 second from feed refresh timepoint to get more wiggle room and not end up with 0 "interval" below
@@ -714,7 +714,7 @@ void Session::refresh()
     m_refreshTimer.start(nextRefreshInterval);
 }
 
-std::chrono::system_clock::time_point Session::refreshFeed(Feed* feed, const std::chrono::system_clock::time_point& currentTimepoint)
+std::chrono::system_clock::time_point Session::refreshFeed(Feed* const feed, const std::chrono::system_clock::time_point& currentTimepoint)
 {
     feed->refresh();
     const std::chrono::seconds feedRefreshInterval = feed->refreshInterval();

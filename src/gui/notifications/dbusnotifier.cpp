@@ -36,8 +36,8 @@
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
 
-DBusNotifier::DBusNotifier(QObject* parent)
-    : QObject(parent), m_notificationsInterface{ new DBusNotificationsInterface(u"org.freedesktop.Notifications"_s, u"/org/freedesktop/Notifications"_s, QDBusConnection::sessionBus(), this) }
+DBusNotifier::DBusNotifier(QObject* const parent)
+    : QObject{ parent }, m_notificationsInterface{ new DBusNotificationsInterface{ u"org.freedesktop.Notifications"_s, u"/org/freedesktop/Notifications"_s, QDBusConnection::sessionBus(), this } }
 {
     // Testing for 'DBusNotificationsInterface::isValid()' isn't helpful here.
     // If the notification daemon is configured to run 'as needed'
@@ -61,8 +61,8 @@ void DBusNotifier::showMessage(const QString& title, const QString& message, con
         { u"desktop-entry"_s, u"org.qbittorrent.qBittorrent"_s }
     };
     const QDBusPendingReply<uint> reply = m_notificationsInterface->notify(u"qBittorrent"_s, 0, u"qbittorrent"_s, title, message, actions, hints, timeout);
-    auto* watcher = new QDBusPendingCallWatcher(reply, this);
-    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this](QDBusPendingCallWatcher* self) {
+    auto* const watcher = new QDBusPendingCallWatcher{ reply, this };
+    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this](QDBusPendingCallWatcher* const self) {
         const QDBusPendingReply<uint> reply = *self;
         if (!reply.isError())
         {

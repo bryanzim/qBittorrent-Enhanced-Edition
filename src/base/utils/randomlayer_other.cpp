@@ -41,8 +41,8 @@ namespace
     public:
         using result_type = std::uint32_t;
 
-        RandomLayer()
-            : m_randDev{ fopen("/dev/urandom", "rb") }
+        explicit RandomLayer()
+            : m_randDev{ std::fopen("/dev/urandom", "rb") }
         {
             if (!m_randDev)
             {
@@ -52,23 +52,23 @@ namespace
 
         ~RandomLayer()
         {
-            fclose(m_randDev);
+            std::fclose(m_randDev);
         }
 
-        static constexpr result_type min()
+        [[nodiscard]] static constexpr result_type min()
         {
             return std::numeric_limits<result_type>::min();
         }
 
-        static constexpr result_type max()
+        [[nodiscard]] static constexpr result_type max()
         {
             return std::numeric_limits<result_type>::max();
         }
 
         result_type operator()() const
         {
-            result_type buf = 0;
-            if (fread(&buf, sizeof(buf), 1, m_randDev) == 1)
+            result_type buf{ 0U };
+            if (std::fread(&buf, sizeof(buf), 1U, m_randDev) == 1U)
             {
                 return buf;
             }
