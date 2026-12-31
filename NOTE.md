@@ -22,8 +22,6 @@ User agent: `qBittorrent Enhanced/LATEST_RELEASE_VERSION`, example: `qBittorrent
 
 PeerID: `-qB520[A-Z]-`, example: `-qB460A-`
 
----
-
 ## Multiple instances tutorial
 
 If you're an advanced(or private tracker) user and you want to open 2 qBittorrent instances at the same time.
