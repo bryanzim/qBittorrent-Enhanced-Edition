@@ -12,11 +12,11 @@ set(CMAKE_AUTORCC_OPTIONS --compress-algo best --threshold 5)
 
 add_library(qbt_common_cfg INTERFACE)
 
-# C++ 20 support is required
+# C++ 23 support is required
 # See also https://cmake.org/cmake/help/latest/prop_gbl/CMAKE_CXX_KNOWN_FEATURES.html
 # for a breakdown of the features that CMake recognizes for each C++ standard
 target_compile_features(qbt_common_cfg INTERFACE
-    cxx_std_20
+    cxx_std_23
 )
 
 target_compile_definitions(qbt_common_cfg INTERFACE
