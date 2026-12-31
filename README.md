@@ -2,16 +2,12 @@
 
 [Important Note for user and tracker operators](NOTE.md)
 
----
-
 ## Features
 
 1. Auto Ban Xunlei, QQ, Baidu, Xfplay, DLBT and Offline downloader
 2. _Auto Ban Unknown Peer from China_ Option (Default: OFF)
 3. Auto Ban BitTorrent Media Player Peer Option (Default: OFF)
 4. Peer whitelist/blacklist
-
----
 
 ## Description
 
